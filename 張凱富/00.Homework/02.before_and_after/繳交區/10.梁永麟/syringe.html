@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        #syringe {
+            width: 1200px;
+            height: 300px;
+            margin: auto;
+            position: relative;
+            margin-top: 200px;
+
+        }
+
+        #plunger-head {
+            position: absolute;
+            top: 100px;
+            left: 258px;
+            width: 40px;
+            height: 100px;
+            border-radius: 5px;
+            background: linear-gradient(lab(98.96% 0.01 -0.01), lab(84.23% 1.72 0.6), lab(98.96% 0.01 -0.01));
+            border: 1px solid hwb(0 70% 29%)
+        }
+
+        #plunger-rod {
+            position: absolute;
+            top: 118px;
+            left: 300px;
+            width: 50px;
+            height: 22%;
+            background: linear-gradient(lab(98.96% 0.01 -0.01), lab(84.23% 1.72 0.6), lab(98.96% 0.01 -0.01));
+            border-radius: 1px 0 0 1px;
+            border: 1px solid hwb(0 70% 29%);
+            border-left: none;
+        }
+
+        #barrel {
+            width: 500px;
+            height: 100px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+
+        }
+
+
+        #airarea {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 230px;
+            height: 100%;
+            background: linear-gradient(lab(98.96% 0.01 -0.01), lab(84.23% 1.72 0.6), lab(98.96% 0.01 -0.01));
+            border-radius: 4px 0 0 4px;
+            border: 1px solid hwb(0 70% 29%)
+        }
+
+        #piston {
+            position: absolute;
+            top: 0;
+            left: 230px;
+            width: 40px;
+            height: 100%;
+            background: black;
+            border: 1px solid hwb(0 70% 29%);
+            border-right: none;
+        }
+
+        #airarea p {
+            line-height: 144px;
+            color: lab(69.61% 0 -0.01);
+        }
+
+        #liquidarea {
+            position: absolute;
+            top: 0;
+            left: 270px;
+            width: 230px;
+            height: 100%;
+            background: linear-gradient(#f0f87e, rgb(214, 214, 214), #f0f87e);
+            border-radius: 0 4px 4px 0;
+            border: 1px solid hwb(0 70% 29%)
+        }
+
+        .tick {
+            position: absolute;
+            width: 1px;
+            background: rgba(0, 0, 0, 0.35);
+        }
+
+        #needlehub {
+            position: absolute;
+            top: 114px;
+            left: 853px;
+            width: 50px;
+            height: 25%;
+            background: linear-gradient(lab(98.96% 0.01 -0.01), lab(84.23% 1.72 0.6), lab(98.96% 0.01 -0.01));
+            border-radius: 0 7px 7px 0;
+            border: 1px solid hwb(0 70% 29%);
+            border-left: none;
+        }
+
+        #needle {
+            position: absolute;
+            top: 150px;
+            left: 904px;
+            width: 145px;
+            height: 1%;
+            background: black;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- syringe：框架 -->
+    <!-- plunger-head：推頭 -->
+    <!-- plunger-rod：推桿 -->
+    <!-- Air area：左方空氣 -->
+    <!-- barrel：桶身 -->
+    <!-- piston：活塞 -->
+    <!-- Liquid area：右方藥水 -->
+    <!-- Needle hub：針頭座 -->
+    <!--　Needle：針頭-->
+    <div id="syringe">
+        <div id="plunger-head"></div>
+        <div id="plunger-rod"></div>
+        <div id="barrel">
+            <div id="airarea">
+                <div class="tick" style="top: 0; left: 20px; height: 10px;"></div>
+                <div class="tick" style="top: 0; left: 40px; height: 10px;"></div>
+                <div class="tick" style="top: 0; left: 60px; height: 10px;"></div>
+                <div class="tick" style="top: 0; left: 80px; height: 10px;"></div>
+                <div class="tick" style="top: 0; left: 100px; height: 16px;"></div>
+                <div class="tick" style="top: 0; left: 120px; height: 10px;"></div>
+                <div class="tick" style="top: 0; left: 140px; height: 10px;"></div>
+                <div class="tick" style="top: 0; left: 160px; height: 10px;"></div>
+                <div class="tick" style="top: 0; left: 180px; height: 10px;"></div>
+                <div class="tick" style="top: 0; left: 200px; height: 16px;"></div>
+                <div class="tick" style="top: 0; left: 220px; height: 10px;"></div>
+                <p>Made in Taiwan</p>
+                <div id="piston"></div>
+                <div id="liquidarea">
+                    <div class="tick" style="top: 0; left: 20px; height: 10px;"></div>
+                    <div class="tick" style="top: 0; left: 40px; height: 10px;"></div>
+                    <div class="tick" style="top: 0; left: 60px; height: 10px;"></div>
+                    <div class="tick" style="top: 0; left: 80px; height: 10px;"></div>
+                    <div class="tick" style="top: 0; left: 100px; height: 16px;"></div>
+                    <div class="tick" style="top: 0; left: 120px; height: 10px;"></div>
+                    <div class="tick" style="top: 0; left: 140px; height: 10px;"></div>
+                    <div class="tick" style="top: 0; left: 160px; height: 10px;"></div>
+                    <div class="tick" style="top: 0; left: 180px; height: 10px;"></div>
+                    <div class="tick" style="top: 0; left: 200px; height: 16px;"></div>
+                    <div class="tick" style="top: 0; left: 220px; height: 10px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="needlehub"></div>
+        <div id="needle"></div>
+    </div>
+</body>
+
+</html>

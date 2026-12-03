@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            background: white;
+            height: 100vh;
+            display: flex;
+            margin: 0;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .bear {
+            width: 100px;
+            height: 100px;
+            position: relative;
+        }
+
+        .face {
+            width: 100px;
+            height: 100px;
+            position: absolute;
+            border-radius: 50%;
+            background: #000;
+        }
+
+        .ear-l {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            top: 0;
+            left: 0;
+            border-radius: 50%;
+            background: #000;
+        }
+
+        .ear-r {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            top: 0;
+            right: 0;
+            border-radius: 50%;
+            background: #000;
+        }
+
+        .ear-l::before {
+            content: "";
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            top: 50%;
+            left: 50%;
+            background: white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .ear-r::before {
+            content: "";
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            top: 50%;
+            left: 50%;
+            background: white;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .eye-l {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            top: 26px;
+            left: 15px;
+            border-radius: 50%;
+            background: white;
+
+        }
+
+        .eye-r {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            top: 26px;
+            right: 15px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .eye-l::before {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            top: 50%;
+            left: 50%;
+            background: black;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .eye-r::before {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            top: 50%;
+            left: 50%;
+            background: black;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .muzzle {
+            position: absolute;
+            width: 44px;
+            height: 30px;
+            left: 28px;
+            top: 46px;
+            border-radius: 50%;
+            background: white;
+        }
+
+        .muzzle::before {
+            content: "";
+            width: 10px;
+            height: 7px;
+            position: absolute;
+            left: 50%;
+            top: 5px;
+            transform: translateX(-50%);
+            border-radius: 50%;
+            background: black;
+        }
+
+        .muzzle::after {
+            position: absolute;
+            content: "";
+            width: 27px;
+            height: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 15px;
+            border-radius: 50%;
+            background: black;
+        }
+
+        .cheek-l {
+            position: absolute;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            left: -5px;
+            top: 46px;
+            background: red;
+        }
+
+        .cheek-r {
+            position: absolute;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            right: -5px;
+            top: 46px;
+            background: red;
+        }
+
+        .v {
+            position: absolute;
+            background: white;
+            width: 40px;
+            height: 15px;
+            left: 30px;
+            top: 81px;
+            clip-path: polygon(0 0, 100% 0, 75% 100%, 25% 100%);
+        }
+
+        .v::before {
+            content: "";
+            width: 0;
+            height: 0;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-top: 10px solid #000;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            position: absolute;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bear">
+        <div class="face"></div>
+        <div class="ear-l"></div>
+        <div class="ear-r"></div>
+        <div class="eye-l"></div>
+        <div class="eye-r"></div>
+        <div class="muzzle"></div>
+        <div class="cheek-l"></div>
+        <div class="cheek-r"></div>
+        <div class="v"></div>
+    </div>
+</body>
+
+</html>

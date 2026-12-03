@@ -1,0 +1,12 @@
+	"prettier.semi": false,
+	"prettier.printWidth": 120,
+	"prettier.useTabs": true,
+	"prettier.singleQuote": true,
+	"prettier.trailingComma": "all",
+	"prettier.singleAttributePerLine": false,
+	"prettier.htmlWhitespaceSensitivity": "css",
+	"prettier.endOfLine": "auto",
+	"editor.defaultFormatter": "esbenp.prettier-vscode",
+	"[html]": {
+		"editor.defaultFormatter": "vscode.html-language-features",
+	},

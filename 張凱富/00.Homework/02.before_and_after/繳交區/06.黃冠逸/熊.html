@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用CSS畫出一隻熊 (homework_bear.jpg)</title>
+
+    <style>
+        /* 熊頭，整隻熊的定位基準 */
+        .bear {
+            width: 374px;
+            height: 374px;
+            border-radius: 50%;
+            background-color: black;
+            left: 50%;
+            top: 50%;
+            position: absolute;
+            transform: translate(-50%, -50%);
+        }
+
+        /* 左耳外 */
+        .bearLeftEars {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            background-color: black;
+            left: 18.6%;
+            top: 8.6%;
+            transform: translate(-50%, -50%);
+            position: absolute;
+        }
+
+        /* 左耳內 */
+        .bearLeftEars::before {
+            content: "";
+            width: 39px;
+            height: 39px;
+            border-radius: 50%;
+            background-color: white;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            position: absolute;
+        }
+
+        /* 右耳外 */
+        .bearRightEars {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            background-color: black;
+            left: 81.6%;
+            top: 8.6%;
+            transform: translate(-50%, -50%);
+            position: absolute;
+        }
+
+        /* 右耳內 */
+        .bearRightEars::before {
+            content: "";
+            width: 39px;
+            height: 39px;
+            border-radius: 50%;
+            background-color: white;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            position: absolute;
+        }
+
+        /* 左眼 */
+        .bearLeftEye {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            background-color: white;
+            left: 30.1%;
+            top: 29.9%;
+            transform: translate(-50%, -50%);
+            position: absolute;
+        }
+
+        /* 左眼瞳孔 */
+        .bearLeftEye::after {
+            content: "";
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: black;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            position: absolute;
+        }
+
+        /* 右眼 */
+        .bearRightEye {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            background-color: white;
+            left: 69.9%;
+            top: 29.9%;
+            transform: translate(-50%, -50%);
+            position: absolute;
+        }
+
+        /* 右眼瞳孔 */
+        .bearRightEye::after {
+            content: "";
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: black;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            position: absolute;
+        }
+
+        /* 鼻子 (白色口鼻) */
+        .bearNose {
+            width: 162px;
+            height: 112px;
+            border-radius: 50%;
+            background-color: white;
+            left: 50%;
+            top: 53.5%;
+            transform: translate(-50%, -50%);
+            position: absolute;
+        }
+
+        /* 鼻頭 */
+        .bearNose::before {
+            content: "";
+            width: 38px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: black;
+            left: 50%;
+            top: 18.8%;
+            transform: translate(-50%, -50%);
+            position: absolute;
+        }
+
+        /* 嘴巴 */
+        .bearNose::after {
+            content: "";
+            width: 100px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: black;
+            left: 50%;
+            top: 63.4%;
+            transform: translate(-50%, -50%);
+            position: absolute;
+        }
+
+        /* 腮紅，定位用，不顯示 */
+        .bearBlush {
+            width: 374px;
+            height: 374px;
+            border-radius: 50%;
+            /* background-color: black; */
+            left: 50%;
+            top: 50%;
+            position: absolute;
+            transform: translate(-50%, -50%);
+        }
+
+        /* 左腮紅 */
+        .bearBlush::before {
+            content: "";
+            width: 93px;
+            height: 93px;
+            border-radius: 50%;
+            background-color: red;
+            left: 7.9%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            position: absolute;
+        }
+
+        /* 右腮紅 */
+        .bearBlush::after {
+            content: "";
+            width: 93px;
+            height: 93px;
+            border-radius: 50%;
+            background-color: red;
+            left: 92.1%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            position: absolute;
+        }
+
+        /* 胸口V，定位用，不顯示*/
+        .bearV {
+            width: 374px;
+            height: 374px;
+            border-radius: 50%;
+            /* background-color: black; */
+            left: 50%;
+            top: 50%;
+            position: absolute;
+            transform: translate(-50%, -50%);
+        }
+
+        /* 胸口V - 左 */
+        .bearV::before {
+            content: "";
+            width: 50px;
+            height: 50px;
+            background-color: white;
+            left: 41.4%;
+            top: 84.8%;
+            transform: translate(-50%, -50%) skewX(50deg);
+            position: absolute;
+        }
+
+        /* 胸口V - 右 */
+        .bearV::after {
+            content: "";
+            width: 50px;
+            height: 50px;
+            background-color: white;
+            left: 58.8%;
+            top: 84.8%;
+            transform: translate(-50%, -50%) skewX(-50deg);
+            position: absolute;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bear">
+        <!-- 耳朵 -->
+        <div class="bearLeftEars"></div>
+        <div class="bearRightEars"></div>
+        <!-- 眼睛 -->
+        <div class="bearLeftEye"></div>
+        <div class="bearRightEye"></div>
+        <!-- 鼻子、嘴巴 -->
+        <div class="bearNose"></div>
+        <!-- 腮紅 -->
+        <div class="bearBlush"></div>
+        <!-- 胸口V -->
+        <div class="bearV"></div>
+    </div>
+</body>
+
+</html>

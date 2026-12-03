@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        table {
+            background-color: #FFFF99;
+            margin: 0 auto;
+            border: 1px solid black;
+            text-align: center;
+
+            tr:nth-child(1),
+            tr:nth-child(3) {
+                height: 100px;
+            }
+
+            tr:nth-child(2) {
+                height: 150px;
+            }
+
+            td {
+                width: 400px;
+                border: 1px solid black;
+                vertical-align: center;
+
+                img {
+                    height: 150px;
+                }
+            }
+        }
+
+        .group {
+            display: flex;
+            justify-content: center;
+
+            input {
+                margin: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <form action="">
+        <table>
+            <tr>
+                <td>真皮皮包</td>
+                <td>真皮短夾</td>
+            </tr>
+            <tr>
+                <td><img src="../images/0403.jpg" alt=""></td>
+                <td><img src="../images/0404.jpg" alt=""></td>
+            </tr>
+            <tr>
+                <td>
+                    <input type="radio" name="bag" value="購買" checked>購買
+                    <input type="radio" name="bag" value="不購買">不購買
+                    <input type="radio" name="bag" value="考慮中">考慮中
+                </td>
+                <td>
+                    <input type="radio" name="wallet" value="購買">購買
+                    <input type="radio" name="wallet" value="不購買">不購買
+                    <input type="radio" name="wallet" value="考慮中" checked>考慮中
+                </td>
+            </tr>
+        </table>
+        <div class="group">
+            <input type="submit" value="送出" onclick="submitData(form.bag.value, form.wallet.value)">
+            <input type="reset" value="重置">
+        </div>
+    </form>
+    <script>
+        function submitData(bag, wallet) {
+            alert(`
+            流行皮件選購確認：
+            
+            ●真皮皮包：${bag}
+            ●真皮短夾：${wallet}
+            `)
+        }
+    </script>
+</body>
+
+</html>

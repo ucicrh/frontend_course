@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用CSS畫出一支針筒 (homework_syringe.png)</title>
+
+    <style>
+        /* 暴力重置樣式，border 算在寬高裡面 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* 針筒，定位用，不顯示 */
+        .syringe {
+            width: 865px;
+            height: 138px;
+            left: 50%;
+            top: 50%;
+            position: absolute;
+            transform: translate(-50%, -50%);
+        }
+
+        /* 推柄 (最左邊的握把) */
+        .syringeHandle {
+            width: 57px;
+            height: 137px;
+            border: 1px solid #aaa;
+            border-radius: 10px;
+            /* 上白、中間灰、下白，做出圓柱的立體感 */
+            background-image: linear-gradient(white, #cdcdcd 60%, white);
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            position: absolute;
+        }
+
+        /* 推桿 (握把和針筒中間那一段) */
+        .syringeRod {
+            width: 68px;
+            height: 95px;
+            border: 1px solid #aaa;
+            background-image: linear-gradient(white, #cdcdcd 60%, white);
+            left: 56px;
+            top: 50%;
+            transform: translateY(-50%);
+            position: absolute;
+        }
+
+        /* 針筒外管 */
+        .syringeBarrel {
+            width: 563px;
+            height: 138px;
+            border: 1px solid #aaa;
+            background-image: linear-gradient(white, #cdcdcd 60%, white);
+            left: 123px;
+            top: 0;
+            position: absolute;
+        }
+
+        /* 藥水 (黃色) */
+        .syringeBarrel::before {
+            content: "";
+            width: 252px;
+            height: 100%;
+            background-image: linear-gradient(#ffffaa, #cdcd89 60%, #ffffaa);
+            right: 0;
+            top: 0;
+            position: absolute;
+        }
+
+        /* 刻度，每 18.75px 重複畫一條 1px 的線 */
+        .syringeBarrel::after {
+            content: "";
+            width: 100%;
+            height: 19px;
+            background-image: repeating-linear-gradient(to right,
+                    transparent 0, transparent 17.5px,
+                    rgba(0, 0, 0, 0.35) 17.5px, rgba(0, 0, 0, 0.35) 18.75px);
+            left: 0;
+            top: 0;
+            position: absolute;
+        }
+
+        /* 黑色橡膠塞 (要蓋住刻度，所以 z-index 比較高) */
+        .syringeStopper {
+            width: 57px;
+            height: 100%;
+            background-color: black;
+            left: 252px;
+            top: 0;
+            position: absolute;
+            z-index: 1;
+        }
+
+        /* Made in Taiwan 文字 */
+        .syringeText {
+            color: #aaa;
+            font-family: Arial, sans-serif;
+            font-size: 20px;
+            left: 1px;
+            bottom: 2px;
+            position: absolute;
+        }
+
+        /* 針頭座 */
+        .syringeTip {
+            width: 67px;
+            height: 95px;
+            border: 1px solid #aaa;
+            border-radius: 0 8px 8px 0;
+            background-image: linear-gradient(white, #cdcdcd 60%, white);
+            left: 685px;
+            top: 50%;
+            transform: translateY(-50%);
+            position: absolute;
+        }
+
+        /* 針 */
+        .syringeTip::after {
+            content: "";
+            width: 113px;
+            height: 2px;
+            background-color: #9f9f9f;
+            right: -114px;
+            top: 50%;
+            transform: translateY(-50%);
+            position: absolute;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="syringe">
+        <!-- 推柄、推桿 -->
+        <div class="syringeHandle"></div>
+        <div class="syringeRod"></div>
+        <!-- 針筒外管 (藥水、刻度用偽元素畫) -->
+        <div class="syringeBarrel">
+            <div class="syringeStopper"></div>
+            <div class="syringeText">Made in Taiwan</div>
+        </div>
+        <!-- 針頭座、針 -->
+        <div class="syringeTip"></div>
+    </div>
+</body>
+
+</html>

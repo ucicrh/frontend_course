@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flexbox 互動講義</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a course handout students click through in class
+   IDEA the browser DevTools flex inspector: a dashed container, cyan main-axis and pink cross-axis arrows, solid item blocks
+   PICTURE live flex containers everywhere; the home page's anatomy box that turns its main axis on click
+   COLOUR white / ink-night ground, cyan main axis, pink cross axis, items in six solid hues taken from the handout figures
+   TYPE Noto Sans TC 900 headings + Noto Sans TC body, Space Grotesk for latin labels, JetBrains Mono for code
+   LAYOUT sticky unit tabs; each unit is a column of sections, figure beside text above 900px, stacked below 600px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f131b);--ink:light-dark(#141821,#e8ecf3);--mute:light-dark(#5a6372,#9aa4b5);
+--panel:light-dark(#f2f5f9,#171c26);--panel2:light-dark(#e7ecf3,#1f2531);--line:light-dark(#d9dfe8,#2b3342);
+--main:light-dark(#0e7fa0,#2fd0f0);--cross:light-dark(#c81e6a,#f472b6);--ok:light-dark(#15803d,#4ade80);--warn:light-dark(#b45309,#fbbf24);
+--codebg:#131822;--codeink:#e6ebf3;
+--i1:#0e7490;--i2:#7c3aed;--i3:#15803d;--i4:#c2410c;--i5:#be185d;--i6:#1d4ed8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+.two>*,.hero>*,.pg>*,.stage-wrap>*,.stage>*,.demo>*,.demo-top>*,.top-in>*,.map>*,.row3>*,.opts>*,.steps>*,.range>*,.anat-cap>*,.btns>*,.pager>*,.stage-bar>*,.score>*,.uhead>*,.terms>*{min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.2;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:10px}
+h3{font-size:21px;margin:0 0 6px}
+p{margin:0 0 12px}
+a{color:var(--main)}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-size:.9em}
+:not(pre)>code{background:var(--panel2);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+.lat{font-family:"Space Grotesk","Noto Sans TC",sans-serif}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:auto;padding:10px max(16px,4vw) 0;display:flex;align-items:center;gap:14px}
+.brand{font-weight:900;font-size:17px;white-space:nowrap;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.logo{display:inline-flex;gap:3px;align-items:flex-end;height:20px}
+.logo i{width:6px;border-radius:2px;background:var(--main)}
+.logo i:nth-child(1){height:12px}.logo i:nth-child(2){height:20px;background:var(--cross)}.logo i:nth-child(3){height:15px;background:var(--i3)}
+.prog{margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap}
+.tabs{max-width:1240px;margin:auto;padding:6px max(16px,4vw) 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+.tabs a{flex:none;padding:9px 14px 11px;text-decoration:none;color:var(--mute);font-weight:500;font-size:15px;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--main);font-weight:700}
+.tabs a.play{color:var(--cross)}
+.tabs a.play[aria-current=page]{border-color:var(--cross)}
+
+/* layout */
+main{max-width:1240px;margin:auto;padding:0 max(16px,4vw) 40px}
+.unit{display:none}.unit.on{display:block}
+.uhead{padding:36px 0 20px;border-bottom:1px solid var(--line);margin-bottom:8px;display:grid;gap:8px}
+.uhead .tag{color:var(--main);font-weight:700;font-size:15px}
+.uhead p{color:var(--mute);max-width:70ch;margin:0;font-size:17px}
+section.sec{padding:34px 0;border-bottom:1px solid var(--line)}
+section.sec:last-of-type{border-bottom:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.prose{max-width:68ch}
+.prose ul,.prose ol{padding-left:1.3em;margin:0 0 12px}
+.prose li{margin:4px 0}
+.sub{font-size:14px;color:var(--mute)}
+.add{display:inline-block;font-size:12.5px;font-weight:700;line-height:1;padding:4px 7px;border-radius:5px;background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn);vertical-align:3px;margin-left:6px;white-space:nowrap}
+.tip{border-left:4px solid var(--main);background:var(--panel);padding:14px 18px;border-radius:0 10px 10px 0;margin:14px 0}
+.tip.warn{border-color:var(--warn)}
+.tip.pink{border-color:var(--cross)}
+.tip b:first-child{display:block;margin-bottom:2px}
+.tip p:last-child{margin:0}
+
+/* figure (handout images) */
+figure{margin:0}
+.shot{background:#141822;border-radius:12px;overflow:hidden;border:1px solid var(--line);cursor:zoom-in;padding:0;display:block;width:100%}
+.shot img{width:100%;height:auto;aspect-ratio:1600/893}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+dialog.lb{border:0;padding:0;background:transparent;max-width:min(1400px,96vw);width:96vw}
+dialog.lb::backdrop{background:rgb(5 8 14 / .86)}
+dialog.lb img{width:100%;border-radius:10px}
+dialog.lb button{position:absolute;top:8px;right:8px;background:#000a;color:#fff;border:0;border-radius:8px;padding:8px 14px}
+
+/* code */
+.code{position:relative;margin:10px 0 14px}
+pre{margin:0;background:var(--codebg);color:var(--codeink);border-radius:10px;padding:16px 18px;font:14px/1.65 "JetBrains Mono",ui-monospace,Consolas,monospace;overflow-x:auto}
+pre .c{color:#8b98ad}pre .p{color:#7dd3fc}pre .v{color:#f9a8d4}pre .s{color:#86efac}
+.copy{position:absolute;top:8px;right:8px;background:#ffffff18;color:#e6ebf3;border:1px solid #ffffff30;border-radius:7px;font-size:13px;padding:4px 10px;min-height:32px}
+.copy:hover{background:#ffffff30}
+
+/* demo kit */
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
+.demo-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lbl{font-size:14px;font-weight:700;color:var(--mute);margin-right:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 11px;min-height:38px;font:500 14px/1.2 "JetBrains Mono",ui-monospace,monospace;color:var(--ink)}
+.chip:hover{border-color:var(--main)}
+.chip[aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}
+.chip.x[aria-pressed=true]{background:var(--cross);border-color:var(--cross)}
+.box{border:2px dashed color-mix(in srgb,var(--main) 70%,transparent);border-radius:10px;padding:8px;background:var(--bg);display:flex;transition:none;position:relative}
+.it{color:#fff;border-radius:8px;padding:10px 14px;font:700 15px/1.3 "Space Grotesk","Noto Sans TC",sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:inset 0 -3px 0 #0003}
+.it:nth-child(6n+1){background:var(--i1)}.it:nth-child(6n+2){background:var(--i2)}.it:nth-child(6n+3){background:var(--i3)}
+.it:nth-child(6n+4){background:var(--i4)}.it:nth-child(6n+5){background:var(--i5)}.it:nth-child(6n+6){background:var(--i6)}
+.it small{display:block;font:500 12.5px/1.3 "JetBrains Mono",monospace;opacity:.92}
+.it.col{flex-direction:column}
+.readout{font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;color:var(--mute);overflow-wrap:anywhere}
+.readout b{color:var(--ink)}
+.toplay{justify-self:start;border:1px solid var(--cross);color:var(--cross);background:transparent;border-radius:8px;padding:6px 12px;font-size:14px;font-weight:700;min-height:38px}
+.toplay:hover{background:color-mix(in srgb,var(--cross) 12%,transparent)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+td code{white-space:nowrap}
+#labT td:first-child{white-space:nowrap}
+th{font-size:14px;color:var(--mute);font-weight:700}
+.range{display:flex;align-items:center;gap:10px;font-size:14px}
+.range input{flex:1;accent-color:var(--main);min-height:30px}
+.range output{font:600 14px "JetBrains Mono",monospace;min-width:5.5em;text-align:right;white-space:nowrap}
+
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center;padding:44px 0 34px;border-bottom:1px solid var(--line)}
+.hero p.lead{font-size:18px;color:var(--mute);margin:14px 0 20px;max-width:34em}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:11px 18px;font-weight:700;text-decoration:none;border:0;min-height:44px}
+.btn.pri{background:var(--main);color:#fff}
+.btn.sec{background:var(--panel2);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.anat{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px;background:var(--panel);border-radius:16px;padding:18px 18px 18px 10px;border:1px solid var(--line)}
+.ax{display:flex;align-items:center;gap:8px;font:700 14px "Space Grotesk","Noto Sans TC",sans-serif;white-space:nowrap}
+.ax .ln{flex:1;height:4px;border-radius:2px;position:relative}
+.ax .ln::after{content:"";position:absolute;right:-2px;top:50%;translate:0 -50%;border:8px solid transparent;border-left:12px solid currentColor;border-right:0}
+.ax.h{grid-column:2;color:var(--main)}.ax.h .ln{background:currentColor}
+.ax.v{grid-row:2;grid-column:1;flex-direction:column;color:var(--cross)}
+.ax.v span:first-child{writing-mode:vertical-rl}
+.anat .box{grid-column:2;grid-row:2}
+.ax.v .ln{width:4px;height:auto;background:currentColor}
+.ax.v .ln::after{right:auto;top:auto;bottom:-2px;left:50%;translate:-50% 0;border:8px solid transparent;border-top:12px solid currentColor;border-bottom:0}
+.anat.col .ax.h{color:var(--cross)}.anat.col .ax.v{color:var(--main)}
+.anat .box{min-height:230px;gap:10px;padding:14px}
+.anat .it{flex:1;font-size:17px;min-height:64px}
+.anat-cap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;font-size:15px}
+.map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 40px;padding:10px 0}
+.map a{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:4px 12px;padding:16px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.map a:hover b{color:var(--main)}
+.map .n{grid-row:span 2;font:700 34px/1 "Space Grotesk",sans-serif;color:var(--main)}
+.map a.play .n,.map a.play b{color:var(--cross)}
+.map span{color:var(--mute);font-size:15px}
+.pager{display:flex;justify-content:space-between;gap:12px;padding:26px 0 0;border-top:1px solid var(--line);margin-top:10px;flex-wrap:wrap}
+.pager a{text-decoration:none;padding:12px 16px;border-radius:10px;background:var(--panel);color:var(--ink);font-weight:700;max-width:100%}
+.pager a span{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.pager a.nx{margin-left:auto;text-align:right}
+
+/* spirit rows */
+.rows{display:grid;gap:0}
+.row3{display:grid;grid-template-columns:3em minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.row3 .k{font:700 30px/1 "Space Grotesk",sans-serif;color:var(--cross)}
+
+/* playground */
+.pg{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:20px;align-items:start;padding-top:18px}
+.ctrl{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 16px 16px;display:grid;gap:0}
+.ctrl h3{font-size:16px;margin:14px 0 4px;display:flex;align-items:center;gap:8px}
+.ctrl h3 .pill{font:600 12.5px "JetBrains Mono",monospace;padding:2px 8px;border-radius:6px;color:#fff;background:var(--main)}
+.fld{padding:8px 0;border-bottom:1px solid var(--line)}
+.fld:last-child{border-bottom:0}
+.fld>.lbl{display:block;margin-bottom:6px;font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--ink);font-size:14px}
+.fld .chip{min-height:34px;padding:5px 9px;font-size:13.5px}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
+.step button{border:0;background:transparent;width:40px;height:38px;font-size:18px;font-weight:700}
+.step button:hover{background:var(--panel2)}
+.step output{min-width:2.6em;text-align:center;font:600 15px "JetBrains Mono",monospace}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 14px}
+.steps .lbl{display:block;font-family:"JetBrains Mono",monospace;color:var(--ink);font-size:13.5px;margin-bottom:4px}
+.stage-wrap{display:grid;gap:14px;position:sticky;top:120px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px 16px 8px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;gap:6px}
+.stage .ax.h{min-height:26px}
+.stage .ax.v{min-width:26px}
+.stage.noaxes .ax{visibility:hidden}
+.ax.rev .ln::after{right:auto;left:-2px;border:8px solid transparent;border-right:12px solid currentColor;border-left:0}
+.ax.v.rev .ln::after{bottom:auto;top:-2px;left:50%;border:8px solid transparent;border-bottom:12px solid currentColor;border-top:0}
+.ax.h.rev{flex-direction:row-reverse}
+.ax.v.rev{flex-direction:column-reverse}
+.pbox-out{grid-column:2;grid-row:2;overflow:auto;border-radius:10px}
+#pbox{min-height:80px;margin:0}
+#pbox .it{cursor:pointer;outline-offset:3px;transition:outline-color .15s}
+#pbox .it.sel{outline:3px solid var(--ink)}
+.stage-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.hints{display:grid;gap:6px;font-size:15px}
+.hints div{padding:8px 12px;border-radius:8px;background:var(--panel)}
+.hints .w{background:color-mix(in srgb,var(--warn) 14%,var(--bg));color:var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets .chip{font-family:"Noto Sans TC",sans-serif}
+.smallbtn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;min-height:38px;font-size:14px;font-weight:500}
+.smallbtn:hover{border-color:var(--main)}
+
+/* quiz */
+.q{padding:22px 0;border-bottom:1px solid var(--line)}
+.q h3{font-size:18px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 14px;min-height:46px;font-size:15.5px}
+.opt:hover:not(:disabled){border-color:var(--main)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.wrong{border-color:var(--cross);background:color-mix(in srgb,var(--cross) 12%,var(--bg))}
+.opt:disabled{cursor:default}
+.exp{margin-top:10px;font-size:15px;color:var(--mute)}
+.score{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:700}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check input{width:22px;height:22px;margin-top:4px;accent-color:var(--ok);flex:none}
+.check:has(input:checked) .ct{color:var(--mute);text-decoration:line-through}
+
+footer{max-width:1240px;margin:auto;padding:24px max(16px,4vw) 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+
+@media(max-width:980px){.pg{grid-template-columns:minmax(0,1fr)}.stage-wrap{position:static;order:-1}}
+@media(max-width:900px){.two,.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ body{font-size:16px}
+ .map{grid-template-columns:minmax(0,1fr)}
+ .opts{grid-template-columns:minmax(0,1fr)}
+ .prog{display:none}
+ table{font-size:14px}th,td{padding:8px 6px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:700}
+ .anat .box{min-height:200px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="top-in">
+  <a class="brand" href="#home"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>Flexbox 互動講義</a>
+  <span class="prog" id="prog"></span>
+ </div>
+ <nav class="tabs" id="tabs" aria-label="單元">
+  <a href="#home">總覽</a>
+  <a href="#concept">1 核心概念</a>
+  <a href="#container">2 容器屬性</a>
+  <a href="#items">3 子元素屬性</a>
+  <a href="#playground" class="play">4 互動遊樂場</a>
+  <a href="#tips">5 實用技巧</a>
+  <a href="#pitfalls">6 避坑與除錯</a>
+  <a href="#quiz">7 隨堂測驗</a>
+ </nav>
+</header>
+
+<main>
+<!-- ================= HOME ================= -->
+<div class="unit" id="u-home" data-t="總覽">
+ <div class="hero">
+  <div>
+   <div class="sub">前端網頁技術與 AI 應用・CSS 排版單元</div>
+   <h1 style="margin-top:8px">CSS Flexbox<br>彈性盒子排版</h1>
+   <p class="lead">先搞懂「主軸」與「交錯軸」，再學會容器與子元素的屬性。每個範例都能直接點按切換，最後到互動遊樂場自己組出版面。</p>
+   <div class="btns"><a class="btn pri" href="#concept">開始上課 →</a><a class="btn sec" href="#playground">直接進遊樂場</a></div>
+  </div>
+  <div>
+   <div class="anat" id="anat">
+    <div class="ax h"><span>主軸 Main Axis</span><span class="ln"></span></div>
+    <div class="ax v"><span>交錯軸 Cross Axis</span><span class="ln"></span></div>
+    <div class="box" id="anatBox"><div class="it col">Item 1<small>子元素</small></div><div class="it col">Item 2<small>子元素</small></div><div class="it col">Item 3<small>子元素</small></div></div>
+   </div>
+   <div class="anat-cap"><button class="btn sec" id="anatBtn" type="button">轉動主軸 ⟳</button><span class="readout">.container { display: flex; flex-direction: <b id="anatVal">row</b>; }</span></div>
+  </div>
+ </div>
+ <section class="sec">
+  <h2>課程地圖</h2>
+  <p class="sub">建議依序上完 1～3 單元，再進遊樂場練習；5、6 單元是實務技巧，第 7 單元檢查學習成果。</p>
+  <div class="map" id="map"></div>
+ </section>
+ <section class="sec">
+  <div class="two">
+   <div class="prose">
+    <h3>這份講義怎麼用</h3>
+    <ul>
+     <li>點講義圖可以放大檢視，適合上課投影。</li>
+     <li>灰底的範例區是真的 CSS：點選上面的屬性值，下方方塊會即時重新排版，並顯示對應程式碼。</li>
+     <li>範例旁的「帶到遊樂場」會把同樣的設定載入互動遊樂場，讓你繼續調整。</li>
+     <li>標有 <span class="add">補充</span> 的段落，是原講義之外另外補上的觀念或技巧。</li>
+    </ul>
+   </div>
+   <div class="prose">
+    <h3>學完你應該能夠</h3>
+    <ul>
+     <li>說明 Flex Container、Flex Item、主軸與交錯軸的關係。</li>
+     <li>分辨 <code>justify-content</code>、<code>align-items</code>、<code>align-content</code> 各自控制什麼。</li>
+     <li>用 <code>flex</code> 縮寫做出等分欄位、固定側欄與自適應版面。</li>
+     <li>排除文字撐爆容器、圖片變形等常見 Flexbox 問題。</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+</div>
+
+<!-- ================= 1 CONCEPT ================= -->
+<div class="unit" id="u-concept" data-t="核心概念與排版精神">
+ <div class="uhead"><span class="tag">單元 1</span><h2>核心概念與排版精神</h2><p>Flexbox 只有兩個角色：負責制定規則的父容器，和依規則排列的子元素。所有對齊都以「主軸」和「交錯軸」為基準。</p></div>
+ <section class="sec">
+  <div class="two">
+   <div class="prose">
+    <h3>什麼是 Flexbox？</h3>
+    <p>Flexbox（Flexible Box Layout，彈性盒子模型）是 CSS 的<b>一維排版</b>工具：一次處理「一排」或「一列」元素的排列、對齊與空間分配。</p>
+    <p>只要在<b>父元素</b>加上 <code>display: flex</code>，它就成為 <b>Flex Container</b>，裡面的<b>直接子元素</b>就自動成為 <b>Flex Item</b>，預設沿著主軸由左到右排成一排。</p>
+    <div class="code"><pre><code>&lt;div class="container"&gt;   &lt;!-- Flex Container 父容器 --&gt;
+  &lt;div class="item"&gt;1&lt;/div&gt;  &lt;!-- Flex Item 子元素 --&gt;
+  &lt;div class="item"&gt;2&lt;/div&gt;
+  &lt;div class="item"&gt;3&lt;/div&gt;
+&lt;/div&gt;
+
+.container {
+  display: flex; /* 一行就啟動 Flexbox */
+}</code></pre></div>
+   </div>
+   <figure><button class="shot" type="button" data-fig="1"><img src="img/fig1.webp" alt="講義圖 1：Flex Container 與 Flex Items，標示主軸與交錯軸" width="1600" height="893"></button><figcaption>講義圖 1：容器與子元素、主軸（main start → main end）與交錯軸（cross start → cross end）</figcaption></figure>
+  </div>
+ </section>
+ <section class="sec">
+  <h2>Flexbox 的三大核心精神</h2>
+  <p class="prose">過去的 <code>float</code>、<code>position</code>、<code>table</code> 排版，常要靠 Hack 技巧或手動計算寬高。Flexbox 的核心精神是<b>「一維空間的動態彈性分配」</b>。</p>
+  <div class="rows">
+   <div class="row3"><span class="k">1</span><div><h3>父子階級分工明確</h3><p>外層的 <b>Flex Container</b> 制定整體排列規則與空間分配；內層的 <b>Flex Item</b> 決定自己的伸縮比例與個別例外。</p></div></div>
+   <div class="row3"><span class="k">2</span><div><h3>忘掉「上下左右」，改看「雙軸方向」</h3><p>以 <b>Main Axis（主軸）</b>與 <b>Cross Axis（交錯軸）</b>作為對齊基準。只要主軸一轉向，所有對齊邏輯都會跟著旋轉。到「總覽」頁按「轉動主軸」就能看到。</p></div></div>
+   <div class="row3"><span class="k">3</span><div><h3>擁抱未知尺寸（響應式本質）</h3><p>不必寫死每個元素的像素寬度，而是告訴瀏覽器「多出來的空間怎麼分（<code>grow</code>）」以及「空間不夠時誰先讓步（<code>shrink</code>）」。</p></div></div>
+  </div>
+ </section>
+ <section class="sec">
+  <h2>名詞對照</h2>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>名詞</th><th>中文</th><th>說明</th></tr></thead>
+   <tbody>
+    <tr><td><b>Flex Container</b></td><td>父容器</td><td>設定 <code>display: flex</code> 的元素，負責整體規則。</td></tr>
+    <tr><td><b>Flex Item</b></td><td>子元素／子項目</td><td>容器的<b>直接</b>子元素，孫元素不受影響。</td></tr>
+    <tr><td><b>Main Axis</b></td><td>主軸</td><td>項目排列的方向，由 <code>flex-direction</code> 決定；<code>justify-content</code> 沿主軸作用。</td></tr>
+    <tr><td><b>Cross Axis</b></td><td>交錯軸</td><td>永遠與主軸垂直；<code>align-items</code>、<code>align-content</code> 沿交錯軸作用。</td></tr>
+    <tr><td><b>main start / end</b></td><td>主軸起點／終點</td><td><code>row</code> 時起點在左、終點在右。</td></tr>
+    <tr><td><b>cross start / end</b></td><td>交錯軸起點／終點</td><td><code>row</code> 時起點在上、終點在下。</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+ <section class="sec">
+  <h2><code>flex</code> 與 <code>inline-flex</code><span class="add">補充</span></h2>
+  <div class="two">
+   <div class="prose">
+    <p>兩者對<b>子元素</b>的排列方式完全一樣，差別在<b>容器自己</b>在外面怎麼表現：</p>
+    <ul>
+     <li><code>display: flex</code>：容器像 <code>div</code> 一樣是區塊元素，獨佔一整行、寬度撐滿。</li>
+     <li><code>display: inline-flex</code>：容器像 <code>span</code> 一樣是行內元素，寬度只包住內容，可以和文字並排。常用於「圖示＋文字」的按鈕。</li>
+    </ul>
+   </div>
+   <div class="demo" id="d-inline"></div>
+  </div>
+ </section>
+ <section class="sec">
+  <h2>只影響「直接」子元素<span class="add">補充</span></h2>
+  <div class="two">
+   <div class="prose">
+    <p>初學者常見誤會：在最外層設了 <code>display: flex</code>，以為裡面所有東西都會變成彈性排版。其實只有<b>下一層</b>的子元素會成為 Flex Item。</p>
+    <p>右邊範例中，卡片是 Flex Item，會並排；但卡片裡的標題與按鈕是孫元素，仍照一般區塊排版由上往下。想讓卡片內部也彈性排列，就要在卡片上<b>再設一次</b> <code>display: flex</code>（巢狀 Flexbox）。</p>
+   </div>
+   <div class="code"><pre><code>.list { display: flex; }        /* .card 變成 Flex Item */
+.card { display: flex;          /* 卡片內部要自己再開一次 */
+        flex-direction: column; }
+
+&lt;div class="list"&gt;
+  &lt;div class="card"&gt;          ← Flex Item
+    &lt;h3&gt;標題&lt;/h3&gt;            ← 孫元素，不受 .list 影響
+    &lt;button&gt;了解更多&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre></div>
+  </div>
+ </section>
+ <section class="sec">
+  <h2>傳統寫法 vs. Flexbox：垂直置中<span class="add">補充</span></h2>
+  <p class="prose">「讓一個方塊在容器正中央」以前是經典難題，Flexbox 只需要三行：</p>
+  <div class="two">
+   <div class="code"><pre><code>/* 傳統：絕對定位 + 位移 */
+.parent { position: relative; height: 300px; }
+.child  {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}</code></pre></div>
+   <div class="code"><pre><code>/* Flexbox：交給父容器處理 */
+.parent {
+  display: flex;
+  justify-content: center; /* 主軸置中 */
+  align-items: center;     /* 交錯軸置中 */
+  height: 300px;
+}</code></pre></div>
+  </div>
+ </section>
+</div>
+
+<!-- ================= 2 CONTAINER ================= -->
+<div class="unit" id="u-container" data-t="容器屬性">
+ <div class="uhead"><span class="tag">單元 2</span><h2>容器（Flex Container）屬性</h2><p>這一單元的屬性全部寫在<b>父容器</b>上，決定主軸方向、換不換行，以及子元素在兩條軸上怎麼對齊。</p></div>
+ <section class="sec">
+  <h3>容器屬性一覽</h3>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>屬性</th><th>控制什麼</th><th>預設值</th><th>講義圖</th></tr></thead>
+   <tbody>
+    <tr><td><code>flex-direction</code></td><td>主軸方向</td><td><code>row</code></td><td>圖 2</td></tr>
+    <tr><td><code>justify-content</code></td><td>主軸上的對齊與間距</td><td><code>normal</code>（效果同 flex-start）</td><td>圖 3</td></tr>
+    <tr><td><code>align-items</code></td><td>單一行內，交錯軸上的對齊</td><td><code>normal</code>（效果同 stretch）</td><td>圖 4</td></tr>
+    <tr><td><code>flex-wrap</code></td><td>是否換行</td><td><code>nowrap</code></td><td>圖 5</td></tr>
+    <tr><td><code>align-content</code></td><td>多行之間在交錯軸上的分佈</td><td><code>normal</code>（效果同 stretch）</td><td>圖 5</td></tr>
+    <tr><td><code>flex-flow</code> <span class="add">補充</span></td><td><code>flex-direction</code> + <code>flex-wrap</code> 縮寫</td><td><code>row nowrap</code></td><td>—</td></tr>
+    <tr><td><code>gap</code> <span class="add">補充</span></td><td>項目之間的間距</td><td><code>0</code></td><td>單元 5</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+ <section class="sec" id="s-direction">
+  <div class="two">
+   <div class="prose">
+    <h2><code>flex-direction</code> 主軸方向</h2>
+    <p class="tip"><b>要領 1：先定「主軸」，再談對齊</b>寫任何對齊屬性前，先確認 <code>flex-direction</code> 的方向。</p>
+    <ul>
+     <li><b><code>row</code>（預設）</b>：主軸水平向右，交錯軸垂直向下。</li>
+     <li><b><code>row-reverse</code></b>：主軸水平向左，項目順序反過來。</li>
+     <li><b><code>column</code></b>：主軸變成垂直向下，交錯軸變成水平向右。</li>
+     <li><b><code>column-reverse</code></b>：主軸垂直向上。</li>
+    </ul>
+    <p class="tip pink"><b>💡 記憶口訣</b><code>justify-content</code> 永遠跟著「主軸」走；<code>align-items</code> 永遠跟著「交錯軸」走。</p>
+   </div>
+   <figure><button class="shot" type="button" data-fig="2"><img src="img/fig2.webp" alt="講義圖 2：flex-direction 四種值" width="1600" height="893" loading="lazy"></button><figcaption>講義圖 2：flex-direction 的四種方向（column-reverse 最下方的方塊即 Item 1）</figcaption></figure>
+  </div>
+  <div class="demo" id="d-direction" style="margin-top:20px"></div>
+ </section>
+ <section class="sec" id="s-justify">
+  <div class="two">
+   <div class="prose">
+    <h2><code>justify-content</code> 主軸對齊</h2>
+    <p>控制項目在<b>主軸</b>上的對齊方式，以及剩餘空間怎麼分配成間距。</p>
+    <ul>
+     <li><b><code>flex-start</code>（預設）</b>／<b><code>flex-end</code></b>／<b><code>center</code></b>：整組靠起點、靠終點、置中。</li>
+     <li><b><code>space-between</code></b>：首尾貼齊邊緣，剩餘空間平均放在項目之間。常用於導覽列兩端對齊。</li>
+     <li><b><code>space-around</code></b>：每個項目左右各分到一樣的空間，所以中間間距（2d）是首尾（d）的兩倍。</li>
+     <li><b><code>space-evenly</code></b>：所有間距（含首尾）完全相等。</li>
+    </ul>
+    <p class="tip warn"><b>常見疑問 <span class="add">補充</span></b>如果子元素設了 <code>flex-grow</code> 把空間吃光，主軸上就沒有剩餘空間，<code>justify-content</code> 看起來會「沒有作用」。</p>
+   </div>
+   <figure><button class="shot" type="button" data-fig="3"><img src="img/fig3.webp" alt="講義圖 3：justify-content 六種對齊" width="1600" height="893" loading="lazy"></button><figcaption>講義圖 3：justify-content 的六種對齊。圖中 flex-end 少畫了 Item 2、space-between 的 Item 1 沒有貼齊左邊、說明文字重複一次；實際效果以下方範例為準</figcaption></figure>
+  </div>
+  <div class="demo" id="d-justify" style="margin-top:20px"></div>
+ </section>
+ <section class="sec" id="s-align">
+  <div class="two">
+   <div class="prose">
+    <h2><code>align-items</code> 交錯軸對齊</h2>
+    <p>控制<b>單一行</b>內，每個項目在<b>交錯軸</b>上的位置。</p>
+    <ul>
+     <li><b><code>stretch</code>（預設）</b>：項目沒設定高度時，會被拉到和容器（該行）一樣高，非常適合做等高卡片。</li>
+     <li><b><code>flex-start</code></b>／<b><code>flex-end</code></b>／<b><code>center</code></b>：靠交錯軸起點、終點、置中。</li>
+     <li><b><code>baseline</code></b>：讓每個項目「第一行文字的底線」對齊。字級不同的標題與按鈕並排時特別好用。</li>
+    </ul>
+    <p class="tip"><b>💡 溫馨提醒</b><code>align-items</code> 影響的是「單列」在交錯軸上的對齊；若要控制「多行」之間的分佈，需使用 <code>align-content</code>。</p>
+   </div>
+   <figure><button class="shot" type="button" data-fig="4"><img src="img/fig4.webp" alt="講義圖 4：align-items 五種對齊" width="1600" height="893" loading="lazy"></button><figcaption>講義圖 4：align-items 的五種對齊。圖中 stretch 的方塊沒有畫成撐滿容器高度，flex-start／flex-end 的方塊也沒有完全貼齊；實際效果以下方範例為準</figcaption></figure>
+  </div>
+  <div class="demo" id="d-align" style="margin-top:20px"></div>
+ </section>
+ <section class="sec" id="s-wrap">
+  <div class="two">
+   <div class="prose">
+    <h2><code>flex-wrap</code> 是否換行</h2>
+    <ul>
+     <li><b><code>nowrap</code>（預設）</b>：死命把所有項目塞在同一行，空間不夠就壓縮，壓不下去就溢出容器。</li>
+     <li><b><code>wrap</code></b>：超出時自動折到下一行。</li>
+     <li><b><code>wrap-reverse</code></b> <span class="add">補充</span>：一樣會換行，但新的一行往上長（交錯軸起點與終點對調）。</li>
+    </ul>
+    <p><b>縮寫 <code>flex-flow</code></b> <span class="add">補充</span>：<code>flex-flow: row wrap;</code> 等於同時寫 <code>flex-direction: row</code> 與 <code>flex-wrap: wrap</code>。</p>
+    <p class="sub">拖動範例中的「容器寬度」，觀察 nowrap 與 wrap 的差別。</p>
+   </div>
+   <figure><button class="shot" type="button" data-fig="5"><img src="img/fig5.webp" alt="講義圖 5：flex-wrap 與 align-content" width="1600" height="893" loading="lazy"></button><figcaption>講義圖 5：flex-wrap 與 align-content。圖中 align-content 範例的方塊編號有誤（應依序為 1～7）</figcaption></figure>
+  </div>
+  <div class="demo" id="d-wrap" style="margin-top:20px"></div>
+ </section>
+ <section class="sec" id="s-acontent">
+  <h2><code>align-content</code> 多行對齊</h2>
+  <div class="two">
+   <div class="prose">
+    <p>把「每一行」當成一個整體，控制多行之間在<b>交錯軸</b>上的分佈。可用的值與 <code>justify-content</code> 類似：<code>flex-start</code>、<code>center</code>、<code>space-between</code>……，以及 <code>stretch</code>。</p>
+    <p class="tip warn"><b>💡 生效條件</b>必須有換行（<code>flex-wrap: wrap</code>），且容器在交錯軸上還有剩餘高度時才會生效。範例中把 <code>flex-wrap</code> 切回 <code>nowrap</code>，再切換 align-content，就會發現完全沒反應。</p>
+    <p class="sub"><span class="add">補充</span> 預設值是 <code>normal</code>，在 Flexbox 中表現與 <code>stretch</code> 相同：多行會平分剩餘高度，所以預設看起來每行都被拉高了。</p>
+   </div>
+   <div class="demo" id="d-acontent"></div>
+  </div>
+  <h3 style="margin-top:28px">要領 2：區分「單行」與「多行」的交錯軸控制</h3>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>屬性</th><th>作用軸</th><th>控制對象</th><th>典型用途</th></tr></thead>
+   <tbody>
+    <tr><td><code>justify-content</code></td><td>主軸</td><td>項目之間的間距與對齊</td><td>導覽列兩端對齊（<code>space-between</code>）、水平置中（<code>center</code>）</td></tr>
+    <tr><td><code>align-items</code></td><td>交錯軸</td><td><b>單一行內</b>每個項目的位置</td><td>預設 <code>stretch</code> 做等高卡片；<code>center</code> 垂直置中</td></tr>
+    <tr><td><code>align-content</code></td><td>交錯軸</td><td><b>多行與多行之間</b>的分佈</td><td>需 <code>flex-wrap: wrap</code> 且容器有剩餘高度</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+</div>
+
+<!-- ================= 3 ITEMS ================= -->
+<div class="unit" id="u-items" data-t="子元素屬性">
+ <div class="uhead"><span class="tag">單元 3</span><h2>子元素（Flex Item）屬性</h2><p>這一單元的屬性寫在<b>子元素</b>上：決定自己怎麼伸縮、基準尺寸多大，以及要不要跟大家不一樣。</p></div>
+ <section class="sec">
+  <div class="two">
+   <div class="prose">
+    <h3>子元素屬性一覽</h3>
+    <div class="scroll"><table>
+     <thead><tr><th>屬性</th><th>作用</th><th>預設</th></tr></thead>
+     <tbody>
+      <tr><td><code>flex-grow</code></td><td>有剩餘空間時，分多少</td><td><code>0</code></td></tr>
+      <tr><td><code>flex-shrink</code></td><td>空間不足時，縮多少</td><td><code>1</code></td></tr>
+      <tr><td><code>flex-basis</code></td><td>分配前的基準大小</td><td><code>auto</code></td></tr>
+      <tr><td><code>flex</code></td><td>以上三者縮寫</td><td><code>0 1 auto</code></td></tr>
+      <tr><td><code>align-self</code></td><td>覆蓋父層 align-items</td><td><code>auto</code></td></tr>
+      <tr><td><code>order</code></td><td>視覺排列順序</td><td><code>0</code></td></tr>
+     </tbody>
+    </table></div>
+   </div>
+   <figure><button class="shot" type="button" data-fig="6"><img src="img/fig6.webp" alt="講義圖 6：子元素屬性 flex-grow、flex-shrink、flex-basis、align-self" width="1600" height="893" loading="lazy"></button><figcaption>講義圖 6：子元素屬性</figcaption></figure>
+  </div>
+ </section>
+ <section class="sec" id="s-grow">
+  <h2>要領 3：空間分配三劍客</h2>
+  <div class="two">
+   <div class="prose">
+    <p>做 RWD 版面或固定側邊欄時，關鍵在子元素上的三個屬性：</p>
+    <ol>
+     <li><b><code>flex-basis</code>（基準尺寸）</b>：分配空間前，項目原本想佔的大小（優先級高於 <code>width</code> 或 <code>height</code>）。</li>
+     <li><b><code>flex-grow</code>（放大比例）</b>：容器有剩餘空間時，按比例瓜分（預設 <code>0</code> 不放大）。</li>
+     <li><b><code>flex-shrink</code>（縮小比例）</b>：空間不足時按比例縮小（預設 <code>1</code>；設 <code>0</code> 可防止圖片或按鈕被壓扁）。</li>
+    </ol>
+
+   </div>
+   <div><p class="tip"><b>計算步驟 <span class="add">補充</span></b>① 先把所有項目的 basis 加總 ② 容器寬度減掉總和 = 剩餘空間 ③ 正數就依 <code>grow</code> 比例分出去；負數就依「<code>shrink</code> × basis」的加權比例縮回來。下方的實驗室會即時列出這個算式。</p><p class="sub">預設的 grow 0、1、2 與講義圖 6 相同；為了方便計算，三個項目的 basis 都設成 100px。把容器寬度拉到 300px 以下，就會換成 flex-shrink 的計算。</p></div>
+  </div>
+  <div class="demo" id="lab" style="margin-top:20px"></div>
+ </section>
+ <section class="sec" id="s-flex">
+  <h2>要領 4：實務最常用的 <code>flex</code> 縮寫</h2>
+  <div class="two">
+   <div class="prose">
+    <p>實際開發很少分開寫三個屬性，直接記住三種黃金組合：</p>
+    <div class="scroll"><table class="stack">
+     <thead><tr><th>寫法</th><th>等同</th><th>效果與用途</th></tr></thead>
+     <tbody>
+      <tr><td><code>flex: 1</code></td><td><code>1 1 0%</code></td><td><b>等分所有空間</b>，內容長短不影響寬度。均分按鈕、多欄網格。</td></tr>
+      <tr><td><code>flex: auto</code></td><td><code>1 1 auto</code></td><td><b>先保留內容寬度</b>，再把剩餘空間<b>平分</b>給每個項目，所以長的仍比較長。文字長短不一的導覽列。</td></tr>
+      <tr><td><code>flex: none</code></td><td><code>0 0 auto</code></td><td><b>完全失去彈性</b>，死守原本尺寸。固定寬度的 Icon。</td></tr>
+      <tr><td><code>flex: 0 0 240px</code> <span class="add">補充</span></td><td>—</td><td><b>固定寬度側欄</b>：不放大、不縮小、基準 240px。</td></tr>
+     </tbody>
+    </table></div>
+    <p class="sub">在右邊切換 <code>flex: 1</code> 與 <code>flex: auto</code>，比較三個長度不同的項目寬度。</p>
+    <p class="sub"><span class="add">補充</span> <code>flex: 1</code> 的「等寬」有個前提：每個項目的內容最小寬度（例如很長的英文單字或網址）沒有超過平分後的寬度；超過時受 <code>min-width: auto</code> 保護，該項目會比較寬（見單元 6 地雷 1）。</p>
+   </div>
+   <div class="demo" id="d-flex"></div>
+  </div>
+ </section>
+ <section class="sec" id="s-self">
+  <h2>要領 5：用 <code>align-self</code> 處理「少數例外」</h2>
+  <div class="two">
+   <div class="prose">
+    <p>當 90% 的子元素都遵循父容器的 <code>align-items</code>，只有 1 個需要特立獨行（例如右上角的關閉圖示），不必改動結構，直接在那個子元素加上 <code>align-self</code> 覆蓋父層設定即可。</p>
+    <p>可用值與 <code>align-items</code> 相同，另外多一個 <code>auto</code>（預設，跟隨父層）。</p>
+    <p class="tip"><b>延伸</b>卡片底部的「了解更多」按鈕要貼底，通常是用 <code>margin-top: auto</code> 推下去，請看單元 5 的「卡片按鈕貼底」。</p>
+   </div>
+   <div class="demo" id="d-self"></div>
+  </div>
+ </section>
+</div>
+
+<!-- ================= 4 PLAYGROUND ================= -->
+<div class="unit" id="u-playground" data-t="互動遊樂場">
+ <div class="uhead"><span class="tag" style="color:var(--cross)">單元 4</span><h2>Flexbox 互動遊樂場</h2><p>左邊調整容器屬性；<b>點一下預覽區的方塊</b>即可選取並調整該子元素。下方會即時產生 CSS，並提示目前的軸向與注意事項。</p></div>
+ <div class="pg">
+  <div class="ctrl" id="ctrl">
+   <h3>情境範本</h3>
+   <div class="presets" id="presets"></div>
+   <h3>容器 <span class="pill">.container</span></h3>
+   <div id="cfields"></div>
+   <h3 id="itemTitle">子元素</h3>
+   <div id="ifields"></div>
+  </div>
+  <div class="stage-wrap">
+   <div class="stage" id="stage">
+    <div class="ax h" id="axH"><span id="axHt">主軸</span><span class="ln"></span></div>
+    <div class="ax v" id="axV"><span id="axVt">交錯軸</span><span class="ln"></span></div>
+    <div class="pbox-out"><div class="box" id="pbox"></div></div>
+   </div>
+   <div class="stage-bar">
+    <div class="btns">
+     <button class="smallbtn" id="addIt" type="button">＋ 新增項目</button>
+     <button class="smallbtn" id="delIt" type="button">－ 移除項目</button>
+     <button class="smallbtn" id="undo" type="button">↶ 復原</button>
+     <button class="smallbtn" id="reset" type="button">全部重設</button>
+    </div>
+    <label class="sub" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="axesOn" checked style="width:18px;height:18px;accent-color:var(--main)"> 顯示軸向</label>
+   </div>
+   <div class="hints" id="hints"></div>
+   <div class="code"><pre><code id="pcode"></code></pre></div>
+  </div>
+ </div>
+</div>
+
+<!-- ================= 5 TIPS ================= -->
+<div class="unit" id="u-tips" data-t="實用技巧">
+ <div class="uhead"><span class="tag">單元 5</span><h2>實用技巧</h2><p>掌握雙軸對齊與空間分配後，這些高頻技巧能讓程式碼更精簡、更不容易破版。</p></div>
+ <section class="sec">
+  <h2>技巧 1：用 <code>gap</code> 取代 <code>margin</code> 推擠</h2>
+  <div class="two">
+   <div class="prose">
+    <p>過去要寫 <code>margin-right: 16px</code> 再搭配 <code>:last-child { margin-right: 0 }</code>，換行時每行最後一個還是會多出邊距，導致右側對不齊。</p>
+    <p><b>最佳解法</b>：直接在<b>父容器</b>設定 <code>gap</code>。它只出現在「項目與項目之間」，完全不影響容器外圍。主流瀏覽器自 2021 年起都支援 Flexbox 的 gap。</p>
+    <div class="code"><pre><code>.container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;       /* 上下左右間距皆為 16px */
+  gap: 20px 12px;  /* 列間距 20px，欄間距 12px */
+  /* 也可分開寫：row-gap / column-gap（補充） */
+}</code></pre></div>
+   </div>
+   <div class="demo" id="d-gap"></div>
+  </div>
+ </section>
+ <section class="sec">
+  <h2>技巧 2：<code>margin: auto</code> 的秘密武器</h2>
+  <div class="two">
+   <div class="prose">
+    <p>在一般區塊排版中，<code>margin: 0 auto</code> 只能水平置中；但在 Flexbox 中，<b><code>margin: auto</code> 會吃掉該方向所有剩餘空間</b>。</p>
+    <ul>
+     <li><b>單一元素完全置中</b>：父層 <code>display: flex</code>，子層 <code>margin: auto</code>，水平垂直同時置中。</li>
+     <li><b>導覽列部分靠左、部分靠右</b>：不用多包一層 div，在想推開的項目加 <code>margin-left: auto</code>，它和後面的元素就整組被推到最右側。</li>
+    </ul>
+    <div class="code"><pre><code>/* Logo、首頁、關於我們、登入 4 個項目 */
+.login-btn {
+  margin-left: auto; /* 把「登入」推到最右邊 */
+}</code></pre></div>
+   </div>
+   <div class="demo" id="d-mauto"></div>
+  </div>
+ </section>
+ <section class="sec">
+  <h2>技巧 3：<code>order</code> 讓視覺順序與 HTML 分離</h2>
+  <div class="two">
+   <div class="prose">
+    <p>桌面版「左圖右文」、手機版想要「上文下圖」，不必寫兩套 HTML。所有 Flex Item 預設 <code>order: 0</code>，<b>數字越小排越前面</b>（可用負數），相同數字則依 HTML 順序。</p>
+    <div class="code"><pre><code>@media (max-width: 768px) {
+  .card      { flex-direction: column; }
+  .text-box  { order: 1; }
+  .image-box { order: 2; }
+}</code></pre></div>
+    <p class="tip warn"><b>⚠️ 無障礙提醒</b><code>order</code> 只改變視覺呈現，螢幕閱讀器與鍵盤 Tab 鍵仍依原本的 HTML 順序。使用時要確認閱讀邏輯依然通順。</p>
+   </div>
+   <div class="demo" id="d-order"></div>
+  </div>
+ </section>
+ <section class="sec">
+  <h2>技巧 4：貼底頁尾（Sticky Footer）</h2>
+  <div class="two">
+   <div class="prose">
+    <p>內容很少時，Footer 仍乖乖貼在視窗最底部；內容很多時，Footer 自然被推到頁面下方。做法：外層設成垂直方向的 Flex，讓 <code>main</code> 填滿剩餘高度。</p>
+    <div class="code"><pre><code>body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh; /* 至少佔滿整個螢幕高度 */
+}
+main {
+  flex: 1; /* 撐開剩餘空間，把 footer 推到底 */
+}</code></pre></div>
+   </div>
+   <div class="demo" id="d-footer"></div>
+  </div>
+ </section>
+ <section class="sec">
+  <h2>技巧 5：等高卡片，按鈕貼底<span class="add">補充</span></h2>
+  <div class="two">
+   <div class="prose">
+    <p>卡片並排時，<code>align-items: stretch</code> 已經讓卡片等高，但內文長短不同，「了解更多」按鈕會高低不齊。</p>
+    <p>解法是<b>巢狀 Flexbox</b>：卡片本身設成 <code>flex-direction: column</code>，再讓按鈕 <code>margin-top: auto</code>，把上方剩餘空間全部吃掉。</p>
+    <div class="code"><pre><code>.cards { display: flex; gap: 12px; }
+.card  { flex: 1; display: flex; flex-direction: column; }
+.card .more { margin-top: auto; } /* 推到卡片底部 */</code></pre></div>
+   </div>
+   <div class="demo" id="d-cards"></div>
+  </div>
+ </section>
+ <section class="sec">
+  <h2>技巧 6：不寫 Media Query 的自動換行卡片<span class="add">補充</span></h2>
+  <div class="two">
+   <div class="prose">
+    <p>結合 <code>flex-wrap: wrap</code> 與 <code>flex: 1 1 160px</code>：每張卡片「至少想要 160px，有空間就長大」。容器變窄時一行放不下就自動換行，不必為每個斷點寫 media query。</p>
+    <div class="code"><pre><code>.grid { display: flex; flex-wrap: wrap; gap: 12px; }
+.grid &gt; .card { flex: 1 1 160px; }</code></pre></div>
+    <p class="sub">注意：最後一行若只剩一兩張，會被拉得比較寬。如果需要每欄嚴格對齊，就是改用 CSS Grid 的時機（見單元 6）。</p>
+   </div>
+   <div class="demo" id="d-auto"></div>
+  </div>
+ </section>
+</div>
+
+<!-- ================= 6 PITFALLS ================= -->
+<div class="unit" id="u-pitfalls" data-t="避坑與除錯">
+ <div class="uhead"><span class="tag">單元 6</span><h2>避坑指南與除錯</h2><p>兩個最常讓人抓狂的經典地雷、一份除錯檢查表，以及 Flexbox 和 CSS Grid 的分工。</p></div>
+ <section class="sec">
+  <h2>地雷 1：文字太長把容器撐爆</h2>
+  <div class="two">
+   <div class="prose">
+    <p>在 Flex Item 裡放很長的網址，或想做「單行超出顯示 …」，卻發現子元素無視 <code>overflow: hidden</code>，直接把版面撐破。</p>
+    <ul>
+     <li><b>原因</b>：Flex Item 預設 <code>min-width: auto</code>，也就是「內容有多寬，我至少就要多寬」，拒絕縮小。</li>
+     <li><b>解法</b>：在該子元素加上 <b><code>min-width: 0</code></b>（主軸垂直時改加 <code>min-height: 0</code>）。</li>
+    </ul>
+    <div class="code"><pre><code>.flex-item-text {   /* Flex Item 本身 */
+  min-width: 0;     /* 關鍵救命屬性！ */
+}
+.flex-item-text .url { /* 裡面要顯示 … 的那行字 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}</code></pre></div>
+    <p class="sub"><span class="add">補充</span> 如果 <code>overflow: hidden</code> 直接寫在 Flex Item 自己身上，瀏覽器會自動把它的最小寬度視為 0，所以問題通常出在「顯示 … 的文字外面還包著一層 Flex Item」的結構，就像右邊範例。把 <code>min-width: 0</code> 加在那層 Flex Item 上最保險。</p>
+   </div>
+   <div class="demo" id="d-minw"></div>
+  </div>
+ </section>
+ <section class="sec">
+  <h2>地雷 2：圖片被莫名拉長或壓扁</h2>
+  <div class="two">
+   <div class="prose">
+    <p>把圖片放進 Flex Container，常發現比例跑掉，或圖片突然縮成一小塊。</p>
+    <ul>
+     <li><b>被拉長</b>：圖片直接當 Flex Item 時，父容器 <code>align-items</code> 預設是 <code>stretch</code>，會把沒設定高度的圖片拉到和旁邊文字一樣高。</li>
+     <li><b>被壓扁／縮小</b> <span class="add">補充</span>：圖片外面包了一層 <code>&lt;a&gt;</code> 或 <code>&lt;div&gt;</code>，再加上幾乎每個 CSS reset 都有的 <code>img { max-width: 100% }</code>，那一層外框就會被旁邊的長文字擠窄，圖片跟著縮小。</li>
+    </ul>
+    <p><b>解法</b>：父容器的 <code>align-items</code> 改為 <code>flex-start</code> 或 <code>center</code>（或圖片加 <code>align-self: flex-start</code>）；被擠窄的那一層加上 <code>flex-shrink: 0</code>。</p>
+    <p class="sub"><span class="add">補充</span> 圖片直接當 Flex Item 且設了寬度時，現代瀏覽器的 <code>min-width: auto</code> 通常會保護它不被擠窄；但若專案的 reset 寫了 <code>* { min-width: 0 }</code>，這層保護就消失了，同樣需要 <code>flex-shrink: 0</code>。</p>
+   </div>
+   <div class="demo" id="d-img"></div>
+  </div>
+ </section>
+ <section class="sec">
+  <h2>地雷 3：想用 <code>justify-self</code> 對齊單一項目<span class="add">補充</span></h2>
+  <div class="two">
+   <div class="prose">
+    <p>有 <code>align-self</code>，很多人就以為也有 <code>justify-self</code>。但在 Flexbox 裡 <b><code>justify-self</code> 會被忽略</b>，因為主軸上的空間是整組一起分配的。</p>
+    <p>要讓主軸上的單一項目「跟大家不一樣」，請用技巧 2 的 <code>margin-left: auto</code>／<code>margin-right: auto</code>；或把項目分組，外層再用 <code>space-between</code>。</p>
+   </div>
+   <div class="code"><pre><code>/* ✗ 在 Flexbox 中沒有作用 */
+.item-last { justify-self: end; }
+
+/* ✓ 改用 margin auto */
+.item-last { margin-left: auto; }</code></pre></div>
+  </div>
+ </section>
+ <section class="sec">
+  <h2>開發除錯快速檢查表</h2>
+  <div class="two">
+   <div>
+    <p class="sub">排版不如預期時，依序打勾檢查：</p>
+    <label class="check"><input type="checkbox"><span class="ct"><b>屬性寫對地方了嗎？</b><br><code>justify-content</code>、<code>align-items</code>、<code>flex-wrap</code> 寫在<b>父容器</b>；<code>flex</code>、<code>align-self</code> 寫在<b>子元素</b>。</span></label>
+    <label class="check"><input type="checkbox"><span class="ct"><b>父容器有高度／寬度嗎？</b><br>想垂直置中卻沒動靜，通常是父容器高度只被內容撐開，沒設定 <code>height</code> 或 <code>min-height</code>。</span></label>
+    <label class="check"><input type="checkbox"><span class="ct"><b>需要換行卻沒換行？</b><br>預設 <code>flex-wrap: nowrap</code> 會把所有東西塞在同一行並強行壓縮，記得開啟 <code>wrap</code>。</span></label>
+    <label class="check"><input type="checkbox"><span class="ct"><b>是直接子元素嗎？</b> <span class="add">補充</span><br>只有容器的下一層才是 Flex Item，孫元素需要另外開 <code>display: flex</code>。</span></label>
+    <label class="check"><input type="checkbox"><span class="ct"><b>有東西縮不下去嗎？</b> <span class="add">補充</span><br>長文字撐爆 → 加 <code>min-width: 0</code>；圖片被壓扁 → 加 <code>flex-shrink: 0</code>。</span></label>
+   </div>
+   <div class="tip"><b>用瀏覽器開發者工具檢查 <span class="add">補充</span></b>
+    <p>Chrome／Edge 按 <code>F12</code> 開啟 DevTools，在 Elements 面板中，設了 <code>display: flex</code> 的元素旁會出現 <b>flex</b> 標籤，點它就會在畫面上疊出容器框線、項目範圍與間距。</p>
+    <p>在 Styles 面板的 <code>display: flex</code> 旁還有一個小圖示，點開是 <b>Flexbox 編輯器</b>，可以直接點選 <code>justify-content</code>、<code>align-items</code> 等值即時預覽，用法就像這份講義的遊樂場。Firefox 的「版面配置（Layout）」分頁也有類似的 Flexbox 檢查器。</p>
+   </div>
+  </div>
+ </section>
+ <section class="sec">
+  <h2>什麼時候「不該」用 Flexbox？</h2>
+  <p class="prose">建立正確的選型觀念：<b>Flexbox 是一維（1D）排版，CSS Grid 是二維（2D）排版</b>。兩者不是取代關係，常常一起用：Grid 排大骨架，Flexbox 排元件內部。</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>比較維度</th><th>適合 Flexbox</th><th>適合 CSS Grid</th></tr></thead>
+   <tbody>
+    <tr><td><b>排版維度</b></td><td>單一方向（橫向一排或直向一列）</td><td>雙向網格（同時精準控制「欄」與「列」）</td></tr>
+    <tr><td><b>尺寸決定權</b></td><td>由內容決定大小（長度不固定的標籤、按鈕）</td><td>由版面框架決定大小（嚴格對齊的卡片牆、儀表板）</td></tr>
+    <tr><td><b>常見元件</b></td><td>導覽列、按鈕群組、表單輸入框組合、卡片內部元素</td><td>整體網頁大骨架、相簿牆、複雜表單網格</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+</div>
+
+<!-- ================= 7 QUIZ ================= -->
+<div class="unit" id="u-quiz" data-t="隨堂測驗">
+ <div class="uhead"><span class="tag">單元 7</span><h2>隨堂測驗</h2><p>共 10 題，點選答案後立即顯示解析。不確定的題目，可以到互動遊樂場實際試試看。</p></div>
+ <div id="quiz"></div>
+ <div class="score"><span id="score">已作答 0 / 10・答對 0 題</span><button class="smallbtn" id="qreset" type="button">重新作答</button></div>
+</div>
+
+<div id="pager"></div>
+</main>
+<footer>前端網頁技術與 AI 應用・CSS Flexbox 互動講義。講義圖 1～6 為課程原始教材；範例方塊皆為即時 CSS 運算結果。</footer>
+
+<dialog class="lb" id="lb"><img id="lbImg" alt=""><button type="button" id="lbClose">關閉 ✕</button></dialog>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const UNITS=[['home','總覽'],['concept','核心概念與排版精神'],['container','容器屬性'],['items','子元素屬性'],['playground','互動遊樂場'],['tips','實用技巧'],['pitfalls','避坑與除錯'],['quiz','隨堂測驗']];
+const MAP=[
+ ['concept','核心概念與排版精神','容器與子元素、主軸與交錯軸、三大核心精神'],
+ ['container','容器屬性','flex-direction、justify-content、align-items、flex-wrap、align-content'],
+ ['items','子元素屬性','grow／shrink／basis 的計算、flex 縮寫、align-self'],
+ ['playground','互動遊樂場','自由調整所有屬性，即時看結果與程式碼'],
+ ['tips','實用技巧','gap、margin: auto、order、貼底頁尾、等高卡片'],
+ ['pitfalls','避坑與除錯','min-width: 0、圖片變形、檢查表、Flexbox vs Grid'],
+ ['quiz','隨堂測驗','10 題觀念檢核，附即時解析']];
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- home map ---------- */
+$('#map').innerHTML=MAP.map((m,i)=>`<a href="#${m[0]}"${m[0]==='playground'?' class="play"':''}><span class="n">${i+1}</span><b>${m[1]}</b><span>${m[2]}</span></a>`).join('');
+
+/* ---------- anatomy ---------- */
+{const a=$('#anat'),b=$('#anatBox');let col=false;
+ $('#anatBtn').addEventListener('click',()=>{col=!col;b.style.flexDirection=col?'column':'row';a.classList.toggle('col',col);
+  $('.ax.h span',a).textContent=col?'交錯軸 Cross Axis':'主軸 Main Axis';$('.ax.v span',a).textContent=col?'主軸 Main Axis':'交錯軸 Cross Axis';$('#anatVal').textContent=col?'column':'row';});}
+
+/* ---------- lightbox ---------- */
+{const lb=$('#lb');$$('.shot').forEach(s=>s.addEventListener('click',()=>{$('#lbImg').src=$('img',s).src;$('#lbImg').alt=$('img',s).alt;try{lb.showModal()}catch(e){}}));
+ $('#lbClose').addEventListener('click',()=>lb.close());lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});}
+
+/* ---------- code blocks ---------- */
+function addCopy(pre){const b=document.createElement('button');b.className='copy';b.type='button';b.textContent='複製';
+ b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pre.textContent);b.textContent='已複製 ✓'}catch(e){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='已選取，請按 Ctrl+C'}setTimeout(()=>b.textContent='複製',1800)});
+ pre.parentNode.appendChild(b);}
+$$('.code pre').forEach(p=>{const c=$('code',p);if(c.id!=='pcode')c.innerHTML=c.innerHTML.replace(/\/\*[\s\S]*?\*\//g,m=>`<span class="c">${m}</span>`).replace(/&lt;!--[\s\S]*?--&gt;/g,m=>`<span class="c">${m}</span>`);addCopy(p)});
+
+/* ---------- demo kit ---------- */
+const applies={};
+const its=(n,f=i=>`Item ${i+1}`,st=()=>'')=>`<div class="box">${Array.from({length:n},(_,i)=>`<div class="it" style="${st(i)}">${f(i)}</div>`).join('')}</div>`;
+let toPlay=()=>{};
+function demo(id,cfg){
+ const root=document.getElementById(id);if(!root)return;
+ const unit=root.closest('.unit').id;
+ const v=cfg.ctrls.map(c=>c.preset?null:(c.def??c.vals[0]));
+ let h='';
+ cfg.ctrls.forEach((c,i)=>{if(c.hide)return;
+  if(c.range)h+=`<label class="range"><span class="lbl">${c.label||c.css}</span><input type="range" min="${c.range[0]}" max="${c.range[1]}" step="${c.range[2]||1}" value="${v[i]}" data-i="${i}" id="${id}-r${i}"><output></output></label>`;
+  else h+=`<div class="demo-top"><span class="lbl">${c.label||c.css}</span><div class="chips">${(c.preset?c.opts.map(o=>o.t):(c.labels||c.vals)).map((t,j)=>`<button type="button" class="chip${c.x?' x':''}" data-i="${i}" data-j="${j}">${t}</button>`).join('')}</div></div>`;});
+ h+=`<div class="scroll dstage">${cfg.html}</div><div class="readout"></div>${cfg.play?'<button class="toplay" type="button">在遊樂場繼續調整 →</button>':''}`;
+ root.innerHTML=h;
+ const stage=$('.dstage',root),ro=$('.readout',root);
+ root.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){const c=cfg.ctrls[b.dataset.i];
+   if(c.preset)Object.entries(c.opts[b.dataset.j].set).forEach(([k,val])=>v[k]=val);else v[b.dataset.i]=c.vals[b.dataset.j];apply();}
+  if(e.target.closest('.toplay'))toPlay(cfg.play(v));});
+ root.addEventListener('input',e=>{if(e.target.dataset.i){v[e.target.dataset.i]=+e.target.value;apply();}});
+ function apply(){
+  cfg.ctrls.forEach((c,i)=>{if(c.preset)return;const val=v[i]+(c.unit||'');
+   [[c.sel||'.box',c.css],...(c.also||[])].forEach(([sel,css])=>$$(sel,stage).forEach(el=>css==='@text'?el.textContent=val:el.style.setProperty(css,val)));});
+  $$('.chip',root).forEach(b=>{const i=+b.dataset.i,c=cfg.ctrls[i],j=+b.dataset.j;
+   const on=c.preset?Object.entries(c.opts[j].set).every(([k,val])=>String(v[k])===String(val)):String(v[i])===String(c.vals[j]);b.setAttribute('aria-pressed',on);});
+  $$('input[type=range]',root).forEach(r=>{const c=cfg.ctrls[r.dataset.i];r.value=v[r.dataset.i];r.nextElementSibling.textContent=v[r.dataset.i]+(c.unit||'')});
+  const g={};cfg.ctrls.forEach((c,i)=>{if(c.preset||c.css[0]==='@'||c.noshow)return;(g[c.name||'.container']??=[]).push(`${c.css}: <b>${v[i]}${c.unit||''}</b>;`)});
+  let out=Object.entries(g).map(([n,l])=>`${n} { ${l.join(' ')} }`).join('<br>');
+  if(cfg.measure)out+='<br>實際寬度 → '+$$(cfg.measure,stage).map((e,k)=>`${k+1}: <b>${Math.round(e.getBoundingClientRect().width)}px</b>`).join('、');
+  if(cfg.note){const n=cfg.note(v);if(n)out+=`<br><span style="color:var(--ink);font-family:'Noto Sans TC',sans-serif">${n}</span>`}
+  ro.innerHTML=out;}
+ (applies[unit]??=[]).push(apply);apply();
+}
+const J=['flex-start','flex-end','center','space-between','space-around','space-evenly'];
+const AXN={row:'主軸水平向右 →，justify-content 控制「水平」位置','row-reverse':'主軸水平向左 ←，起點換到右邊',column:'主軸變成垂直向下 ↓，justify-content 改控制「垂直」位置','column-reverse':'主軸垂直向上 ↑，起點換到下面'};
+
+demo('d-inline',{html:`<div style="font-size:15px;line-height:2.2">前面的文字<div class="box" style="gap:6px;padding:6px;vertical-align:middle"><div class="it">1</div><div class="it">2</div><div class="it">3</div></div>後面的文字</div>`,
+ ctrls:[{css:'display',vals:['flex','inline-flex']}],note:v=>v[0]==='flex'?'容器獨佔一整行、寬度撐滿':'容器變成行內元素，和文字並排'});
+demo('d-direction',{html:its(3),ctrls:[{css:'flex-direction',vals:['row','row-reverse','column','column-reverse']}],note:v=>AXN[v[0]],play:v=>({s:{dir:v[0]},n:3})});
+demo('d-justify',{html:its(3),ctrls:[{css:'justify-content',vals:J},{css:'flex-direction',vals:['row','column'],x:true}],
+ note:v=>AXN[v[1]],play:v=>({s:{jc:v[0],dir:v[1],ai:'flex-start'},n:3})});
+{const $box=$('#d-justify .box');$box.style.cssText='height:210px;align-items:flex-start;padding:0';}
+demo('d-align',{html:its(4,i=>['Aa','Bb','Cc','Dd'][i],i=>`font-size:${[15,28,19,34][i]}px;padding:${[8,14,10,6][i]}px 14px`),ctrls:[{css:'align-items',vals:['stretch','flex-start','flex-end','center','baseline']}],
+ note:v=>({stretch:'沒設定高度的項目被拉滿整個交錯軸',baseline:'看文字底線：大小不同的字對齊在同一條線上'})[v[0]]||'',play:v=>({s:{ai:v[0]},n:4})});
+{$('#d-align .box').style.cssText='height:190px;gap:8px';}
+demo('d-wrap',{html:its(8,i=>i+1,()=>'width:90px'),ctrls:[{css:'flex-wrap',vals:['nowrap','wrap','wrap-reverse']},{css:'width',range:[30,100],unit:'%',def:100,label:'容器寬度'}],
+ note:v=>v[0]==='nowrap'?'nowrap：空間不夠時先壓縮，壓到內容最小寬度就溢出容器':'',play:v=>({s:{wrap:v[0],w:v[1],h:200,gap:8},n:8,all:{b:'90px'}})});
+{$('#d-wrap .box').style.gap='8px';}
+demo('d-acontent',{html:its(7,i=>i+1,()=>'width:72px'),ctrls:[{css:'flex-wrap',vals:['wrap','nowrap'],x:true},{css:'align-content',vals:['normal','flex-start','flex-end','center','space-between','space-around','space-evenly','stretch']}],
+ note:v=>v[0]==='nowrap'?'⚠️ 沒有換行：align-content 怎麼切都不會有反應':'多行被視為一組，在交錯軸上分配剩餘高度',play:v=>({s:{wrap:v[0],ac:v[1],w:60,h:300,gap:6},n:7,all:{b:'72px'}})});
+{$('#d-acontent .box').style.cssText='height:280px;gap:6px;max-width:340px';}
+demo('d-flex',{html:its(3,i=>['短','中等長度','這是一段比較長的內容'][i]),ctrls:[{name:'.item',sel:'.it',css:'flex',vals:['0 1 auto','1','auto','none']}],measure:'.it',
+ note:v=>({'0 1 auto':'預設值：只照內容大小，剩餘空間留白','1':'三個項目寬度相同（basis 0%，全部平分）','auto':'先照內容大小，再平分剩餘空間，長的仍比較長','none':'失去彈性，只照內容大小，空間不夠也不縮'})[v[0]],
+ play:v=>{const m={'0 1 auto':[0,1,'auto'],'1':[1,1,'0'],'auto':[1,1,'auto'],'none':[0,0,'auto']}[v[0]];return {n:3,all:{g:m[0],s:m[1],b:m[2]},lens:[0,1,2]}}});
+{$('#d-flex .box').style.gap='8px';}
+demo('d-self',{html:its(4,i=>i===2?'Item 3<small>align-self</small>':`Item ${i+1}`),ctrls:[{css:'align-items',vals:['stretch','flex-start','center','flex-end'],def:'flex-start'},{name:'.item:nth-child(3)',sel:'.it:nth-child(3)',css:'align-self',vals:['auto','flex-start','center','flex-end','stretch'],def:'flex-end',x:true}],
+ play:v=>({s:{ai:v[0]},n:4,it:{2:{self:v[1]}}})});
+{$('#d-self .box').style.cssText='height:200px;gap:8px';$$('#d-self .it').forEach(e=>e.classList.add('col'));}
+
+/* tips */
+demo('d-gap',{html:`<div class="sub">新寫法：父容器 gap</div>${its(9,i=>i+1,()=>'width:68px').replace('class="box"','class="box g" style="flex-wrap:wrap"')}<div class="sub" style="margin-top:12px">舊寫法：每個項目 margin-right + margin-bottom（斜線為多出來的邊距）</div>${its(9,i=>i+1,()=>'width:68px').replace('class="box"','class="box m" style="flex-wrap:wrap;background-image:repeating-linear-gradient(45deg,transparent 0 6px,color-mix(in srgb,var(--cross) 18%,transparent) 6px 8px)"')}`,
+ ctrls:[{name:'.container',sel:'.g',css:'gap',range:[0,40],unit:'px',def:16,also:[['.m>.it','margin-right'],['.m>.it','margin-bottom']]}],note:()=>'舊寫法每行最後一個項目右邊、以及最後一行下方，都多出不該有的空白'});
+{$$('#d-gap .box').forEach(b=>b.style.padding='0');}
+demo('d-mauto',{html:`<div class="box nav" style="gap:6px;align-items:center;padding:8px"><div class="it">Logo</div><div class="it">首頁</div><div class="it">關於我們</div><div class="it">登入</div></div><div class="box c" style="height:150px;margin-top:12px"><div class="it">我在正中央</div></div>`,
+ ctrls:[{name:'.login-btn',label:'「登入」margin-left',sel:'.nav>:nth-child(4)',css:'margin-left',vals:['0','auto'],def:'auto',x:true},{name:'.home',label:'「首頁」margin-left',sel:'.nav>:nth-child(2)',css:'margin-left',vals:['0','auto'],def:'0'},{name:'.center-box',label:'下方方塊 margin',sel:'.c>.it',css:'margin',vals:['0','auto'],def:'auto'}],
+ note:v=>v[0]==='auto'&&v[1]==='auto'?'兩個 auto 會平分剩餘空間，「首頁、關於我們」被推到中間':'',play:v=>({s:{ai:'center',h:120,gap:6},n:4,lens:[0,0,0,0],it:{1:{m:v[1]==='auto'?'left':'0'},3:{m:v[0]==='auto'?'left':'0'}}})});
+demo('d-order',{html:`<div class="box" style="gap:8px;padding:8px"><div class="it col" style="flex:1;min-height:110px">圖片<small>.image-box</small></div><div class="it col" style="flex:1;min-height:110px">文字<small>.text-box</small></div></div>`,
+ ctrls:[{preset:true,label:'模擬裝置',opts:[{t:'桌面版',set:{1:'row',2:0,3:0}},{t:'手機版',set:{1:'column',2:2,3:1}}]},{name:'.card',css:'flex-direction',vals:['row','column']},{name:'.image-box',label:'圖片 order',sel:'.it:nth-child(1)',css:'order',vals:[0,1,2]},{name:'.text-box',label:'文字 order',sel:'.it:nth-child(2)',css:'order',vals:[0,1,2]}],
+ note:v=>v[2]>v[3]?'視覺上文字在前，但 HTML 與 Tab 鍵順序仍是「圖片 → 文字」':''});
+{const L='主要內容',M=Array(14).fill('段落文字，').join('');
+demo('d-footer',{html:`<div class="box" style="flex-direction:column;height:300px;max-width:280px;margin:auto;padding:0;gap:0;overflow:auto;border-radius:12px"><div class="it" style="border-radius:0;flex:none">Header</div><div class="mainx" style="padding:12px;font-size:14px;background:var(--panel2)">${L}</div><div class="it" style="border-radius:0;flex:none;background:var(--i4)">Footer</div></div>`,
+ ctrls:[{name:'main',sel:'.mainx',css:'flex',vals:['0 1 auto','1'],def:'1',x:true},{css:'@text',sel:'.mainx',label:'內容多寡',vals:[L,(L+'：'+M).repeat(4)],labels:['內容少','內容多']}],
+ note:v=>v[0]==='1'?'main 撐滿剩餘高度，Footer 貼在底部':'main 只有內容高度，內容少時 Footer 跟著浮上來'});}
+demo('d-cards',{html:`<div class="box" style="gap:8px;padding:8px">${['短短一句介紹。','這張卡片的介紹文字比較長，會讓卡片變高，按鈕位置就跟著往下。','中等長度的介紹內容。'].map((t,i)=>`<div class="card" style="flex:1;flex-direction:column;background:var(--panel2);border-radius:8px;padding:10px;font-size:14px;line-height:1.6"><b>卡片 ${i+1}</b><p style="margin:6px 0 10px">${t}</p><span class="more" style="display:block;background:var(--main);color:#fff;border-radius:6px;padding:6px;text-align:center">了解更多</span></div>`).join('')}</div>`,
+ ctrls:[{name:'.card',sel:'.card',css:'display',vals:['block','flex']},{name:'.card .more',sel:'.more',css:'margin-top',vals:['0','auto'],x:true}],
+ note:v=>v[0]==='flex'&&v[1]==='auto'?'按鈕全部對齊在卡片底部 ✓':v[1]==='auto'?'卡片還不是 Flex 容器，margin-top: auto 沒有作用':''});
+demo('d-auto',{html:its(5,i=>`卡片 ${i+1}`,()=>'min-height:64px').replace('class="box"','class="box grid" style="flex-wrap:wrap;gap:10px"'),
+ ctrls:[{name:'.grid',sel:'.grid',css:'width',range:[30,100],unit:'%',def:100,label:'容器寬度'},{name:'.card',sel:'.it',css:'flex',vals:['1 1 160px','0 0 160px']}],measure:'.it'});
+
+/* pitfalls */
+demo('d-minw',{html:`<div class="box row" style="gap:10px;align-items:center;padding:10px"><div class="it" style="flex:none;width:44px;height:44px;border-radius:50%;padding:0">A</div><div class="txt" style="background:var(--panel2);padding:8px 10px;border-radius:8px;font-size:14px"><b style="display:block">分享的連結</b><span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">https://www.example.com/blog/2026/css-flexbox-min-width-zero-and-text-overflow-ellipsis.html</span></div><div class="it" style="flex:none">分享</div></div>`,
+ ctrls:[{name:'.flex-item-text',sel:'.txt',css:'min-width',vals:['auto','0'],x:true},{name:'.container',sel:'.row',css:'width',range:[40,100],unit:'%',def:80,label:'容器寬度'}],
+ note:v=>v[0]==='auto'?'❌ 文字項目拒絕縮小，「分享」按鈕被擠出容器外':'✓ 文字項目可以縮小，超出部分顯示 …'});
+{const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="140" height="140" preserveAspectRatio="none"><rect width="140" height="140" fill="#0e7490"/><circle cx="98" cy="40" r="18" fill="#fde68a"/><path d="M0 140 L48 62 L84 112 L104 86 L140 140Z" fill="#15803d"/><path d="M0 140 L48 62 L60 82 L30 140Z" fill="#166534"/></svg>`;
+demo('d-img',{html:`<div class="sub">情況 A：圖片直接當 Flex Item</div><div class="box b1" style="gap:10px;padding:10px;margin-bottom:12px"><img src="data:image/svg+xml,${encodeURIComponent(svg)}" alt="示範圖片" style="width:120px;border-radius:6px"><div style="font-size:14px;line-height:1.7">預設的 align-items: stretch 會把圖片的高度拉到和這段文字一樣高。注意看右上角的太陽：它本來是正圓形。文字越多，圖片被拉得越長。</div></div><div class="sub">情況 B：圖片包在 &lt;a&gt; 裡，並套用 img { max-width: 100% }</div><div class="box b2" style="gap:10px;padding:10px;align-items:flex-start"><a href="#pitfalls" style="display:block"><img src="data:image/svg+xml,${encodeURIComponent(svg)}" alt="示範圖片" style="width:120px;max-width:100%;border-radius:6px;display:block"></a><div style="font-size:14px;line-height:1.7">這段文字很長，外框 &lt;a&gt; 預設 flex-shrink: 1，又因為圖片的 max-width 是百分比，瀏覽器認為這個外框可以縮到很窄，於是圖片被擠成一小塊。</div></div>`,
+ ctrls:[{name:'.b1',sel:'.b1',css:'align-items',vals:['stretch','flex-start','center']},{name:'.b2 > a',sel:'.b2 > a',css:'flex-shrink',vals:['1','0'],x:true}],
+ note:v=>(v[0]==='stretch'?'❌ A 被拉長':'✓ A 維持比例')+'；'+(v[1]==='1'?'❌ B 被擠成一小塊':'✓ B 維持 120px')});}
+
+/* ---------- grow / shrink lab ---------- */
+{const root=$('#lab'),unit='u-items';const L={W:600,it:[{g:0,s:1,b:100},{g:1,s:1,b:100},{g:2,s:1,b:100}]};
+ const F=[['g','flex-grow',0,5,1],['s','flex-shrink',0,5,1],['b','flex-basis',0,300,25]];
+ root.innerHTML=`<label class="range"><span class="lbl">容器寬度</span><input type="range" id="labW" min="150" max="640" step="10" value="${L.W}"><output></output></label>
+ <div class="scroll"><div class="box" id="labBox" style="padding:0;box-sizing:content-box"></div></div>
+ <div class="scroll"><table id="labT" style="font-size:14px"><thead><tr><th></th><th>flex-grow</th><th>flex-shrink</th><th>flex-basis</th><th>實際寬度</th></tr></thead><tbody></tbody></table></div>
+ <div class="readout" id="labCalc"></div>`;
+ const body=$('#labT tbody');
+ body.innerHTML=L.it.map((t,i)=>`<tr><td><b style="color:var(--i${i+1})">Item ${i+1}</b></td>${F.map(f=>`<td><span class="step"><button type="button" aria-label="${f[1]} 減少" data-i="${i}" data-k="${f[0]}" data-d="-1">−</button><output></output><button type="button" aria-label="${f[1]} 增加" data-i="${i}" data-k="${f[0]}" data-d="1">＋</button></span></td>`).join('')}<td class="mono w"></td></tr>`).join('');
+ root.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const f=F.find(x=>x[0]===b.dataset.k),t=L.it[b.dataset.i];t[f[0]]=Math.min(f[3],Math.max(f[2],t[f[0]]+f[4]*b.dataset.d));draw();});
+ $('#labW').addEventListener('input',e=>{L.W=+e.target.value;draw()});
+ function draw(){const box=$('#labBox');box.style.width=L.W+'px';$('#labW').nextElementSibling.textContent=L.W+'px';
+  box.innerHTML=L.it.map((t,i)=>`<div class="it col" style="flex:${t.g} ${t.s} ${t.b}px;min-width:0;overflow:hidden;padding:10px 0">${i+1}<small>${t.g} ${t.s} ${t.b}</small></div>`).join('');
+  $$('tr',body).forEach((r,i)=>{const o=$$('output',r);o[0].textContent=L.it[i].g;o[1].textContent=L.it[i].s;o[2].textContent=L.it[i].b+'px'});
+  const sum=L.it.reduce((a,t)=>a+t.b,0),free=L.W-sum;let msg=`basis 總和 = ${L.it.map(t=>t.b).join(' + ')} = <b>${sum}px</b>；剩餘空間 = ${L.W} − ${sum} = <b>${free}px</b><br>`;
+  if(free>=0){const tg=L.it.reduce((a,t)=>a+t.g,0);msg+=tg===0?'所有 flex-grow 都是 0，剩餘空間留白，沒有人放大。':`依 flex-grow ${L.it.map(t=>t.g).join(' : ')} 分配 → `+L.it.map((t,i)=>`Item ${i+1} +${Math.round(free*t.g/tg)}px`).join('、');}
+  else{const tw=L.it.reduce((a,t)=>a+t.s*t.b,0);msg+=tw===0?'空間不足但 flex-shrink 都是 0（或 basis 為 0），項目溢出容器。':`空間不足 ${-free}px，依「shrink × basis」= ${L.it.map(t=>t.s*t.b).join(' : ')} 縮小 → `+L.it.map((t,i)=>`Item ${i+1} −${Math.round(-free*t.s*t.b/tw)}px`).join('、');}
+  $('#labCalc').innerHTML=msg;
+  requestAnimationFrame(()=>$$('#labBox>.it').forEach((e,i)=>$$('td.w',body)[i].textContent=Math.round(e.getBoundingClientRect().width)+'px'));}
+ (applies[unit]??=[]).push(draw);draw();}
+
+/* ---------- playground ---------- */
+const DEF={dir:'row',wrap:'nowrap',jc:'flex-start',ai:'stretch',ac:'normal',gap:10,w:100,h:260};
+const LENS=['','中等內容','這是一段比較長的內容文字'];
+const defItem=i=>({g:0,s:1,b:'auto',self:'auto',order:0,m:'0',len:[0,1,0,2,0,1][i%6]});
+function mk(p={}){const s={...DEF,...(p.s||{}),sel:0};s.items=Array.from({length:p.n||4},(_,i)=>({...defItem(i),...(p.all||{}),...(p.lens?{len:p.lens[i]??0}:{}),...((p.it||{})[i]||{})}));return s;}
+const PRE=[['預設狀態',{}],['完美置中',{s:{jc:'center',ai:'center'},n:1}],['導覽列兩端對齊',{s:{jc:'space-between',ai:'center',h:120},n:3,lens:[0,0,0]}],['登入推到右邊',{s:{ai:'center',h:120},n:4,lens:[0,0,0,0],it:{3:{m:'left'}}}],
+ ['等分欄位 flex: 1',{n:3,all:{g:1,s:1,b:'0'},lens:[0,2,1]}],['側邊欄＋主內容',{n:2,lens:[0,2],it:{0:{s:0,b:'150px'},1:{g:1,b:'0'}}}],['換行卡片牆',{s:{wrap:'wrap',ac:'flex-start',gap:12,h:320},n:9,all:{g:1,b:'100px'}}],
+ ['個別例外 align-self',{s:{ai:'flex-start'},n:4,it:{2:{self:'flex-end'}}}],['直向排列 column',{s:{dir:'column',ai:'center',jc:'center',h:340},n:3}]];
+const CF=[['dir','flex-direction',['row','row-reverse','column','column-reverse']],['wrap','flex-wrap',['nowrap','wrap','wrap-reverse']],['jc','justify-content',J],['ai','align-items',['stretch','flex-start','flex-end','center','baseline']],
+ ['ac','align-content',['normal','flex-start','flex-end','center','space-between','space-around','space-evenly','stretch']]];
+const CR=[['gap','gap',0,40,1,'px'],['w','容器寬度 width',30,100,1,'%'],['h','容器高度 height',120,480,10,'px']];
+const IS=[['g','flex-grow',0,5],['s','flex-shrink',0,5],['order','order',-5,5]];
+const IC=[['b','flex-basis',['auto','0','60px','100px','150px','200px','50%']],['self','align-self',['auto','flex-start','center','flex-end','stretch','baseline']],
+ ['m','margin',['0','auto','left','right','top'],['無','margin: auto','margin-left: auto','margin-right: auto','margin-top: auto']],['len','內容長度',[0,1,2],['短','中','長']]];
+const MCSS={auto:'margin: auto',left:'margin-left: auto',right:'margin-right: auto',top:'margin-top: auto'};
+let S=store.get('fx-pg');if(!S||!Array.isArray(S.items))S=mk();
+const hist=[];
+const chipRow=(sc,k,lbl,vals,labels)=>`<div class="fld"><span class="lbl">${lbl}</span><div class="chips">${vals.map((v,j)=>`<button type="button" class="chip${sc==='i'?' x':''}" data-sc="${sc}" data-k="${k}" data-v="${v}">${labels?labels[j]:v}</button>`).join('')}</div></div>`;
+$('#presets').innerHTML=PRE.map((p,i)=>`<button type="button" class="chip" data-p="${i}">${p[0]}</button>`).join('');
+$('#cfields').innerHTML=CF.map(f=>chipRow('c',f[0],f[1],f[2])).join('')+CR.map(f=>`<div class="fld"><label class="range"><span class="lbl" style="color:var(--ink);font-family:'JetBrains Mono',monospace">${f[1]}</span><input type="range" id="pg-${f[0]}" data-k="${f[0]}" min="${f[2]}" max="${f[3]}" step="${f[4]}"><output></output></label></div>`).join('');
+$('#ifields').innerHTML=`<div class="fld steps">${IS.map(f=>`<div><span class="lbl">${f[1]}</span><span class="step"><button type="button" data-st="${f[0]}" data-d="-1" aria-label="${f[1]} 減少">−</button><output id="pg-${f[0]}"></output><button type="button" data-st="${f[0]}" data-d="1" aria-label="${f[1]} 增加">＋</button></span></div>`).join('')}</div>`+IC.map(f=>chipRow('i',f[0],f[1],f[2],f[3])).join('')+`<div class="fld"><button type="button" class="smallbtn" id="itReset">重設此項目</button></div>`;
+const save=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();};
+const cur=()=>S.items[S.sel]||S.items[0];
+$('#ctrl').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.p){save();S=mk(PRE[t.dataset.p][1]);}
+ else if(t.dataset.sc){save();let v=t.dataset.v;if(t.dataset.k==='len')v=+v;if(t.dataset.sc==='c')S[t.dataset.k]=v;else cur()[t.dataset.k]=v;}
+ else if(t.dataset.st){const f=IS.find(x=>x[0]===t.dataset.st),it=cur(),n=it[f[0]]+ +t.dataset.d;if(n<f[2]||n>f[3])return;save();it[f[0]]=n;}
+ else if(t.id==='itReset'){save();S.items[S.sel]={...defItem(S.sel),len:cur().len};}
+ else return;render();});
+$('#cfields').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;if(!e.target._s){save();e.target._s=1}S[k]=+e.target.value;render();});
+$('#cfields').addEventListener('change',e=>{e.target._s=0});
+$('#pbox').addEventListener('click',e=>{const it=e.target.closest('.it');if(it){S.sel=+it.dataset.n;render();}});
+$('#pbox').addEventListener('keydown',e=>{const it=e.target.closest('.it');if(it&&(e.key==='Enter'||e.key===' ')){e.preventDefault();S.sel=+it.dataset.n;render();$(`#pbox .it[data-n="${S.sel}"]`).focus();}});
+$('#addIt').addEventListener('click',()=>{if(S.items.length>=12)return;save();S.items.push(defItem(S.items.length));S.sel=S.items.length-1;render();});
+$('#delIt').addEventListener('click',()=>{if(S.items.length<=1)return;save();S.items.pop();S.sel=Math.min(S.sel,S.items.length-1);render();});
+$('#undo').addEventListener('click',()=>{const h=hist.pop();if(h){S=JSON.parse(h);render();}});
+$('#reset').addEventListener('click',()=>{save();S=mk();render();});
+$('#axesOn').addEventListener('change',e=>$('#stage').classList.toggle('noaxes',!e.target.checked));
+const decl=(p,v,c)=>`  <span class="p">${p}</span>: <span class="v">${v}</span>;${c?` <span class="c">/* ${c} */</span>`:''}`;
+function render(){
+ const box=$('#pbox');
+ Object.assign(box.style,{flexDirection:S.dir,flexWrap:S.wrap,justifyContent:S.jc,alignItems:S.ai,alignContent:S.ac,gap:S.gap+'px',width:S.w+'%',height:S.h+'px'});
+ box.innerHTML=S.items.map((t,i)=>{const tags=[t.g?`grow ${t.g}`:'',t.s!==1?`shrink ${t.s}`:'',t.b!=='auto'?`basis ${t.b}`:'',t.self!=='auto'?`self ${t.self}`:'',t.order?`order ${t.order}`:'',t.m!=='0'?MCSS[t.m]:''].filter(Boolean);
+  return `<div class="it col${i===S.sel?' sel':''}" data-n="${i}" tabindex="0" role="button" aria-label="選取 Item ${i+1}" style="flex:${t.g} ${t.s} ${t.b};align-self:${t.self};order:${t.order};font-size:${[16,21,16,25][i%4]}px;${t.m==='0'?'':t.m==='auto'?'margin:auto':`margin-${t.m}:auto`}">${i+1}${LENS[t.len]?`<small style="font-family:'Noto Sans TC',sans-serif">${LENS[t.len]}</small>`:''}${tags.map(x=>`<small>${x}</small>`).join('')}</div>`}).join('');
+ $$('#ctrl .chip[data-sc]').forEach(b=>{const src=b.dataset.sc==='c'?S:cur();b.setAttribute('aria-pressed',String(src[b.dataset.k])===b.dataset.v)});
+ $$('#presets .chip').forEach(b=>b.setAttribute('aria-pressed','false'));
+ CR.forEach(f=>{const r=$('#pg-'+f[0]);r.value=S[f[0]];r.nextElementSibling.textContent=S[f[0]]+f[5]});
+ IS.forEach(f=>$('#pg-'+f[0]).textContent=cur()[f[0]]);
+ $('#itemTitle').innerHTML=`子元素 <span class="pill" style="background:var(--cross)">.item:nth-child(${S.sel+1})</span>`;
+ const row=S.dir.startsWith('row'),mrev=S.dir.endsWith('reverse'),crev=S.wrap==='wrap-reverse';
+ const H=$('#axH'),V=$('#axV');H.style.color=row?'var(--main)':'var(--cross)';V.style.color=row?'var(--cross)':'var(--main)';
+ $('#axHt').textContent=row?'主軸 Main Axis':'交錯軸 Cross Axis';$('#axVt').textContent=row?'交錯軸 Cross Axis':'主軸 Main Axis';
+ H.classList.toggle('rev',row?mrev:crev);V.classList.toggle('rev',row?crev:mrev);
+ const md={row:'水平向右 →','row-reverse':'水平向左 ←',column:'垂直向下 ↓','column-reverse':'垂直向上 ↑'}[S.dir];
+ const cd=row?(crev?'垂直向上 ↑':'垂直向下 ↓'):(crev?'水平向左 ←':'水平向右 →');
+ const hs=[[`主軸 <b>${md}</b>：justify-content 沿這個方向分配空間。交錯軸 <b>${cd}</b>：align-items／align-content 沿這個方向對齊。`,0]];
+ if(S.ac!=='normal'&&S.wrap==='nowrap')hs.push(['align-content 只在 flex-wrap: wrap（有換行）時才有作用，現在設定不會有任何效果。',1]);
+ if(S.items.some(t=>t.g>0)&&S.jc!=='flex-start')hs.push(['有子元素設定 flex-grow，主軸剩餘空間被吃光，justify-content 看不出效果。',1]);
+ if(S.items.some(t=>t.m!=='0'))hs.push(['margin: auto 會優先吃掉該方向的剩餘空間，會蓋過 justify-content 的效果。',0]);
+ const c=cur();if(c.self!=='auto')hs.push([`Item ${S.sel+1} 用 align-self: ${c.self} 覆蓋了父層 align-items: ${S.ai}。`,0]);
+ if(S.items.some(t=>t.order))hs.push(['order 只改變視覺順序；鍵盤 Tab 與螢幕閱讀器仍依 HTML 原順序。',0]);
+ if(S.ai==='baseline'&&!row)hs.push(['baseline 在 column 方向沒有明顯意義，通常用在 row。',1]);
+ $('#hints').innerHTML=hs.map(h=>`<div${h[1]?' class="w"':''}>${h[1]?'⚠️ ':''}${h[0]}</div>`).join('');
+ const L=['<span class="p">.container</span> {',decl('display','flex')];
+ CF.forEach(f=>{if(S[f[0]]!==DEF[f[0]])L.push(decl(f[1],S[f[0]]))});
+ if(S.gap)L.push(decl('gap',S.gap+'px'));if(S.w!==100)L.push(decl('width',S.w+'%'));L.push(decl('height',S.h+'px','示範用高度'),'}');
+ S.items.forEach((t,i)=>{const d=[];if(t.g!==0||t.s!==1||t.b!=='auto')d.push(decl('flex',`${t.g} ${t.s} ${t.b}`));if(t.self!=='auto')d.push(decl('align-self',t.self));if(t.order)d.push(decl('order',t.order));if(t.m!=='0'){const [p,v]=MCSS[t.m].split(': ');d.push(decl(p,v))}
+  if(d.length)L.push(`<span class="p">.item:nth-child(${i+1})</span> {`,...d,'}');});
+ $('#pcode').innerHTML=L.join('\n');
+ store.set('fx-pg',S);}
+toPlay=p=>{save();S=mk(p);location.hash='playground';render();};
+(applies['u-playground']??=[]).push(render);
+
+/* ---------- quiz ---------- */
+const Q=[
+ ['決定 Flexbox「主軸方向」的是哪個屬性？',['justify-content','flex-direction','align-items','flex-wrap'],1,'flex-direction 決定主軸方向；justify-content 只是沿著主軸對齊。'],
+ ['容器設定 flex-direction: column 後，justify-content: center 會讓子元素？',['水平置中','垂直置中','沒有效果','水平與垂直都置中'],1,'column 時主軸變成垂直，justify-content 跟著主軸走，所以變成垂直置中。'],
+ ['下列哪個屬性要寫在「子元素」上？',['justify-content','flex-wrap','align-self','align-items'],2,'align-self、flex、order 寫在子元素；其餘三個都寫在父容器。'],
+ ['align-content 什麼情況下才會生效？',['任何時候','容器設定 flex-direction: column 時','有換行（flex-wrap: wrap）且交錯軸還有剩餘空間時','子元素設定 flex: 1 時'],2,'align-content 控制「多行之間」的分佈，沒有換行就只有一行，自然沒效果。'],
+ ['flex: 1 等同於下列哪一個？',['1 0 auto','0 0 auto','1 1 auto','1 1 0%'],3,'flex: 1 是 1 1 0%，basis 為 0，所以所有項目平分空間、寬度一致。flex: auto 才是 1 1 auto。'],
+ ['想讓按鈕或圖片在空間不足時「不要被壓扁」，應該設定？',['flex-grow: 0','flex-shrink: 0','flex-basis: 0','order: 0'],1,'flex-shrink 預設是 1 會被等比縮小，設成 0 就不會縮。'],
+ ['Flex Item 裡的長文字把容器撐爆、text-overflow: ellipsis 失效，關鍵解法是在 Flex Item 加上？',['overflow: visible','width: 100%','min-width: 0','flex-wrap: wrap'],2,'Flex Item 預設 min-width: auto，不會縮得比內容還小；改成 0 就能縮小並顯示 …。'],
+ ['導覽列中想把「登入」按鈕單獨推到最右邊，最精簡的寫法是？',['登入按鈕 margin-left: auto','登入按鈕 justify-self: end','父容器 justify-content: flex-end','登入按鈕 float: right'],0,'margin-left: auto 會吃掉左邊所有剩餘空間。justify-self 在 Flexbox 中會被忽略，float 對 Flex Item 也無效。'],
+ ['「首尾留白是中間間距的一半」是哪一個 justify-content 值？',['space-between','space-evenly','space-around','center'],2,'space-around 讓每個項目兩側各分到相同空間，所以項目之間是 2d、首尾是 d。'],
+ ['製作「整體網頁大骨架」或「相簿牆」這種同時要對齊欄與列的版面，較適合？',['Flexbox','CSS Grid','float','position: absolute'],1,'Flexbox 是一維排版，Grid 是二維排版；需要同時控制行與列時用 Grid。']];
+const ans={};
+function quiz(){$('#quiz').innerHTML=Q.map((q,i)=>`<div class="q" data-q="${i}"><h3>${i+1}. ${q[0]}</h3><div class="opts">${q[1].map((o,j)=>`<button type="button" class="opt" data-j="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><div class="exp" hidden></div></div>`).join('');
+ Object.keys(ans).forEach(k=>delete ans[k]);score();}
+$('#quiz').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const qe=b.closest('.q'),i=+qe.dataset.q,j=+b.dataset.j;if(i in ans)return;ans[i]=j;const q=Q[i];
+ $$('.opt',qe).forEach((o,k)=>{o.disabled=true;if(k===q[2])o.classList.add('right');else if(k===j)o.classList.add('wrong')});
+ const ex=$('.exp',qe);ex.hidden=false;ex.innerHTML=`<b style="color:${j===q[2]?'var(--ok)':'var(--cross)'}">${j===q[2]?'答對了！':'再想想：正確答案是 '+String.fromCharCode(65+q[2])}</b> ${q[3]}`;score();});
+function score(){const n=Object.keys(ans).length,ok=Object.entries(ans).filter(([i,j])=>Q[i][2]===j).length;$('#score').textContent=`已作答 ${n} / ${Q.length}・答對 ${ok} 題`+(n===Q.length?(ok>=8?' 太棒了，觀念很清楚！':' 建議回到相關單元複習，再到遊樂場實際操作'):'');}
+$('#qreset').addEventListener('click',()=>{quiz();scrollTo(0,0)});quiz();
+
+/* ---------- router ---------- */
+function route(){let id=location.hash.slice(1);const ix=UNITS.findIndex(u=>u[0]===id);if(ix<0)id='home';const k=Math.max(0,ix);
+ $$('.unit').forEach(u=>u.classList.toggle('on',u.id==='u-'+id));
+ $$('#tabs a').forEach(a=>{const on=a.getAttribute('href')==='#'+id;if(on){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')});
+ $('#prog').textContent=k?`單元 ${k} / 7`:'';
+ const p=UNITS[k-1],n=UNITS[k+1];
+ $('#pager').innerHTML=`<div class="pager">${p?`<a href="#${p[0]}"><span>← 上一頁</span>${p[1]}</a>`:''}${n?`<a class="nx" href="#${n[0]}"><span>下一頁 →</span>${n[1]}</a>`:''}</div>`;
+ document.title=(k?UNITS[k][1]+'・':'')+'Flexbox 互動講義';
+ scrollTo(0,0);requestAnimationFrame(()=>(applies['u-'+id]||[]).forEach(f=>f()));}
+addEventListener('hashchange',route);route();
+addEventListener('resize',()=>{const u=$('.unit.on');if(u&&u.id!=='u-playground')(applies[u.id]||[]).forEach(f=>f())});
+}
+</script>
+</body>
+</html>

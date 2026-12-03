@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .syringe {
+            width: 100%;
+            height: 100vh;
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .plunger::before {
+            content: "";
+            width: 50px;
+            height: 120px;
+            border: 1px solid #aaa;
+            border-radius: 5px;
+            position: absolute;
+            top: 0;
+            left: 525px;
+            bottom: 0;
+            margin: auto;
+            background: linear-gradient(to bottom,
+                    #fff 0%,
+                    #ccc 50%,
+                    #fff 100%);
+        }
+
+        .plunger::after {
+            content: "";
+            width: 60px;
+            height: 90px;
+            border: 1px solid #aaa;
+            position: absolute;
+            top: 0;
+            left: 580px;
+            bottom: 0;
+            margin: auto;
+            background: linear-gradient(to bottom,
+                    #fff 0%,
+                    #ccc 50%,
+                    #fff 100%);
+        }
+
+        .barrel {
+            width: 600px;
+            height: 120px;
+            border: 1px solid #aaa;
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            margin: auto;
+            background-image:
+                linear-gradient(to right, #aaa 1px, transparent 1px),
+                linear-gradient(to bottom, white, #ccc, white);
+
+
+            background-size:
+                15px 15px,
+                100% 100%;
+
+            background-repeat:
+                repeat-x,
+                no-repeat;
+        }
+
+        .barrel::before {
+            content: "";
+            height: 100%;
+            width: 10%;
+            position: absolute;
+            background: black;
+            left: 0;
+            right: 0;
+            margin: auto;
+        }
+
+        .barrel::after {
+            content: "";
+            height: 100%;
+            width: 45%;
+            position: absolute;
+            right: 0;
+            background-image:
+                linear-gradient(to right, #aaa 1px, transparent 1px),
+                linear-gradient(to bottom, #ffffb3 0%,
+                    #cbcb7c 50%,
+                    #ffffb3 100%);
+
+
+            background-size:
+                15px 15px,
+                100% 100%;
+
+            background-repeat:
+                repeat-x,
+                no-repeat;
+        }
+
+        .needle::before {
+            content: "";
+            width: 60px;
+            height: 90px;
+            border: 1px solid #aaa;
+            border-radius: 0 5px 5px 0;
+            position: absolute;
+            top: 0;
+            right: 580px;
+            bottom: 0;
+            margin: auto;
+            background: linear-gradient(to bottom,
+                    #fff 0%,
+                    #ddd 50%,
+                    #fff 100%);
+        }
+
+        .needle::after {
+            content: "";
+            border: none;
+            height: 1px;
+            width: 120px;
+            background: black;
+            position: absolute;
+            top: 0;
+            right: 400px;
+            bottom: 0;
+            margin: auto;
+        }
+
+        .label {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            color: #aaa;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="syringe">
+        <div class="plunger"></div>
+        <div class="barrel">
+            <span class="label">Made in Taiwan</span>
+        </div>
+        <div class="needle"></div>
+    </div>
+</body>
+
+</html>

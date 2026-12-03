@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>網路行銷購物網</title>
+    <style>
+        .main {
+            width: 1024px;
+            height: 768px;
+            background-color: green;
+            margin: 0 auto;
+        }
+
+        .top {
+            width: 1024px;
+            height: 120px;
+            background: url(./images/0401.jpg);
+            text-align: center;
+            line-height: 120px;
+            font-size: 52px;
+            font-family: "標楷體";
+            color: #FFFFFF;
+            text-shadow: 10px 10px 15px #333333;
+
+            a {
+                text-decoration: none;
+                color: #FFFFFF;
+            }
+        }
+
+        .marquee {
+            width: 100%;
+            height: 30px;
+            font-family: "標楷體";
+            color: #0000FF;
+            font-size: 19px;
+            line-height: 30px;
+            background: url(./images/0402.jpg);
+        }
+
+        .content {
+            background: url(./images/0402.jpg);
+            width: 1024px;
+            height: calc(768px - 120px - 30px - 78px);
+
+            iframe {
+                width: 1024px;
+                height: calc(768px - 120px - 30px - 78px);
+            }
+        }
+
+        .footer {
+            width: 1024px;
+            height: 78px;
+            background-color: #666600;
+            color: #FFFFFF;
+            font-family: "標楷體";
+            line-height: 2;
+
+            a {
+                text-decoration: none;
+                color: #FFFFFF;
+
+                &:visited {
+                    color: #FF9999;
+                }
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <audio src="./music/0401.mp3" autoplay></audio>
+    <div class="main">
+        <div class="top">
+            <a href="./index.html" target="_top">流行精品購物網站</a>
+        </div>
+        <div class="marquee">
+            <marquee behavior="" direction="">大家來購物網！精品商品特價大拍賣！要買要快！</marquee>
+        </div>
+        <div class="content">
+            <iframe src="./main.html" frameborder="0" name="iframe"></iframe>
+        </div>
+        <div class="footer">
+            <a href="./results/message.html" target="iframe">訪客留言版</a>
+            <p>網頁設計及維護：05張絲羽、最近更新日期：2026/11/27</p>
+        </div>
+
+    </div>
+</body>
+
+</html>
