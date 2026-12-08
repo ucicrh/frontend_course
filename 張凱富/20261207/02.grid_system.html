@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <!-- 01.bootstrap css -->
+  <link rel="stylesheet" href="./bootstrap.css">
+  <style>
+    .row {
+      background: #eee;
+      margin-bottom: 1rem;
+    }
+
+    .row>:nth-child(1) {
+      background: var(--bs-teal);
+    }
+
+    .row>:nth-child(2) {
+      background: var(--bs-cyan);
+    }
+
+    .row>:nth-child(3) {
+      background: var(--bs-yellow);
+    }
+
+    .row>:nth-child(4) {
+      background: var(--bs-pink);
+    }
+
+    .row>:nth-child(5) {
+      background: var(--bs-purple);
+    }
+
+    h3 {
+      margin: 1.5rem 0;
+    }
+
+    h4 {
+      margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>網格系統</h1>
+    <p>12 欄位系統，可以在某個斷點尺寸，呈現每一列欄位的分布狀況</p>
+    <p>row 是彈性盒，為一列</p>
+    <p>col 為欄位</p>
+    <p>.col 是把剩餘的空間分配給該欄位</p>
+    <p>用數字去表示欄位等份，.col-1, .col-2, .col-3, ...,.col~12</p>
+    <p>沒有加 sm、md、lg、xl、xxl 這些綴詞是指 xs</p>
+
+    <h2>等寬欄位</h2>
+    <div class="row">
+      <div class="col">
+        Column
+      </div>
+      <div class="col">
+        Column
+      </div>
+      <div class="col">
+        Column
+      </div>
+    </div>
+    <!-- 0~575(xs)、576(sm)、768(md)、992(lg)、1200(xl)、1400(xxl) -->
+    <div class="row">
+      <div class="col-lg">
+        Column
+      </div>
+      <div class="col-lg">
+        Column
+      </div>
+      <div class="col-lg">
+        Column
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="container">
+    <h2>設置一欄寬度</h2>
+    <div class="row">
+      <!-- xs 開始兩欄均分 -->
+      <div class="col-6">column01</div>
+      <div class="col-6">column02</div>
+    </div>
+
+    <div class="row">
+      <!-- md 開始三欄均分 -->
+      <div class="col-md-4">column01</div>
+      <div class="col-md-4">column02</div>
+      <div class="col-md-4">column03</div>
+    </div>
+
+    <div class="row">
+      <!-- xl 開始四欄均分 -->
+      <div class="col-xl-3">column01</div>
+      <div class="col-xl-3">column02</div>
+      <div class="col-xl-3">column03</div>
+      <div class="col-xl-3">column04</div>
+    </div>
+
+    <div class="row">
+      <!-- lg 開始 8、4 分 -->
+      <div class="col-lg-8">column01</div>
+      <div class="col-lg-4">column02</div>
+    </div>
+
+    <h3>超過 12 換行</h3>
+    <div class="row">
+      <div class="col-8">column</div>
+      <div class="col-4">column</div>
+      <div class="col-4">column</div>
+      <div class="col-5">column</div>
+      <div class="col-4">column</div>
+      <div class="col-9">column</div>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="container">
+    <h2>可變寬度內容</h2>
+    <p>.col-auto 系列，可符合內容寬度</p>
+    <div class="row justify-content-lg-center">
+      <div class="col-lg-2">column01</div>
+      <div class="col-lg-auto">column02</div>
+      <div class="col-lg-2">column03</div>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="container">
+    <h2>混合和匹配</h2>
+    <div class="row">
+      <div class="col-md-8">.col-md-8</div>
+      <div class="col-6 col-md-4">.col-6 .col-md-4</div>
+    </div>
+
+    <div class="row">
+      <div class="col-6 col-md-4">.col-6 .col-md-4</div>
+      <div class="col-6 col-md-4">.col-6 .col-md-4</div>
+      <div class="col-6 col-md-4">.col-6 .col-md-4</div>
+    </div>
+
+    <h3>練習</h3>
+    <p>xs 1 個欄位、md 2 個欄位、lg 3 個欄位、xl 4 個欄位</p>
+    <div class="row">
+      <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+        <div class="card">
+          <img src="https://picsum.photos/800/600/?random=10" class="card-img-top" alt="...">
+          <div class="card-body">
+            <h5 class="card-title">Card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            <a href="#" class="btn btn-primary">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+        <div class="card">
+          <img src="https://picsum.photos/800/600/?random=10" class="card-img-top" alt="...">
+          <div class="card-body">
+            <h5 class="card-title">Card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            <a href="#" class="btn btn-primary">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+        <div class="card">
+          <img src="https://picsum.photos/800/600/?random=10" class="card-img-top" alt="...">
+          <div class="card-body">
+            <h5 class="card-title">Card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            <a href="#" class="btn btn-primary">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+        <div class="card">
+          <img src="https://picsum.photos/800/600/?random=10" class="card-img-top" alt="...">
+          <div class="card-body">
+            <h5 class="card-title">Card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            <a href="#" class="btn btn-primary">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+        <div class="card">
+          <img src="https://picsum.photos/800/600/?random=10" class="card-img-top" alt="...">
+          <div class="card-body">
+            <h5 class="card-title">Card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            <a href="#" class="btn btn-primary">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+        <div class="card">
+          <img src="https://picsum.photos/800/600/?random=10" class="card-img-top" alt="...">
+          <div class="card-body">
+            <h5 class="card-title">Card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            <a href="#" class="btn btn-primary">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+        <div class="card">
+          <img src="https://picsum.photos/800/600/?random=10" class="card-img-top" alt="...">
+          <div class="card-body">
+            <h5 class="card-title">Card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            <a href="#" class="btn btn-primary">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+        <div class="card">
+          <img src="https://picsum.photos/800/600/?random=10" class="card-img-top" alt="...">
+          <div class="card-body">
+            <h5 class="card-title">Card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            <a href="#" class="btn btn-primary">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+        <div class="card">
+          <img src="https://picsum.photos/800/600/?random=10" class="card-img-top" alt="...">
+          <div class="card-body">
+            <h5 class="card-title">Card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            <a href="#" class="btn btn-primary">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+        <div class="card">
+          <img src="https://picsum.photos/800/600/?random=10" class="card-img-top" alt="...">
+          <div class="card-body">
+            <h5 class="card-title">Card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            <a href="#" class="btn btn-primary">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-4 col-xl-3">
+        <div class="card">
+          <img src="https://picsum.photos/800/600/?random=10" class="card-img-top" alt="...">
+          <div class="card-body">
+            <h5 class="card-title">Card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            <a href="#" class="btn btn-primary">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="container">
+    <h2>列與欄</h2>
+    <p>另一種快速指定寬度欄位的方式，也有斷點設置，.row-cols-* (1~6)</p>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4">
+      <div class="col">Column</div>
+      <div class="col">Column</div>
+      <div class="col">Column</div>
+      <div class="col">Column</div>
+      <div class="col">Column</div>
+      <div class="col">Column</div>
+      <div class="col">Column</div>
+      <div class="col">Column</div>
+      <div class="col">Column</div>
+    </div>
+  </div>
+  <!-- 02.bootstrap 主程式（給元件使用） -->
+  <script src="./bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

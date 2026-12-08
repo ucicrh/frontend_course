@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <!-- 01.bootstrap css -->
+  <link rel="stylesheet" href="./bootstrap.css">
+  <style>
+    .row {
+      background: #eee;
+      margin-bottom: 1rem;
+    }
+
+    .row>:nth-child(1) {
+      background: var(--bs-teal);
+    }
+
+    .row>:nth-child(2) {
+      background: var(--bs-cyan);
+    }
+
+    .row>:nth-child(3) {
+      background: var(--bs-yellow);
+    }
+
+    .row>:nth-child(4) {
+      background: var(--bs-pink);
+    }
+
+    .row>:nth-child(5) {
+      background: var(--bs-purple);
+    }
+
+    h3 {
+      margin: 1.5rem 0;
+    }
+
+    h4 {
+      margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Columns</h1>
+    <p>.row 彈性盒，所以可以用 Bootstrap 的彈性盒屬性 class 來排版、對齊。</p>
+    <p>可以使用 .justify-content-*、.align-items-* 來對齊主軸、交叉軸，它們響應式斷點（sm、md、lg、xl、xxl）。</p>
+    <h2>對齊</h2>
+    <div class="row align-items-center justify-content-center justify-content-md-between justify-content-xl-around" style="height:200px;">
+      <div class="col-auto">column01</div>
+      <div class="col-auto">column02</div>
+      <div class="col-auto align-self-end">column03</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h1>order</h1>
+    <p>可以使用 .order-* 來控制欄位的排列順序，它們也支援響應式斷點（sm、md、lg、xl、xxl）。</p>
+    <p>數字越大的元素會排在越右邊。</p>
+    <p>.order-first 確保在 order 排列的最左邊</p>
+    <p>.order-last 確保在 order 排列的最右邊</p>
+    <div class="row">
+      <div class="col order-3">columns01</div>
+      <div class="col order-5">columns02</div>
+      <div class="col order-1">columns03</div>
+      <div class="col">columns04</div>
+      <div class="col">columns05</div>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="container">
+    <h1>欄的推移</h1>
+    <div class="row">
+      <div class="col-4">column01</div>
+      <div class="col-4 offset-4">column02</div>
+    </div>
+    <div class="row">
+      <!-- .me-* = margin-right -->
+      <div class="col-4 me-auto">column01</div>
+      <div class="col-4">column02</div>
+    </div>
+    <div class="row">
+      <!-- .me-* = margin-left -->
+      <div class="col-4">column01</div>
+      <div class="col-4 ms-auto">column02</div>
+    </div>
+  </div>
+
+  <!-- 02.bootstrap 主程式（給元件使用） -->
+  <script src="./bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

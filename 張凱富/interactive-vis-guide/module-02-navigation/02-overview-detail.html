@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2.2 Overview + Detail 總覽與細節 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-md: 18px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .kpi-inline { display: flex; gap: 24px; flex-wrap: wrap; font-size: var(--font-sm); }
+    .kpi-inline strong { color: var(--primary); font-size: 18px; }
+
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; fill: #475569; }
+    .selection { fill: #2563eb; fill-opacity: 0.16; stroke: #2563eb; stroke-width: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組二 · 2.2 Overview + Detail</span>
+        <h1>全年 365 天股價走勢：總覽縮圖與無變形細節視窗</h1>
+        <p class="subtitle">拖曳或調整下方 Overview 縮圖的藍色視窗框，上方 Detail 區域會以等比例無失真方式精確放大檢視。</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <section class="card toolbar">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn preset-btn" data-days="30">近 30 天</button>
+        <button class="btn preset-btn active" data-days="90">近 90 天</button>
+        <button class="btn preset-btn" data-days="180">近半年</button>
+        <button class="btn preset-btn" data-days="365">全年全覽</button>
+      </div>
+      <div class="kpi-inline">
+        <div>選取區間：<strong id="rangeLabel">--</strong></div>
+        <div>區間最高：<strong id="rangeMax">--</strong></div>
+        <div>區間平均：<strong id="rangeAvg">--</strong></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div id="chartContainer"></div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 生成 365 天隨機漫步模擬指數資料
+    // =========================================================
+    let seed = 365;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+    const startDate = new Date(2026, 0, 1);
+    let price = 150;
+    const dailyData = Array.from({ length: 365 }, (_, i) => {
+      const date = new Date(startDate.getTime() + i * 86400000);
+      price = Math.max(80, price + (rand() - 0.48) * 7.5);
+      return { date, price: +price.toFixed(2) };
+    });
+
+    // =========================================================
+    // 2. 建立雙視圖佈局（上方 Detail + 下方 Overview）
+    // =========================================================
+    const W = 1120, H = 480;
+    const detailM = { top: 20, right: 24, bottom: 140, left: 64 };
+    const overviewM = { top: 370, right: 24, bottom: 36, left: 64 };
+    const innerW = W - detailM.left - detailM.right;
+    const detailH = H - detailM.top - detailM.bottom;
+    const overviewH = H - overviewM.top - overviewM.bottom;
+
+    const svg = d3.select('#chartContainer').append('svg')
+      .attr('viewBox', `0 0 ${W} ${H}`)
+      .style('width', '100%');
+
+    // 重要：建立 clipPath 防止放大後的細節折線溢出座標軸區域
+    svg.append('defs').append('clipPath')
+      .attr('id', 'detail-clip')
+      .append('rect')
+      .attr('width', innerW)
+      .attr('height', detailH);
+
+    const xDetail = d3.scaleTime().domain(d3.extent(dailyData, d => d.date)).range([0, innerW]);
+    const xOverview = d3.scaleTime().domain(xDetail.domain()).range([0, innerW]);
+    const yDetail = d3.scaleLinear().domain([d3.min(dailyData, d => d.price) * 0.92, d3.max(dailyData, d => d.price) * 1.05]).range([detailH, 0]);
+    const yOverview = d3.scaleLinear().domain(yDetail.domain()).range([overviewH, 0]);
+
+    const detailArea = d3.area().x(d => xDetail(d.date)).y0(detailH).y1(d => yDetail(d.price)).curve(d3.curveMonotoneX);
+    const detailLine = d3.line().x(d => xDetail(d.date)).y(d => yDetail(d.price)).curve(d3.curveMonotoneX);
+    const overviewArea = d3.area().x(d => xOverview(d.date)).y0(overviewH).y1(d => yOverview(d.price)).curve(d3.curveMonotoneX);
+
+    // 上方細節視圖
+    const detailG = svg.append('g').attr('transform', `translate(${detailM.left},${detailM.top})`);
+    const detailAreaPath = detailG.append('path')
+      .datum(dailyData)
+      .attr('clip-path', 'url(#detail-clip)')
+      .attr('fill', 'rgba(37, 99, 235, 0.12)')
+      .attr('d', detailArea);
+
+    const detailLinePath = detailG.append('path')
+      .datum(dailyData)
+      .attr('clip-path', 'url(#detail-clip)')
+      .attr('fill', 'none')
+      .attr('stroke', '#2563eb')
+      .attr('stroke-width', 2.5)
+      .attr('d', detailLine);
+
+    const xAxisDetailG = detailG.append('g').attr('transform', `translate(0,${detailH})`);
+    detailG.append('g').call(d3.axisLeft(yDetail).ticks(6));
+
+    // 下方總覽視圖
+    const overviewG = svg.append('g').attr('transform', `translate(${overviewM.left},${overviewM.top})`);
+    overviewG.append('path')
+      .datum(dailyData)
+      .attr('fill', '#cbd5e1')
+      .attr('d', overviewArea);
+
+    overviewG.append('g')
+      .attr('transform', `translate(0,${overviewH})`)
+      .call(d3.axisBottom(xOverview).ticks(6).tickFormat(d3.timeFormat('%m月')));
+
+    // =========================================================
+    // 3. Overview Brush 控制器與 Detail 同步更新邏輯
+    // =========================================================
+    const fmt = d3.timeFormat('%m/%d');
+
+    function updateDetail(selection) {
+      const [d0, d1] = selection.map(xOverview.invert);
+      xDetail.domain([d0, d1]);
+
+      detailAreaPath.attr('d', detailArea);
+      detailLinePath.attr('d', detailLine);
+      xAxisDetailG.call(d3.axisBottom(xDetail).ticks(7).tickFormat(d3.timeFormat('%m/%d')));
+
+      // 更新選取區間統計指標
+      const subset = dailyData.filter(d => d.date >= d0 && d.date <= d1);
+      d3.select('#rangeLabel').text(`${fmt(d0)} ～ ${fmt(d1)}（${subset.length} 天）`);
+      d3.select('#rangeMax').text(subset.length ? `$${d3.max(subset, d => d.price).toFixed(1)}` : '--');
+      d3.select('#rangeAvg').text(subset.length ? `$${d3.mean(subset, d => d.price).toFixed(1)}` : '--');
+    }
+
+    const brush = d3.brushX()
+      .extent([[0, 0], [innerW, overviewH]])
+      .on('brush end', (event) => {
+        if (!event.selection) return;
+        updateDetail(event.selection);
+      });
+
+    const brushG = overviewG.append('g').call(brush);
+
+    // 設定快捷區間按鈕（預設開啟最後 90 天）
+    function setPresetDays(days) {
+      const end = dailyData[dailyData.length - 1].date;
+      const start = dailyData[Math.max(0, dailyData.length - days)].date;
+      brushG.transition().duration(300).call(brush.move, [xOverview(start), xOverview(end)]);
+    }
+
+    d3.selectAll('.preset-btn').on('click', function() {
+      d3.selectAll('.preset-btn').classed('active', false);
+      d3.select(this).classed('active', true);
+      setPresetDays(+this.dataset.days);
+    });
+
+    // 初始預設選取近 90 天
+    setPresetDays(90);
+  </script>
+</body>
+</html>

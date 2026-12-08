@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6.2 Network Exploration 網路圖互動 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-base: 16px;
+      --font-md: 18px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: #ffffff; cursor: pointer; display: flex; align-items: center; gap: 8px;
+    }
+    .chip .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .chip.collapsed { background: #f1f5f9; color: var(--text-secondary); }
+
+    .layout { display: grid; grid-template-columns: 1fr 300px; gap: 24px; align-items: start; }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
+    .side-title { font-size: var(--font-md); font-weight: 700; margin-bottom: 12px; }
+    .info-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: var(--font-sm); }
+    .info-row span:first-child { color: var(--text-secondary); }
+    .info-row span:last-child { font-weight: 700; }
+    .neighbor-list { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .neighbor-tag { font-size: 14px; padding: 2px 10px; border-radius: 999px; background: #f1f5f9; }
+    .role-tag { display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 700; padding: 4px 12px; border-radius: 8px; background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+    .tips { font-size: var(--font-xs); color: var(--text-secondary); margin-top: 16px; line-height: 1.7; }
+
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; pointer-events: none; }
+    .node-label { font-weight: 700; fill: #0f172a; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+    .node circle { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組六 · 6.2 Network Exploration</span>
+        <h1>跨部門協作網路：拖曳、鄰居高亮、社群收合與展開</h1>
+        <p class="subtitle">懸停節點高亮一度鄰居；拖曳節點可釘選位置（雙擊解除）；點擊上方社群標籤可收合成「超級節點」，連線粗細代表跨組協作次數，點擊超級節點即可重新展開。</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <section class="card toolbar">
+      <div class="chips" id="teamChips"></div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="collapseAllBtn">全部收合</button>
+        <button class="btn" id="expandAllBtn">全部展開</button>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="card" style="padding:16px;">
+        <div id="chart"></div>
+      </section>
+
+      <aside class="card">
+        <h2 class="side-title" id="infoTitle">節點資訊</h2>
+        <div id="infoBody">
+          <p style="font-size:15px; color:var(--text-secondary);">點擊任一成員節點查看協作資訊；點擊超級節點可展開社群。</p>
+        </div>
+        <div class="tips">
+          操作說明：<br/>
+          · 懸停：高亮一度鄰居，其餘淡化<br/>
+          · 拖曳：移動並釘選節點（虛線外框）<br/>
+          · 雙擊：解除釘選<br/>
+          · 點擊社群標籤：收合 / 展開
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 模擬資料：4 個社群、34 位成員、組內密集 / 組間稀疏
+    // =========================================================
+    let seed = 1357;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+    const teams = [
+      { id: 'T0', name: '前端組', color: '#2563eb', size: 10 },
+      { id: 'T1', name: '後端組', color: '#f97316', size: 9 },
+      { id: 'T2', name: '資料組', color: '#10b981', size: 8 },
+      { id: 'T3', name: '設計組', color: '#8b5cf6', size: 7 }
+    ];
+    const teamById = new Map(teams.map(t => [t.id, t]));
+
+    const members = [];
+    teams.forEach(t => {
+      for (let k = 0; k < t.size; k++) {
+        members.push({ id: `${t.id}-${k}`, label: `${t.name.slice(0, 2)}${k + 1}`, team: t.id });
+      }
+    });
+    const memberById = new Map(members.map(m => [m.id, m]));
+
+    const rawEdges = [];
+    const edgeKeys = new Set();
+    function addEdge(a, b) {
+      if (a === b) return;
+      const key = a < b ? `${a}|${b}` : `${b}|${a}`;
+      if (edgeKeys.has(key)) return;
+      edgeKeys.add(key);
+      rawEdges.push({ source: a, target: b });
+    }
+
+    // 組內：先建一棵生成樹確保連通，再隨機補邊
+    teams.forEach(t => {
+      const ids = members.filter(m => m.team === t.id).map(m => m.id);
+      ids.forEach((id, k) => { if (k > 0) addEdge(id, ids[Math.floor(rand() * k)]); });
+      ids.forEach((a, i) => ids.slice(i + 1).forEach(b => { if (rand() < 0.22) addEdge(a, b); }));
+    });
+    // 組間：少量隨機協作
+    for (let k = 0; k < 9; k++) {
+      const a = members[Math.floor(rand() * members.length)];
+      const b = members[Math.floor(rand() * members.length)];
+      if (a.team !== b.team) addEdge(a.id, b.id);
+    }
+    // 刻意安排兩位跨組橋樑人物
+    ['T0-3', 'T2-1', 'T3-2'].forEach(id => addEdge('T1-0', id));
+    ['T0-6', 'T1-4'].forEach(id => addEdge('T3-0', id));
+
+    // =========================================================
+    // 2. 收合狀態與「顯示用圖」建構
+    // =========================================================
+    const expanded = new Set(teams.map(t => t.id));
+    const superNodes = new Map(teams.map(t => [t.id, { id: `S-${t.id}`, team: t.id, isSuper: true, count: t.size }]));
+
+    function displayId(memberId) {
+      const m = memberById.get(memberId);
+      return expanded.has(m.team) ? m.id : `S-${m.team}`;
+    }
+    function teamOfDisplay(id) {
+      return id.startsWith('S-') ? id.slice(2) : memberById.get(id).team;
+    }
+
+    function buildGraph() {
+      const nodes = [];
+      teams.forEach(t => {
+        if (expanded.has(t.id)) nodes.push(...members.filter(m => m.team === t.id));
+        else nodes.push(superNodes.get(t.id));
+      });
+      // 聚合邊：同一對顯示節點之間的多條原始邊合併為一條，weight 為次數
+      const linkMap = new Map();
+      rawEdges.forEach(e => {
+        const s = displayId(e.source);
+        const t = displayId(e.target);
+        if (s === t) return; // 收合後的組內邊消失
+        const [a, b] = s < t ? [s, t] : [t, s];
+        const key = `${a}|${b}`;
+        if (!linkMap.has(key)) linkMap.set(key, { key, source: a, target: b, weight: 0, cross: teamOfDisplay(a) !== teamOfDisplay(b) });
+        linkMap.get(key).weight++;
+      });
+      return { nodes, links: [...linkMap.values()] };
+    }
+
+    // =========================================================
+    // 3. 畫布與力導向模擬
+    // =========================================================
+    const W = 880, H = 600;
+    const svg = d3.select('#chart').append('svg').attr('viewBox', `0 0 ${W} ${H}`).style('width', '100%');
+    svg.append('rect').attr('width', W).attr('height', H).attr('fill', '#f8fafc').attr('rx', 8)
+      .on('click', () => { selectedId = null; applyHighlight(null); showInfo(null); });
+
+    const linkG = svg.append('g');
+    const nodeG = svg.append('g');
+
+    const radius = d => d.isSuper ? 16 + Math.sqrt(d.count) * 6 : 8;
+
+    const simulation = d3.forceSimulation()
+      .force('link', d3.forceLink().id(d => d.id)
+        .distance(l => l.cross ? 150 : 46)
+        .strength(l => l.cross ? 0.08 : 0.6))
+      .force('charge', d3.forceManyBody().strength(d => d.isSuper ? -700 : -150))
+      .force('collide', d3.forceCollide(d => radius(d) + 4))
+      .force('x', d3.forceX(W / 2).strength(0.05))
+      .force('y', d3.forceY(H / 2).strength(0.07))
+      .on('tick', ticked);
+
+    let linkSel = linkG.selectAll('line');
+    let nodeSel = nodeG.selectAll('g.node');
+    let currentLinks = [];
+    let selectedId = null;
+
+    const drag = d3.drag()
+      .on('start', (event, d) => {
+        if (!event.active) simulation.alphaTarget(0.3).restart();
+        d.fx = d.x; d.fy = d.y;
+      })
+      .on('drag', (event, d) => { d.fx = event.x; d.fy = event.y; })
+      .on('end', function(event, d) {
+        if (!event.active) simulation.alphaTarget(0);
+        // 保留 fx / fy → 節點維持釘選
+        d3.select(this).select('circle').attr('stroke-dasharray', '4 3').attr('stroke', '#0f172a');
+      });
+
+    function update() {
+      const { nodes, links } = buildGraph();
+      currentLinks = links;
+
+      linkSel = linkG.selectAll('line')
+        .data(links, d => d.key)
+        .join('line')
+        .attr('stroke', d => d.cross ? '#94a3b8' : '#cbd5e1')
+        .attr('stroke-width', d => Math.min(12, 1.2 + (d.weight - 1) * 1.6))
+        .attr('stroke-opacity', 0.8);
+
+      nodeSel = nodeG.selectAll('g.node')
+        .data(nodes, d => d.id)
+        .join(enter => {
+          const gEnter = enter.append('g').attr('class', 'node');
+          gEnter.append('circle');
+          gEnter.append('text').attr('class', 'node-label').attr('text-anchor', 'middle');
+          return gEnter;
+        });
+
+      nodeSel.select('circle')
+        .attr('r', radius)
+        .attr('fill', d => teamById.get(d.team).color)
+        .attr('stroke', d => d.fx != null ? '#0f172a' : '#ffffff')
+        .attr('stroke-width', d => d.isSuper ? 3 : 2)
+        .attr('stroke-dasharray', d => d.fx != null ? '4 3' : null);
+
+      nodeSel.select('text')
+        .attr('dy', d => d.isSuper ? '0.35em' : -14)
+        .style('fill', d => d.isSuper ? '#ffffff' : '#0f172a')
+        .style('stroke', d => d.isSuper ? 'none' : '#ffffff')
+        .text(d => d.isSuper ? `${teamById.get(d.team).name}（${d.count}）` : d.label)
+        .style('opacity', d => d.isSuper ? 1 : 0); // 成員標籤：隨需顯示
+
+      nodeSel
+        .call(drag)
+        .on('mouseenter', (_, d) => applyHighlight(d.id))
+        .on('mouseleave', () => applyHighlight(selectedId))
+        .on('click', (event, d) => {
+          event.stopPropagation();
+          if (d.isSuper) { toggleTeam(d.team); return; }
+          selectedId = d.id;
+          applyHighlight(d.id);
+          showInfo(d);
+        })
+        .on('dblclick', (event, d) => {
+          event.stopPropagation();
+          d.fx = null; d.fy = null;
+          d3.select(event.currentTarget).select('circle').attr('stroke-dasharray', null).attr('stroke', '#ffffff');
+          simulation.alpha(0.3).restart();
+        });
+
+      simulation.nodes(nodes);
+      simulation.force('link').links(links);
+      simulation.alpha(0.8).restart();
+      renderChips();
+      applyHighlight(selectedId);
+    }
+
+    function ticked() {
+      nodeSel.each(d => {
+        const r = radius(d);
+        d.x = Math.max(r, Math.min(W - r, d.x));
+        d.y = Math.max(r + 20, Math.min(H - r, d.y));
+      });
+      linkSel
+        .attr('x1', d => d.source.x).attr('y1', d => d.source.y)
+        .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
+      nodeSel.attr('transform', d => `translate(${d.x},${d.y})`);
+    }
+
+    // =========================================================
+    // 4. 鄰居高亮（一度鄰居 + 相連的邊）
+    // =========================================================
+    function applyHighlight(focusId) {
+      if (!focusId || !nodeSel.data().some(n => n.id === focusId)) {
+        nodeSel.style('opacity', 1);
+        nodeSel.select('text').style('opacity', d => d.isSuper ? 1 : 0);
+        linkSel.attr('stroke-opacity', 0.8);
+        return;
+      }
+      const neighbors = new Set([focusId]);
+      currentLinks.forEach(l => {
+        if (l.source.id === focusId) neighbors.add(l.target.id);
+        if (l.target.id === focusId) neighbors.add(l.source.id);
+      });
+      nodeSel.style('opacity', d => neighbors.has(d.id) ? 1 : 0.15);
+      nodeSel.select('text').style('opacity', d => neighbors.has(d.id) ? 1 : 0);
+      linkSel.attr('stroke-opacity', l => (l.source.id === focusId || l.target.id === focusId) ? 1 : 0.06);
+    }
+
+    // =========================================================
+    // 5. 社群收合 / 展開
+    // =========================================================
+    function toggleTeam(teamId) {
+      const sn = superNodes.get(teamId);
+      const teamMembers = members.filter(m => m.team === teamId);
+      if (expanded.has(teamId)) {
+        // 收合：超級節點出現在成員的重心位置
+        sn.x = d3.mean(teamMembers, m => m.x) || W / 2;
+        sn.y = d3.mean(teamMembers, m => m.y) || H / 2;
+        expanded.delete(teamId);
+        if (selectedId && memberById.get(selectedId)?.team === teamId) selectedId = null;
+      } else {
+        // 展開：成員從超級節點位置向外散開，維持空間連續性
+        teamMembers.forEach(m => {
+          m.x = (sn.x ?? W / 2) + (rand() - 0.5) * 40;
+          m.y = (sn.y ?? H / 2) + (rand() - 0.5) * 40;
+          m.vx = 0; m.vy = 0;
+        });
+        expanded.add(teamId);
+      }
+      update();
+    }
+
+    function renderChips() {
+      d3.select('#teamChips').selectAll('button')
+        .data(teams, t => t.id)
+        .join(enter => {
+          const b = enter.append('button').attr('class', 'chip');
+          b.append('span').attr('class', 'dot');
+          b.append('span').attr('class', 'chip-text');
+          return b;
+        })
+        .classed('collapsed', t => !expanded.has(t.id))
+        .on('click', (_, t) => toggleTeam(t.id))
+        .call(b => b.select('.dot').style('background', t => t.color))
+        .call(b => b.select('.chip-text').text(t => `${t.name}${expanded.has(t.id) ? '' : '（已收合）'}`));
+    }
+
+    d3.select('#collapseAllBtn').on('click', () => teams.forEach(t => { if (expanded.has(t.id)) toggleTeam(t.id); }));
+    d3.select('#expandAllBtn').on('click', () => teams.forEach(t => { if (!expanded.has(t.id)) toggleTeam(t.id); }));
+
+    // =========================================================
+    // 6. 側欄資訊：度數、跨組連結、橋樑角色判定
+    // =========================================================
+    function showInfo(d) {
+      const body = d3.select('#infoBody').html('');
+      if (!d) {
+        d3.select('#infoTitle').text('節點資訊');
+        body.append('p').style('font-size', '15px').style('color', '#475569')
+          .text('點擊任一成員節點查看協作資訊；點擊超級節點可展開社群。');
+        return;
+      }
+      const team = teamById.get(d.team);
+      const neighborIds = rawEdges
+        .filter(e => e.source === d.id || e.target === d.id)
+        .map(e => (e.source === d.id ? e.target : e.source));
+      const crossTeams = new Set(neighborIds.map(id => memberById.get(id).team).filter(t => t !== d.team));
+
+      d3.select('#infoTitle').text(`${d.label}（${team.name}）`).style('color', team.color);
+      [
+        ['協作人數（度數）', `${neighborIds.length} 人`],
+        ['跨組協作對象', `${neighborIds.filter(id => memberById.get(id).team !== d.team).length} 人`],
+        ['連結到的其他組', crossTeams.size ? [...crossTeams].map(t => teamById.get(t).name).join('、') : '無']
+      ].forEach(([k, v]) => {
+        const row = body.append('div').attr('class', 'info-row');
+        row.append('span').text(k);
+        row.append('span').text(v);
+      });
+
+      if (crossTeams.size >= 2) body.append('div').attr('class', 'role-tag').text('🌉 跨組橋樑人物（Broker）');
+
+      const list = body.append('div').attr('class', 'neighbor-list');
+      neighborIds.forEach(id => {
+        const m = memberById.get(id);
+        list.append('span').attr('class', 'neighbor-tag')
+          .style('color', teamById.get(m.team).color)
+          .text(m.label);
+      });
+    }
+
+    update();
+  </script>
+</body>
+</html>

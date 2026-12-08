@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1.2 Brushing & Linking 刷選與連動 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --accent: #f97316;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-md: 18px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn.primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .stat-label { font-size: var(--font-xs); color: var(--text-secondary); }
+    .stat-val { font-size: 28px; font-weight: 700; margin-top: 4px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card-title { font-size: var(--font-md); font-weight: 700; margin-bottom: 4px; }
+    .card-hint { font-size: var(--font-xs); color: var(--text-secondary); margin-bottom: 16px; }
+
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; fill: #475569; }
+    .selection { fill: #2563eb; fill-opacity: 0.14; stroke: #2563eb; stroke-width: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組一 · 1.2 Brushing & Linking</span>
+        <h1>學生學習表現雙視圖刷選與連動</h1>
+        <p class="subtitle">在任一張散佈圖中按住滑鼠拖曳框選一群學生，觀察另一張圖中「同一批個體」同步高亮，點擊空白處可解除選取。</p>
+      </div>
+      <div style="display:flex; gap:12px;">
+        <a href="../index.html" class="btn">← 返回教材總覽</a>
+        <button id="clearBtn" class="btn primary">清除選取框</button>
+      </div>
+    </header>
+
+    <section class="summary-bar">
+      <div class="card">
+        <div class="stat-label">已刷選學生人數</div>
+        <div class="stat-val" id="selCount">80 / 80</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">選取群體平均期末成績</div>
+        <div class="stat-val" id="selExam">--</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">選取群體平均專題分數</div>
+        <div class="stat-val" id="selProj">--</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">圖例（藍：理工組｜橘：商管組）</div>
+        <div class="stat-val" style="font-size: 16px; margin-top: 12px; color: var(--text-secondary);">跨維度個體高亮對應</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2 class="card-title">視圖 A：每週自習時數 vs. 期末筆試成績</h2>
+        <p class="card-hint">拖曳框選任意區域（例如高時數但低分族群）</p>
+        <div id="chartA"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">視圖 B：課堂出席率 vs. 期末專題分數</h2>
+        <p class="card-hint">拖曳框選任意區域（例如低出席但高專題族群）</p>
+        <div id="chartB"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 產生 80 筆模擬學生多維學習資料
+    // =========================================================
+    let seed = 108;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+    const students = Array.from({ length: 80 }, (_, i) => {
+      const group = i % 2 === 0 ? '理工組' : '商管組';
+      const studyHours = +(2 + rand() * 18).toFixed(1);
+      const examScore = Math.min(100, Math.max(38, Math.round(45 + studyHours * 2.4 + (rand() - 0.5) * 24)));
+      const attendance = Math.min(100, Math.max(50, Math.round(60 + rand() * 40)));
+      const projectScore = Math.min(100, Math.max(42, Math.round(48 + (attendance - 50) * 0.75 + (rand() - 0.5) * 26)));
+      return { id: i, group, studyHours, examScore, attendance, projectScore };
+    });
+
+    const colorMap = { '理工組': '#2563eb', '商管組': '#f97316' };
+
+    // =========================================================
+    // 2. 共用刷選狀態（Set 儲存被選中的學生 ID）
+    // =========================================================
+    let selectedIds = new Set(); // 空 Set 代表目前無刷選（全部正常顯示）
+
+    const W = 520, H = 360, M = { top: 20, right: 24, bottom: 52, left: 60 };
+    const innerW = W - M.left - M.right;
+    const innerH = H - M.top - M.bottom;
+
+    // 建構可重用的刷選散佈圖工廠函式
+    function createBrushScatter({ selector, xKey, yKey, xLabel, yLabel, xDomain, yDomain, onBrushStart }) {
+      const svg = d3.select(selector).append('svg')
+        .attr('viewBox', `0 0 ${W} ${H}`)
+        .style('width', '100%');
+      const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
+
+      const x = d3.scaleLinear().domain(xDomain).range([0, innerW]);
+      const y = d3.scaleLinear().domain(yDomain).range([innerH, 0]);
+
+      g.append('g').attr('transform', `translate(0,${innerH})`).call(d3.axisBottom(x).ticks(6));
+      g.append('g').call(d3.axisLeft(y).ticks(6));
+
+      g.append('text').attr('x', innerW / 2).attr('y', innerH + 42).attr('text-anchor', 'middle').text(xLabel);
+      g.append('text').attr('transform', 'rotate(-90)').attr('x', -innerH / 2).attr('y', -44).attr('text-anchor', 'middle').text(yLabel);
+
+      const dots = g.append('g').selectAll('circle')
+        .data(students, d => d.id)
+        .join('circle')
+        .attr('cx', d => x(d[xKey]))
+        .attr('cy', d => y(d[yKey]))
+        .attr('r', 6)
+        .attr('fill', d => colorMap[d.group])
+        .attr('stroke', '#ffffff')
+        .attr('stroke-width', 1.2);
+
+      // 建立 d3.brush 二維矩形刷選器
+      const brush = d3.brush()
+        .extent([[0, 0], [innerW, innerH]])
+        .on('start', function(event) {
+          // 開始在某張圖拖曳時，清除另一張圖的選取框，避免視覺語意衝突
+          if (event.sourceEvent) onBrushStart();
+        })
+        .on('brush end', function(event) {
+          const sel = event.selection;
+          if (!sel) {
+            if (event.sourceEvent) {
+              selectedIds = new Set();
+              syncHighlight();
+            }
+            return;
+          }
+          const [[x0, y0], [x1, y1]] = sel;
+          const nextIds = new Set();
+          students.forEach(d => {
+            const px = x(d[xKey]);
+            const py = y(d[yKey]);
+            if (px >= x0 && px <= x1 && py >= y0 && py <= y1) {
+              nextIds.add(d.id);
+            }
+          });
+          selectedIds = nextIds;
+          syncHighlight();
+        });
+
+      const brushG = g.append('g').attr('class', 'brush-layer').call(brush);
+
+      return {
+        dots,
+        clearBrush: () => brushG.call(brush.move, null)
+      };
+    }
+
+    // 建立兩張互相連動的視圖
+    const viewA = createBrushScatter({
+      selector: '#chartA',
+      xKey: 'studyHours',
+      yKey: 'examScore',
+      xLabel: '每週自習時數（小時）',
+      yLabel: '期末筆試成績（分）',
+      xDomain: [0, 22],
+      yDomain: [30, 105],
+      onBrushStart: () => viewB.clearBrush()
+    });
+
+    const viewB = createBrushScatter({
+      selector: '#chartB',
+      xKey: 'attendance',
+      yKey: 'projectScore',
+      xLabel: '課堂出席率（%）',
+      yLabel: '期末專題分數（分）',
+      xDomain: [45, 105],
+      yDomain: [35, 105],
+      onBrushStart: () => viewA.clearBrush()
+    });
+
+    // =========================================================
+    // 3. 同步高亮與摘要統計更新（Linking 核心）
+    // =========================================================
+    function syncHighlight() {
+      const hasSelection = selectedIds.size > 0;
+      const activeList = hasSelection
+        ? students.filter(d => selectedIds.has(d.id))
+        : students;
+
+      [viewA, viewB].forEach(view => {
+        view.dots
+          .attr('opacity', d => !hasSelection || selectedIds.has(d.id) ? 0.92 : 0.14)
+          .attr('r', d => hasSelection && selectedIds.has(d.id) ? 7.5 : 5.5)
+          .attr('stroke', d => hasSelection && selectedIds.has(d.id) ? '#0f172a' : '#ffffff')
+          .attr('stroke-width', d => hasSelection && selectedIds.has(d.id) ? 2 : 1.2);
+
+        // 將被選取的點移至最上層，避免被淡化點遮擋
+        view.dots.filter(d => selectedIds.has(d.id)).raise();
+      });
+
+      d3.select('#selCount').text(`${activeList.length} / ${students.length}`);
+      d3.select('#selExam').text(`${d3.mean(activeList, d => d.examScore).toFixed(1)} 分`);
+      d3.select('#selProj').text(`${d3.mean(activeList, d => d.projectScore).toFixed(1)} 分`);
+    }
+
+    d3.select('#clearBtn').on('click', () => {
+      viewA.clearBrush();
+      viewB.clearBrush();
+      selectedIds = new Set();
+      syncHighlight();
+    });
+
+    syncHighlight();
+  </script>
+</body>
+</html>

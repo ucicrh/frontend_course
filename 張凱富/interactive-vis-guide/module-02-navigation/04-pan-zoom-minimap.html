@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2.4 Pan & Zoom + Minimap 平移縮放與小地圖 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-md: 18px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn.primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .btn.primary:hover { background: #1d4ed8; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .readout { display: flex; gap: 24px; flex-wrap: wrap; font-size: var(--font-sm); }
+    .readout strong { color: var(--primary); }
+
+    .stage { position: relative; }
+    .stage svg.main { width: 100%; display: block; cursor: grab; }
+    .stage svg.main:active { cursor: grabbing; }
+
+    .minimap {
+      position: absolute;
+      right: 16px;
+      bottom: 48px;
+      width: 248px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      padding: 8px;
+    }
+    .minimap-title { font-size: var(--font-xs); font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; }
+    .minimap svg { width: 100%; display: block; cursor: pointer; border-radius: 4px; background: #f8fafc; }
+
+    .legend { display: flex; gap: 16px; font-size: var(--font-xs); flex-wrap: wrap; }
+    .legend-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; fill: #475569; }
+    .landmark-label { font-weight: 700; fill: #0f172a; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組二 · 2.4 Pan & Zoom + Minimap</span>
+        <h1>城市 1,800 個店家分布：平移縮放、小地圖與空間錨點</h1>
+        <p class="subtitle">在主畫布用滾輪縮放、按住拖曳平移；右下角小地圖的藍框代表目前視野，可直接拖曳藍框或點擊小地圖任意位置快速跳轉。</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <section class="card toolbar">
+      <div class="btn-row" id="landmarkButtons">
+        <button class="btn primary" id="homeBtn">⌂ 回到全貌</button>
+        <button class="btn" id="zoomInBtn">＋ 放大</button>
+        <button class="btn" id="zoomOutBtn">－ 縮小</button>
+      </div>
+      <div class="readout">
+        <div>縮放倍率：<strong id="zoomVal">1.0x</strong></div>
+        <div>視野內店家：<strong id="visibleVal">1800</strong> 家</div>
+        <div>視野中心最近地標：<strong id="anchorVal">--</strong></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+        <div class="legend">
+          <span><span class="legend-dot" style="background:#2563eb;"></span>餐飲</span>
+          <span><span class="legend-dot" style="background:#f97316;"></span>零售</span>
+          <span><span class="legend-dot" style="background:#10b981;"></span>生活服務</span>
+        </div>
+        <span style="font-size:14px; color:var(--text-secondary);">地標標籤字級固定不隨縮放變形，作為空間錨點（Spatial Anchors）</span>
+      </div>
+      <div class="stage">
+        <svg class="main" id="mainSvg"></svg>
+        <div class="minimap">
+          <div class="minimap-title">小地圖（Minimap）</div>
+          <svg id="miniSvg"></svg>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 模擬資料：6 個地標周圍聚集的 1,800 個店家（世界座標 2000 × 1200）
+    // =========================================================
+    let seed = 314;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+    const WORLD_W = 2000, WORLD_H = 1200;
+    const landmarks = [
+      { name: '中央車站', x: 460, y: 320 },
+      { name: '科學園區', x: 1560, y: 260 },
+      { name: '港灣商圈', x: 1680, y: 880 },
+      { name: '大學城', x: 320, y: 900 },
+      { name: '舊城區', x: 980, y: 600 },
+      { name: '運動公園', x: 1120, y: 1040 }
+    ];
+    const categories = ['餐飲', '零售', '生活服務'];
+    const catColors = { '餐飲': '#2563eb', '零售': '#f97316', '生活服務': '#10b981' };
+
+    const pois = d3.range(1800).map(i => {
+      const lm = landmarks[i % landmarks.length];
+      const angle = rand() * Math.PI * 2;
+      const dist = Math.pow(rand(), 0.8) * (90 + rand() * 170);
+      return {
+        id: i,
+        x: Math.max(10, Math.min(WORLD_W - 10, lm.x + Math.cos(angle) * dist * 1.4)),
+        y: Math.max(10, Math.min(WORLD_H - 10, lm.y + Math.sin(angle) * dist)),
+        cat: categories[Math.floor(rand() * categories.length)]
+      };
+    });
+
+    // =========================================================
+    // 2. 主畫布：維持世界座標 5:3 比例，避免空間被拉伸
+    // =========================================================
+    const W = 1120, M = { top: 16, right: 16, bottom: 36, left: 56 };
+    const innerW = W - M.left - M.right;
+    const innerH = Math.round(innerW * (WORLD_H / WORLD_W));
+    const H = innerH + M.top + M.bottom;
+
+    const svg = d3.select('#mainSvg').attr('viewBox', `0 0 ${W} ${H}`);
+    svg.append('defs').append('clipPath').attr('id', 'plot-clip')
+      .append('rect').attr('width', innerW).attr('height', innerH);
+
+    const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
+    const x = d3.scaleLinear().domain([0, WORLD_W]).range([0, innerW]);
+    const y = d3.scaleLinear().domain([0, WORLD_H]).range([0, innerH]);
+
+    const xAxisG = g.append('g').attr('transform', `translate(0,${innerH})`);
+    const yAxisG = g.append('g');
+
+    // 互動層：zoom 綁在這個 group 上，pointer 座標自動扣除 margin
+    const interactionG = g.append('g').attr('clip-path', 'url(#plot-clip)');
+    interactionG.append('rect').attr('width', innerW).attr('height', innerH).attr('fill', '#f8fafc');
+
+    // 被 transform 的資料層
+    const zoomLayer = interactionG.append('g');
+    const dots = zoomLayer.selectAll('circle')
+      .data(pois)
+      .join('circle')
+      .attr('cx', d => x(d.x))
+      .attr('cy', d => y(d.y))
+      .attr('r', 3)
+      .attr('fill', d => catColors[d.cat])
+      .attr('fill-opacity', 0.72);
+
+    // 空間錨點層：不套用 transform，只更新位置，因此字級永遠固定
+    const anchorG = interactionG.append('g').style('pointer-events', 'none');
+    const anchors = anchorG.selectAll('g')
+      .data(landmarks)
+      .join('g');
+    anchors.append('circle').attr('r', 10).attr('fill', 'none').attr('stroke', '#0f172a').attr('stroke-width', 2);
+    anchors.append('text').attr('class', 'landmark-label').attr('x', 14).attr('dy', '0.35em').text(d => d.name);
+
+    // =========================================================
+    // 3. 小地圖（Minimap）：全貌縮圖 + 目前視野框
+    // =========================================================
+    const mmW = 232, mmH = Math.round(mmW * (WORLD_H / WORLD_W));
+    const miniSvg = d3.select('#miniSvg').attr('viewBox', `0 0 ${mmW} ${mmH}`);
+    const mx = d3.scaleLinear().domain([0, WORLD_W]).range([0, mmW]);
+    const my = d3.scaleLinear().domain([0, WORLD_H]).range([0, mmH]);
+
+    miniSvg.append('g').selectAll('circle')
+      .data(pois)
+      .join('circle')
+      .attr('cx', d => mx(d.x))
+      .attr('cy', d => my(d.y))
+      .attr('r', 1)
+      .attr('fill', d => catColors[d.cat])
+      .attr('fill-opacity', 0.5);
+
+    const viewportRect = miniSvg.append('rect')
+      .attr('fill', 'rgba(37, 99, 235, 0.14)')
+      .attr('stroke', '#2563eb')
+      .attr('stroke-width', 2)
+      .attr('rx', 2)
+      .style('cursor', 'move');
+
+    // 目前視野在世界座標中的範圍（供小地圖與統計使用）
+    let viewWorld = { x0: 0, x1: WORLD_W, y0: 0, y1: WORLD_H };
+
+    // =========================================================
+    // 4. 縮放事件：更新資料層、座標軸、錨點、小地圖與讀數
+    // =========================================================
+    const zoom = d3.zoom()
+      .scaleExtent([1, 24])
+      .extent([[0, 0], [innerW, innerH]])
+      .translateExtent([[0, 0], [innerW, innerH]])
+      .on('zoom', zoomed);
+
+    function zoomed(event) {
+      const t = event.transform;
+      zoomLayer.attr('transform', t);
+      // 視覺半徑隨倍率溫和成長（3 × √k），避免放大後圓點變成巨大色塊
+      dots.attr('r', 3 / Math.sqrt(t.k));
+
+      xAxisG.call(d3.axisBottom(t.rescaleX(x)).ticks(8));
+      yAxisG.call(d3.axisLeft(t.rescaleY(y)).ticks(6));
+
+      anchors.attr('transform', d => `translate(${t.applyX(x(d.x))},${t.applyY(y(d.y))})`);
+
+      viewWorld = {
+        x0: x.invert(t.invertX(0)),
+        x1: x.invert(t.invertX(innerW)),
+        y0: y.invert(t.invertY(0)),
+        y1: y.invert(t.invertY(innerH))
+      };
+      viewportRect
+        .attr('x', mx(viewWorld.x0))
+        .attr('y', my(viewWorld.y0))
+        .attr('width', Math.max(4, mx(viewWorld.x1) - mx(viewWorld.x0)))
+        .attr('height', Math.max(4, my(viewWorld.y1) - my(viewWorld.y0)));
+
+      const visible = pois.filter(p => p.x >= viewWorld.x0 && p.x <= viewWorld.x1 && p.y >= viewWorld.y0 && p.y <= viewWorld.y1).length;
+      const cx = (viewWorld.x0 + viewWorld.x1) / 2;
+      const cy = (viewWorld.y0 + viewWorld.y1) / 2;
+      const nearest = d3.least(landmarks, lm => Math.hypot(lm.x - cx, lm.y - cy));
+
+      d3.select('#zoomVal').text(`${t.k.toFixed(1)}x`);
+      d3.select('#visibleVal').text(visible);
+      d3.select('#anchorVal').text(t.k < 1.5 ? '（全貌模式）' : nearest.name);
+    }
+
+    interactionG.call(zoom);
+
+    // =========================================================
+    // 5. 小地圖互動：拖曳視野框 / 點擊跳轉
+    // =========================================================
+    let dragOffset = [0, 0];
+    viewportRect.call(
+      d3.drag()
+        .on('start', (event) => {
+          const cxMini = mx((viewWorld.x0 + viewWorld.x1) / 2);
+          const cyMini = my((viewWorld.y0 + viewWorld.y1) / 2);
+          dragOffset = [event.x - cxMini, event.y - cyMini];
+        })
+        .on('drag', (event) => {
+          const worldX = mx.invert(event.x - dragOffset[0]);
+          const worldY = my.invert(event.y - dragOffset[1]);
+          // translateTo：讓世界座標點出現在主畫布中心
+          interactionG.call(zoom.translateTo, x(worldX), y(worldY));
+        })
+    );
+
+    miniSvg.on('click', (event) => {
+      if (event.target === viewportRect.node()) return;
+      const [px, py] = d3.pointer(event);
+      interactionG.transition().duration(500).call(zoom.translateTo, x(mx.invert(px)), y(my.invert(py)));
+    });
+
+    // =========================================================
+    // 6. 快捷按鈕：回到全貌、放大縮小、地標快速飛行
+    // =========================================================
+    d3.select('#homeBtn').on('click', () => {
+      interactionG.transition().duration(750).call(zoom.transform, d3.zoomIdentity);
+    });
+    d3.select('#zoomInBtn').on('click', () => interactionG.transition().duration(350).call(zoom.scaleBy, 1.6));
+    d3.select('#zoomOutBtn').on('click', () => interactionG.transition().duration(350).call(zoom.scaleBy, 1 / 1.6));
+
+    const btnRow = d3.select('#landmarkButtons');
+    landmarks.forEach(lm => {
+      btnRow.append('button')
+        .attr('class', 'btn')
+        .text(`📍 ${lm.name}`)
+        .on('click', () => {
+          const k = 6;
+          interactionG.transition().duration(900).call(
+            zoom.transform,
+            d3.zoomIdentity.translate(innerW / 2, innerH / 2).scale(k).translate(-x(lm.x), -y(lm.y))
+          );
+        });
+    });
+
+    // 初始化
+    interactionG.call(zoom.transform, d3.zoomIdentity);
+  </script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3.1 Dynamic Queries 動態查詢 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --accent: #f97316;
+      --success: #10b981;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-md: 18px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn.primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .layout { display: grid; grid-template-columns: 320px 1fr; gap: 24px; align-items: start; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .control-group { margin-bottom: 20px; }
+    .control-header { display: flex; justify-content: space-between; font-size: var(--font-sm); font-weight: 600; margin-bottom: 8px; }
+    .control-val { color: var(--primary); font-weight: 700; }
+    input[type="range"] { width: 100%; cursor: pointer; accent-color: var(--primary); }
+
+    .checkbox-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; font-size: var(--font-sm); }
+    .checkbox-item { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .checkbox-item input { width: 18px; height: 18px; cursor: pointer; accent-color: var(--primary); }
+
+    .match-box {
+      padding: 16px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .match-num { font-size: 32px; font-weight: 700; color: var(--primary); }
+    .match-label { font-size: var(--font-xs); color: var(--text-secondary); }
+
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; fill: #475569; }
+    .tooltip {
+      position: fixed; pointer-events: none;
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px);
+      color: #ffffff; padding: 12px 16px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12); font-size: 14px;
+      opacity: 0; transition: opacity 0.15s ease; z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組三 · 3.1 Dynamic Queries</span>
+        <h1>都會租屋動態查詢系統（致敬經典 HomeFinder）</h1>
+        <p class="subtitle">拖曳左側滑桿無需按送出，右側 120 間房源即時篩選；未符合者以淡灰空心點保留全貌，讓你直覺感受租金與距離的取捨邊界。</p>
+      </div>
+      <div style="display:flex; gap:12px;">
+        <a href="../index.html" class="btn">← 返回教材總覽</a>
+        <button id="resetBtn" class="btn primary">重置所有條件</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- 左側動態查詢控制器 -->
+      <aside class="card">
+        <div class="match-box">
+          <div class="match-num" id="matchCount">120</div>
+          <div class="match-label">符合條件之房源數（共 120 間）</div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="rentSlider">最高月租金上限</label>
+            <span class="control-val" id="rentVal">$35,000</span>
+          </div>
+          <input id="rentSlider" type="range" min="10000" max="35000" step="500" value="35000" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="distSlider">距捷運站最長步行</label>
+            <span class="control-val" id="distVal">20 分鐘</span>
+          </div>
+          <input id="distSlider" type="range" min="2" max="20" step="1" value="20" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="areaSlider">最小室內坪數</label>
+            <span class="control-val" id="areaVal">6 坪</span>
+          </div>
+          <input id="areaSlider" type="range" min="6" max="30" step="1" value="6" />
+        </div>
+
+        <div class="control-group" style="margin-bottom:0;">
+          <div class="control-header"><span>房型篩選</span></div>
+          <div class="checkbox-list">
+            <label class="checkbox-item"><input type="checkbox" class="type-cb" value="獨立套房" checked /> <span style="color:#2563eb; font-weight:600;">● 獨立套房</span></label>
+            <label class="checkbox-item"><input type="checkbox" class="type-cb" value="整層住家" checked /> <span style="color:#f97316; font-weight:600;">● 整層住家</span></label>
+            <label class="checkbox-item"><input type="checkbox" class="type-cb" value="雅房" checked /> <span style="color:#10b981; font-weight:600;">● 雅房</span></label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 右側即時回饋視覺化畫布 -->
+      <main class="card">
+        <div id="scatterChart"></div>
+      </main>
+    </div>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    // =========================================================
+    // 1. 生成 120 筆模擬租屋資料（含真實的距離-租金負相關）
+    // =========================================================
+    let seed = 555;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+    const types = ['獨立套房', '整層住家', '雅房'];
+    const typeColors = { '獨立套房': '#2563eb', '整層住家': '#f97316', '雅房': '#10b981' };
+
+    const listings = Array.from({ length: 120 }, (_, i) => {
+      const type = types[i % 3];
+      const walkMin = Math.round(2 + rand() * 18);
+      const area = type === '整層住家' ? Math.round(18 + rand() * 14) : type === '獨立套房' ? Math.round(8 + rand() * 9) : Math.round(6 + rand() * 5);
+      // 越近捷運、坪數越大，租金越高
+      const baseRent = area * 920 + (20 - walkMin) * 320 + (rand() - 0.5) * 4000;
+      const rent = Math.min(35000, Math.max(9500, Math.round(baseRent / 500) * 500));
+      return { id: `H-${String(i + 1).padStart(3, '0')}`, type, walkMin, area, rent };
+    });
+
+    // =========================================================
+    // 2. 初始化散佈圖（圓點半徑映射坪數大小）
+    // =========================================================
+    const W = 780, H = 480, M = { top: 24, right: 28, bottom: 54, left: 76 };
+    const innerW = W - M.left - M.right;
+    const innerH = H - M.top - M.bottom;
+
+    const svg = d3.select('#scatterChart').append('svg')
+      .attr('viewBox', `0 0 ${W} ${H}`)
+      .style('width', '100%');
+    const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
+
+    const x = d3.scaleLinear().domain([0, 22]).range([0, innerW]);
+    const y = d3.scaleLinear().domain([8000, 37000]).range([innerH, 0]);
+    const rScale = d3.scaleSqrt().domain([6, 32]).range([5, 13]);
+
+    g.append('g').attr('transform', `translate(0,${innerH})`).call(d3.axisBottom(x).ticks(7).tickFormat(d => `${d} 分`));
+    g.append('g').call(d3.axisLeft(y).ticks(6).tickFormat(d => `$${(d / 1000).toFixed(0)}k`));
+
+    g.append('text').attr('x', innerW / 2).attr('y', innerH + 44).attr('text-anchor', 'middle').text('步行至捷運站時間（分鐘）');
+    g.append('text').attr('transform', 'rotate(-90)').attr('x', -innerH / 2).attr('y', -58).attr('text-anchor', 'middle').text('月租金（新台幣）');
+
+    // 動態警戒基準線（視覺化目前滑桿邊界）
+    const rentLine = g.append('line').attr('x1', 0).attr('x2', innerW).attr('stroke', '#2563eb').attr('stroke-dasharray', '5 5').attr('stroke-width', 1.5);
+    const distLine = g.append('line').attr('y1', 0).attr('y2', innerH).attr('stroke', '#2563eb').attr('stroke-dasharray', '5 5').attr('stroke-width', 1.5);
+
+    const tooltip = d3.select('#tooltip');
+
+    const dots = g.append('g').selectAll('circle')
+      .data(listings, d => d.id)
+      .join('circle')
+      .attr('cx', d => x(d.walkMin))
+      .attr('cy', d => y(d.rent))
+      .attr('r', d => rScale(d.area))
+      .style('cursor', 'pointer')
+      .on('mouseenter', (event, d) => {
+        tooltip.html(`<strong>${d.id} · ${d.type}</strong><br/>月租金：$${d.rent.toLocaleString()}<br/>坪數：${d.area} 坪<br/>步行捷運：${d.walkMin} 分鐘`)
+          .style('opacity', 1)
+          .style('left', `${Math.min(event.clientX + 14, window.innerWidth - 200)}px`)
+          .style('top', `${Math.min(event.clientY + 14, window.innerHeight - 100)}px`);
+      })
+      .on('mouseleave', () => tooltip.style('opacity', 0));
+
+    // =========================================================
+    // 3. 動態查詢即時更新（< 16ms 零延遲過濾）
+    // =========================================================
+    function applyQuery() {
+      const maxRent = +d3.select('#rentSlider').property('value');
+      const maxDist = +d3.select('#distSlider').property('value');
+      const minArea = +d3.select('#areaSlider').property('value');
+      const checkedTypes = new Set(
+        Array.from(document.querySelectorAll('.type-cb:checked')).map(el => el.value)
+      );
+
+      d3.select('#rentVal').text(`$${maxRent.toLocaleString()}`);
+      d3.select('#distVal').text(`${maxDist} 分鐘`);
+      d3.select('#areaVal').text(`${minArea} 坪`);
+
+      rentLine.attr('y1', y(maxRent)).attr('y2', y(maxRent));
+      distLine.attr('x1', x(maxDist)).attr('x2', x(maxDist));
+
+      let count = 0;
+      dots.each(function(d) {
+        const pass = d.rent <= maxRent && d.walkMin <= maxDist && d.area >= minArea && checkedTypes.has(d.type);
+        if (pass) count++;
+        d3.select(this)
+          .attr('fill', pass ? typeColors[d.type] : '#e2e8f0')
+          .attr('fill-opacity', pass ? 0.85 : 0.35)
+          .attr('stroke', pass ? '#ffffff' : '#cbd5e1')
+          .attr('stroke-width', pass ? 1.5 : 1);
+      });
+
+      dots.filter(d => d.rent <= maxRent && d.walkMin <= maxDist && d.area >= minArea && checkedTypes.has(d.type)).raise();
+      d3.select('#matchCount').text(count);
+    }
+
+    d3.selectAll('#rentSlider, #distSlider, #areaSlider').on('input', applyQuery);
+    d3.selectAll('.type-cb').on('change', applyQuery);
+
+    d3.select('#resetBtn').on('click', () => {
+      d3.select('#rentSlider').property('value', 35000);
+      d3.select('#distSlider').property('value', 20);
+      d3.select('#areaSlider').property('value', 6);
+      d3.selectAll('.type-cb').property('checked', true);
+      applyQuery();
+    });
+
+    applyQuery();
+  </script>
+</body>
+</html>

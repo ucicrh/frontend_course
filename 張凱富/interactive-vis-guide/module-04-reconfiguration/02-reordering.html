@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4.2 Reordering 動態重排矩陣 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .insight-note { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 12px; }
+    .insight-note strong { color: var(--primary); }
+
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; fill: #0f172a; }
+    .tooltip {
+      position: fixed; pointer-events: none;
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px);
+      color: #ffffff; padding: 10px 14px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12); font-size: 14px;
+      opacity: 0; transition: opacity 0.15s ease; z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組四 · 4.2 Reordering 動態重排</span>
+        <h1>可重排協作矩陣：用排序揭露隱藏的社群聚類（Clusters）</h1>
+        <p class="subtitle">預設依員工編號排序時看似雜亂無章，切換「依社群聚類重排」後，三個緊密協作小組立刻在對角線上清晰浮現！</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <section class="card">
+      <div class="toolbar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn sort-btn active" data-sort="id">依員工編號（預設雜亂）</button>
+          <button class="btn sort-btn" data-sort="cluster">依社群聚類重排（揭露區塊）</button>
+          <button class="btn sort-btn" data-sort="degree">依總協作頻率（高→低）</button>
+        </div>
+        <div style="font-size:14px; color:var(--text-secondary);">色塊越深代表兩人每月協作次數越高</div>
+      </div>
+      <p class="insight-note" id="insightText">目前依<strong>員工編號（E01～E10）</strong>排列：高頻協作色塊散落四處，難以辨識組織內部的小團體結構。</p>
+    </section>
+
+    <section class="card" style="display:flex; justify-content:center;">
+      <div id="matrixChart" style="width:100%; max-width:640px;"></div>
+    </section>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    // =========================================================
+    // 1. 建構 10 位成員（暗藏 3 個高密度協作團隊，刻意依 ID 打散）
+    // =========================================================
+    const members = [
+      { idx: 0, id: 'E01', name: 'E01 怡君', team: 'AI 研發組', cluster: 0 },
+      { idx: 1, id: 'E02', name: 'E02 承翰', team: '產品設計組', cluster: 1 },
+      { idx: 2, id: 'E03', name: 'E03 詩涵', team: '商業營運組', cluster: 2 },
+      { idx: 3, id: 'E04', name: 'E04 冠宇', team: 'AI 研發組', cluster: 0 },
+      { idx: 4, id: 'E05', name: 'E05 佳穎', team: '商業營運組', cluster: 2 },
+      { idx: 5, id: 'E06', name: 'E06 宗翰', team: '產品設計組', cluster: 1 },
+      { idx: 6, id: 'E07', name: 'E07 雅婷', team: 'AI 研發組', cluster: 0 },
+      { idx: 7, id: 'E08', name: 'E08 志明', team: '商業營運組', cluster: 2 },
+      { idx: 8, id: 'E09', name: 'E09 郁婷', team: '產品設計組', cluster: 1 },
+      { idx: 9, id: 'E10', name: 'E10 柏翰', team: 'AI 研發組', cluster: 0 }
+    ];
+
+    // 建構對稱協作次數矩陣（同團隊協作 14~20 次，跨團隊 0~3 次；E02 是跨組橋樑）
+    const matrix = Array.from({ length: 10 }, (_, r) =>
+      Array.from({ length: 10 }, (_, c) => {
+        if (r === c) return 20;
+        const sameTeam = members[r].cluster === members[c].cluster;
+        const isBridge = (r === 1 && members[c].cluster === 0) || (c === 1 && members[r].cluster === 0);
+        if (sameTeam) return 14 + ((r * 3 + c * 5) % 6);
+        if (isBridge) return 9; // E02 與 AI 研發組有高頻跨組合作
+        return (r + c) % 3 === 0 ? 2 : 0;
+      })
+    );
+
+    // 計算每人的總協作次數
+    members.forEach((m, i) => {
+      m.totalFreq = d3.sum(matrix[i]) - 20;
+    });
+
+    // =========================================================
+    // 2. 建立 SVG 矩陣畫布
+    // =========================================================
+    const size = 600, M = { top: 105, right: 20, bottom: 20, left: 105 };
+    const inner = size - M.left - M.right;
+
+    const svg = d3.select('#matrixChart').append('svg')
+      .attr('viewBox', `0 0 ${size} ${size}`)
+      .style('width', '100%');
+    const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
+
+    const scale = d3.scaleBand().domain(d3.range(10)).range([0, inner]).padding(0.08);
+    const colorScale = d3.scaleSequential(d3.interpolateBlues).domain([0, 20]);
+    const teamColors = ['#2563eb', '#f97316', '#10b981'];
+    const tooltip = d3.select('#tooltip');
+
+    // 繪製列（Rows）
+    const rows = g.selectAll('.row')
+      .data(members, d => d.idx)
+      .join('g')
+      .attr('class', 'row')
+      .attr('transform', d => `translate(0,${scale(d.idx)})`);
+
+    rows.append('text')
+      .attr('x', -10)
+      .attr('y', scale.bandwidth() / 2)
+      .attr('dy', '0.35em')
+      .attr('text-anchor', 'end')
+      .style('font-weight', '600')
+      .style('fill', d => teamColors[d.cluster])
+      .text(d => d.name);
+
+    // 繪製每列中的格子
+    rows.each(function(rowMember) {
+      d3.select(this).selectAll('.cell')
+        .data(members.map(colMember => ({
+          r: rowMember.idx,
+          c: colMember.idx,
+          rName: rowMember.name,
+          cName: colMember.name,
+          val: matrix[rowMember.idx][colMember.idx]
+        })), d => d.c)
+        .join('rect')
+        .attr('class', 'cell')
+        .attr('x', d => scale(d.c))
+        .attr('width', scale.bandwidth())
+        .attr('height', scale.bandwidth())
+        .attr('rx', 4)
+        .attr('fill', d => d.val === 0 ? '#f1f5f9' : colorScale(d.val))
+        .style('cursor', 'pointer')
+        .on('mouseenter', (event, d) => {
+          tooltip.html(`<strong>${d.rName} ↔ ${d.cName}</strong><br/>每月協作次數：${d.r === d.c ? '（本人）' : `${d.val} 次`}`)
+            .style('opacity', 1)
+            .style('left', `${Math.min(event.clientX + 14, window.innerWidth - 220)}px`)
+            .style('top', `${Math.min(event.clientY + 14, window.innerHeight - 90)}px`);
+        })
+        .on('mouseleave', () => tooltip.style('opacity', 0));
+    });
+
+    // 繪製頂部欄標籤（Columns）
+    const cols = g.selectAll('.col')
+      .data(members, d => d.idx)
+      .join('g')
+      .attr('class', 'col')
+      .attr('transform', d => `translate(${scale(d.idx)},0) rotate(-90)`);
+
+    cols.append('text')
+      .attr('x', 10)
+      .attr('y', scale.bandwidth() / 2)
+      .attr('dy', '0.35em')
+      .attr('text-anchor', 'start')
+      .style('font-weight', '600')
+      .style('fill', d => teamColors[d.cluster])
+      .text(d => d.name);
+
+    // =========================================================
+    // 3. 動態重排函式（同步平滑移動行列，維持物件恆常性）
+    // =========================================================
+    const orders = {
+      id: d3.range(10),
+      cluster: [...members].sort((a, b) => a.cluster - b.cluster || a.idx - b.idx).map(d => d.idx),
+      degree: [...members].sort((a, b) => b.totalFreq - a.totalFreq).map(d => d.idx)
+    };
+
+    const insights = {
+      id: '目前依<strong>員工編號（E01～E10）</strong>排列：高頻協作色塊散落四處，難以辨識組織內部的小團體結構。',
+      cluster: '目前依<strong>社群聚類重排</strong>：三個深藍對角線區塊（AI 研發、產品設計、商業營運）瞬間浮現，且可一眼發現「E02 承翰」是連結設計組與 AI 組的關鍵橋樑！',
+      degree: '目前依<strong>總協作頻率降冪重排</strong>：核心高活躍成員（左上角）與邊緣成員（右下角）形成清晰的核-邊（Core-Periphery）結構。'
+    };
+
+    function reorder(sortKey) {
+      scale.domain(orders[sortKey]);
+      d3.select('#insightText').html(insights[sortKey]);
+
+      const t = svg.transition().duration(850);
+
+      t.selectAll('.row')
+        .delay(d => scale(d.idx) * 0.6)
+        .attr('transform', d => `translate(0,${scale(d.idx)})`)
+        .selectAll('.cell')
+        .delay(d => scale(d.c) * 0.6)
+        .attr('x', d => scale(d.c));
+
+      t.selectAll('.col')
+        .delay(d => scale(d.idx) * 0.6)
+        .attr('transform', d => `translate(${scale(d.idx)},0) rotate(-90)`);
+    }
+
+    d3.selectAll('.sort-btn').on('click', function() {
+      d3.selectAll('.sort-btn').classed('active', false);
+      d3.select(this).classed('active', true);
+      reorder(this.dataset.sort);
+    });
+  </script>
+</body>
+</html>

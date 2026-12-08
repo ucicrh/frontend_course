@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7.1 History 互動歷程與復原重做 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --warning: #f59e0b;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-base: 16px;
+      --font-md: 18px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { background: #f1f5f9; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; }
+    .ctrl { display: flex; flex-direction: column; gap: 6px; font-size: var(--font-sm); font-weight: 600; }
+    .seg { display: flex; gap: 6px; }
+    select {
+      font-family: inherit; font-size: var(--font-sm); padding: 8px 12px;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+    }
+    input[type="range"] { width: 200px; accent-color: var(--primary); cursor: pointer; }
+
+    .layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
+    .history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .history-title { font-size: var(--font-md); font-weight: 700; }
+    .undo-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .undo-row .btn { flex: 1; }
+
+    .history-list { list-style: none; display: flex; flex-direction: column; gap: 6px; max-height: 440px; overflow-y: auto; }
+    .h-item {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      font-size: var(--font-xs);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 32px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      color: var(--text-primary);
+    }
+    .h-item:hover { background: #f1f5f9; }
+    .h-item.current { background: #eff6ff; border-color: var(--primary); font-weight: 700; }
+    .h-item.future { opacity: 0.45; border-style: dashed; }
+    .h-step { font-weight: 700; color: var(--primary); }
+    .h-time { color: var(--text-secondary); }
+
+    .notice {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: var(--font-xs);
+    }
+
+    kbd {
+      font-family: inherit; font-size: 14px; padding: 1px 8px; border-radius: 6px;
+      border: 1px solid #cbd5e1; background: #f8fafc; box-shadow: 0 1px 0 #cbd5e1;
+    }
+    .kbd-hint { font-size: var(--font-xs); color: var(--text-secondary); }
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; fill: #475569; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組七 · 7.1 History</span>
+        <h1>互動歷程：復原 / 重做與可點擊的探索時間軸</h1>
+        <p class="subtitle">每次篩選、切換指標、排序或調整目標線都會記錄成一個步驟。可用按鈕或 <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> 復原與重做，也能點擊右側任一步驟直接跳回當時的畫面。</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <section class="card controls">
+      <label class="ctrl">區域篩選
+        <select id="regionSel">
+          <option value="全部">全部區域</option>
+          <option value="北區">北區</option>
+          <option value="中區">中區</option>
+          <option value="南區">南區</option>
+          <option value="東區">東區</option>
+        </select>
+      </label>
+      <div class="ctrl">分析指標
+        <div class="seg" id="metricSeg">
+          <button class="btn" data-metric="revenue">月營收</button>
+          <button class="btn" data-metric="traffic">日客流</button>
+          <button class="btn" data-metric="margin">毛利率</button>
+        </div>
+      </div>
+      <div class="ctrl">排序方式
+        <div class="seg" id="sortSeg">
+          <button class="btn" data-sort="value">依數值</button>
+          <button class="btn" data-sort="name">依店名</button>
+        </div>
+      </div>
+      <label class="ctrl">目標達成線：<span id="thresholdLabel" style="color:var(--primary);">--</span>
+        <input type="range" id="thresholdSlider" min="10" max="95" step="5" />
+      </label>
+    </section>
+
+    <div class="layout">
+      <section class="card">
+        <div id="chart"></div>
+        <p class="kbd-hint" style="margin-top:8px;">提示：拖曳滑桿時畫面即時預覽，但只有「放開滑鼠」才記錄一個步驟——避免一次拖曳產生幾十筆無意義的歷程。</p>
+      </section>
+
+      <aside class="card">
+        <div class="history-head">
+          <h2 class="history-title">探索歷程</h2>
+          <span class="kbd-hint" id="stepInfo">步驟 1 / 1</span>
+        </div>
+        <div class="undo-row">
+          <button class="btn" id="undoBtn">↶ 復原</button>
+          <button class="btn" id="redoBtn">↷ 重做</button>
+        </div>
+        <div class="notice" id="branchNotice"></div>
+        <ol class="history-list" id="historyList"></ol>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 模擬 20 間門市資料
+    // =========================================================
+    let seed = 7070;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+    const storeNames = ['信義', '大安', '板橋', '新莊', '桃園', '台中', '逢甲', '彰化', '台南', '高雄',
+      '左營', '屏東', '花蓮', '台東', '宜蘭', '新竹', '竹北', '嘉義', '鳳山', '羅東'];
+    const regionOf = name => {
+      if (['信義', '大安', '板橋', '新莊', '桃園', '新竹', '竹北'].includes(name)) return '北區';
+      if (['台中', '逢甲', '彰化', '嘉義'].includes(name)) return '中區';
+      if (['台南', '高雄', '左營', '屏東', '鳳山'].includes(name)) return '南區';
+      return '東區';
+    };
+    const stores = storeNames.map((name, i) => ({
+      id: `S${String(i + 1).padStart(2, '0')}`,
+      name: `${name}店`,
+      region: regionOf(name),
+      revenue: Math.round(180 + rand() * 520),
+      traffic: Math.round(300 + rand() * 1500),
+      margin: +(18 + rand() * 24).toFixed(1)
+    }));
+
+    const metricMeta = {
+      revenue: { label: '月營收', unit: '萬', fmt: v => `${v} 萬` },
+      traffic: { label: '日客流', unit: '人次', fmt: v => `${v} 人次` },
+      margin: { label: '毛利率', unit: '%', fmt: v => `${v}%` }
+    };
+
+    // =========================================================
+    // 2. 歷程管理：狀態快照堆疊 + 目前指標
+    // =========================================================
+    let history = [];
+    let cursor = -1;
+
+    const current = () => history[cursor].state;
+
+    function commit(patch, label) {
+      const next = { ...current(), ...patch };
+      if (JSON.stringify(next) === JSON.stringify(current())) return;
+      // 若在「復原後」做了新操作，未來分支會被截斷（線性歷程模型）
+      const dropped = history.length - 1 - cursor;
+      history = history.slice(0, cursor + 1);
+      history.push({ state: next, label, time: new Date() });
+      cursor = history.length - 1;
+      const notice = d3.select('#branchNotice');
+      if (dropped > 0) {
+        notice.style('display', 'block').text(`⚠️ 你在復原後做了新操作，原本可重做的 ${dropped} 個步驟已被捨棄（線性歷程）。`);
+      } else {
+        notice.style('display', 'none');
+      }
+      applyState();
+    }
+
+    function jumpTo(index) {
+      if (index < 0 || index >= history.length || index === cursor) return;
+      cursor = index;
+      d3.select('#branchNotice').style('display', 'none');
+      applyState();
+    }
+
+    // =========================================================
+    // 3. 畫布：水平長條圖
+    // =========================================================
+    const W = 820, H = 560, M = { top: 16, right: 80, bottom: 32, left: 84 };
+    const innerW = W - M.left - M.right;
+    const innerH = H - M.top - M.bottom;
+    const svg = d3.select('#chart').append('svg').attr('viewBox', `0 0 ${W} ${H}`).style('width', '100%');
+    const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
+    const xAxisG = g.append('g').attr('transform', `translate(0,${innerH})`);
+    const yAxisG = g.append('g');
+    const barsG = g.append('g');
+    const labelsG = g.append('g');
+    const thresholdLine = g.append('line').attr('y1', -8).attr('y2', innerH).attr('stroke', '#f59e0b').attr('stroke-width', 2).attr('stroke-dasharray', '6 4');
+    const thresholdText = g.append('text').attr('y', -2).style('font-weight', '700').style('fill', '#b45309');
+
+    function thresholdValue(state) {
+      const max = d3.max(stores, d => d[state.metric]);
+      const v = max * state.threshold / 100;
+      return state.metric === 'margin' ? +v.toFixed(1) : Math.round(v);
+    }
+
+    function render(state, preview) {
+      const meta = metricMeta[state.metric];
+      const data = stores
+        .filter(d => state.region === '全部' || d.region === state.region)
+        .sort((a, b) => state.sort === 'value' ? b[state.metric] - a[state.metric] : a.name.localeCompare(b.name, 'zh-Hant'));
+
+      const x = d3.scaleLinear().domain([0, d3.max(stores, d => d[state.metric]) * 1.05]).range([0, innerW]);
+      const y = d3.scaleBand().domain(data.map(d => d.id)).range([0, Math.min(innerH, data.length * 28)]).padding(0.22);
+      const tv = thresholdValue(state);
+      const dur = preview ? 0 : 500;
+
+      xAxisG.transition().duration(dur).call(d3.axisBottom(x).ticks(6));
+      yAxisG.transition().duration(dur).call(d3.axisLeft(y).tickFormat(id => stores.find(s => s.id === id).name));
+
+      barsG.selectAll('rect')
+        .data(data, d => d.id)
+        .join(
+          enter => enter.append('rect').attr('x', 0).attr('y', d => y(d.id)).attr('width', 0).attr('rx', 4),
+          update => update,
+          exit => exit.transition().duration(dur).attr('width', 0).style('opacity', 0).remove()
+        )
+        .transition().duration(dur)
+        .attr('y', d => y(d.id))
+        .attr('height', y.bandwidth())
+        .attr('width', d => x(d[state.metric]))
+        .attr('fill', d => d[state.metric] >= tv ? '#2563eb' : '#cbd5e1');
+
+      labelsG.selectAll('text')
+        .data(data, d => d.id)
+        .join('text')
+        .transition().duration(dur)
+        .attr('x', d => x(d[state.metric]) + 6)
+        .attr('y', d => y(d.id) + y.bandwidth() / 2)
+        .attr('dy', '0.35em')
+        .text(d => meta.fmt(d[state.metric]));
+
+      thresholdLine.transition().duration(dur).attr('x1', x(tv)).attr('x2', x(tv));
+      thresholdText.transition().duration(dur).attr('x', x(tv) + 6).text(`目標：${meta.fmt(tv)}（達標 ${data.filter(d => d[state.metric] >= tv).length} / ${data.length}）`);
+      d3.select('#thresholdLabel').text(`最高值的 ${state.threshold}% ＝ ${meta.fmt(tv)}`);
+    }
+
+    // =========================================================
+    // 4. 將狀態同步回控制項 + 重繪歷程清單
+    // =========================================================
+    function applyState() {
+      const s = current();
+      d3.select('#regionSel').property('value', s.region);
+      d3.selectAll('#metricSeg .btn').classed('active', function() { return this.dataset.metric === s.metric; });
+      d3.selectAll('#sortSeg .btn').classed('active', function() { return this.dataset.sort === s.sort; });
+      d3.select('#thresholdSlider').property('value', s.threshold);
+      render(s, false);
+
+      d3.select('#undoBtn').property('disabled', cursor <= 0);
+      d3.select('#redoBtn').property('disabled', cursor >= history.length - 1);
+      d3.select('#stepInfo').text(`步驟 ${cursor + 1} / ${history.length}`);
+
+      const fmtTime = d3.timeFormat('%H:%M:%S');
+      d3.select('#historyList').selectAll('li')
+        .data(history)
+        .join(enter => {
+          const li = enter.append('li');
+          li.append('button').attr('class', 'h-item');
+          return li;
+        })
+        .select('button')
+        .attr('class', (_, i) => `h-item ${i === cursor ? 'current' : ''} ${i > cursor ? 'future' : ''}`)
+        .attr('aria-current', (_, i) => i === cursor ? 'step' : null)
+        .html((h, i) => `<span class="h-step">#${i + 1}</span><span>${h.label}</span><span class="h-time">${fmtTime(h.time)}</span>`)
+        .on('click', (_, h) => jumpTo(history.indexOf(h)));
+
+      const list = document.getElementById('historyList');
+      const curEl = list.querySelector('.h-item.current');
+      if (curEl) curEl.scrollIntoView({ block: 'nearest' });
+    }
+
+    // =========================================================
+    // 5. 事件綁定
+    // =========================================================
+    d3.select('#regionSel').on('change', function() {
+      commit({ region: this.value }, `篩選區域：${this.value === '全部' ? '全部區域' : this.value}`);
+    });
+    d3.selectAll('#metricSeg .btn').on('click', function() {
+      commit({ metric: this.dataset.metric }, `切換指標：${metricMeta[this.dataset.metric].label}`);
+    });
+    d3.selectAll('#sortSeg .btn').on('click', function() {
+      commit({ sort: this.dataset.sort }, `排序方式：${this.dataset.sort === 'value' ? '依數值' : '依店名'}`);
+    });
+    // input：只預覽、不記錄；change（放開滑鼠）：才記錄一步
+    d3.select('#thresholdSlider')
+      .on('input', function() { render({ ...current(), threshold: +this.value }, true); })
+      .on('change', function() { commit({ threshold: +this.value }, `調整目標線：${this.value}%`); });
+
+    d3.select('#undoBtn').on('click', () => jumpTo(cursor - 1));
+    d3.select('#redoBtn').on('click', () => jumpTo(cursor + 1));
+
+    d3.select(window).on('keydown', (event) => {
+      const mod = event.ctrlKey || event.metaKey;
+      if (!mod) return;
+      const key = event.key.toLowerCase();
+      if (key === 'z' && !event.shiftKey) { event.preventDefault(); jumpTo(cursor - 1); }
+      else if (key === 'y' || (key === 'z' && event.shiftKey)) { event.preventDefault(); jumpTo(cursor + 1); }
+    });
+
+    // 初始狀態
+    history = [{ state: { region: '全部', metric: 'revenue', sort: 'value', threshold: 60 }, label: '初始狀態', time: new Date() }];
+    cursor = 0;
+    applyState();
+  </script>
+</body>
+</html>

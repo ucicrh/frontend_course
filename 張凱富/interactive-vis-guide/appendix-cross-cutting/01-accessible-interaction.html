@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A.1 Accessible Interaction 互動無障礙設計 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-base: 16px;
+      --font-md: 18px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+
+    /* 所有可聚焦元素都要有清楚可見的焦點樣式 */
+    :focus-visible { outline: 3px solid #f59e0b; outline-offset: 3px; border-radius: 6px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .settings { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; font-size: var(--font-sm); }
+    .toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
+    .toggle input { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+
+    .layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
+    .chart-wrap { border-radius: 10px; }
+    .chart-title { font-size: var(--font-md); font-weight: 700; margin-bottom: 4px; }
+    .chart-summary { font-size: var(--font-sm); color: var(--text-secondary); margin-bottom: 12px; }
+
+    .range-row { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 16px; font-size: var(--font-sm); }
+    .range-row label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+    .range-row input { width: 220px; accent-color: var(--primary); cursor: pointer; }
+
+    .live-box {
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: var(--font-sm);
+      min-height: 88px;
+    }
+    .live-label { font-size: var(--font-xs); color: #94a3b8; margin-bottom: 4px; }
+
+    .side-title { font-size: var(--font-md); font-weight: 700; margin: 16px 0 8px; }
+    .kbd-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: var(--font-sm); }
+    kbd {
+      font-family: inherit; font-size: 14px; padding: 1px 8px; border-radius: 6px;
+      border: 1px solid #cbd5e1; background: #f8fafc; box-shadow: 0 1px 0 #cbd5e1; margin-right: 4px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: var(--font-sm); margin-top: 16px; }
+    caption { text-align: left; font-weight: 700; margin-bottom: 8px; }
+    th, td { padding: 8px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; }
+    tr.is-selected td { background: #eff6ff; font-weight: 700; }
+
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; fill: #475569; }
+    .hc svg text { fill: #0f172a; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">附錄 · A.1 Accessible Interaction</span>
+        <h1>互動無障礙：不靠滑鼠、不靠顏色也能操作的圖表</h1>
+        <p class="subtitle">請試著<strong>完全不碰滑鼠</strong>：按 Tab 聚焦到圖表後，用方向鍵逐月瀏覽、Enter 加入比較、Esc 清除。右側黑色面板模擬螢幕閱讀器會念出的內容。</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <section class="card settings" aria-label="無障礙顯示設定">
+      <label class="toggle"><input type="checkbox" id="hcToggle" /> 高對比＋圖樣填充（不只靠顏色區分）</label>
+      <label class="toggle"><input type="checkbox" id="motionToggle" /> 減少動態效果</label>
+      <label class="toggle"><input type="checkbox" id="tableToggle" /> 顯示資料表替代檢視</label>
+    </section>
+
+    <div class="layout">
+      <section class="card" id="chartCard">
+        <h2 class="chart-title" id="chartTitle">2026 年各月降雨量（毫米，模擬資料）</h2>
+        <p class="chart-summary" id="chartSummary"></p>
+
+        <div class="chart-wrap" id="chartWrap"
+             tabindex="0"
+             role="application"
+             aria-roledescription="互動式長條圖"
+             aria-labelledby="chartTitle"
+             aria-describedby="chartSummary keyHelp">
+          <div id="chart"></div>
+        </div>
+
+        <!-- 拖曳刷選的鍵盤替代方案：兩個原生滑桿 -->
+        <div class="range-row" role="group" aria-label="月份範圍篩選">
+          <label for="startRange">起始月份：<span id="startLabel">1 月</span>
+            <input type="range" id="startRange" min="1" max="12" value="1" />
+          </label>
+          <label for="endRange">結束月份：<span id="endLabel">12 月</span>
+            <input type="range" id="endRange" min="1" max="12" value="12" />
+          </label>
+        </div>
+
+        <div id="tableView" hidden></div>
+      </section>
+
+      <aside class="card">
+        <div class="live-label">🔊 螢幕閱讀器播報（aria-live="polite"）</div>
+        <div class="live-box" id="liveRegion" aria-live="polite" aria-atomic="true">聚焦圖表後即會開始播報。</div>
+
+        <h3 class="side-title" id="keyHelp">鍵盤操作</h3>
+        <ul class="kbd-list">
+          <li><kbd>Tab</kbd>聚焦到圖表</li>
+          <li><kbd>←</kbd><kbd>→</kbd>上一個 / 下一個月份</li>
+          <li><kbd>Home</kbd><kbd>End</kbd>跳到第一個 / 最後一個月份</li>
+          <li><kbd>Enter</kbd>或<kbd>Space</kbd>加入 / 移出比較（最多 2 個）</li>
+          <li><kbd>Esc</kbd>清除比較</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 資料
+    // =========================================================
+    const months = d3.range(1, 13);
+    const rain = [92, 168, 176, 160, 238, 312, 245, 318, 362, 148, 76, 74];
+    const data = months.map((m, i) => ({ month: m, label: `${m} 月`, value: rain[i] }));
+    const avg = d3.mean(data, d => d.value);
+
+    // =========================================================
+    // 2. 無障礙偏好：尊重系統的「減少動態效果」設定
+    // =========================================================
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    d3.select('#motionToggle').property('checked', reducedMotionQuery.matches);
+    const duration = () => (d3.select('#motionToggle').property('checked') ? 0 : 300);
+
+    // 文字摘要：讓看不到圖的人也能先掌握整體結論
+    const maxD = d3.greatest(data, d => d.value);
+    const minD = d3.least(data, d => d.value);
+    d3.select('#chartSummary').text(
+      `全年平均 ${avg.toFixed(0)} 毫米。最多雨為 ${maxD.label}（${maxD.value} 毫米），最少雨為 ${minD.label}（${minD.value} 毫米）；5～9 月為雨季。`
+    );
+
+    // =========================================================
+    // 3. 畫布（SVG 對輔助科技隱藏，改由 live region 與資料表提供資訊）
+    // =========================================================
+    const W = 820, H = 400, M = { top: 28, right: 24, bottom: 44, left: 64 };
+    const innerW = W - M.left - M.right;
+    const innerH = H - M.top - M.bottom;
+
+    const svg = d3.select('#chart').append('svg')
+      .attr('viewBox', `0 0 ${W} ${H}`)
+      .attr('aria-hidden', 'true')
+      .attr('focusable', 'false')
+      .style('width', '100%');
+
+    // 圖樣：斜線條紋，讓「被選取」不只靠顏色辨識
+    const defs = svg.append('defs');
+    const pattern = defs.append('pattern').attr('id', 'stripes').attr('patternUnits', 'userSpaceOnUse')
+      .attr('width', 8).attr('height', 8).attr('patternTransform', 'rotate(45)');
+    pattern.append('rect').attr('width', 8).attr('height', 8).attr('fill', '#1e3a8a');
+    pattern.append('line').attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', 8).attr('stroke', '#ffffff').attr('stroke-width', 3);
+
+    const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
+    const x = d3.scaleBand().domain(data.map(d => d.label)).range([0, innerW]).padding(0.22);
+    const y = d3.scaleLinear().domain([0, 400]).range([innerH, 0]);
+
+    g.append('g').attr('transform', `translate(0,${innerH})`).call(d3.axisBottom(x));
+    g.append('g').call(d3.axisLeft(y).ticks(5).tickFormat(d => `${d}`));
+    g.append('text').attr('x', -8).attr('y', -12).attr('text-anchor', 'end').text('毫米');
+
+    g.append('line').attr('x1', 0).attr('x2', innerW).attr('y1', y(avg)).attr('y2', y(avg))
+      .attr('stroke', '#f59e0b').attr('stroke-width', 2).attr('stroke-dasharray', '6 4');
+    g.append('text').attr('x', innerW).attr('y', y(avg) - 8).attr('text-anchor', 'end')
+      .style('fill', '#b45309').style('font-weight', '700').text(`平均 ${avg.toFixed(0)}`);
+
+    const bars = g.append('g').selectAll('rect').data(data).join('rect')
+      .attr('x', d => x(d.label)).attr('width', x.bandwidth())
+      .attr('y', d => y(d.value)).attr('height', d => innerH - y(d.value))
+      .attr('rx', 4).style('cursor', 'pointer');
+
+    const valueLabels = g.append('g').selectAll('text').data(data).join('text')
+      .attr('x', d => x(d.label) + x.bandwidth() / 2).attr('y', d => y(d.value) - 8)
+      .attr('text-anchor', 'middle').text(d => d.value);
+
+    // 焦點框：鍵盤目前所在位置的明確視覺指示
+    const focusRing = g.append('rect').attr('fill', 'none').attr('stroke', '#f59e0b')
+      .attr('stroke-width', 3).attr('rx', 6).style('opacity', 0).style('pointer-events', 'none');
+
+    // =========================================================
+    // 4. 狀態
+    // =========================================================
+    let focusIdx = -1;
+    let selected = [];       // 比較中的月份索引（最多 2 個）
+    let range = [1, 12];     // 月份範圍篩選
+
+    function announce(msg) {
+      // 先清空再寫入，確保相同內容也會被重新播報
+      const live = document.getElementById('liveRegion');
+      live.textContent = '';
+      requestAnimationFrame(() => { live.textContent = msg; });
+    }
+
+    function describe(i) {
+      const d = data[i];
+      const diff = ((d.value - avg) / avg) * 100;
+      const inRange = d.month >= range[0] && d.month <= range[1];
+      return `${d.label}，降雨量 ${d.value} 毫米，${diff >= 0 ? '高於' : '低於'}平均 ${Math.abs(diff).toFixed(0)}%。第 ${i + 1} 項，共 12 項。${selected.includes(i) ? '已加入比較。' : ''}${inRange ? '' : '（不在篩選範圍內）'}`;
+    }
+
+    // =========================================================
+    // 5. 渲染
+    // =========================================================
+    function render() {
+      const hc = d3.select('#hcToggle').property('checked');
+      d3.select('#chartCard').classed('hc', hc);
+      const dur = duration();
+
+      bars.transition().duration(dur)
+        .attr('fill', (d, i) => {
+          const inRange = d.month >= range[0] && d.month <= range[1];
+          if (selected.includes(i)) return hc ? 'url(#stripes)' : '#1e3a8a';
+          if (!inRange) return hc ? '#e2e8f0' : '#e2e8f0';
+          return hc ? '#334155' : '#60a5fa';
+        })
+        .attr('stroke', (d, i) => (hc && selected.includes(i) ? '#0f172a' : 'none'))
+        .attr('stroke-width', 2);
+
+      // 高對比模式：所有數值標籤常駐；一般模式：僅顯示焦點與比較中的數值
+      valueLabels.style('opacity', (d, i) => (hc || i === focusIdx || selected.includes(i) ? 1 : 0));
+
+      if (focusIdx >= 0) {
+        const d = data[focusIdx];
+        focusRing.style('opacity', 1)
+          .transition().duration(dur)
+          .attr('x', x(d.label) - 5).attr('y', y(d.value) - 28)
+          .attr('width', x.bandwidth() + 10).attr('height', innerH - y(d.value) + 33);
+      } else {
+        focusRing.style('opacity', 0);
+      }
+
+      renderTable();
+    }
+
+    function renderTable() {
+      const show = d3.select('#tableToggle').property('checked');
+      const view = d3.select('#tableView').property('hidden', !show);
+      if (!show) return;
+      view.html('');
+      const table = view.append('table');
+      table.append('caption').text('2026 年各月降雨量資料表');
+      const thead = table.append('thead').append('tr');
+      ['月份', '降雨量（毫米）', '與平均差異'].forEach(h => thead.append('th').attr('scope', 'col').text(h));
+      const tbody = table.append('tbody');
+      data.forEach((d, i) => {
+        const tr = tbody.append('tr').classed('is-selected', selected.includes(i));
+        tr.append('th').attr('scope', 'row').text(d.label);
+        tr.append('td').text(d.value);
+        const diff = ((d.value - avg) / avg) * 100;
+        tr.append('td').text(`${diff >= 0 ? '+' : ''}${diff.toFixed(0)}%`);
+      });
+    }
+
+    // =========================================================
+    // 6. 互動：鍵盤與滑鼠提供「同等」能力
+    // =========================================================
+    function moveFocus(i) {
+      focusIdx = Math.max(0, Math.min(data.length - 1, i));
+      render();
+      announce(describe(focusIdx));
+    }
+
+    function toggleSelect(i) {
+      if (selected.includes(i)) {
+        selected = selected.filter(k => k !== i);
+        render();
+        announce(`已將 ${data[i].label} 移出比較。`);
+        return;
+      }
+      selected = [...selected, i].slice(-2);
+      render();
+      if (selected.length === 2) {
+        const [a, b] = selected.map(k => data[k]);
+        const delta = b.value - a.value;
+        announce(`比較 ${a.label} 與 ${b.label}：${b.label} 比 ${a.label} ${delta >= 0 ? '多' : '少'} ${Math.abs(delta)} 毫米。`);
+      } else {
+        announce(`已將 ${data[i].label} 加入比較，請再選擇一個月份。`);
+      }
+    }
+
+    const wrap = d3.select('#chartWrap');
+    wrap.on('focus', () => {
+      if (focusIdx < 0) moveFocus(0);
+      else announce(describe(focusIdx));
+    });
+    wrap.on('keydown', (event) => {
+      const handled = {
+        ArrowRight: () => moveFocus(focusIdx + 1),
+        ArrowLeft: () => moveFocus(focusIdx - 1),
+        Home: () => moveFocus(0),
+        End: () => moveFocus(data.length - 1),
+        Enter: () => toggleSelect(focusIdx),
+        ' ': () => toggleSelect(focusIdx),
+        Escape: () => { selected = []; render(); announce('已清除所有比較。'); }
+      }[event.key];
+      if (handled) {
+        event.preventDefault();
+        handled();
+      }
+    });
+
+    bars
+      .on('mouseenter', (_, d) => moveFocus(data.indexOf(d)))
+      .on('click', (_, d) => { wrap.node().focus({ preventScroll: true }); toggleSelect(data.indexOf(d)); });
+
+    // 範圍篩選（拖曳刷選的鍵盤替代）
+    function onRangeChange() {
+      let s = +d3.select('#startRange').property('value');
+      let e = +d3.select('#endRange').property('value');
+      if (s > e) {
+        if (this.id === 'startRange') e = s; else s = e;
+        d3.select('#startRange').property('value', s);
+        d3.select('#endRange').property('value', e);
+      }
+      range = [s, e];
+      d3.select('#startLabel').text(`${s} 月`);
+      d3.select('#endLabel').text(`${e} 月`);
+      render();
+      const subset = data.filter(d => d.month >= s && d.month <= e);
+      announce(`已篩選 ${s} 月至 ${e} 月，共 ${subset.length} 個月，期間總降雨 ${d3.sum(subset, d => d.value)} 毫米。`);
+    }
+    d3.selectAll('#startRange, #endRange').on('change', onRangeChange);
+
+    d3.selectAll('#hcToggle, #motionToggle, #tableToggle').on('change', render);
+
+    render();
+  </script>
+</body>
+</html>

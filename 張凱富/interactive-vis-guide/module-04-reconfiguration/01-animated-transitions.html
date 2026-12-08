@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4.1 Animated Transitions 物件恆常性形變過渡 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: var(--font-xs); font-weight: 600; }
+    .legend-dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+    .toggle-label { display: flex; align-items: center; gap: 8px; font-size: var(--font-sm); cursor: pointer; font-weight: 600; }
+    .toggle-label input { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; fill: #475569; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組四 · 4.1 Animated Transitions</span>
+        <h1>物件恆常性（Object Constancy）分階段形變過渡</h1>
+        <p class="subtitle">在「群組長條」、「堆疊長條」、「100% 占比」三種編碼間切換，觀察同一色塊如何分階段（先移動 Y、再展開 X）平滑變形。</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <section class="card toolbar">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn mode-btn active" data-mode="grouped">群組長條圖（比較單項）</button>
+        <button class="btn mode-btn" data-mode="stacked">堆疊長條圖（比較總量）</button>
+        <button class="btn mode-btn" data-mode="percent">100% 堆疊圖（比較占比）</button>
+      </div>
+      <label class="toggle-label">
+        <input type="checkbox" id="stagedToggle" checked />
+        啟用分階段過渡（取消勾選可體驗「無動畫瞬間跳轉」）
+      </label>
+    </section>
+
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+        <strong id="modeCaption" style="font-size:16px; color:var(--primary);">目前模式：群組長條圖（適合精確比較各渠道在每季的絕對金額）</strong>
+        <div class="legend">
+          <span><span class="legend-dot" style="background:#2563eb;"></span>線上直銷</span>
+          <span><span class="legend-dot" style="background:#10b981;"></span>實體門市</span>
+          <span><span class="legend-dot" style="background:#f97316;"></span>企業專案</span>
+        </div>
+      </div>
+      <div id="transitionChart"></div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 模擬 6 季三渠道營收資料（單位：百萬元）
+    // =========================================================
+    const quarters = ['2025 Q1', '2025 Q2', '2025 Q3', '2025 Q4', '2026 Q1', '2026 Q2'];
+    const channels = ['線上直銷', '實體門市', '企業專案'];
+    const colors = { '線上直銷': '#2563eb', '實體門市': '#10b981', '企業專案': '#f97316' };
+
+    const rawData = [
+      { quarter: '2025 Q1', '線上直銷': 42, '實體門市': 58, '企業專案': 28 },
+      { quarter: '2025 Q2', '線上直銷': 54, '實體門市': 52, '企業專案': 36 },
+      { quarter: '2025 Q3', '線上直銷': 68, '實體門市': 46, '企業專案': 45 },
+      { quarter: '2025 Q4', '線上直銷': 88, '實體門市': 60, '企業專案': 52 },
+      { quarter: '2026 Q1', '線上直銷': 76, '實體門市': 42, '企業專案': 58 },
+      { quarter: '2026 Q2', '線上直銷': 96, '實體門市': 38, '企業專案': 66 }
+    ];
+
+    // 預先計算每筆 (quarter, channel) 在三種模式下的堆疊基準
+    const flatItems = [];
+    rawData.forEach(row => {
+      const total = channels.reduce((s, c) => s + row[c], 0);
+      let acc = 0;
+      let accPct = 0;
+      channels.forEach((ch, cIdx) => {
+        const val = row[ch];
+        const pct = (val / total) * 100;
+        flatItems.push({
+          key: `${row.quarter}-${ch}`, // 物件恆常性唯一鍵值
+          quarter: row.quarter,
+          channel: ch,
+          cIdx,
+          val,
+          y0Stack: acc,
+          y1Stack: acc + val,
+          y0Pct: accPct,
+          y1Pct: accPct + pct
+        });
+        acc += val;
+        accPct += pct;
+      });
+    });
+
+    // =========================================================
+    // 2. 建立 SVG 畫布與比例尺
+    // =========================================================
+    const W = 1040, H = 400, M = { top: 20, right: 24, bottom: 48, left: 68 };
+    const innerW = W - M.left - M.right;
+    const innerH = H - M.top - M.bottom;
+
+    const svg = d3.select('#transitionChart').append('svg')
+      .attr('viewBox', `0 0 ${W} ${H}`)
+      .style('width', '100%');
+    const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
+
+    const x0 = d3.scaleBand().domain(quarters).range([0, innerW]).padding(0.24);
+    const x1 = d3.scaleBand().domain(channels).range([0, x0.bandwidth()]).padding(0.08);
+    const y = d3.scaleLinear().range([innerH, 0]);
+
+    g.append('g').attr('transform', `translate(0,${innerH})`).call(d3.axisBottom(x0));
+    const yAxisG = g.append('g');
+
+    // 以唯一鍵值 d.key 綁定所有矩形，確保永遠不會錯亂交換
+    const rects = g.selectAll('.bar-item')
+      .data(flatItems, d => d.key)
+      .join('rect')
+      .attr('class', 'bar-item')
+      .attr('rx', 4)
+      .attr('fill', d => colors[d.channel]);
+
+    const captions = {
+      grouped: '目前模式：群組長條圖（適合精確比較各渠道在每季的絕對金額）',
+      stacked: '目前模式：堆疊長條圖（適合比較各季總營收規模與整體成長趨勢）',
+      percent: '目前模式：100% 堆疊圖（適合觀察「線上直銷」占比如何逐季擴大）'
+    };
+
+    // =========================================================
+    // 3. 分階段形變過渡函式（Staged Transition）
+    // =========================================================
+    function updateMode(mode) {
+      d3.select('#modeCaption').text(captions[mode]);
+      const useAnimation = d3.select('#stagedToggle').property('checked');
+      const dur = useAnimation ? 450 : 0;
+
+      if (mode === 'grouped') {
+        const maxVal = d3.max(flatItems, d => d.val) * 1.15;
+        y.domain([0, maxVal]);
+        yAxisG.transition().duration(dur).call(d3.axisLeft(y).ticks(6).tickFormat(d => `$${d}M`));
+
+        // 階段 1：先改變寬度與 X 位置（拆開成群組），階段 2：再落回基線並調整高度
+        rects.transition().duration(dur)
+          .attr('x', d => x0(d.quarter) + x1(d.channel))
+          .attr('width', x1.bandwidth())
+          .transition().duration(dur)
+          .attr('y', d => y(d.val))
+          .attr('height', d => innerH - y(d.val));
+      } else if (mode === 'stacked') {
+        const maxStack = d3.max(flatItems, d => d.y1Stack) * 1.1;
+        y.domain([0, maxStack]);
+        yAxisG.transition().duration(dur).call(d3.axisLeft(y).ticks(6).tickFormat(d => `$${d}M`));
+
+        // 階段 1：先垂直抬升到各自堆疊高度，階段 2：再合併寬度成單一柱體
+        rects.transition().duration(dur)
+          .attr('y', d => y(d.y1Stack))
+          .attr('height', d => y(d.y0Stack) - y(d.y1Stack))
+          .transition().duration(dur)
+          .attr('x', d => x0(d.quarter))
+          .attr('width', x0.bandwidth());
+      } else {
+        y.domain([0, 100]);
+        yAxisG.transition().duration(dur).call(d3.axisLeft(y).ticks(5).tickFormat(d => `${d}%`));
+
+        rects.transition().duration(dur)
+          .attr('y', d => y(d.y1Pct))
+          .attr('height', d => y(d.y0Pct) - y(d.y1Pct))
+          .transition().duration(dur)
+          .attr('x', d => x0(d.quarter))
+          .attr('width', x0.bandwidth());
+      }
+    }
+
+    d3.selectAll('.mode-btn').on('click', function() {
+      d3.selectAll('.mode-btn').classed('active', false);
+      d3.select(this).classed('active', true);
+      updateMode(this.dataset.mode);
+    });
+
+    // 初始直接定位至群組長條圖
+    y.domain([0, d3.max(flatItems, d => d.val) * 1.15]);
+    yAxisG.call(d3.axisLeft(y).ticks(6).tickFormat(d => `$${d}M`));
+    rects
+      .attr('x', d => x0(d.quarter) + x1(d.channel))
+      .attr('width', x1.bandwidth())
+      .attr('y', d => y(d.val))
+      .attr('height', d => innerH - y(d.val));
+  </script>
+</body>
+</html>

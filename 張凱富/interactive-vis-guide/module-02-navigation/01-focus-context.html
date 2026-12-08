@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2.1 Focus + Context 魚眼導覽 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --accent: #f97316;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-md: 18px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: var(--font-sm);
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] { width: 180px; cursor: pointer; accent-color: var(--primary); }
+
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; fill: #475569; }
+    .focus-readout {
+      font-size: var(--font-sm);
+      color: var(--text-secondary);
+      padding: 12px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .focus-readout strong { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組二 · 2.1 Focus + Context</span>
+        <h1>笛卡兒魚眼（Cartesian Fisheye）全年 52 週流量導覽</h1>
+        <p class="subtitle">在下方密集的 52 週長條圖上左右移動滑鼠，焦點處會自動展開細節標籤與數值，同時完整保留全年脈絡。</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <section class="card toolbar">
+      <div class="slider-group">
+        <label for="distortionRange"><strong>魚眼變形強度（Distortion d）：</strong></label>
+        <input id="distortionRange" type="range" min="0" max="6" step="0.5" value="3.5" />
+        <span id="distortionVal" style="font-weight:700; color:var(--primary); min-width:48px;">3.5x</span>
+      </div>
+      <div class="focus-readout" id="focusInfo">
+        將滑鼠移入圖表即可啟動魚眼聚焦（目前顯示全年 52 週）
+      </div>
+    </section>
+
+    <section class="card">
+      <div id="fisheyeChart"></div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 生成全年 52 週模擬網站活躍用戶資料（含季節性高峰）
+    // =========================================================
+    let seed = 77;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+    const weeklyData = Array.from({ length: 52 }, (_, i) => {
+      const week = i + 1;
+      const seasonal = Math.sin((week / 52) * Math.PI * 2 - 1) * 180;
+      const promoSpike = (week === 25 || week === 45 || week === 46) ? 320 : 0;
+      const users = Math.round(450 + seasonal + promoSpike + rand() * 140);
+      return {
+        week,
+        label: `W${String(week).padStart(2, '0')}`,
+        users,
+        isPeak: promoSpike > 0
+      };
+    });
+
+    // =========================================================
+    // 2. 笛卡兒魚眼非線性座標轉換函式（核心數學模型）
+    // =========================================================
+    function fisheyeScale(x, focus, min, max, distortion) {
+      if (distortion === 0 || focus === null) return x;
+      const left = x < focus;
+      const range = left ? focus - min : max - focus;
+      if (range === 0) return x;
+      const normalized = Math.abs(x - focus) / range;
+      // 經典 Sarkar & Brown 魚眼公式：((d + 1) * v) / (d * v + 1)
+      const distorted = ((distortion + 1) * normalized) / (distortion * normalized + 1);
+      return left ? focus - distorted * range : focus + distorted * range;
+    }
+
+    // =========================================================
+    // 3. 建立 SVG 畫布與初始線性比例尺
+    // =========================================================
+    const W = 1120, H = 400, M = { top: 32, right: 24, bottom: 52, left: 64 };
+    const innerW = W - M.left - M.right;
+    const innerH = H - M.top - M.bottom;
+
+    const svg = d3.select('#fisheyeChart').append('svg')
+      .attr('viewBox', `0 0 ${W} ${H}`)
+      .style('width', '100%')
+      .style('cursor', 'ew-resize');
+
+    const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
+
+    const baseX = d3.scaleLinear().domain([0, 52]).range([0, innerW]);
+    const y = d3.scaleLinear().domain([0, d3.max(weeklyData, d => d.users) * 1.15]).range([innerH, 0]);
+
+    // 繪製 Y 軸與水平格線
+    g.append('g').call(d3.axisLeft(y).ticks(6));
+    g.append('g')
+      .selectAll('line')
+      .data(y.ticks(6))
+      .join('line')
+      .attr('x1', 0).attr('x2', innerW)
+      .attr('y1', d => y(d)).attr('y2', d => y(d))
+      .attr('stroke', '#f1f5f9');
+
+    // 焦點垂直輔助線
+    const focusLine = g.append('line')
+      .attr('y1', 0).attr('y2', innerH)
+      .attr('stroke', '#94a3b8')
+      .attr('stroke-dasharray', '4 4')
+      .style('opacity', 0);
+
+    // 建立長條、頂部數值標籤與底部週次標籤群組
+    const barGroups = g.selectAll('.week-group')
+      .data(weeklyData)
+      .join('g')
+      .attr('class', 'week-group');
+
+    const rects = barGroups.append('rect')
+      .attr('y', d => y(d.users))
+      .attr('height', d => innerH - y(d.users))
+      .attr('rx', 3)
+      .attr('fill', d => d.isPeak ? '#f97316' : '#2563eb');
+
+    const valLabels = barGroups.append('text')
+      .attr('y', d => y(d.users) - 8)
+      .attr('text-anchor', 'middle')
+      .style('font-weight', '700')
+      .style('fill', '#0f172a')
+      .text(d => d.users);
+
+    const xLabels = barGroups.append('text')
+      .attr('y', innerH + 24)
+      .attr('text-anchor', 'middle')
+      .text(d => d.label);
+
+    // =========================================================
+    // 4. 狀態變數與即時魚眼重繪函式
+    // =========================================================
+    let distortion = 3.5;
+    let currentFocus = null;
+
+    function renderFisheye() {
+      let closestItem = null;
+      let minDist = Infinity;
+
+      barGroups.each(function(d, i) {
+        const rawX0 = baseX(i);
+        const rawX1 = baseX(i + 1);
+        const fx0 = fisheyeScale(rawX0, currentFocus, 0, innerW, distortion);
+        const fx1 = fisheyeScale(rawX1, currentFocus, 0, innerW, distortion);
+        const w = Math.max(1, fx1 - fx0 - 2);
+        const cx = (fx0 + fx1) / 2;
+
+        if (currentFocus !== null && Math.abs(cx - currentFocus) < minDist) {
+          minDist = Math.abs(cx - currentFocus);
+          closestItem = d;
+        }
+
+        const group = d3.select(this);
+        group.select('rect')
+          .attr('x', fx0 + 1)
+          .attr('width', w)
+          .attr('opacity', currentFocus === null ? 0.85 : (w > 28 ? 1 : 0.45));
+
+        // 僅在展開寬度足夠容納 14px 文字時才顯示標籤，避免重疊
+        group.select('text:nth-of-type(1)')
+          .attr('x', cx)
+          .style('opacity', w > 34 ? 1 : 0);
+
+        group.select('text:nth-of-type(2)')
+          .attr('x', cx)
+          .style('opacity', (currentFocus === null ? i % 4 === 0 : w > 28) ? 1 : 0);
+      });
+
+      if (closestItem) {
+        d3.select('#focusInfo').html(
+          `焦點週次：<strong>${closestItem.label}（第 ${closestItem.week} 週）</strong> · 活躍用戶：<strong>${closestItem.users} 人</strong>${closestItem.isPeak ? '（促銷高峰）' : ''}`
+        );
+      } else {
+        d3.select('#focusInfo').text('將滑鼠移入圖表即可啟動魚眼聚焦（目前顯示全年 52 週）');
+      }
+    }
+
+    // 透明事件感測層
+    g.append('rect')
+      .attr('width', innerW)
+      .attr('height', innerH)
+      .attr('fill', 'transparent')
+      .on('mousemove', (event) => {
+        const [mx] = d3.pointer(event);
+        currentFocus = Math.max(0, Math.min(innerW, mx));
+        focusLine.attr('x1', currentFocus).attr('x2', currentFocus).style('opacity', 1);
+        renderFisheye();
+      })
+      .on('mouseleave', () => {
+        currentFocus = null;
+        focusLine.style('opacity', 0);
+        renderFisheye();
+      });
+
+    // 變形強度滑桿控制
+    d3.select('#distortionRange').on('input', function() {
+      distortion = +this.value;
+      d3.select('#distortionVal').text(`${distortion.toFixed(1)}x`);
+      renderFisheye();
+    });
+
+    renderFisheye();
+  </script>
+</body>
+</html>

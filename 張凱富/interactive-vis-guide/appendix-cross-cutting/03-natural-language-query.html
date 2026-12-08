@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A.3 Natural Language Query 自然語言查詢 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --accent: #f97316;
+      --danger: #ef4444;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-base: 16px;
+      --font-md: 18px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn.primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .btn.primary:hover { background: #1d4ed8; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .query-row { display: flex; gap: 12px; }
+    .query-row input {
+      flex: 1; font-family: inherit; font-size: var(--font-base); padding: 12px 16px;
+      border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff;
+    }
+    .query-row input:focus { outline: 3px solid #bfdbfe; border-color: var(--primary); }
+
+    .examples { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; font-size: var(--font-xs); color: var(--text-secondary); }
+    .example {
+      font-family: inherit; font-size: 14px; padding: 4px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: #f8fafc; cursor: pointer; color: var(--text-primary);
+    }
+    .example:hover { background: #eff6ff; border-color: #bfdbfe; }
+
+    .interp {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+    .interp-label { font-size: var(--font-xs); color: var(--text-secondary); margin-bottom: 8px; }
+    .interp-sentence { font-size: var(--font-base); margin-bottom: 10px; }
+    .interp-sentence strong { color: var(--primary); }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 14px; font-weight: 600; padding: 4px 6px 4px 12px; border-radius: 999px;
+      background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe;
+    }
+    .chip button {
+      font-family: inherit; font-size: 14px; border: none; background: transparent; color: var(--primary);
+      cursor: pointer; width: 24px; height: 24px; border-radius: 50%;
+    }
+    .chip button:hover { background: #dbeafe; }
+    .empty-msg { font-size: var(--font-sm); color: var(--danger); font-weight: 600; }
+
+    .result-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+    .result-title { font-size: var(--font-md); font-weight: 700; }
+    .legend { display: flex; gap: 16px; font-size: var(--font-xs); }
+    .legend-dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; fill: #475569; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">附錄 · A.3 Natural Language Query</span>
+        <h1>自然語言查詢：用一句話篩選、排序與聚焦</h1>
+        <p class="subtitle">輸入像「南部私立學校註冊率低於 70% 最低的 5 所」的句子，系統會解析成結構化條件並以標籤顯示「我是這樣理解的」——你可以點擊 × 移除任何誤判的條件。</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <section class="card">
+      <form class="query-row" id="queryForm">
+        <input type="text" id="queryInput" aria-label="輸入自然語言查詢" placeholder="例如：北部公立學校依生師比由低到高排序" autocomplete="off" />
+        <button class="btn primary" type="submit">查詢</button>
+      </form>
+      <div class="examples" id="examples"><span>試試看：</span></div>
+
+      <div class="interp" aria-live="polite">
+        <div class="interp-label">系統理解為（可點 × 修正）：</div>
+        <div class="interp-sentence" id="interpSentence">顯示全部 30 所學校，依註冊率由高到低排序。</div>
+        <div class="chips" id="chips"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="result-head">
+        <h2 class="result-title" id="resultTitle">查詢結果</h2>
+        <div class="legend">
+          <span><span class="legend-dot" style="background:#3b82f6;"></span>公立</span>
+          <span><span class="legend-dot" style="background:#f97316;"></span>私立</span>
+        </div>
+      </div>
+      <div id="chart"></div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 模擬 30 所學校資料
+    // =========================================================
+    let seed = 3030;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const regions = ['北部', '中部', '南部', '東部'];
+    const schools = d3.range(30).map(i => {
+      const region = regions[i % 4];
+      const isPublic = i % 3 === 0;
+      const rate = Math.min(99, Math.round((isPublic ? 86 : 52) + rand() * (isPublic ? 13 : 42) - (region === '東部' ? 8 : 0)));
+      const ratio = +((isPublic ? 15 : 19) + rand() * 12).toFixed(1);
+      return { id: i, name: `${region.slice(0, 1)}${isPublic ? '立' : '私'}大學 ${String.fromCharCode(65 + i % 26)}${Math.floor(i / 26) || ''}`, region, type: isPublic ? '公立' : '私立', rate, ratio };
+    });
+    const fieldMeta = {
+      rate: { label: '註冊率', unit: '%', domain: [0, 100] },
+      ratio: { label: '生師比', unit: '', domain: [0, 35] }
+    };
+
+    // =========================================================
+    // 2. 規則式解析器（教學示範）：句子 → 結構化意圖（Intent）
+    //    實務上可改由 LLM 以 Structured Output 產生相同格式的 JSON
+    // =========================================================
+    const CN_NUM = { 一: 1, 二: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
+    const FIELD_WORDS = [
+      { re: /(註冊率|招生率|入學率)/, field: 'rate' },
+      { re: /(生師比|師生比)/, field: 'ratio' }
+    ];
+    const LOW_OPS = ['低於', '小於', '少於', '不到', '未滿', '跌破', '以下', '<'];
+    const HIGH_OPS = ['高於', '大於', '超過', '多於', '以上', '>'];
+
+    function parse(query) {
+      let text = query.replace(/\s+/g, '').replace(/％/g, '%');
+      // 中文數字轉換（只處理「前五」「5 所」這類量詞語境，避免誤傷「一般」等詞）
+      text = text.replace(/前([一二兩三四五六七八九十])/g, (_, c) => `前${CN_NUM[c]}`)
+                 .replace(/([一二兩三四五六七八九十])(所|名|間|個)/g, (_, c, u) => `${CN_NUM[c]}${u}`);
+
+      const intent = { regions: [], type: null, conds: [], sort: null, topN: null };
+
+      regions.forEach(r => { if (text.includes(r) || text.includes(`${r[0]}區`)) intent.regions.push(r); });
+
+      const hasPublic = /(公立|國立)/.test(text);
+      const hasPrivate = /私立/.test(text);
+      if (hasPublic !== hasPrivate) intent.type = hasPublic ? '公立' : '私立';
+
+      // 數值條件：欄位 + 比較詞 + 數字（比較詞可在數字前或後，如「60% 以下」）
+      const condRe = /(註冊率|招生率|入學率|生師比|師生比)(?:在)?(低於|小於|少於|不到|未滿|跌破|高於|大於|超過|多於|<|>)?(\d+(?:\.\d+)?)%?(以上|以下)?/g;
+      let m;
+      while ((m = condRe.exec(text)) !== null) {
+        const field = FIELD_WORDS.find(f => f.re.test(m[1])).field;
+        const opWord = m[2] || m[4];
+        if (!opWord) continue;
+        const op = LOW_OPS.includes(opWord) ? '<' : HIGH_OPS.includes(opWord) ? '>' : null;
+        if (op) intent.conds.push({ field, op, value: +m[3] });
+      }
+      // 領域慣用語：「警戒線」= 註冊率 < 60
+      if (/警戒/.test(text) && !intent.conds.some(c => c.field === 'rate')) {
+        intent.conds.push({ field: 'rate', op: '<', value: 60 });
+      }
+
+      // 排序與取前 N
+      const asc = /(最低|最少|最差|由低到高|遞增|升冪|倒數)/.test(text);
+      const desc = /(最高|最多|最好|由高到低|遞減|降冪|排名|排行)/.test(text);
+      const topMatch = text.match(/前(\d+)/) || text.match(/(\d+)(?:所|名|間|個)/);
+      if (topMatch) intent.topN = Math.min(30, +topMatch[1]);
+      if (asc || desc || /排序/.test(text) || intent.topN) {
+        const mentioned = FIELD_WORDS.find(f => f.re.test(text));
+        intent.sort = { field: mentioned ? mentioned.field : 'rate', dir: asc ? 'asc' : 'desc' };
+      }
+      return intent;
+    }
+
+    // =========================================================
+    // 3. 執行意圖 → 資料子集
+    // =========================================================
+    function execute(intent) {
+      let rows = schools.filter(s =>
+        (!intent.regions.length || intent.regions.includes(s.region)) &&
+        (!intent.type || s.type === intent.type) &&
+        intent.conds.every(c => (c.op === '<' ? s[c.field] < c.value : s[c.field] > c.value))
+      );
+      const sort = intent.sort || { field: 'rate', dir: 'desc' };
+      rows.sort((a, b) => (sort.dir === 'asc' ? a[sort.field] - b[sort.field] : b[sort.field] - a[sort.field]));
+      if (intent.topN) rows = rows.slice(0, intent.topN);
+      return rows;
+    }
+
+    // 顯示指標：排序欄位優先，其次是第一個條件欄位
+    const displayField = intent => (intent.sort && intent.sort.field) || (intent.conds[0] && intent.conds[0].field) || 'rate';
+
+    // =========================================================
+    // 4. 「我是這樣理解的」：句子回述 + 可移除標籤
+    // =========================================================
+    let currentIntent = parse('');
+
+    function describeIntent(intent, count) {
+      const parts = [];
+      const scope = `${intent.regions.length ? intent.regions.join('、') : ''}${intent.type || ''}學校`;
+      parts.push(`顯示 <strong>${scope === '學校' ? '全部學校' : scope}</strong>`);
+      intent.conds.forEach(c => parts.push(`<strong>${fieldMeta[c.field].label} ${c.op === '<' ? '低於' : '高於'} ${c.value}${fieldMeta[c.field].unit}</strong>`));
+      const sort = intent.sort || { field: 'rate', dir: 'desc' };
+      parts.push(`依 <strong>${fieldMeta[sort.field].label}${sort.dir === 'asc' ? '由低到高' : '由高到低'}</strong> 排序`);
+      if (intent.topN) parts.push(`取前 <strong>${intent.topN}</strong> 所`);
+      return `${parts.join('，')}。共 ${count} 所符合。`;
+    }
+
+    function renderChips(intent) {
+      const chips = [];
+      intent.regions.forEach(r => chips.push({ text: `地區：${r}`, remove: () => { intent.regions = intent.regions.filter(k => k !== r); } }));
+      if (intent.type) chips.push({ text: `類型：${intent.type}`, remove: () => { intent.type = null; } });
+      intent.conds.forEach(c => chips.push({
+        text: `${fieldMeta[c.field].label} ${c.op} ${c.value}${fieldMeta[c.field].unit}`,
+        remove: () => { intent.conds = intent.conds.filter(k => k !== c); }
+      }));
+      if (intent.sort) chips.push({ text: `排序：${fieldMeta[intent.sort.field].label}${intent.sort.dir === 'asc' ? ' ↑' : ' ↓'}`, remove: () => { intent.sort = null; } });
+      if (intent.topN) chips.push({ text: `前 ${intent.topN} 所`, remove: () => { intent.topN = null; } });
+
+      const box = d3.select('#chips').html('');
+      chips.forEach(c => {
+        const el = box.append('span').attr('class', 'chip');
+        el.append('span').text(c.text);
+        el.append('button').attr('type', 'button').attr('aria-label', `移除條件：${c.text}`).text('×')
+          .on('click', () => { c.remove(); update(intent); });
+      });
+    }
+
+    // =========================================================
+    // 5. 結果圖表：水平長條圖
+    // =========================================================
+    const W = 1080, M = { top: 8, right: 64, bottom: 36, left: 150 };
+    const innerW = W - M.left - M.right;
+    const svg = d3.select('#chart').append('svg').style('width', '100%');
+    const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
+    const xAxisG = g.append('g');
+    const yAxisG = g.append('g');
+    const barsG = g.append('g');
+    const valsG = g.append('g');
+
+    function renderChart(rows, field) {
+      const rowH = 28;
+      const innerH = Math.max(rowH, rows.length * rowH);
+      const H = innerH + M.top + M.bottom;
+      svg.attr('viewBox', `0 0 ${W} ${H}`);
+
+      const x = d3.scaleLinear().domain(fieldMeta[field].domain).range([0, innerW]);
+      const y = d3.scaleBand().domain(rows.map(r => r.id)).range([0, innerH]).padding(0.2);
+
+      xAxisG.attr('transform', `translate(0,${innerH})`).transition().duration(400).call(d3.axisBottom(x).ticks(6));
+      yAxisG.transition().duration(400).call(d3.axisLeft(y).tickFormat(id => schools[id].name));
+
+      barsG.selectAll('rect').data(rows, d => d.id)
+        .join(enter => enter.append('rect').attr('x', 0).attr('width', 0).attr('y', d => y(d.id)).attr('rx', 4))
+        .transition().duration(400)
+        .attr('y', d => y(d.id)).attr('height', y.bandwidth())
+        .attr('width', d => x(d[field]))
+        .attr('fill', d => (d.type === '公立' ? '#3b82f6' : '#f97316'));
+
+      valsG.selectAll('text').data(rows, d => d.id)
+        .join('text')
+        .attr('dy', '0.35em')
+        .transition().duration(400)
+        .attr('x', d => x(d[field]) + 6)
+        .attr('y', d => y(d.id) + y.bandwidth() / 2)
+        .text(d => `${d[field]}${fieldMeta[field].unit}`);
+    }
+
+    // =========================================================
+    // 6. 主流程
+    // =========================================================
+    function update(intent) {
+      currentIntent = intent;
+      const rows = execute(intent);
+      const field = displayField(intent);
+      d3.select('#interpSentence').html(
+        rows.length
+          ? describeIntent(intent, rows.length)
+          : `<span class="empty-msg">找不到符合的學校。試著移除下方某個條件標籤，或放寬數值門檻。</span>`
+      );
+      renderChips(intent);
+      d3.select('#resultTitle').text(`查詢結果：${rows.length} 所（顯示指標：${fieldMeta[field].label}）`);
+      renderChart(rows, field);
+    }
+
+    d3.select('#queryForm').on('submit', (event) => {
+      event.preventDefault();
+      update(parse(d3.select('#queryInput').property('value')));
+    });
+
+    const examples = [
+      '南部私立學校註冊率低於 70% 最低的 5 所',
+      '北部公立學校依生師比由低到高排序',
+      '跌破警戒線的私立學校',
+      '生師比超過 25 的學校',
+      '註冊率排名前十'
+    ];
+    examples.forEach(q => {
+      d3.select('#examples').append('button').attr('class', 'example').attr('type', 'button').text(q)
+        .on('click', () => {
+          d3.select('#queryInput').property('value', q);
+          update(parse(q));
+        });
+    });
+
+    update(currentIntent);
+  </script>
+</body>
+</html>
