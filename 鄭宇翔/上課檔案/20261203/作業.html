@@ -1,31 +1,47 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-TW">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <title>進階待辦清單</title>
 </head>
 <body>
   <div id="app">
     <form @submit.prevent="addItem">
-      <input type="text" v-model="input" :style="{ outline: inputOutline }">
+      <input type="text" v-model="input" placeholder="新增事項" :style="{ outline: inputOutline }">
       <input type="submit" value="新增">
     </form>
     <hr>
-    <input type="text" v-model="search">
+    <input type="button" value="全部標記為已完成" @click="doneItem(true)">
+    <input type="button" value="全部標記為未完成" @click="doneItem(false)">
+    <br>
+    <input type="button" value="顯示全部" @click="filter = 'all'">
+    <input type="button" value="顯示已完成" @click="filter = 'done'">
+    <input type="button" value="顯示未完成" @click="filter = 'undone'">
+    <br>
+    <input type="button" value="清除全部" @click="clear('all')">
+    <input type="button" value="清除已完成" @click="clear('done')">
+    <input type="button" value="清除未完成" @click="clear('undone')">
     <hr>
-    <input type="button" value="全部已完成" @click="doneItem(true)">
-    <input type="button" value="全部未完成" @click="doneItem(false)">
-    <input type="button" value="全部刪除" @click="clear">
-    <hr>
+    <p>目前顯示: {{ filterText }}，共 {{ filterList.length }} 個</p>
     <ul>
-      <li v-for="(item, index) in filterList">
-        <input type="checkbox" v-model="item.done">
-        <del v-if="item.done">{{ item.name }}</del>
-        <template v-else>{{ item.name }}</template>
-        <input type="button" value="x" @click="delItem(item.id)">
+      <li v-for="item in filterList" :key="item.id">
+        <template v-if="editId === item.id">
+          <input type="text" v-model="editText" ref="editInput"
+                 @keydown.enter="saveEdit(item)" @keydown.esc="cancelEdit">
+        </template>
+        <template v-else>
+          <input type="checkbox" v-model="item.done">
+          <span @dblclick="startEdit(item)">
+            <del v-if="item.done">{{ item.name }}</del>
+            <template v-else>{{ item.name }}</template>
+          </span>
+          <input type="button" value="x" @click="delItem(item.id)">
+        </template>
       </li>
     </ul>
+    <hr>
+    <p>點兩下編輯清單文字，ESC 取消編輯</p>
   </div>
   <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
   <script>
@@ -34,13 +50,15 @@
         return {
           input: '',
           list: [],
-          search: '',
-          id: 1
+          id: 1,
+          filter: 'all', // all | done | undone
+          editId: null,
+          editText: ''
         }
       },
       methods: {
         addItem () {
-          if (this.input.length < 3) return
+          if (this.input.length < 2) return
 
           this.list.push({
             name: this.input,
@@ -51,46 +69,68 @@
           this.input = ''
         },
         delItem (id) {
-          const index = this.list.findIndex(item => {
-            return item.id === id
-          })
-          this.list.splice(index, 1)
+          this.list = this.list.filter(item => item.id !== id)
         },
         doneItem (value) {
           this.list.forEach(item => {
             item.done = value
           })
         },
-        clear () {
-          this.list = []
+        // type: all | done | undone
+        clear (type) {
+          if (type === 'all') {
+            this.list = []
+          } else if (type === 'done') {
+            this.list = this.list.filter(item => !item.done)
+          } else {
+            this.list = this.list.filter(item => item.done)
+          }
+        },
+        startEdit (item) {
+          this.editId = item.id
+          this.editText = item.name
+          // 等 input 渲染出來後再 focus
+          this.$nextTick(() => {
+            this.$refs.editInput[0].focus()
+          })
+        },
+        saveEdit (item) {
+          // 編輯後同樣必須兩個字以上
+          if (this.editText.length >= 2) {
+            item.name = this.editText
+          }
+          this.cancelEdit()
+        },
+        cancelEdit () {
+          this.editId = null
+          this.editText = ''
         }
       },
       computed: {
         inputOutline () {
           if (this.input.length === 0) {
-            return ''
-          } else if (this.input.length < 3) {
+            return '2px solid black'
+          } else if (this.input.length < 2) {
             return '2px solid red'
           } else {
-            return '2px solid green'
+            return '2px solid blue'
           }
         },
         filterList () {
           return this.list.filter(item => {
-            return item.name.includes(this.search)
+            if (this.filter === 'done') return item.done
+            if (this.filter === 'undone') return !item.done
+            return true
           })
+        },
+        filterText () {
+          return { all: '全部', done: '已完成', undone: '未完成' }[this.filter]
         }
       },
-      // 當指定的資料變更時會執行
       watch: {
-        input (newValue, oldValue) {
-          console.log(newValue, oldValue)
-        },
-        // watch 預設只能淺層監聽，深層要設定 deep: true
-        // 設定 deep true 後，只要沒有替換陣列本身，new 和 old 會都是新的
-        // https://zh-hk.vuejs.org/guide/essentials/watchers.html#eager-watchers
+        // 設定 deep: true 才能監聽到陣列內物件的變化
         list: {
-          handler (newValue, oldValue) {
+          handler () {
             localStorage.vuelist = JSON.stringify(this.list)
           },
           deep: true
@@ -99,7 +139,7 @@
       mounted () {
         this.list = JSON.parse(localStorage.vuelist || '[]')
         if (this.list.length > 0) {
-          this.id = this.list.at(-1).id + 1
+          this.id = Math.max(...this.list.map(item => item.id)) + 1
         }
       }
     }).mount('#app')
