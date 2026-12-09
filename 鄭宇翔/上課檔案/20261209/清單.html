@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  <div id="app">
+    <form @submit.prevent="addItem">
+      <input type="text" v-model="input" :style="{ outline: inputBorder }">
+      <input type="submit" value="新增">
+    </form>
+    <hr>
+    <input type="button" value="全部標記已完成" @click="markItem(true)">
+    <input type="button" value="全部標記未完成" @click="markItem(false)">
+    <hr>
+    <input type="button" value="顯示全部" @click="display = '全部'">
+    <input type="button" value="顯示已完成" @click="display = '已完成'">
+    <input type="button" value="顯示未完成" @click="display = '未完成'">
+    <hr>
+    <input type="button" value="清除全部" @click="clearItem('全部')">
+    <input type="button" value="清除已完成" @click="clearItem('已完成')">
+    <input type="button" value="清除未完成" @click="clearItem('未完成')">
+    <hr>
+    <p>目前顯示:{{ display }}，共 {{ filteredList.length }} 個</p>
+    <ul>
+      <li v-for="item in filteredList" :key="item.id">
+        <input type="checkbox" v-model="item.done">
+        <template v-if="item.edit">
+          <input 
+            type="text"
+            v-model="item.model"
+            @keydown.enter="editItem(item)"
+            @keydown.esc="cancelEditItem(item)"
+            :style="{ outline: listOutline[item.id] }"
+            v-focus
+          >
+        </template>
+        <span v-else @dblclick="item.edit = true">
+          <del v-if="item.done">{{ item.text }}</del>
+          <template v-else>{{ item.text }}</template>
+        </span>
+      </li>
+    </ul>
+  </div>
+  <script src="./vue.global.js"></script>
+  <script>
+    const { ref, reactive, computed, watch, onMounted } = Vue
+    Vue.createApp({
+      setup () {
+        const input = ref('')
+        const list = reactive([])
+        let id = 1
+
+        const inputBorder = computed(() => {
+          if (input.value.length === 0) {
+            return '2px solid black'
+          } else if (input.value.length < 2) {
+            return '2px solid red'
+          } else {
+            return '2px solid blue'
+          }
+        })
+
+        const addItem = () => {
+          if (input.value.length < 2) return
+
+          list.push({
+            id: id++,
+            text: input.value,
+            done: false,
+            edit: false,
+            model: input.value
+          })
+
+          input.value = ''
+        }
+
+        const display = ref('全部')
+
+        const filteredList = computed(() => {
+          return list.filter(item => {
+            if (display.value === '全部') {
+              return true
+            } else if (display.value === '已完成') {
+              // return item.done === true
+              return item.done
+            } else {
+              // return item.done === false
+              return !item.done
+            }
+          })
+        })
+
+        const markItem = (value) => {
+          list.forEach(item => {
+            item.done = value
+          })
+        }
+
+        const clearItem = (value) => {
+          const temp = list.filter(item => {
+            if (value === '全部') {
+              return false
+            } else if (value === '已完成') {
+              return !item.done
+            } else {
+              return item.done
+            }
+          })
+          list.splice(0, list.length, ...temp)
+        }
+
+        const editItem = (item) => {
+          if (item.model.length < 2) return
+          item.text = item.model
+          item.edit = false
+        }
+
+        const cancelEditItem = (item) => {
+          item.model = item.text
+          item.edit = false
+        }
+
+        const listOutline = computed(() => {
+          const obj = {}
+          list.forEach(item => {
+            if (item.model.length === 0) {
+              obj[item.id] =  '2px solid black'
+            } else if (item.model.length < 2) {
+              obj[item.id] =  '2px solid red'
+            } else {
+              obj[item.id] =  '2px solid blue'
+            }
+          })
+          return obj
+        })
+
+        watch(list, () => {
+          localStorage.vueList2 = JSON.stringify(list)
+        })
+
+        onMounted(() => {
+          list.push(...JSON.parse(localStorage.vueList2 || '[]'))
+          if (list.length > 0) {
+            id = list.at(-1).id + 1
+          }
+        })
+
+        return {
+          input, list, inputBorder,
+          addItem,
+          display, filteredList,
+          markItem, clearItem,
+          editItem, cancelEditItem,
+          listOutline
+        }
+      }
+    })
+    // 自訂 Vue 指令 v-focus
+    .directive('focus', {
+      mounted (el) {
+        el.focus()
+      }
+    })
+    .mount('#app')
+  </script>
+</body>
+</html>
