@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="stylesheet" href="./bootstrap.css">
+  <style>
+    .row>div {
+      height: 100px;
+    }
+
+    span {
+      width: 50px;
+      height: 50px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>Border</h2>
+    <div class="row">
+      <div class="col border border-primary d-flex justify-content-center align-items-center">
+        <span class="border border-1 d-inline-block"></span>
+      </div>
+      <div class="col border border-danger border-start-0 d-flex justify-content-center align-items-center">
+        <span class="border-top border-2 d-inline-block"></span>
+      </div>
+      <div class="col border border-secondary border-start-0 d-flex justify-content-center align-items-center">
+        <span class="border-end border-3 d-inline-block"></span>
+      </div>
+      <div class="col border border-info border-start-0 d-flex justify-content-center align-items-center">
+        <span class="border-bottom border-4 d-inline-block"></span>
+      </div>
+      <div class="col border border-success border-start-0 d-flex justify-content-center align-items-center">
+        <span class="border-start border-5 d-inline-block"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h3>border-radius</h3>
+    <div class="row">
+      <div class="col border d-flex justify-content-center align-items-center" style="height:100px;">
+        <img src="https://picsum.photos/75/75/?random=10" class="rounded">
+      </div>
+      <div class="col border d-flex justify-content-center align-items-center" style="height:100px;">
+        <img src="https://picsum.photos/75/75/?random=10" class="rounded-top">
+      </div>
+      <div class="col border d-flex justify-content-center align-items-center" style="height:100px;">
+        <img src="https://picsum.photos/75/75/?random=10" class="rounded-end">
+      </div>
+      <div class="col border d-flex justify-content-center align-items-center" style="height:100px;">
+        <img src="https://picsum.photos/75/75/?random=10" class="rounded-bottom">
+      </div>
+      <div class="col border d-flex justify-content-center align-items-center" style="height:100px;">
+        <img src="https://picsum.photos/75/75/?random=10" class="rounded-start">
+      </div>
+      <div class="col border d-flex justify-content-center align-items-circle" style="height:100px;">
+        <img src="https://picsum.photos/75/75/?random=10" class="rounded-circle">
+      </div>
+      <div class="col border d-flex justify-content-center align-items-center" style="height:100px;">
+        <img src="https://picsum.photos/150/75/?random=10" class="rounded-pill">
+      </div>
+      <div class="col border d-flex justify-content-center align-items-center" style="height:100px;">
+        <img src="https://picsum.photos/75/75/?random=10" class="rounded-0">
+      </div>
+    </div>
+  </div>
+
+  <script src="./bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="stylesheet" href="./bootstrap.css">
+  <style>
+    .box {
+      width: 100px;
+      height: 100px;
+      color: white;
+      line-height: 100px;
+      background: #333;
+      text-align: center;
+    }
+
+    /* margin 合併範例 */
+    .outer {
+      background: #ddd;
+    }
+
+    .parent {
+      background: #0d6efd;
+    }
+
+    .child {
+      margin-top: 30px;
+      margin-bottom: 30px;
+      padding: 10px;
+      color: white;
+      background: #333;
+    }
+
+    .bfc {
+      display: flow-root;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Float</h1>
+    <p>float 會讓第一個、第二個 div 獨立出去，假入沒有第三個，整個背景會消失，可以用 BFC 或 .clearfix 將背景變回來。</p>
+    <p>BFC 是塊級格式上下文（Block Formatting Context）</p>
+    <div class="bg-primary clearfix p-3">
+      <div class="box float-start">float-start</div>
+      <div class="box float-end">float-end</div>
+      <div class="box float-none m-auto bg-light">float-none</div>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="container">
+    <div class="bg-primary text-white">
+      Lorem ipsum dolor sit amet consectetur adipisicing elit. Rerum at voluptate ullam sint repellendus nulla id excepturi culpa reiciendis blanditiis vitae officia provident dolor nobis hic, molestiae, voluptas nemo maiores!
+    </div>
+
+    <div class="bg-info text-white overflow-hidden">
+      <p style="margin-top:100px;">Lorem ipsum dolor sit amet consectetur adipisicing elit. Expedita voluptatum voluptate consectetur esse. Unde illum enim voluptas ullam iure possimus maxime quod, molestiae odit adipisci soluta voluptatem error, nulla odio.</p>
+    </div>
+  </div>
+
+  <hr>
+
+  <h2>情境：兩個滿版的 section</h2>
+  <p>如果在 section02 裡面的 h1 加上 margin-top:100px，margin 會穿透 section02 影響到上面的 section01</p>
+  <p>解決方式：在 section02 產生一個 BFC（獨立封閉的盒子），這邊適合用 display: flow-root、overflow: hidden</p>
+  <section id="section01" class="vh-100 bg-dark"></section>
+  <section id="section02" class="vh-100 bg-info overflow-hidden">
+    <h1 style="margin-top:100px;">Lorem ipsum dolor sit amet.</h1>
+  </section>
+  <script src="./bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

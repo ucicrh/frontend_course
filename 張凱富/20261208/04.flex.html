@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="stylesheet" href="./bootstrap.css">
+  <style>
+    * {
+      transition: 1s;
+    }
+
+    .container {
+      margin-bottom: 20px;
+    }
+
+    .d-flex {
+      color: white;
+      background-color: var(--bs-gray-200);
+      margin-bottom: 20px;
+      height: 200px;
+    }
+
+    .d-flex>:nth-child(1) {
+      background-color: var(--bs-purple);
+    }
+
+    .d-flex>:nth-child(2) {
+      background-color: var(--bs-yellow);
+    }
+
+    .d-flex>:nth-child(3) {
+      background-color: var(--bs-pink);
+    }
+
+    .d-flex>:nth-child(4) {
+      background-color: var(--bs-green);
+    }
+
+    .d-flex>:nth-child(5) {
+      background-color: var(--bs-cyan);
+    }
+
+    .d-flex>:nth-child(6) {
+      background-color: var(--bs-gray);
+    }
+
+    .flex-1 {
+      /* flex: 1 1 0% */
+      flex: 1;
+    }
+
+    @media (min-width: 576px) {
+      .flex-sm-1 {
+        flex: 1;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .flex-md-1 {
+        flex: 1;
+      }
+    }
+
+    @media (min-width: 992px) {
+      .flex-lg-1 {
+        flex: 1;
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .flex-xl-1 {
+        flex: 1;
+      }
+    }
+
+    @media (min-width: 1400px) {
+      .flex-xxl-1 {
+        flex: 1;
+      }
+    }
+
+    /* ===== 三欄圖片：點選後用 flex-basis 放大 ===== */
+    .gallery {
+      display: flex;
+      gap: 10px;
+      height: 300px;
+    }
+
+    .gallery-item {
+      /* 不放大(grow 0)、可縮小(shrink 1)，讓 gap 不會撐破容器 */
+      flex: 0 1 33.333%;
+      overflow: hidden;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: flex-basis 0.6s ease;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      /* 圖片本身不需要過渡，避免被上方 * { transition } 影響 */
+      transition: none;
+    }
+
+    /* 有任何一張被點選時，其他欄縮小 */
+    .gallery.has-active .gallery-item {
+      flex-basis: 20%;
+    }
+
+    /* 被點選的那一欄放大 */
+    .gallery.has-active .gallery-item.active {
+      flex-basis: 60%;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>flex</h1>
+    <p>彈性盒的屬性都支援斷點 sm、md、lg、xl、xxl</p>
+    <div class="d-flex flex-lg-row-reverse flex-xl-column flex-xxl-column-reverse">
+      <div class="p-2">flex item 01</div>
+      <div class="p-2">flex item 02</div>
+      <div class="p-2">flex item 03</div>
+    </div>
+
+    <h2>主軸對齊</h2>
+    <div class="d-flex
+      justify-content-center
+      justify-content-sm-start
+      justify-content-md-around
+      justify-content-lg-between
+      justify-content-xl-evenly
+      justify-content-xxl-end">
+      <div class="p-2">flex item 01</div>
+      <div class="p-2">flex item 02</div>
+      <div class="p-2">flex item 03</div>
+    </div>
+
+    <h2>交叉軸對齊</h2>
+    <div class="d-flex
+      align-items-start
+      align-items-sm-center
+      align-items-md-end
+      align-items-lg-stretch">
+      <div class="p-2">flex item 01</div>
+      <div class="p-2">flex item 02</div>
+      <div class="p-2">flex item 03</div>
+    </div>
+
+
+    <h2>彈性項目自身交叉軸對齊</h2>
+    <div class="d-flex">
+      <div class="align-self-start p-2">flex item 01</div>
+      <div class="align-self-end p-2">flex item 02</div>
+      <div class="align-self-center p-2">flex item 03</div>
+      <div class="align-self-stretch p-2">flex item 04</div>
+      <div class="align-self-baseline p-2 display-1">flex item 05</div>
+      <div class="align-self-baseline p-2 display-6">flex item 06</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h2>填滿</h2>
+    <h3>flex-fill</h3>
+    <div class="d-flex">
+      <div class="p-2 flex-fill">flex item 01 Lorem ipsum dolor sit amet consectetur adipisicing elit. Culpa, doloribus?</div>
+      <div class="p-2 flex-fill">flex item 02</div>
+      <div class="p-2 flex-fill">flex item 03</div>
+    </div>
+
+    <h3>flex-grow</h3>
+    <div class="d-flex">
+      <div class="p-2 flex-grow-1">flex item 01 Lorem ipsum dolor sit amet consectetur adipisicing elit. Culpa, doloribus?</div>
+      <div class="p-2 flex-grow-1">flex item 02</div>
+      <div class="p-2 flex-grow-1">flex item 03</div>
+    </div>
+    <h3>flex-1（自己寫的，bootstrap 沒有）</h3>
+    <div class="d-flex">
+      <div class="p-2 flex-1">flex item 01 Lorem ipsum dolor sit amet consectetur adipisicing elit. Culpa, doloribus?</div>
+      <div class="p-2 flex-1">flex item 02</div>
+      <div class="p-2 flex-1">flex item 03</div>
+    </div>
+
+    <div class="d-flex">
+      <div class="p-2 flex-lg-1">flex item 01</div>
+      <div class="p-2">flex item 02</div>
+      <div class="p-2">flex item 03</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h2>彈性盒與margin</h2>
+    <h3>自動邊距 - 水平</h3>
+    <div class="d-flex mb-3">
+      <div class="me-auto p-2">Flex item</div>
+      <div class="p-2">Flex item</div>
+      <div class="p-2">Flex item</div>
+    </div>
+
+    <div class="d-flex mb-3">
+      <div class="p-2">Flex item</div>
+      <div class="p-2">Flex item</div>
+      <div class="ms-auto p-2">Flex item</div>
+    </div>
+
+    <div class="d-flex mb-3">
+      <div class="p-2">Flex item</div>
+      <div class="p-2 mx-auto">Flex item</div>
+      <div class="p-2">Flex item</div>
+    </div>
+
+    <h3>自動邊距 - 垂直</h3>
+    <div class="d-flex flex-column mb-3">
+      <div class="p-2 mb-auto">Flex item</div>
+      <div class="p-2">Flex item</div>
+      <div class="p-2">Flex item</div>
+    </div>
+
+    <div class="d-flex flex-column mb-3">
+      <div class="p-2">Flex item</div>
+      <div class="p-2">Flex item</div>
+      <div class="p-2 mt-auto">Flex item</div>
+    </div>
+
+    <div class="d-flex flex-column mb-3">
+      <div class="p-2">Flex item</div>
+      <div class="p-2 my-auto">Flex item</div>
+      <div class="p-2">Flex item</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h2>flex-basis 圖片放大過渡</h2>
+    <p>點選任一張圖片放大，再點一次還原。</p>
+    <div class="gallery">
+      <div class="gallery-item">
+        <img src="https://picsum.photos/id/1015/1200/600" alt="山谷河流">
+      </div>
+      <div class="gallery-item">
+        <img src="https://picsum.photos/id/1018/1200/600" alt="山脈">
+      </div>
+      <div class="gallery-item">
+        <img src="https://picsum.photos/id/1039/1200/600" alt="瀑布">
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h2>對齊內容</h2>
+    <p>flex-wrap 屬性一定要 wrap</p>
+    <p>.align-content-*，start、end、center、stretch、between、around</p>
+    <div class="d-flex align-content-stretch flex-wrap">
+      <div class="w-25">item 01</div>
+      <div class="w-25">item 02</div>
+      <div class="w-25">item 03</div>
+      <div class="w-25">item 04</div>
+      <div class="w-25">item 05</div>
+      <div class="w-25">item 06</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h2>Media Object</h2>
+    <div class="d-flex bg-transparent align-items-center">
+      <div class="flex-shrink-0 bg-transparent">
+        <img src="https://picsum.photos/100/100/?random=10">
+      </div>
+      <div class="flex-grow-1 ms-3 bg-transparent text-dark">
+        This is some content from a media component. You can replace this with any content and adjust it as needed.
+        Lorem ipsum dolor sit amet consectetur adipisicing elit. Velit tempore debitis fugiat voluptates, architecto odit voluptatum sequi ipsum hic saepe asperiores obcaecati ex consequuntur ea! Autem eum itaque voluptates maiores.
+      </div>
+    </div>
+  </div>
+
+  <script src="./bootstrap.bundle.min.js"></script>
+  <script>
+    const gallery = document.querySelector('.gallery');
+    const items = gallery.querySelectorAll('.gallery-item');
+
+    items.forEach(item => {
+      item.addEventListener('click', () => {
+        const isActive = item.classList.contains('active');
+
+        // 先清除所有欄的 active
+        items.forEach(el => el.classList.remove('active'));
+
+        if (isActive) {
+          // 再點一次同一張 → 全部還原成三等分
+          gallery.classList.remove('has-active');
+        } else {
+          // 點選新的一張 → 放大它
+          item.classList.add('active');
+          gallery.classList.add('has-active');
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>
