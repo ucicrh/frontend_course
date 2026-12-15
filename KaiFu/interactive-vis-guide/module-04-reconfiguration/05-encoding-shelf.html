@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4.5 View Specification 使用者自訂編碼 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --warning: #f59e0b;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-md: 18px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+
+    .layout { display: grid; grid-template-columns: 320px 1fr; gap: 24px; align-items: start; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-title { font-size: var(--font-md); font-weight: 700; margin-bottom: 16px; }
+
+    .shelf { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+    .shelf-head { display: flex; justify-content: space-between; align-items: center; font-size: var(--font-sm); font-weight: 700; }
+    .channel-tag { font-size: var(--font-xs); font-weight: 700; color: var(--primary); background: #eff6ff; padding: 2px 10px; border-radius: 999px; }
+    select {
+      width: 100%; font-family: inherit; font-size: var(--font-sm); padding: 8px 12px;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+    }
+    .mini-toggle { display: flex; align-items: center; gap: 8px; font-size: var(--font-xs); cursor: pointer; color: var(--text-secondary); }
+    .mini-toggle input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+
+    .derive-box {
+      padding: 12px 16px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: var(--font-sm);
+      margin-bottom: 16px;
+    }
+
+    .warn {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: var(--font-xs);
+      margin-bottom: 12px;
+    }
+
+    .chart-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+    .kpi { font-size: var(--font-sm); }
+    .kpi strong { color: var(--primary); font-size: 18px; }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: var(--font-xs); align-items: center; }
+    .legend-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+    pre {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 14px;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; fill: #475569; }
+    .tooltip {
+      position: fixed; pointer-events: none;
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px);
+      color: #ffffff; padding: 10px 14px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12); font-size: 14px;
+      opacity: 0; transition: opacity 0.15s ease; z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組四 · 4.5 View Specification</span>
+        <h1>自己決定編碼：欄位 → 視覺通道對應架（Encoding Shelf）</h1>
+        <p class="subtitle">像 Tableau / Vega-Lite 一樣，自由指定哪個欄位對應 X、Y、顏色、大小；還能加入衍生欄位並切換對數尺度。右下方即時顯示對應的宣告式規格（Spec）。</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <div class="layout">
+      <!-- 左側編碼架 -->
+      <aside class="card">
+        <h2 class="card-title">編碼架（Encoding Shelf）</h2>
+
+        <div class="derive-box">
+          <label class="mini-toggle" style="font-size:15px; color:var(--text-primary); font-weight:600;">
+            <input type="checkbox" id="deriveToggle" />
+            新增衍生欄位（Derive）
+          </label>
+          <div style="margin-top:6px; color:var(--text-secondary); font-size:14px;">房價所得比 ＝ 平均房價 × 30 坪 ÷ 家戶年所得（年）</div>
+        </div>
+
+        <div class="shelf">
+          <div class="shelf-head"><span>X 軸</span><span class="channel-tag">位置 · 定量</span></div>
+          <select id="xSel"></select>
+          <label class="mini-toggle"><input type="checkbox" id="xLog" /> X 軸使用對數尺度</label>
+        </div>
+
+        <div class="shelf">
+          <div class="shelf-head"><span>Y 軸</span><span class="channel-tag">位置 · 定量</span></div>
+          <select id="ySel"></select>
+          <label class="mini-toggle"><input type="checkbox" id="yLog" /> Y 軸使用對數尺度</label>
+        </div>
+
+        <div class="shelf">
+          <div class="shelf-head"><span>顏色</span><span class="channel-tag">色相 / 明度</span></div>
+          <select id="colorSel"></select>
+        </div>
+
+        <div class="shelf">
+          <div class="shelf-head"><span>大小</span><span class="channel-tag">面積 · 定量</span></div>
+          <select id="sizeSel"></select>
+        </div>
+
+        <button class="btn" id="swapBtn" style="width:100%;">⇄ 交換 X / Y</button>
+      </aside>
+
+      <!-- 右側圖表 + 規格 -->
+      <main style="display:flex; flex-direction:column; gap:24px;">
+        <section class="card">
+          <div class="warn" id="warnBox"></div>
+          <div class="chart-head">
+            <div class="kpi">X 與 Y 的皮爾森相關係數 r ＝ <strong id="corrVal">--</strong></div>
+            <div class="legend" id="legend"></div>
+          </div>
+          <div id="chart"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">宣告式規格（類 Vega-Lite Spec）</h2>
+          <pre id="specBox"></pre>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    // =========================================================
+    // 1. 模擬 36 個行政區資料（欄位間具真實感的相關性）
+    // =========================================================
+    let seed = 2468;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const noise = () => rand() + rand() - 1;
+
+    const regions = ['北部', '中部', '南部', '東部'];
+    const regionColors = { '北部': '#2563eb', '中部': '#f97316', '南部': '#10b981', '東部': '#8b5cf6' };
+    const regionShift = { '北部': 0.25, '中部': 0, '南部': -0.05, '東部': -0.3 };
+
+    const districts = d3.range(36).map(i => {
+      const region = regions[i % 4];
+      const u = Math.max(0, Math.min(1, rand() * 0.8 + regionShift[region] + 0.1)); // 都市化程度
+      const income = Math.round(70 + u * 90 + noise() * 12);
+      return {
+        id: `D${i + 1}`,
+        name: `${region}第 ${Math.floor(i / 4) + 1} 區`,
+        region,
+        density: Math.round(200 * Math.pow(125, u) * (1 + noise() * 0.2)),
+        price: +(15 + u * 80 + noise() * 10).toFixed(1),
+        income,
+        commute: Math.round(20 + u * 25 + noise() * 6),
+        green: +(Math.max(3, 40 - u * 30 + noise() * 6)).toFixed(1)
+      };
+    });
+
+    // 衍生欄位（Derive）：使用者開啟時才加入欄位清單
+    districts.forEach(d => { d.pir = +(d.price * 30 / d.income).toFixed(1); });
+
+    // 欄位中繼資料（Metadata）：決定哪些通道可用哪些欄位（表達性原則）
+    const baseFields = [
+      { key: 'density', label: '人口密度（人/km²）', type: 'quantitative' },
+      { key: 'price', label: '平均房價（萬/坪）', type: 'quantitative' },
+      { key: 'income', label: '家戶年所得（萬）', type: 'quantitative' },
+      { key: 'commute', label: '平均通勤時間（分）', type: 'quantitative' },
+      { key: 'green', label: '綠地比例（%）', type: 'quantitative' }
+    ];
+    const derivedField = { key: 'pir', label: '★ 房價所得比（年）', type: 'quantitative', derived: true };
+    const nominalField = { key: 'region', label: '區域（類別）', type: 'nominal' };
+
+    // 編碼狀態
+    const enc = { x: 'income', y: 'price', color: 'region', size: 'density', xLog: false, yLog: false };
+
+    function quantFields() {
+      return d3.select('#deriveToggle').property('checked') ? [...baseFields, derivedField] : baseFields;
+    }
+    function fieldMeta(key) {
+      return [...baseFields, derivedField, nominalField].find(f => f.key === key);
+    }
+
+    // 依通道規則填充下拉選單
+    function populateSelects() {
+      const q = quantFields();
+      const fill = (sel, options, value) => {
+        const s = d3.select(sel);
+        s.selectAll('option').data(options, o => o.key).join('option')
+          .attr('value', o => o.key).text(o => o.label);
+        if (!options.some(o => o.key === value)) value = options[0].key;
+        s.property('value', value);
+        return value;
+      };
+      enc.x = fill('#xSel', q, enc.x);
+      enc.y = fill('#ySel', q, enc.y);
+      // 顏色：可用類別（色相）或定量（明度漸層）
+      enc.color = fill('#colorSel', [{ key: 'none', label: '（不使用）' }, nominalField, ...q], enc.color);
+      // 大小：只允許定量欄位——類別資料沒有大小順序，用面積編碼會誤導
+      enc.size = fill('#sizeSel', [{ key: 'none', label: '（不使用）' }, ...q], enc.size);
+    }
+
+    // =========================================================
+    // 2. 畫布
+    // =========================================================
+    const W = 860, H = 500, M = { top: 20, right: 28, bottom: 56, left: 72 };
+    const innerW = W - M.left - M.right;
+    const innerH = H - M.top - M.bottom;
+
+    const svg = d3.select('#chart').append('svg').attr('viewBox', `0 0 ${W} ${H}`).style('width', '100%');
+    const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
+    const xAxisG = g.append('g').attr('transform', `translate(0,${innerH})`);
+    const yAxisG = g.append('g');
+    const xLabel = g.append('text').attr('x', innerW / 2).attr('y', innerH + 44).attr('text-anchor', 'middle').style('font-weight', '600');
+    const yLabel = g.append('text').attr('transform', 'rotate(-90)').attr('x', -innerH / 2).attr('y', -56).attr('text-anchor', 'middle').style('font-weight', '600');
+
+    const tooltip = d3.select('#tooltip');
+    const dots = g.append('g').selectAll('circle')
+      .data(districts, d => d.id) // 唯一鍵值：切換編碼時維持物件恆常性
+      .join('circle')
+      .attr('cx', innerW / 2).attr('cy', innerH / 2).attr('r', 0)
+      .attr('stroke', '#ffffff').attr('stroke-width', 1.5)
+      .style('cursor', 'pointer')
+      .on('mouseenter', (event, d) => {
+        const rows = [enc.x, enc.y, enc.color, enc.size]
+          .filter((k, i, arr) => k !== 'none' && arr.indexOf(k) === i)
+          .map(k => `${fieldMeta(k).label}：${d[k]}`).join('<br/>');
+        tooltip.html(`<strong>${d.name}</strong><br/>${rows}`)
+          .style('opacity', 1)
+          .style('left', `${Math.min(event.clientX + 14, window.innerWidth - 260)}px`)
+          .style('top', `${Math.min(event.clientY + 14, window.innerHeight - 140)}px`);
+      })
+      .on('mouseleave', () => tooltip.style('opacity', 0));
+
+    function makeScale(key, isLog, range) {
+      const ext = d3.extent(districts, d => d[key]);
+      if (isLog) return d3.scaleLog().domain([Math.max(1, ext[0] * 0.85), ext[1] * 1.15]).range(range).nice();
+      const pad = (ext[1] - ext[0]) * 0.08;
+      return d3.scaleLinear().domain([ext[0] - pad, ext[1] + pad]).range(range).nice();
+    }
+
+    // =========================================================
+    // 3. 依編碼狀態重繪
+    // =========================================================
+    function render() {
+      const x = makeScale(enc.x, enc.xLog, [0, innerW]);
+      const y = makeScale(enc.y, enc.yLog, [innerH, 0]);
+
+      // 顏色：類別 → 色相；定量 → 明度漸層
+      let colorFn = () => '#2563eb';
+      const legend = d3.select('#legend').html('');
+      if (enc.color === 'region') {
+        colorFn = d => regionColors[d.region];
+        regions.forEach(rg => legend.append('span').html(`<span class="legend-dot" style="background:${regionColors[rg]}"></span>${rg}`));
+      } else if (enc.color !== 'none') {
+        const cs = d3.scaleSequential(d3.interpolateBlues).domain(d3.extent(districts, d => d[enc.color]));
+        colorFn = d => cs(d[enc.color]);
+        legend.append('span').text(`顏色深淺＝${fieldMeta(enc.color).label}（淺→深：低→高）`);
+      }
+
+      const sizeScale = enc.size === 'none'
+        ? () => 8
+        : d3.scaleSqrt().domain(d3.extent(districts, d => d[enc.size])).range([4, 20]);
+
+      xAxisG.transition().duration(600).call(d3.axisBottom(x).ticks(7, enc.xLog ? '~s' : undefined));
+      yAxisG.transition().duration(600).call(d3.axisLeft(y).ticks(6, enc.yLog ? '~s' : undefined));
+      xLabel.text(`${fieldMeta(enc.x).label}${enc.xLog ? '［log］' : ''}`);
+      yLabel.text(`${fieldMeta(enc.y).label}${enc.yLog ? '［log］' : ''}`);
+
+      dots.transition().duration(600).ease(d3.easeCubicInOut)
+        .attr('cx', d => x(d[enc.x]))
+        .attr('cy', d => y(d[enc.y]))
+        .attr('r', d => enc.size === 'none' ? 8 : sizeScale(d[enc.size]))
+        .attr('fill', colorFn)
+        .attr('fill-opacity', 0.82);
+
+      // 相關係數（若使用對數尺度，則在 log 空間計算）
+      const tx = v => enc.xLog ? Math.log10(v) : v;
+      const ty = v => enc.yLog ? Math.log10(v) : v;
+      const xs = districts.map(d => tx(d[enc.x]));
+      const ys = districts.map(d => ty(d[enc.y]));
+      const mxv = d3.mean(xs), myv = d3.mean(ys);
+      const cov = d3.sum(xs.map((v, i) => (v - mxv) * (ys[i] - myv)));
+      const corr = cov / Math.sqrt(d3.sum(xs, v => (v - mxv) ** 2) * d3.sum(ys, v => (v - myv) ** 2));
+      d3.select('#corrVal').text(enc.x === enc.y ? '1.00（同欄位）' : corr.toFixed(2));
+
+      // 設計守門：提醒常見誤用
+      const warnings = [];
+      if (enc.x === enc.y) warnings.push('X 與 Y 使用同一欄位，所有點會落在對角線上，無法提供新資訊。');
+      if (enc.size !== 'none' && (enc.size === enc.x || enc.size === enc.y)) warnings.push('大小與位置使用同一欄位屬於冗餘編碼（Redundant Encoding），可用於強調，但也浪費一個可承載新維度的通道。');
+      d3.select('#warnBox').style('display', warnings.length ? 'block' : 'none').html(warnings.map(w => `⚠️ ${w}`).join('<br/>'));
+
+      // 宣告式規格
+      const spec = {
+        mark: 'circle',
+        transform: d3.select('#deriveToggle').property('checked')
+          ? [{ calculate: 'datum.price * 30 / datum.income', as: 'pir' }]
+          : [],
+        encoding: {
+          x: { field: enc.x, type: 'quantitative', scale: { type: enc.xLog ? 'log' : 'linear' } },
+          y: { field: enc.y, type: 'quantitative', scale: { type: enc.yLog ? 'log' : 'linear' } }
+        }
+      };
+      if (enc.color !== 'none') spec.encoding.color = { field: enc.color, type: fieldMeta(enc.color).type };
+      if (enc.size !== 'none') spec.encoding.size = { field: enc.size, type: 'quantitative' };
+      if (!spec.transform.length) delete spec.transform;
+      d3.select('#specBox').text(JSON.stringify(spec, null, 2));
+    }
+
+    // =========================================================
+    // 4. 事件綁定
+    // =========================================================
+    d3.select('#xSel').on('change', function() { enc.x = this.value; render(); });
+    d3.select('#ySel').on('change', function() { enc.y = this.value; render(); });
+    d3.select('#colorSel').on('change', function() { enc.color = this.value; render(); });
+    d3.select('#sizeSel').on('change', function() { enc.size = this.value; render(); });
+    d3.select('#xLog').on('change', function() { enc.xLog = this.checked; render(); });
+    d3.select('#yLog').on('change', function() { enc.yLog = this.checked; render(); });
+    d3.select('#deriveToggle').on('change', function() {
+      if (this.checked) enc.y = 'pir'; // 開啟後直接示範衍生欄位
+      populateSelects();
+      render();
+    });
+    d3.select('#swapBtn').on('click', () => {
+      [enc.x, enc.y] = [enc.y, enc.x];
+      [enc.xLog, enc.yLog] = [enc.yLog, enc.xLog];
+      d3.select('#xSel').property('value', enc.x);
+      d3.select('#ySel').property('value', enc.y);
+      d3.select('#xLog').property('checked', enc.xLog);
+      d3.select('#yLog').property('checked', enc.yLog);
+      render();
+    });
+
+    populateSelects();
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+https://www.accuweather.com/web-api/three-day-redirect?lat=25.0417&lon=121.424&target=

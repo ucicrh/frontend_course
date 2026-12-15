@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潤芽肌膚檢測</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/huninn@5.3.2/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fredoka@5.3.1/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fredoka@5.3.1/600.css">
+<style>
+/* =========================================================
+   Tokens
+   ========================================================= */
+:root{
+  --ink:#3a3226;
+  --ink-soft:#7a705f;
+  --line:#3a3226;
+  --cream:#FFF9E8;
+  --dot:#F6E8B8;
+  --yellow:#FFD23F;
+  --yellow-soft:#FFF2BF;
+  --green:#4CB878;
+  --green-deep:#2F8F57;
+  --green-soft:#DDF3E6;
+  --mint:#9BE3BE;
+  --sky:#8FD3F4;
+  --sky-soft:#E2F4FD;
+  --pink:#FF9AAE;
+  --pink-soft:#FFE6EC;
+  --lilac:#B9A6F0;
+  --lilac-soft:#EFEAFF;
+  --font-en:"Fredoka","Huninn",sans-serif;
+  --bs-body-font-family:"Huninn","jf-openhuninn","PingFang TC","Microsoft JhengHei",sans-serif;
+  --bs-body-color:var(--ink);
+  --bs-body-bg:#fff;
+  --bs-body-font-size:16px;
+  --bs-body-line-height:1.7;
+}
+*{font-synthesis:none}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+h1,h2,h3,h4,b,strong{font-weight:400}
+::selection{background:var(--yellow)}
+button{font:inherit;color:inherit}
+
+/* =========================================================
+   Header
+   ========================================================= */
+.site-head{
+  position:sticky;top:0;z-index:30;height:68px;display:flex;align-items:center;
+  background:rgba(255,255,255,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border-bottom:1px solid rgba(58,50,38,.08);
+}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand-mark{width:40px;height:40px}
+.brand-mark svg{width:100%;height:100%}
+.brand b{font-size:22px;letter-spacing:.08em}
+.nav-links{display:flex;gap:28px;margin:0;padding:0;list-style:none}
+.nav-links a{color:var(--ink);text-decoration:none;font-size:15px;position:relative;padding:4px 0}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;border-radius:3px;background:var(--yellow);transform:scaleX(0);transition:transform .3s}
+.nav-links a:hover::after{transform:scaleX(1)}
+
+/* =========================================================
+   Sections
+   ========================================================= */
+.sec{position:relative;overflow:hidden;padding:clamp(72px,10vw,128px) 0}
+.sec-input{
+  background-color:var(--cream);
+  background-image:radial-gradient(var(--dot) 2px,transparent 2.4px);background-size:28px 28px;
+}
+.sec-output{background:#fff}
+.sec-head{text-align:center;margin:0 auto clamp(44px,6vw,64px);position:relative}
+.sec-en{display:block;font-family:var(--font-en);font-weight:500;font-size:17px;color:var(--green-deep);letter-spacing:.06em;margin-bottom:4px}
+.sec-head h2{font-size:clamp(28px,3.6vw,40px);line-height:1.35;margin:0}
+.sec-head p{margin:12px 0 0;color:var(--ink-soft)}
+.sec-head .peek{position:absolute;top:2px;width:70px}
+.sec-head .peek.l{left:calc(50% - 320px)}
+.sec-head .peek.r{right:calc(50% - 320px)}
+.narrow{max-width:960px;margin:0 auto}
+
+/* decoration */
+.deco{position:absolute;pointer-events:none;z-index:0}
+.dcard{width:120px;height:76px;border:2px solid var(--line);border-radius:14px;rotate:var(--r,0deg);box-shadow:3px 3px 0 var(--line);animation:floaty 7s ease-in-out infinite;animation-delay:var(--fd,0s)}
+.dcard::before,.dcard::after{content:"";position:absolute;left:14px;height:8px;border-radius:99px;background:rgba(255,255,255,.85)}
+.dcard::before{top:20px;width:52px}.dcard::after{top:38px;width:72px}
+.dcard.y{background:var(--yellow)}.dcard.g{background:var(--green)}
+.spark{width:24px;height:24px;animation:twinkle 3.2s ease-in-out infinite;animation-delay:var(--fd,0s)}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(.6) rotate(45deg)}}
+.sec > .container{position:relative;z-index:1}
+
+/* =========================================================
+   Input
+   ========================================================= */
+.q + .q{margin-top:clamp(48px,6vw,64px)}
+.q-head{display:flex;align-items:center;gap:12px;margin-bottom:22px;position:relative;flex-wrap:wrap}
+.q-badge{
+  flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;rotate:-6deg;
+  font-family:var(--font-en);font-weight:600;font-size:18px;background:var(--yellow);border:2px solid var(--line);
+}
+.q:nth-of-type(2) .q-badge{background:var(--green);color:#fff;rotate:5deg}
+.q-head h3{font-size:22px;margin:0}
+.q-head small{font-size:14px;color:var(--ink-soft)}
+
+.opt{
+  position:relative;height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;
+  padding:26px 14px 22px;background:#fff;cursor:pointer;user-select:none;
+  border:2px solid var(--line);border-radius:24px;box-shadow:3px 3px 0 var(--line);
+  transition:transform .2s ease,box-shadow .2s ease,background-color .25s ease;
+}
+.opt:hover{transform:translateY(-4px);box-shadow:3px 7px 0 var(--line)}
+.opt:active{transform:translateY(1px);box-shadow:1px 1px 0 var(--line)}
+.btn-check:checked + .opt{background:var(--tone-soft)}
+.btn-check:focus-visible + .opt{outline:3px solid var(--green-deep);outline-offset:4px}
+.opt-icon{
+  width:72px;height:72px;margin-bottom:6px;border-radius:50%;display:grid;place-items:center;background:var(--tone-soft);
+  transition:background-color .25s,transform .45s cubic-bezier(.3,1.8,.5,1);
+}
+.opt-icon svg{width:56px;height:56px;overflow:visible}
+.opt:hover .opt-icon{transform:rotate(-8deg) scale(1.04)}
+.btn-check:checked + .opt .opt-icon{background:#fff;transform:scale(1.08)}
+.opt-name{font-size:18px;line-height:1.3}
+.opt-desc{font-size:13.5px;line-height:1.55;color:var(--ink-soft)}
+.opt-check{
+  position:absolute;top:12px;right:12px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  background:var(--yellow);border:2px solid var(--line);transform:scale(0) rotate(-120deg);transition:transform .4s cubic-bezier(.3,1.8,.5,1);
+}
+.q:nth-of-type(2) .opt-check{background:var(--green)}
+.opt-check svg{width:14px;height:14px}
+.btn-check:checked + .opt .opt-check{transform:scale(1) rotate(0)}
+
+.combo-sub{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:22px;transition:opacity .3s,transform .4s cubic-bezier(.3,1.6,.5,1)}
+.combo-sub:not(.is-open){display:none}
+.combo-sub.is-open{animation:popIn .45s cubic-bezier(.3,1.6,.5,1) both}
+.combo-sub span{font-size:14px;color:var(--ink-soft);margin-right:4px}
+.pill{
+  display:inline-block;padding:5px 18px;border:2px solid var(--line);border-radius:99px;background:#fff;font-size:15px;cursor:pointer;
+  transition:transform .15s,background-color .2s;
+}
+.pill:hover{transform:translateY(-2px)}
+.btn-check:checked + .pill{background:var(--yellow)}
+.btn-check:focus-visible + .pill{outline:3px solid var(--green-deep);outline-offset:2px}
+
+.err-bubble{
+  margin-left:auto;padding:5px 14px;font-size:14px;background:var(--pink-soft);border:2px solid var(--line);border-radius:14px;
+  animation:popIn .4s cubic-bezier(.3,1.8,.5,1) both;
+}
+@keyframes popIn{from{opacity:0;transform:scale(.7) translateY(6px)}to{opacity:1;transform:none}}
+
+.submit-row{margin-top:clamp(52px,7vw,72px);display:flex;flex-direction:column;align-items:center;gap:14px}
+.btn.btn-pop{
+  --bs-btn-color:var(--ink);--bs-btn-hover-color:var(--ink);--bs-btn-active-color:var(--ink);
+  --bs-btn-bg:var(--yellow);--bs-btn-hover-bg:var(--yellow);--bs-btn-active-bg:#ffc800;
+  --bs-btn-border-color:var(--line);--bs-btn-hover-border-color:var(--line);--bs-btn-active-border-color:var(--line);
+  --bs-btn-focus-box-shadow:0 0 0 .25rem rgba(47,143,87,.4);
+  display:inline-flex;align-items:center;gap:10px;min-width:280px;justify-content:center;
+  font-size:20px;letter-spacing:.14em;padding:14px 40px;border-width:2px;border-radius:99px;box-shadow:3px 3px 0 var(--line);
+  transition:transform .2s,box-shadow .2s;
+}
+.btn.btn-pop:hover{transform:translateY(-3px);box-shadow:3px 6px 0 var(--line)}
+.btn.btn-pop:active{transform:translateY(1px);box-shadow:1px 1px 0 var(--line)}
+.btn-pop svg{width:24px;height:24px;transition:transform .5s cubic-bezier(.3,1.7,.5,1)}
+.btn-pop:hover svg{transform:rotate(30deg) scale(1.15)}
+.btn.btn-plain{--bs-btn-color:var(--ink-soft);--bs-btn-hover-color:var(--ink);--bs-btn-border-width:0;font-size:14px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--dot)}
+
+/* =========================================================
+   Mascots
+   ========================================================= */
+.mascot{overflow:visible;width:100%;height:auto}
+.mascot .m-body{animation:bob 2.6s ease-in-out infinite;transform-box:view-box;transform-origin:60px 120px}
+.mascot .arm{transform-box:view-box;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.mascot .arm-l{transform-origin:28px 82px}
+.mascot .arm-r{transform-origin:92px 82px}
+.mascot .blink{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+.mascot.is-q .arm-r{animation:wave 1.4s ease-in-out infinite}
+.mascot.is-happy .m-body{animation:jump 1.1s cubic-bezier(.3,1.6,.5,1) infinite}
+.mascot.is-happy .arm-l{transform:rotate(60deg)}
+.mascot.is-happy .arm-r{transform:rotate(-60deg)}
+.mascot.is-busy .m-body{animation:hop .5s ease-in-out infinite alternate}
+.mascot.is-busy.ya .m-body{animation-delay:.25s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes jump{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-12px) scale(.96,1.05)}60%{transform:translateY(0) scale(1.05,.95)}}
+@keyframes hop{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+@keyframes wave{0%,100%{transform:rotate(-55deg)}50%{transform:rotate(-85deg)}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+
+/* =========================================================
+   Output
+   ========================================================= */
+.out-empty,.out-busy{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;padding:8px 0 24px}
+.duo{display:flex;align-items:flex-end;gap:6px}
+.duo > span{display:block;width:120px}
+.duo > span + span{width:104px}
+.out-empty p,.out-busy p{margin:0;color:var(--ink-soft)}
+.busy-text{font-size:18px;display:flex;align-items:center;gap:4px;color:var(--ink)!important}
+.busy-text i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink);animation:dot .9s ease-in-out infinite}
+.busy-text i:nth-child(2){animation-delay:.15s}.busy-text i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-6px);opacity:1}}
+
+.summary{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px);align-items:center;
+  padding:clamp(28px,4vw,44px);background:var(--cream);border-radius:32px;
+}
+.sum-left{display:flex;gap:20px;align-items:center}
+.sum-left .mascot-wrap{flex:none;width:92px}
+.chips-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.pchip{padding:1px 12px;border:2px solid var(--line);border-radius:99px;font-size:13.5px;background:#fff}
+.pchip.base{background:var(--yellow)}
+.pchip.cond{background:var(--green-soft)}
+.sum-title{font-size:clamp(24px,2.6vw,30px);margin:0 0 4px;line-height:1.35}
+.sum-desc{margin:0;color:var(--ink-soft);font-size:15px}
+.needs{display:flex;flex-direction:column;gap:12px}
+.need{display:grid;grid-template-columns:2.6em 1fr 2em;align-items:center;gap:12px;font-size:14.5px}
+.need-track{height:12px;border-radius:99px;background:#fff;border:2px solid var(--line);overflow:hidden}
+.need-fill{display:block;height:100%;width:0;background:var(--tone);transition:width 1.2s cubic-bezier(.2,.9,.25,1)}
+.needs.go .need-fill{width:calc(var(--v) * 1%)}
+.need-val{font-family:var(--font-en);font-weight:500;text-align:right;color:var(--ink-soft)}
+
+.list-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:clamp(56px,7vw,80px) 0 26px;flex-wrap:wrap}
+.list-head h3{font-size:24px;margin:0;display:flex;align-items:center;gap:8px}
+.digit{
+  display:inline-grid;place-items:center;width:28px;height:36px;border:2px solid var(--line);border-radius:8px;background:var(--yellow-soft);
+  font-family:var(--font-en);font-weight:600;font-size:20px;
+}
+.btn.btn-chip{
+  --bs-btn-color:var(--ink);--bs-btn-hover-color:var(--ink);--bs-btn-active-color:var(--ink);
+  --bs-btn-bg:#fff;--bs-btn-hover-bg:var(--green-soft);--bs-btn-active-bg:var(--green-soft);
+  --bs-btn-border-color:var(--line);--bs-btn-hover-border-color:var(--line);--bs-btn-active-border-color:var(--line);
+  --bs-btn-focus-box-shadow:0 0 0 .25rem rgba(47,143,87,.35);
+  border-width:2px;border-radius:99px;padding:6px 18px;font-size:14.5px;
+}
+.btn-chip svg{width:16px;height:16px;margin-right:4px;vertical-align:-3px}
+
+/* ---------- flip cards ---------- */
+.card-col{animation:rise .7s cubic-bezier(.3,1.4,.5,1) both;animation-delay:var(--d,0ms)}
+@keyframes rise{from{opacity:0;transform:translateY(36px) rotate(3deg) scale(.95)}to{opacity:1;transform:none}}
+.fcard{height:440px;perspective:1200px;cursor:pointer;outline:none}
+.tilt{position:relative;height:100%;transform-style:preserve-3d;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.flip{position:relative;height:100%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.4,1.5,.5,1)}
+.fcard.is-flipped .flip{transform:rotateY(180deg)}
+.face{
+  position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden;background:#fff;
+  border:2px solid var(--line);border-radius:24px;box-shadow:3px 3px 0 var(--line);
+  -webkit-backface-visibility:hidden;backface-visibility:hidden;
+}
+.face.back{transform:rotateY(180deg)}
+.fcard:focus-visible .face{outline:3px solid var(--green-deep);outline-offset:3px}
+.glare{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,20%),rgba(255,255,255,.3),rgba(255,255,255,0) 38%)}
+.fcard:hover .glare{opacity:1}
+
+.f-art{
+  position:relative;flex:none;height:190px;display:grid;place-items:center;background-color:var(--soft);
+  background-image:radial-gradient(rgba(255,255,255,.8) 2px,transparent 2.5px);background-size:16px 16px;
+}
+.f-mascot{width:104px;height:104px;transition:transform .5s cubic-bezier(.3,1.7,.5,1)}
+.f-mascot svg{width:100%;height:100%;overflow:visible}
+.fcard:hover .f-mascot{transform:translateY(-6px) rotate(-6deg) scale(1.05)}
+.step{
+  position:absolute;top:12px;left:12px;min-width:32px;height:32px;padding:0 8px;display:grid;place-items:center;
+  border-radius:99px;background:#fff;border:2px solid var(--line);font-family:var(--font-en);font-weight:600;font-size:16px;
+}
+.step.step-x{font-family:inherit;font-size:12px}
+.when{position:absolute;top:12px;right:12px;display:flex;gap:4px}
+.when i{width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--line);display:grid;place-items:center}
+.when svg{width:17px;height:17px}
+.f-body{flex:1;display:flex;flex-direction:column;gap:8px;padding:18px 20px 16px}
+.slot-tag{font-size:13px;color:var(--ink-soft)}
+.f-name{font-size:19px;line-height:1.4;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
+.chip{font-size:12px;padding:1px 9px;border-radius:99px;background:var(--soft)}
+.hint{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:12.5px;color:var(--ink-soft)}
+.hint svg{width:15px;height:15px}
+
+.b-head{flex:none;padding:16px 20px 12px;background:var(--soft)}
+.b-head h4{font-size:17px;line-height:1.4;margin:2px 0 0}
+.b-body{flex:1;min-height:0;overflow-y:auto;padding:14px 20px 6px;scrollbar-width:thin;scrollbar-color:var(--dot) transparent;overscroll-behavior:contain}
+.b-body h5{font-size:13px;color:var(--ink-soft);margin:0 0 6px;letter-spacing:.06em}
+.b-body h5:not(:first-child){margin-top:14px}
+.ing-list{list-style:none;margin:0;padding:0}
+.ing-list li{font-size:13.5px;line-height:1.5;margin-bottom:7px;padding-left:16px;position:relative}
+.ing-list li::before{content:"";position:absolute;left:0;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--tone)}
+.ing-list small{display:block;font-size:12.5px;color:var(--ink-soft)}
+.b-body p{font-size:13.5px;line-height:1.6;margin:0}
+.face.back .hint{padding:8px 20px 14px}
+
+.tips{margin-top:clamp(56px,7vw,80px)}
+.tip-box{height:100%;padding:26px 26px 22px;border:2px solid var(--line);border-radius:24px;background:#fff}
+.tip-box h4{font-size:18px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.tip-box h4 svg{width:26px;height:26px}
+.tip-box ul,.tip-box ol{margin:0;padding-left:1.2rem;font-size:14.5px}
+.tip-box li{margin-bottom:6px}
+.tip-box .sub{font-size:13px;color:var(--ink-soft);margin:10px 0 4px}
+.tip-box .sub:first-of-type{margin-top:0}
+.special{margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--lilac-soft);font-size:14px}
+.special b{display:block}
+.disclaimer{text-align:center;font-size:13px;color:var(--ink-soft);margin:44px 0 0}
+
+/* =========================================================
+   Footer, loader, confetti
+   ========================================================= */
+.site-foot{padding:36px 0 44px;text-align:center;font-size:13px;color:var(--ink-soft);background:var(--cream)}
+.loader{
+  position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  background:#fff;transition:opacity .5s ease,visibility .5s;
+}
+.loader.is-done{opacity:0;visibility:hidden}
+.loader .duo > span{width:88px}.loader .duo > span + span{width:76px}
+.loader-word{display:flex;gap:2px;font-family:var(--font-en);font-weight:600;font-size:26px}
+.loader-word span{display:inline-block;animation:letter 1s cubic-bezier(.3,1.6,.5,1) infinite;animation-delay:calc(var(--i) * 80ms)}
+.loader-word span:nth-child(odd){color:var(--green-deep)}
+@keyframes letter{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-12px) rotate(-8deg)}}
+#fx{position:fixed;inset:0;z-index:60;pointer-events:none}
+
+@media (max-width:767.98px){
+  .summary{grid-template-columns:1fr}
+  .sec-head .peek{display:none}
+  .opt{padding:20px 10px 18px}
+  .opt-icon{width:60px;height:60px}
+  .opt-icon svg{width:46px;height:46px}
+  .opt-name{font-size:16.5px}
+  .opt-desc{font-size:12.5px}
+  .nav-links{gap:18px}
+  .dcard{display:none}
+}
+@media (max-width:575.98px){
+  .f-art{height:170px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .flip{transition-duration:.2s!important}
+}
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="duo"><span data-mascot="run" data-pose="happy"></span><span data-mascot="ya" data-pose="happy"></span></div>
+  <div class="loader-word"><span style="--i:0">l</span><span style="--i:1">o</span><span style="--i:2">a</span><span style="--i:3">d</span><span style="--i:4">i</span><span style="--i:5">n</span><span style="--i:6">g</span></div>
+</div>
+
+<header class="site-head">
+  <div class="container d-flex align-items-center justify-content-between">
+    <a class="brand" href="#top" aria-label="潤芽肌膚檢測，回到開頭">
+      <span class="brand-mark" data-mascot="run" data-pose="still"></span><b>潤芽</b>
+    </a>
+    <nav aria-label="頁面導覽"><ul class="nav-links"><li><a href="#container-input">檢測</a></li><li><a href="#container-output">結果</a></li></ul></nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ================= container-input ================= -->
+  <section id="container-input" class="sec sec-input container-input">
+    <span class="deco dcard y" data-depth="1.2" style="top:70px;left:-38px;--r:-14deg"></span>
+    <span class="deco dcard g" data-depth="1.8" style="bottom:60px;right:-30px;--r:10deg;--fd:-3s"></span>
+    <span class="deco spark" data-depth="2.2" style="top:16%;right:14%"></span>
+    <span class="deco spark" data-depth="1.4" style="bottom:22%;left:9%;--fd:-1.5s"></span>
+
+    <div class="container">
+      <div class="sec-head">
+        <span class="peek l" data-mascot="run" data-pose="q"></span>
+        <span class="sec-en">Check</span>
+        <h2>你的肌膚是哪一種？</h2>
+        <p>選好兩題，馬上看推薦。</p>
+        <span class="peek r" data-mascot="ya" data-pose="idle"></span>
+      </div>
+
+      <form id="skinForm" class="narrow" novalidate>
+        <fieldset class="q" id="partBase">
+          <legend class="visually-hidden">基礎膚質</legend>
+          <div class="q-head">
+            <span class="q-badge" aria-hidden="true">Q1</span>
+            <h3>基礎膚質</h3><small>選一項</small>
+            <div id="formError" class="err-bubble" role="alert" hidden>請先選一項基礎膚質</div>
+          </div>
+          <div class="row g-3 g-md-4">
+            <div class="col-6 col-md-3">
+              <input type="radio" class="btn-check" name="base" id="base-neutral" value="neutral" autocomplete="off">
+              <label class="opt" for="base-neutral" style="--tone-soft:var(--green-soft)">
+                <span class="opt-icon" data-icon="neutral"></span><span class="opt-name">中性肌</span><span class="opt-desc">油水平衡，毛孔細緻</span><span class="opt-check" data-check></span>
+              </label>
+            </div>
+            <div class="col-6 col-md-3">
+              <input type="radio" class="btn-check" name="base" id="base-dry" value="dry" autocomplete="off">
+              <label class="opt" for="base-dry" style="--tone-soft:#FCEFCF">
+                <span class="opt-icon" data-icon="dry"></span><span class="opt-name">乾性肌</span><span class="opt-desc">皮脂少，易緊繃脫皮</span><span class="opt-check" data-check></span>
+              </label>
+            </div>
+            <div class="col-6 col-md-3">
+              <input type="radio" class="btn-check" name="base" id="base-oily" value="oily" autocomplete="off">
+              <label class="opt" for="base-oily" style="--tone-soft:var(--yellow-soft)">
+                <span class="opt-icon" data-icon="oily"></span><span class="opt-name">油性肌</span><span class="opt-desc">易出油，常有粉刺痘痘</span><span class="opt-check" data-check></span>
+              </label>
+            </div>
+            <div class="col-6 col-md-3">
+              <input type="radio" class="btn-check" name="base" id="base-combo" value="combo" autocomplete="off">
+              <label class="opt" for="base-combo" style="--tone-soft:var(--sky-soft)">
+                <span class="opt-icon" data-icon="combo"></span><span class="opt-name">混合肌</span><span class="opt-desc">T 字油，兩頰偏乾或中性</span><span class="opt-check" data-check></span>
+              </label>
+            </div>
+          </div>
+          <div class="combo-sub" id="comboSub" inert>
+            <span>混合肌偏向</span>
+            <input type="radio" class="btn-check" name="comboSub" id="cs-oily" value="oily" autocomplete="off"><label class="pill" for="cs-oily">偏油</label>
+            <input type="radio" class="btn-check" name="comboSub" id="cs-dry" value="dry" autocomplete="off"><label class="pill" for="cs-dry">偏乾</label>
+            <input type="radio" class="btn-check" name="comboSub" id="cs-balanced" value="balanced" autocomplete="off" checked><label class="pill" for="cs-balanced">說不準</label>
+          </div>
+        </fieldset>
+
+        <fieldset class="q" id="partCond">
+          <legend class="visually-hidden">最近的膚況</legend>
+          <div class="q-head">
+            <span class="q-badge" aria-hidden="true">Q2</span>
+            <h3>最近的膚況</h3><small>可複選，也可略過</small>
+          </div>
+          <div class="row g-3 g-md-4">
+            <div class="col-6 col-md-3">
+              <input type="checkbox" class="btn-check" name="cond" id="cond-sensitive" value="sensitive" autocomplete="off">
+              <label class="opt" for="cond-sensitive" style="--tone-soft:var(--pink-soft)">
+                <span class="opt-icon" data-icon="sensitive"></span><span class="opt-name">敏感</span><span class="opt-desc">易泛紅、發癢、刺痛</span><span class="opt-check" data-check></span>
+              </label>
+            </div>
+            <div class="col-6 col-md-3">
+              <input type="checkbox" class="btn-check" name="cond" id="cond-dehydrated" value="dehydrated" autocomplete="off">
+              <label class="opt" for="cond-dehydrated" style="--tone-soft:var(--sky-soft)">
+                <span class="opt-icon" data-icon="dehydrated"></span><span class="opt-name">缺水</span><span class="opt-desc">緊繃粗糙，外油內乾</span><span class="opt-check" data-check></span>
+              </label>
+            </div>
+            <div class="col-6 col-md-3">
+              <input type="checkbox" class="btn-check" name="cond" id="cond-acne" value="acne" autocomplete="off">
+              <label class="opt" for="cond-acne" style="--tone-soft:var(--yellow-soft)">
+                <span class="opt-icon" data-icon="acne"></span><span class="opt-name">長痘</span><span class="opt-desc">冒痘、長粉刺</span><span class="opt-check" data-check></span>
+              </label>
+            </div>
+            <div class="col-6 col-md-3">
+              <input type="checkbox" class="btn-check" name="cond" id="cond-dull" value="dull" autocomplete="off">
+              <label class="opt" for="cond-dull" style="--tone-soft:var(--lilac-soft)">
+                <span class="opt-icon" data-icon="dull"></span><span class="opt-name">暗沉</span><span class="opt-desc">膚色不均，缺乏光澤</span><span class="opt-check" data-check></span>
+              </label>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="submit-row">
+          <button type="submit" class="btn btn-pop" id="submitBtn">
+            <svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 3 L17.6 11.4 L26 14 L17.6 16.6 L15 25 L12.4 16.6 L4 14 L12.4 11.4 Z" fill="#fff" stroke="#3a3226" stroke-width="2" stroke-linejoin="round"/></svg>
+            檢測結果
+          </button>
+          <button type="reset" class="btn btn-plain">重新選擇</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= container-output ================= -->
+  <section id="container-output" class="sec sec-output container-output" aria-live="polite">
+    <span class="deco dcard g" data-depth="1.4" style="top:90px;right:-44px;--r:12deg;--fd:-2s"></span>
+    <span class="deco spark" data-depth="2" style="top:12%;left:12%;--fd:-.8s"></span>
+
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-en">Result</span>
+        <h2>你的推薦保養</h2>
+      </div>
+
+      <div class="out-empty" id="outEmpty">
+        <div class="duo"><span data-mascot="run" data-pose="idle"></span><span data-mascot="ya" data-pose="idle"></span></div>
+        <p>回答上面兩題，推薦會出現在這裡。</p>
+      </div>
+      <div class="out-busy" id="outBusy" hidden>
+        <div class="duo"><span data-mascot="run" data-pose="busy"></span><span data-mascot="ya" data-pose="busy"></span></div>
+        <p class="busy-text">挑選中<i></i><i></i><i></i></p>
+      </div>
+      <div id="outResult" hidden></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">潤芽肌膚檢測　保養建議僅供參考，不能取代醫師診斷。</footer>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(() => {
+'use strict';
+
+const $  = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pick = arr => arr[(Math.random() * arr.length) | 0];
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const INK = '#3a3226';
+
+/* =========================================================
+   Illustrations
+   ========================================================= */
+const S = (inner, vb = '0 0 80 80') =>
+  `<svg viewBox="${vb}" aria-hidden="true" focusable="false" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const EYES = (x1, x2, y, r = 2.6) =>
+  `<g class="look"><g class="blink"><circle cx="${x1}" cy="${y}" r="${r}" fill="${INK}" stroke="none"/><circle cx="${x2}" cy="${y}" r="${r}" fill="${INK}" stroke="none"/><circle cx="${x1 + .9}" cy="${y - 1}" r="${(r * .35).toFixed(2)}" fill="#fff" stroke="none"/><circle cx="${x2 + .9}" cy="${y - 1}" r="${(r * .35).toFixed(2)}" fill="#fff" stroke="none"/></g></g>`;
+const SMILE = (cx, y, w = 3.6) => `<path d="M${cx - w} ${y} Q${cx} ${y + w} ${cx + w} ${y}" stroke-width="2.1"/>`;
+const CHEEKS = (x1, x2, y, rx = 3.2) => `<ellipse cx="${x1}" cy="${y}" rx="${rx}" ry="${(rx * .6).toFixed(1)}" fill="#FF9AAE" stroke="none"/><ellipse cx="${x2}" cy="${y}" rx="${rx}" ry="${(rx * .6).toFixed(1)}" fill="#FF9AAE" stroke="none"/>`;
+const rays = (cx, cy, r1, r2, n, start = 0) => {
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const a = start + i / n * Math.PI * 2;
+    d += `M${(cx + Math.cos(a) * r1).toFixed(1)} ${(cy + Math.sin(a) * r1).toFixed(1)}L${(cx + Math.cos(a) * r2).toFixed(1)} ${(cy + Math.sin(a) * r2).toFixed(1)}`;
+  }
+  return d;
+};
+
+function mascotSVG(kind, pose) {
+  const shadow = `<ellipse cx="60" cy="126" rx="30" ry="4.5" fill="rgba(58,50,38,.14)" stroke="none"/>`;
+  const legs = `<rect x="42" y="108" width="13" height="16" rx="6" fill="#fff"/><rect x="65" y="108" width="13" height="16" rx="6" fill="#fff"/>`;
+  const body = kind === 'run' ? `
+      <rect class="arm arm-l" x="9" y="76" width="22" height="12" rx="6" fill="#FFD23F"/>
+      <rect class="arm arm-r" x="89" y="76" width="22" height="12" rx="6" fill="#FFD23F"/>
+      <rect x="22" y="44" width="76" height="70" rx="24" fill="#FFD23F"/>
+      <path d="M32 66 C32 58 35 53 40 51" stroke="#fff" stroke-width="4"/>
+      <rect x="50" y="18" width="20" height="13" rx="5" fill="#4CB878"/>
+      <rect x="15" y="28" width="90" height="22" rx="10" fill="#4CB878"/>
+      <path d="M31 34 v10 M45 34 v10 M59 34 v10 M73 34 v10 M87 34 v10" stroke-width="2" stroke-opacity=".4"/>
+      ${EYES(48, 72, 76, 5)}${SMILE(60, 88, 5)}${CHEEKS(38, 82, 86, 5)}` : `
+      <rect class="arm arm-l" x="9" y="76" width="22" height="12" rx="6" fill="#9BE3BE"/>
+      <rect class="arm arm-r" x="89" y="76" width="22" height="12" rx="6" fill="#9BE3BE"/>
+      <path d="M60 36 C62 26 62 20 64 12"/>
+      <path d="M64 15 C72 4 88 6 90 13 C84 22 70 22 64 15 Z" fill="#4CB878"/>
+      <path d="M62 20 C54 9 39 11 36 18 C43 26 56 26 62 20 Z" fill="#4CB878"/>
+      <path d="M60 34 C78 54 98 70 98 90 C98 109 82 120 60 120 C38 120 22 109 22 90 C22 70 42 54 60 34 Z" fill="#9BE3BE"/>
+      <path d="M35 86 C35 76 39 68 45 63" stroke="#fff" stroke-width="4"/>
+      ${EYES(48, 72, 88, 5)}${SMILE(60, 100, 5)}${CHEEKS(38, 82, 98, 5)}`;
+  const cls = { q: 'is-q', happy: 'is-happy', busy: 'is-busy' }[pose] || '';
+  return `<svg viewBox="0 0 120 132" class="mascot ${kind} ${cls}" aria-hidden="true" focusable="false" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">${shadow}<g class="m-body">${legs}${body}</g></svg>`;
+}
+
+const ICONS = {
+  neutral: S(`<path d="M40 66 C40 58 41 52 40 47"/><path d="M40 48 C22 47 13 31 20 15 C35 11 57 19 60 35 C61 44 52 50 40 48 Z" fill="#8FD49F"/>${EYES(34, 46, 32)}${SMILE(40, 38, 3)}${CHEEKS(29, 51, 37, 2.8)}`),
+  dry: S(`<path d="M16 50 C14 34 26 22 40 22 C56 22 66 34 64 50 C62 62 52 66 40 66 C26 66 18 60 16 50 Z" fill="#F5D68A"/><path d="M25 31 L29 36 L26 41"/><path d="M57 32 L53 38 L57 43"/><path d="M30 47 C32 45 35 45 37 47"/><path d="M44 47 C46 45 49 45 51 47"/><circle cx="41" cy="56" r="2"/>`),
+  oily: S(`<path d="M40 10 C52 25 62 35 62 47 C62 59 52 66 40 66 C28 66 18 59 18 47 C18 35 28 25 40 10 Z" fill="#FFD23F"/><path d="M27 44 C27 37 31 31 35 27" stroke="#fff" stroke-width="3.4"/>${EYES(34, 47, 48)}${SMILE(40.5, 54, 3.4)}${CHEEKS(28, 53, 54, 2.8)}`),
+  combo: S(`<circle cx="40" cy="44" r="24" fill="#9BE3BE"/><path d="M40 20 C30 28 50 36 40 44 C30 52 50 60 40 68 A24 24 0 0 1 40 20 Z" fill="#FFD23F" stroke="none"/><circle cx="40" cy="44" r="24"/>${EYES(32, 48, 42)}${SMILE(40, 50, 3.4)}<path d="M30 21 C25 12 29 7 34 9 C36 13 35 17 30 21 Z" fill="#4CB878"/><path d="M50 21 C55 12 51 7 46 9 C44 13 45 17 50 21 Z" fill="#4CB878"/>`),
+  sensitive: S(`<path d="M40 72 C40 60 38 50 40 42"/><path d="M40 60 C32 57 24 56 15 58"/><path d="M40 55 C48 52 57 52 66 54"/><path d="${rays(40, 28, 14, 20, 12, Math.PI / 12)}" stroke="#FF7F98" stroke-width="2.2"/><circle cx="40" cy="28" r="14" fill="#FF9AAE"/><path d="M33 27 C35 25.5 37 25.5 38 27"/><path d="M42 27 C43.5 25.5 45.5 25.5 47 27"/>${SMILE(40, 32.5, 2.4)}`),
+  dehydrated: S(`<path d="M12 66 C20 52 60 52 68 66 Z" fill="#E9C98A"/>${EYES(34, 46, 59, 2.2)}<path d="M40 53 C40 45 39 39 41 33"/><path d="M41 35 C34 35 28 39 26 46 C32 46 38 41 41 35 Z" fill="#8FD49F"/><path d="M41 33 C48 31 54 35 56 42 C50 43 44 39 41 33 Z" fill="#8FD49F"/><path d="M60 8 C64 14 66 17 66 21 C66 24.5 63 26.5 60 26.5 C57 26.5 54 24.5 54 21 C54 17 56 14 60 8 Z" fill="#8FD3F4"/>`),
+  acne: S(`<path d="M6 66 L76 66"/><path d="M32 46 C32 55 31 61 30 66 L50 66 C49 61 48 55 48 46 Z" fill="#fff"/><path d="M16 46 C16 28 28 18 40 18 C52 18 64 28 64 46 C56 50 24 50 16 46 Z" fill="#FF9AAE"/><circle cx="30" cy="32" r="3.2" fill="#fff" stroke="none"/><circle cx="45" cy="26" r="2.6" fill="#fff" stroke="none"/><circle cx="53" cy="37" r="3" fill="#fff" stroke="none"/>${EYES(36, 44.5, 55, 2.1)}<path d="M64 58 C64 52 67 49 70 49 C73 49 76 52 76 58 Z" fill="#FFD23F"/><path d="M68 58 L68 66 M72 58 L72 66"/>`),
+  dull: S(`<circle cx="47" cy="32" r="19" fill="#FFF0B3"/><path d="M40 30 C42 28.5 44 28.5 45 30"/><path d="M50 30 C51.5 28.5 53.5 28.5 55 30"/><path d="M12 58 C10 50 18 44 26 48 C28 40 40 38 44 46 C50 42 60 46 58 54 C64 56 64 64 56 64 L18 64 C12 64 10 60 12 58 Z" fill="#B9A6F0"/><path d="M65 10 h7 l-7 7 h7" stroke-width="2"/>`),
+  p_cleanse: S(`<path d="M46 12 H58"/><rect x="29" y="12" width="20" height="9" rx="3" fill="#fff"/><rect x="35" y="21" width="10" height="9" fill="#fff"/><rect x="21" y="30" width="38" height="42" rx="12" fill="#8FD3F4"/>${EYES(34, 46, 50)}${SMILE(40, 56)}${CHEEKS(28, 52, 55, 2.8)}<circle cx="66" cy="26" r="5" fill="#fff"/><circle cx="71" cy="39" r="3.4" fill="#fff"/><circle cx="12" cy="36" r="4" fill="#fff"/>`),
+  p_prep: S(`<rect x="31" y="6" width="18" height="12" rx="4" fill="#4CB878"/><path d="M33 18 H47 L56 28 V64 Q56 72 48 72 H32 Q24 72 24 64 V28 Z" fill="#9BE3BE"/><rect x="27" y="38" width="26" height="24" rx="6" fill="#fff" stroke-width="2"/>${EYES(35, 45, 47, 2.4)}${SMILE(40, 53, 3)}<path d="M66 16 C69 21 70 23 70 26 C70 28.5 68 30 66 30 C64 30 62 28.5 62 26 C62 23 63 21 66 16 Z" fill="#8FD3F4"/>`),
+  p_treat: S(`<ellipse cx="40" cy="13" rx="7" ry="8" fill="#FF9AAE"/><rect x="31" y="20" width="18" height="8" rx="3" fill="#7a705f"/><rect x="22" y="28" width="36" height="44" rx="13" fill="#B9A6F0"/>${EYES(34, 46, 49)}${SMILE(40, 55)}${CHEEKS(28, 52, 54, 2.8)}<path d="M67 30 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 Z" fill="#FFD23F"/>`),
+  p_cream: S(`<path d="M30 28 C30 20 50 20 50 28" fill="#fff"/><rect x="13" y="28" width="54" height="13" rx="6" fill="#FFD23F"/><rect x="17" y="41" width="46" height="31" rx="12" fill="#9BE3BE"/>${EYES(33, 47, 53)}${SMILE(40, 60)}${CHEEKS(26, 54, 59, 2.8)}`),
+  p_sun: S(`<circle cx="62" cy="18" r="8" fill="#FFD23F"/><path d="${rays(62, 18, 11, 15, 8)}" stroke-width="2.2"/><path d="M18 12 H58 L52 62 H24 Z" fill="#FFF0B3"/><path d="M19 19 H57" stroke-width="2"/><rect x="29" y="62" width="18" height="11" rx="3" fill="#FF9AAE"/>${EYES(33, 45, 36)}${SMILE(39, 43)}${CHEEKS(27, 51, 42, 2.6)}`),
+  p_mask: S(`<path d="M40 9 C58 9 66 24 66 40 C66 58 54 72 40 72 C26 72 14 58 14 40 C14 24 22 9 40 9 Z" fill="#FFE1E8"/><path d="M27 37 Q31 33 35 37"/><path d="M45 37 Q49 33 53 37"/>${SMILE(40, 51, 3.4)}${CHEEKS(26, 54, 46, 3)}<path d="M70 22 l1.6 4 l4 1.6 l-4 1.6 l-1.6 4 l-1.6 -4 l-4 -1.6 l4 -1.6 Z" fill="#FFD23F"/>`),
+};
+const MINI = {
+  sun: S(`<circle cx="12" cy="12" r="4.6" fill="#FFD23F"/><path d="${rays(12, 12, 7.4, 10, 8)}"/>`, '0 0 24 24'),
+  moon: S(`<path d="M15 3 A9 9 0 1 0 21 15 A7 7 0 1 1 15 3 Z" fill="#B9A6F0"/>`, '0 0 24 24'),
+  flip: S(`<path d="M4 12 C4 7 8 4 12.5 4 C16 4 19 6 20 9"/><path d="M20 4 L20 9 L15 9"/><path d="M20 12 C20 17 16 20 11.5 20 C8 20 5 18 4 15"/><path d="M4 20 L4 15 L9 15"/>`, '0 0 24 24'),
+  check: S(`<path d="M4 10.5 L8.5 15 L16 6" stroke-width="3.2"/>`, '0 0 20 20'),
+  bulb: S(`<path d="M15 4 C9 4 6 8.5 6 12.5 C6 16 8 18 10 20 V23 H20 V20 C22 18 24 16 24 12.5 C24 8.5 21 4 15 4 Z" fill="#FFF0B3"/><path d="M11 27 H19"/>`, '0 0 30 30'),
+  clock: S(`<circle cx="15" cy="15" r="11" fill="#9BE3BE"/><path d="M15 8 V15 L20 18"/>`, '0 0 30 30'),
+  note: S(`<rect x="6" y="4" width="18" height="22" rx="4" fill="#EFEAFF"/><path d="M10 11 H20 M10 16 H20 M10 21 H16"/>`, '0 0 30 30'),
+};
+const SPARK = S(`<path d="M13 1 L15 10 L24 13 L15 16 L13 25 L11 16 L2 13 L11 10 Z" fill="#FFD23F"/>`, '0 0 26 26');
+
+function paint(root = document) {
+  $$('[data-mascot]', root).forEach(el => { el.innerHTML = mascotSVG(el.dataset.mascot, el.dataset.pose); });
+  $$('.opt-icon[data-icon]', root).forEach(el => { el.innerHTML = ICONS[el.dataset.icon]; });
+  $$('[data-check]', root).forEach(el => { el.innerHTML = MINI.check; });
+  $$('.spark', root).forEach(el => { el.innerHTML = SPARK; });
+}
+paint();
+
+/* =========================================================
+   Data: profiles, product types, recommendation engine
+   ========================================================= */
+const BASE = {
+  neutral: { label: '中性肌', desc: '油水比例均衡，不容易太乾或太油，毛孔較細緻。', focus: '<strong>維持平衡</strong>：溫和清潔、基礎保濕、每天防曬，再加一點抗氧化，就是中性肌最好的保養。' },
+  dry:     { label: '乾性肌', desc: '皮脂分泌少、保水力較弱，容易緊繃、乾燥或脫皮。', focus: '<strong>補脂又鎖水</strong>：改用低泡潔面，以神經醯胺等仿生皮脂成分修補屏障，最後用乳霜把水分封住。' },
+  oily:    { label: '油性肌', desc: '皮脂分泌旺盛，全臉較易出油、泛油光，毛孔與粉刺痘痘問題較常見。', focus: '<strong>調節而不剝奪</strong>：清爽控油、保持毛孔通暢，但仍要給足水分，否則容易越洗越油。' },
+  combo:   { label: '混合肌', desc: '不同部位出油狀況不同（例如 T 字部位偏油、兩頰偏乾或中性）。', focus: '<strong>分區保養</strong>：T 字加強控油與毛孔清潔，兩頰加強保濕；同一瓶產品可以在不同部位調整用量。' },
+};
+const COMBO_SUB = {
+  oily:     { label: '混合偏油肌', note: '你的 T 字出油比較明顯，所以控油與毛孔清潔的比重會拉高一些。' },
+  dry:      { label: '混合偏乾肌', note: '你的兩頰乾燥比較明顯，所以保濕與修護的比重會拉高一些。' },
+  balanced: { label: '混合肌', note: '' },
+};
+const COND = {
+  sensitive:  { label: '敏感／敏弱狀態', short: '敏感', focus: '<strong>先修護，再保養</strong>：精簡步驟，避開香精與酒精，暫停酸類與 A 醇；新產品先在耳後或下顎試用 2–3 天。' },
+  dehydrated: { label: '缺水／乾燥狀態', short: '缺水', focus: '<strong>補得進去，也鎖得住</strong>：保濕化妝水可以疊擦 2–3 層，接著用乳液或乳霜封住水分；洗臉水溫別太熱。' },
+  acne:       { label: '長痘／粉刺狀態', short: '長痘', focus: '<strong>保持毛孔通暢、減少發炎</strong>：用水楊酸或杜鵑花酸調理，不要擠痘；也留意作息、枕套和手機等常碰到臉的東西。' },
+  dull:       { label: '暗沉／蠟黃狀態', short: '暗沉', focus: '<strong>提亮三件事</strong>：抗氧化（維他命C）、溫和代謝老廢角質、每天確實防曬。睡眠規律對膚色的影響也很大。' },
+};
+
+const SLOTS = {
+  cleanse:    { label: '潔面',       icon: 'p_cleanse', tone: '#8FD3F4', soft: '#E2F4FD' },
+  prep:       { label: '化妝水',     icon: 'p_prep',    tone: '#7FD6B0', soft: '#DFF6EA' },
+  treat:      { label: '精華',       icon: 'p_treat',   tone: '#B9A6F0', soft: '#EFEAFF' },
+  moisturize: { label: '乳液／乳霜', icon: 'p_cream',   tone: '#4CB878', soft: '#DDF3E6' },
+  protect:    { label: '防曬',       icon: 'p_sun',     tone: '#FFC93C', soft: '#FFF2BF' },
+  special:    { label: '加強護理',   icon: 'p_mask',    tone: '#FF9AAE', soft: '#FFE6EC' },
+};
+const SLOT_ORDER = ['cleanse', 'prep', 'treat', 'moisturize', 'protect', 'special'];
+
+const PRODUCTS = [
+  /* ---------- 潔面 ---------- */
+  { id: 'c_amino', slot: 'cleanse', name: '胺基酸溫和潔面乳', time: ['AM', 'PM'],
+    tagline: '洗淨髒污，但不帶走屬於肌膚的那層保護。',
+    fit: { neutral: 4, combo: 3, dry: 2, oily: 1.5, dehydrated: 2.5, sensitive: 1.5, acne: 1, dull: 1 },
+    ings: [
+      ['椰油醯甘胺酸鈉', 'Sodium Cocoyl Glycinate', '胺基酸系界面活性劑，pH 接近肌膚的弱酸性，能洗去髒污與多餘油脂，又不會過度剝除皮脂膜。'],
+      ['甘油', 'Glycerin', '經典保濕劑，會把水分吸附到角質層，減少洗完臉的緊繃感。'],
+      ['尿囊素', 'Allantoin', '具舒緩與軟化角質的作用，降低清潔時的摩擦不適。'] ],
+    why: { neutral: '中性肌的保養原則是「不破壞平衡」，溫和清潔就是最好的維持。', combo: '洗淨力適中，不會讓偏乾的兩頰更乾，T 字也洗得乾淨。', dry: '比皂基潔面溫和得多，洗後不容易緊繃脫皮。', oily: '油性肌也不宜過度去脂，否則肌膚容易反彈出更多油。', dehydrated: '過強的清潔是缺水的常見原因，換成胺基酸系能減少水分流失。', sensitive: '配方單純溫和，屏障脆弱時也比較能接受。', acne: '溫和清潔能減少對發炎痘痘的刺激。', dull: '把防曬和髒污確實洗淨，後續的亮白保養才吸收得進去。' },
+    how: '早晚各一次。取約一元硬幣大小，先在掌心搓出泡沫，再用指腹在臉上輕柔畫圈約 30 秒，以微溫水沖淨。',
+    note: '水溫不要太熱，熱水會帶走更多皮脂。' },
+
+  { id: 'c_cream', slot: 'cleanse', name: '低泡保濕潔面霜', time: ['PM'],
+    tagline: '像晨霧一樣柔軟的清潔，洗完仍保有潤澤。',
+    fit: { dry: 5, dehydrated: 3.5, sensitive: 2, neutral: 1, combo: .5, oily: -2.5, acne: -.5 },
+    ings: [
+      ['癸基葡糖苷', 'Decyl Glucoside', '來自植物糖類與脂肪醇的非離子型界面活性劑，泡沫少、刺激性低。'],
+      ['乳木果油', 'Butyrospermum Parkii (Shea) Butter', '富含油酸、硬脂酸等脂肪酸，清潔的同時留下柔潤感，減少緊繃與脫皮。'],
+      ['泛醇', 'Panthenol（維他命 B5）', '進入肌膚後轉為泛酸，能保濕並幫助屏障修復。'] ],
+    why: { dry: '乾性肌的皮脂本來就少，霜狀低泡潔面能洗淨又保留必要的油脂。', dehydrated: '洗後不緊繃，後續補進去的水分比較留得住。', sensitive: '低泡配方摩擦少，對脆弱的屏障比較友善。', neutral: '秋冬或長時間待在冷氣房、覺得偏乾時，可以換成這類潔面。', combo: '冬天兩頰特別乾時，可以只用在兩頰。' },
+    how: '晚上使用即可；早上如果沒有明顯出油，用清水洗臉就夠了。洗完 1 分鐘內接著擦化妝水。',
+    note: '洗完別讓臉「晾乾」，水分會在幾分鐘內蒸發。' },
+
+  { id: 'c_oil', slot: 'cleanse', name: '清爽控油潔面凝膠', time: ['AM', 'PM'],
+    tagline: '帶走午後的油光，留下乾淨清爽的風。',
+    fit: { oily: 5, combo: 1.5, acne: 2.5, dull: .5, dry: -3, sensitive: -1, dehydrated: -.5 },
+    ings: [
+      ['椰油醯基羥乙磺酸酯鈉', 'Sodium Cocoyl Isethionate', '溫和而洗淨力足夠的界面活性劑，泡沫綿密，能帶走多餘油脂又不乾澀。'],
+      ['鋅 PCA', 'Zinc PCA', '鋅能幫助調節皮脂分泌；PCA 是肌膚天然保濕因子的成分之一，控油時不會洗得太乾。'],
+      ['綠茶萃取', 'Camellia Sinensis Leaf Extract', '富含兒茶素（EGCG），具抗氧化與舒緩作用，也有研究指出有助減少皮脂。'] ],
+    why: { oily: '洗淨力比胺基酸潔面再強一點，適合出油旺盛的肌膚，但仍不會過度去脂。', combo: 'T 字出油明顯時，能洗得清爽又不至於讓兩頰乾裂。', acne: '清除堵塞毛孔的多餘皮脂，減少粉刺形成的機會。', dull: '油光與氧化的皮脂也會讓臉色看起來暗沉。' },
+    how: '早晚各一次，T 字部位可以多停留幾秒。早上不太油的話，可以改用清水或更溫和的潔面。',
+    note: '一天洗臉不要超過 2 次，洗太多次反而刺激出油。' },
+
+  { id: 'c_calm', slot: 'cleanse', name: '無香料舒緩潔面乳', time: ['AM', 'PM'],
+    tagline: '輕得像拂過草尖的風，不打擾正在休養的肌膚。',
+    fit: { sensitive: 6, dry: 1.5, dehydrated: 1.5, neutral: 1, combo: 1, acne: .5 },
+    ings: [
+      ['燕麥萃取', 'Avena Sativa (Oat) Kernel Extract', '含燕麥生物鹼與 β-葡聚醣，有助舒緩泛紅與搔癢。'],
+      ['椰油基葡糖苷', 'Coco-Glucoside', '溫和的非離子型界面活性劑，常用於嬰兒與敏感肌產品。'],
+      ['甘草酸二鉀', 'Dipotassium Glycyrrhizate', '甘草萃取的衍生物，具抗發炎、鎮靜的作用。'] ],
+    why: { sensitive: '屏障脆弱時，清潔是最容易造成刺激的一步；無香料、低刺激的配方能減少負擔。', dry: '溫和不緊繃，乾燥時也能放心使用。', dehydrated: '不會帶走過多油脂，避免缺水狀態惡化。', acne: '發炎的痘痘也需要溫柔對待，不必用強力清潔。' },
+    how: '早晚使用。在掌心起泡後輕輕按壓在臉上，不要搓揉；以微溫水沖淨後用毛巾按乾。',
+    note: '敏感期間暫停洗臉刷、磨砂顆粒，以及用化妝棉來回擦拭。' },
+
+  /* ---------- 化妝水 ---------- */
+  { id: 't_ha', slot: 'prep', key: 'ha', name: '多分子玻尿酸保濕化妝水', time: ['AM', 'PM'],
+    tagline: '把一場細雨留在角質層裡。',
+    fit: { dehydrated: 5, dry: 3.5, neutral: 2.5, combo: 2.5, oily: 2, sensitive: 1, acne: 1, dull: 1 },
+    ings: [
+      ['玻尿酸鈉（多種分子量）', 'Sodium Hyaluronate', '能吸附大量水分。大分子在表面形成保濕膜，小分子補充角質層水分，保濕層次更完整。'],
+      ['PCA 鈉', 'Sodium PCA', '肌膚天然保濕因子（NMF）的成分之一，幫助角質層抓住水分。'],
+      ['甘油', 'Glycerin', '吸濕性的保濕劑，讓肌膚柔軟、減少粗糙感。'] ],
+    why: { dehydrated: '缺水時最需要的就是水分本身，這類化妝水能快速補充角質層的含水量。', dry: '乾性肌先補水，再用乳霜鎖住，效果比單擦乳霜好。', neutral: '質地清爽、成分單純，適合天天使用的基礎保濕。', combo: '全臉都適用，偏乾的兩頰可以多疊擦一層。', oily: '油性肌也常缺水，水感保濕不會增加油膩。', acne: '保持角質層水潤，能減少抗痘成分帶來的乾燥。', sensitive: '成分單純，敏弱時也能使用。' },
+    how: '潔面後趁肌膚還微濕，倒在掌心輕壓全臉，乾燥處可以疊擦 2–3 層。',
+    note: '環境很乾時一定要接著擦乳液或乳霜，否則水分還是會蒸發掉。' },
+
+  { id: 't_cica', slot: 'prep', name: '積雪草舒緩化妝水', time: ['AM', 'PM'],
+    tagline: '像一片草藥坡，把泛紅慢慢撫平。',
+    fit: { sensitive: 6, acne: 2.5, dehydrated: 1.5, combo: 1, oily: .5 },
+    ings: [
+      ['積雪草萃取', 'Centella Asiatica Extract', '傳統上用於傷口照護的植物，含積雪草苷等成分，有助舒緩泛紅並支持肌膚修復。'],
+      ['羥基積雪草苷', 'Madecassoside', '積雪草的主要活性成分之一，研究顯示具抗發炎與促進屏障修復的作用。'],
+      ['泛醇', 'Panthenol（維他命 B5）', '保濕，並緩和刺癢、緊繃等不適感。'] ],
+    why: { sensitive: '針對屏障受損時的泛紅、刺癢，先讓肌膚安靜下來，再談其他保養。', acne: '痘痘周圍的發炎泛紅，可以靠積雪草安撫。', dehydrated: '兼具保濕效果，緩解乾燥帶來的不適。' },
+    how: '潔面後以掌心輕壓全臉；泛紅處可以用化妝棉濕敷 3–5 分鐘。',
+    note: '濕敷時間不要過長，化妝棉變乾之前就要取下。' },
+
+  { id: 't_balance', slot: 'prep', name: '金縷梅平衡化妝水', time: ['AM', 'PM'],
+    tagline: '讓 T 字的油光與兩頰的乾燥，各自找回節奏。',
+    fit: { oily: 4, combo: 4, acne: 1.5, neutral: 1, dull: .5, dry: -1, sensitive: -1.5 },
+    ings: [
+      ['金縷梅萃取（無酒精）', 'Hamamelis Virginiana Water', '植物來源的收斂成分，觸感清爽，讓毛孔看起來較緊緻。'],
+      ['玻尿酸鈉', 'Sodium Hyaluronate', '提供清爽、不黏膩的保濕。'],
+      ['尿囊素', 'Allantoin', '舒緩並柔軟角質，平衡收斂成分的乾澀感。'] ],
+    why: { oily: '清爽的收斂感能讓出油的肌膚比較舒服，同時補充水分。', combo: '一瓶同時照顧 T 字的出油與兩頰的保濕需求。', acne: '讓毛孔周圍的觸感更清爽，減少油膩悶塞。', neutral: '夏天偏油時可以替換使用。' },
+    how: '潔面後倒在化妝棉或掌心，輕拍全臉，T 字可以多拍一次。',
+    note: '選擇標示「不含酒精」的款式，避免越擦越乾。' },
+
+  /* ---------- 精華 ---------- */
+  { id: 's_niacinamide', slot: 'treat', key: 'niacinamide', name: '菸鹼醯胺調理精華', time: ['AM', 'PM'],
+    tagline: '一次照顧出油、毛孔與不均勻的膚色。',
+    fit: { oily: 4, combo: 3.5, acne: 3, dull: 3, neutral: 2, dehydrated: 1, dry: .5, sensitive: .5 },
+    ings: [
+      ['菸鹼醯胺（約 5%）', 'Niacinamide（維他命 B3）', '能幫助調節皮脂、改善毛孔外觀；也會減少黑色素轉移到表皮，讓膚色更均勻；還能促進神經醯胺合成，強化屏障。'],
+      ['乙醯基葡糖胺', 'N-Acetyl Glucosamine', '與菸鹼醯胺搭配時，有研究顯示對淡化色素不均有加乘效果。'],
+      ['泛醇', 'Panthenol（維他命 B5）', '保濕與舒緩，降低少數人初用菸鹼醯胺時的泛紅感。'] ],
+    why: { oily: '菸鹼醯胺是調節皮脂的代表成分，持續使用能讓出油與毛孔較穩定。', combo: '溫和又多功能，全臉都能用，不需要分區。', acne: '能減少發炎，也能淡化痘痘留下的色素，很適合搭配抗痘成分。', dull: '減少黑色素轉移到表皮，讓暗沉與不均勻的膚色慢慢變亮。', neutral: '作為日常維持的多功能精華，強化屏障也能預防暗沉。', dehydrated: '能促進肌膚自行生成神經醯胺，讓鎖水能力變好。' },
+    how: '早晚皆可。化妝水後取 2–3 滴，在臉上輕輕按壓到吸收。',
+    note: '少數人初期會有輕微泛紅或刺癢，可以先隔天使用，或選擇濃度 2–5% 的產品。' },
+
+  { id: 's_vitc', slot: 'treat', key: 'vitc', name: '維他命C 亮采精華', time: ['AM'],
+    tagline: '把清晨第一道陽光的光澤，收進一滴精華裡。',
+    fit: { dull: 5, neutral: 3, combo: 1.5, oily: 1.5, dry: 1, acne: .5, sensitive: -2.5 },
+    ings: [
+      ['3-O-乙基抗壞血酸', '3-O-Ethyl Ascorbic Acid', '穩定型的維他命C衍生物，能抗氧化並抑制黑色素生成，刺激性比純維他命C（L-抗壞血酸）低。'],
+      ['維他命E', 'Tocopherol', '和維他命C互相「接力」抗氧化，一起對抗紫外線與污染產生的自由基。'],
+      ['阿魏酸', 'Ferulic Acid', '植物性抗氧化劑，能提升維他命C、E 的穩定度與防護效果。'] ],
+    why: { dull: '維他命C 能減少黑色素生成並抗氧化，是改善暗沉、蠟黃最經典的成分。', neutral: '穩定的肌膚很適合加入抗氧化，預防日曬與環境造成的老化。', combo: '早上使用能補強防曬的防護力，全臉適用。', oily: '質地多為清爽水狀，油性肌用起來不悶。', dry: '抗氧化能保護本來就比較脆弱的乾性肌。', acne: '也能幫助淡化痘痘留下的色素。' },
+    how: '建議早上使用。化妝水後取 2–3 滴，之後一定要擦防曬，兩者搭配能加乘抵禦光老化。',
+    note: '開封後避光保存、盡早用完；如果變成深黃褐色，代表已經氧化，就該停用。' },
+
+  { id: 's_tranexamic', slot: 'treat', key: 'tranexamic', name: '傳明酸淨白精華', time: ['AM', 'PM'],
+    tagline: '像傍晚的涼風，把曬了一天的熱度慢慢帶走。',
+    fit: { dull: 4, sensitive: 1, neutral: 1, combo: 1, dry: 1, oily: 1, acne: 1 },
+    ings: [
+      ['傳明酸', 'Tranexamic Acid', '能阻斷誘發黑色素生成的訊號（例如紫外線引起的發炎反應），有助淡化暗沉與斑點，刺激性低。'],
+      ['α-熊果素', 'Alpha-Arbutin', '抑制酪胺酸酶的活性，減少黑色素生成。'],
+      ['甘草萃取', 'Glycyrrhiza Glabra Root Extract', '含光甘草定，具提亮與舒緩的作用。'] ],
+    why: { dull: '傳明酸與熊果素從不同路徑減少黑色素，是溫和的亮白組合。', sensitive: '和其他亮白成分比起來刺激性低，敏弱時想提亮可以優先考慮。', acne: '也能幫助淡化痘痘留下的褐色痘印。' },
+    how: '早晚皆可，在化妝水後使用。亮白需要時間，持續 8 週以上比較能看出變化。',
+    note: '白天記得防曬，否則淡化的速度追不上日曬產生黑色素的速度。' },
+
+  { id: 's_azelaic', slot: 'treat', key: 'azelaic', name: '杜鵑花酸調理精華', time: ['PM'],
+    tagline: '溫和卻有力量的抗痘守護，敏弱時也能靠近。',
+    fit: { acne: 5.5, dull: 2.5, oily: 1.5, combo: 1, sensitive: .5, dry: -.5 },
+    ings: [
+      ['杜鵑花酸', 'Azelaic Acid', '同時具備抗菌、抗發炎與溫和代謝角質的作用，能減少痘痘並淡化痘疤色素，也常用於泛紅、酒糟肌的照護。'],
+      ['甘草酸二鉀', 'Dipotassium Glycyrrhizate', '鎮靜舒緩，降低初用時的刺癢感。'],
+      ['泛醇', 'Panthenol（維他命 B5）', '保濕與修護，平衡抗痘成分的乾燥感。'] ],
+    why: { acne: '杜鵑花酸能抑制引發痘痘的細菌並減少發炎，比多數酸類溫和。', dull: '能抑制過度活躍的黑色素細胞，對痘印與暗沉都有幫助。', sensitive: '在抗痘成分中刺激性相對低，敏弱狀態下想抗痘時是比較好的選擇。', oily: '幫助毛孔角質正常代謝，減少粉刺堵塞。' },
+    how: '晚上使用，薄擦在長痘區域或全臉。剛開始隔天使用，適應後再改成每天。',
+    note: '剛開始可能有短暫刺癢感，通常會漸漸消失。濃度較高的杜鵑花酸屬於藥品，需要醫師處方。' },
+
+  { id: 's_bha', slot: 'treat', key: 'bha', strong: true, name: '水楊酸毛孔精華', time: ['PM'],
+    tagline: '鑽進毛孔深處的風，把堵塞一點一點吹開。',
+    fit: { acne: 5, oily: 4, combo: 2, dull: 1, dehydrated: -1, dry: -3, sensitive: -8 },
+    ings: [
+      ['水楊酸（0.5–2%）', 'Salicylic Acid', '脂溶性的 β-羥基酸（BHA），能深入充滿油脂的毛孔，溶解角栓與老廢角質，減少粉刺與黑頭；本身也有抗發炎作用。'],
+      ['柳樹皮萃取', 'Salix Alba (Willow) Bark Extract', '天然含有水楊苷，輔助溫和代謝。'],
+      ['甘草酸二鉀', 'Dipotassium Glycyrrhizate', '舒緩鎮靜，降低酸類帶來的刺激感。'] ],
+    why: { acne: '水楊酸能清理毛孔裡的堵塞，是預防與改善粉刺的關鍵成分。', oily: '油脂越多的地方越需要脂溶性的 BHA，能讓毛孔保持通暢。', combo: '只擦在出油的 T 字，就能照顧毛孔又不刺激兩頰。', dull: '代謝老廢角質後，肌膚表面更平滑，比較能反射光線。' },
+    how: '晚上潔面、擦完化妝水後使用。先從每週 2–3 次開始，適應後再增加頻率。',
+    note: '使用期間白天務必防曬；不要和其他酸類或 A 醇在同一晚疊擦。' },
+
+  { id: 's_b5', slot: 'treat', name: 'B5 修護精華', time: ['AM', 'PM'],
+    tagline: '把破了洞的籬笆，一根一根補起來。',
+    fit: { sensitive: 5, dry: 3.5, dehydrated: 3.5, combo: 1.5, neutral: 1, acne: 1 },
+    ings: [
+      ['泛醇（約 5%）', 'Panthenol（維他命 B5）', '在肌膚中轉化為泛酸，能保濕、舒緩，並支持屏障的修復。'],
+      ['神經醯胺 NP', 'Ceramide NP', '角質層細胞間脂質的重要成分，就像磚牆間的水泥，能填補屏障的縫隙。'],
+      ['馬齒莧萃取', 'Portulaca Oleracea Extract', '傳統上用於舒緩的植物萃取，有助減少泛紅與不適。'] ],
+    why: { sensitive: '敏弱的根本是屏障受損，B5 與神經醯胺能從修補屏障下手。', dry: '乾性肌的屏障比較弱，先修護能讓後面的乳霜更有效。', dehydrated: '屏障健康，水分才留得住。', combo: '可以擦在偏乾、容易脫皮的兩頰。', acne: '抗痘期間用來修護，減少乾燥與脫皮。' },
+    how: '早晚在化妝水後使用，乾燥或泛紅的地方可以多擦一層。',
+    note: '修護是慢功，連續使用 2–4 週，肌膚的耐受度會明顯提升。' },
+
+  { id: 's_ha', slot: 'treat', key: 'ha', name: '多重保濕精華', time: ['AM', 'PM'],
+    tagline: '在肌膚裡藏一片會呼吸的濕地。',
+    fit: { dehydrated: 4, dry: 3, neutral: 2.5, combo: 2.5, oily: 1.5, sensitive: 1, dull: .5 },
+    ings: [
+      ['玻尿酸鈉', 'Sodium Hyaluronate', '能吸附大量水分，讓角質層保持飽滿水潤。'],
+      ['海藻糖', 'Trehalose', '能在細胞周圍形成保護，幫助肌膚在乾燥環境中留住水分。'],
+      ['β-葡聚醣', 'Beta-Glucan', '保濕力好，也具有舒緩作用。'] ],
+    why: { dehydrated: '多種保濕成分一起作用，改善缺水造成的緊繃與粗糙。', dry: '先用精華把水分補足，再用乳霜鎖住。', neutral: '簡單的保濕精華，就能讓穩定的肌膚保持水潤。', combo: '全臉使用，兩頰可以多擦一層。', oily: '水感質地補水不油膩，改善外油內乾。', sensitive: '成分溫和，敏弱時也能用。' },
+    how: '早晚在化妝水後使用，取 2–3 滴輕壓全臉。',
+    note: '冷氣房或冬天，擦完要接著擦乳液或乳霜。' },
+
+  /* ---------- 乳液／乳霜 ---------- */
+  { id: 'm_ceramide', slot: 'moisturize', name: '神經醯胺修護乳霜', time: ['AM', 'PM'],
+    tagline: '一張柔軟的羊毛毯，把水分和溫度一起蓋住。',
+    fit: { dry: 6, sensitive: 3.5, dehydrated: 2.5, combo: 1, neutral: 1, acne: -.5, oily: -2 },
+    ings: [
+      ['神經醯胺', 'Ceramide NP / AP / EOP', '約佔角質層細胞間脂質的一半，補充後能修補屏障、減少水分散失。'],
+      ['膽固醇與脂肪酸', 'Cholesterol & Fatty Acids', '和神經醯胺依接近肌膚的比例搭配，讓屏障修復更完整。'],
+      ['角鯊烷', 'Squalane', '與人體皮脂相近的輕盈油脂，能柔軟肌膚，且不容易引起粉刺。'] ],
+    why: { dry: '乾性肌缺乏油脂，這類仿生皮脂配方能直接補上屏障缺少的材料。', sensitive: '修補屏障是改善敏弱的根本，屏障完整了，外界刺激就不容易進來。', dehydrated: '作為最後一步鎖住水分，避免補進去的水又蒸發掉。', combo: '可以只擦在偏乾的兩頰與嘴角。' },
+    how: '早晚保養的最後一步（早上在防曬之前）。極乾燥時，晚上可以加厚擦一層。',
+    note: '如果覺得厚重，可以先擦兩頰，T 字少量即可。' },
+
+  { id: 'm_gel', slot: 'moisturize', name: '清爽保濕凝露', time: ['AM', 'PM'],
+    tagline: '像露水停在葉面上，清涼、透氣、不悶。',
+    fit: { oily: 5, acne: 3.5, combo: 3, dehydrated: 2, neutral: 1, sensitive: .5, dry: -2.5 },
+    ings: [
+      ['玻尿酸鈉', 'Sodium Hyaluronate', '補充水分，讓容易出油的肌膚也有足夠水分。'],
+      ['蘆薈葉汁', 'Aloe Barbadensis Leaf Juice', '清涼保濕並舒緩，質地輕盈。'],
+      ['聚二甲基矽氧烷', 'Dimethicone', '輕薄的成膜成分，鎖住水分但不悶，觸感乾爽。'] ],
+    why: { oily: '油性肌仍需要保濕，凝露質地補水又不增加油膩感。', acne: '清爽、不易致粉刺的質地，能保濕又不悶住毛孔。', combo: 'T 字擦薄薄一層，兩頰可以疊擦。', dehydrated: '改善外油內乾，補水而不補油。' },
+    how: '早晚保養的最後一步（早上在防曬之前），取適量薄擦全臉。',
+    note: '挑選時可以留意是否標示「不致粉刺（non-comedogenic）」。' },
+
+  { id: 'm_lotion', slot: 'moisturize', name: '角鯊烷平衡乳液', time: ['AM', 'PM'],
+    tagline: '不多也不少，剛剛好的潤澤。',
+    fit: { neutral: 5, combo: 3.5, dehydrated: 3, dry: 2, sensitive: 1.5, acne: 1.5, oily: .5 },
+    ings: [
+      ['角鯊烷', 'Squalane', '與皮脂相近的輕盈油脂，延展性好，滋潤但不厚重。'],
+      ['荷荷芭籽油', 'Simmondsia Chinensis Seed Oil', '結構接近皮脂中的蠟酯，能幫助維持油水平衡。'],
+      ['神經醯胺 NP', 'Ceramide NP', '補充屏障脂質，維持肌膚的鎖水能力。'] ],
+    why: { neutral: '質地介於凝露與乳霜之間，剛好符合中性肌的需求。', combo: '油水比例平衡，全臉都能用，兩頰可以再補擦。', dehydrated: '補水後用乳液鎖住，緩解缺水的緊繃感。', dry: '春夏或白天，可以改用較輕盈的乳液。', sensitive: '成分單純，沒有多餘負擔。' },
+    how: '早晚保養的最後一步（早上在防曬之前），取適量均勻推開。',
+    note: '季節轉換時，可以依膚況調整用量。' },
+
+  { id: 'm_oat', slot: 'moisturize', name: '燕麥舒緩修護霜', time: ['AM', 'PM'],
+    tagline: '在微風裡輕輕搖晃的燕麥田，安撫每一處泛紅。',
+    fit: { sensitive: 6, dry: 2.5, dehydrated: 1.5, combo: 1, acne: .5 },
+    ings: [
+      ['膠體燕麥', 'Colloidal Oatmeal', '能在肌膚表面形成保護膜，舒緩搔癢與泛紅，常用於濕疹與敏感肌照護。'],
+      ['神經醯胺 NP', 'Ceramide NP', '補充屏障脂質，減少水分散失。'],
+      ['甜沒藥醇', 'Bisabolol', '洋甘菊中的舒緩成分，能減少刺激反應。'] ],
+    why: { sensitive: '針對泛紅、發癢等敏感反應設計，能舒緩也能修護屏障。', dry: '質地滋潤，緩解乾燥與脫屑。', dehydrated: '保護膜能減少水分蒸發。', acne: '質地溫和，痘痘周圍泛紅時也適用。' },
+    how: '早晚保養的最後一步（早上在防曬之前）。泛紅發癢處可以多擦一層。',
+    note: '敏感期間保養步驟越精簡越好。' },
+
+  /* ---------- 防曬 ---------- */
+  { id: 'p_mineral', slot: 'protect', name: '礦物性溫和防曬', time: ['AM'],
+    tagline: '一頂向日葵帽子，替脆弱的肌膚擋下陽光。',
+    fit: { sensitive: 6, acne: 1.5, dry: 1, neutral: 1, dull: 1, dehydrated: .5 },
+    ings: [
+      ['氧化鋅', 'Zinc Oxide', '物理性濾劑，能同時阻擋 UVA 與 UVB，刺激性低，還帶有些微舒緩作用。'],
+      ['二氧化鈦', 'Titanium Dioxide', '物理性濾劑，主要阻擋 UVB 與部分 UVA。'],
+      ['維他命E', 'Tocopherol', '抗氧化，補強對紫外線產生的自由基的防護。'] ],
+    why: { sensitive: '物理性濾劑停留在肌膚表面，比較不容易引起刺激，是敏感期的首選。', acne: '紫外線會讓痘印更深；溫和的防曬能避免刺激發炎。', dry: '選擇質地較滋潤的款式，也能兼顧保濕。', dull: '防曬是預防暗沉最基本的一步。', neutral: '溫和好用，天天擦也沒有負擔。' },
+    how: '早上保養的最後一步，取足量（約一元硬幣大小）均勻塗抹臉與脖子，戶外每 2–3 小時補擦。',
+    note: '物理性防曬可能稍微泛白，可以選擇帶淡淡膚色的款式；選 SPF30、PA+++ 以上。' },
+
+  { id: 'p_light', slot: 'protect', name: '清爽型廣譜防曬', time: ['AM'],
+    tagline: '輕得像沒有擦，卻能整天在陽光裡自由奔跑。',
+    fit: { oily: 4, combo: 4, dull: 3.5, neutral: 3, acne: 2.5, dehydrated: .5, sensitive: -1 },
+    ings: [
+      ['雙-乙基己氧苯酚甲氧苯基三嗪', 'Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine', '新一代的化學濾劑，光穩定性高，能同時涵蓋 UVA 與 UVB 的廣譜防護。'],
+      ['二氧化矽', 'Silica', '吸附多餘油脂，讓膚觸霧面清爽。'],
+      ['綠茶萃取', 'Camellia Sinensis Leaf Extract', '抗氧化，加強對環境自由基的防護。'] ],
+    why: { oily: '清爽控油的質地，擦了不泛油光。', combo: '不油膩又有足夠保濕，全臉都適用。', dull: 'UVA 是造成暗沉與老化的主因，廣譜防曬比任何亮白精華都重要。', neutral: '每天防曬是維持好膚況最重要的習慣。', acne: '紫外線會加深痘印，清爽不悶的防曬更適合痘痘肌。' },
+    how: '早上保養的最後一步，取足量（約一元硬幣大小）均勻塗抹，戶外每 2–3 小時補擦。',
+    note: '選擇 SPF30、PA+++ 以上；陰天和室內靠窗的位置也需要防曬。' },
+
+  { id: 'p_moist', slot: 'protect', name: '保濕型防曬乳', time: ['AM'],
+    tagline: '站在陽光下，也帶著一層水霧。',
+    fit: { dry: 4, dehydrated: 3, neutral: 1.5, dull: 1.5, combo: .5 },
+    ings: [
+      ['廣譜防曬濾劑', 'UVA / UVB Filters', '同時阻擋造成曬黑、老化的 UVA，以及造成曬傷的 UVB。'],
+      ['玻尿酸鈉', 'Sodium Hyaluronate', '防曬的同時補充水分。'],
+      ['角鯊烷', 'Squalane', '輕盈的油脂，避免防曬讓肌膚乾澀緊繃。'] ],
+    why: { dry: '乾性肌擦清爽型防曬容易卡粉、緊繃，保濕型會舒服很多。', dehydrated: '白天待在冷氣房或戶外，保濕型防曬能持續保護水分。', dull: '防曬能避免黑色素生成，是亮白最基本的一步。', neutral: '秋冬換季偏乾時可以使用。' },
+    how: '早上保養的最後一步，取足量（約一元硬幣大小）均勻塗抹，戶外每 2–3 小時補擦。',
+    note: '選擇 SPF30、PA+++ 以上的產品。' },
+
+  /* ---------- 加強護理 ---------- */
+  { id: 'x_mask', slot: 'special', name: '保濕修護面膜', time: ['PM'], freq: '每週 2–3 次',
+    tagline: '在月光下泡一場溫柔的泉水。',
+    fit: { dehydrated: 4.5, dry: 3, sensitive: 1.5, neutral: 1.5, combo: 1, dull: 1 },
+    ings: [
+      ['玻尿酸鈉', 'Sodium Hyaluronate', '密集補水，讓角質層在短時間內吸飽水分。'],
+      ['β-葡聚醣', 'Beta-Glucan', '保濕並舒緩。'],
+      ['尿囊素', 'Allantoin', '舒緩、柔軟角質，讓肌膚觸感更細緻。'] ],
+    why: { dehydrated: '密集補水能快速改善缺水造成的粗糙、緊繃與乾紋。', dry: '作為加強保養，讓乾燥的肌膚一次喝飽水。', sensitive: '選成分單純的款式，可以在敏感期間舒緩。', neutral: '作為定期的保養獎勵。', dull: '水潤的肌膚表面更平滑，看起來比較有光澤。' },
+    how: '晚上潔面、擦完化妝水後敷 10–15 分鐘，取下後輕拍吸收，再接著擦乳液或乳霜。',
+    note: '面膜敷到變乾，反而會吸走肌膚的水分。' },
+
+  { id: 'x_clay', slot: 'special', strong: true, name: '高嶺土淨化泥膜', time: ['PM'], freq: '每週 1–2 次，T 字局部',
+    tagline: '吸走積在毛孔裡的雨水和泥沙。',
+    fit: { oily: 4, combo: 4, acne: 2, dull: .5, dehydrated: -2, dry: -4, sensitive: -6 },
+    ings: [
+      ['高嶺土', 'Kaolin', '質地溫和的黏土，能吸附多餘皮脂與毛孔髒污。'],
+      ['膨潤土', 'Bentonite', '吸附力較強的黏土，加強清潔毛孔。'],
+      ['甘油', 'Glycerin', '保濕，避免泥膜讓肌膚過度乾燥。'] ],
+    why: { oily: '定期深層清潔，讓毛孔保持乾淨、減少油光。', combo: '只敷在 T 字，針對出油區域清潔，兩頰不受影響。', acne: '清除毛孔裡的多餘油脂，減少粉刺形成。' },
+    how: '晚上潔面後敷在 T 字或出油區域，約 8–10 分鐘，還沒完全乾透前就用溫水洗掉。',
+    note: '敷完一定要接著保濕；不要敷到乾裂。' },
+
+  { id: 'x_patch', slot: 'special', name: '水膠體痘痘貼', time: ['PM'], freq: '冒痘時使用',
+    tagline: '一片小小的葉子，替痘痘擋住外面的手和風沙。',
+    fit: { acne: 5 },
+    ings: [
+      ['水膠體', 'Hydrocolloid', '吸收痘痘的滲出液，形成濕潤的癒合環境，幫助傷口比較快復原。'],
+      ['聚氨酯薄膜', 'Polyurethane Film', '透氣防水的外層，隔絕摩擦、髒污與細菌。'],
+      ['積雪草萃取（部分款式）', 'Centella Asiatica Extract', '輔助舒緩痘痘周圍的發炎與泛紅。'] ],
+    why: { acne: '能防止忍不住去摸、去擠，減少留下痘疤的機會，特別適合已經冒出白頭的痘痘。' },
+    how: '潔面後、保養前，在乾淨乾燥的痘痘上貼一片；通常可以貼一整晚，變白鼓起時就該更換。',
+    note: '適合已經化膿、有開口的痘痘；紅腫硬痛的深層痘痘效果有限，反覆發生建議就醫。' },
+
+  { id: 'x_aha', slot: 'special', key: 'aha', strong: true, name: '杏仁酸溫和煥膚精華', time: ['PM'], freq: '每週 1–2 次',
+    tagline: '吹走表面的落葉，底下是新長出來的草地。',
+    fit: { dull: 4.5, acne: 1.5, oily: 1.5, combo: 1, neutral: 1, dry: -1, dehydrated: -1, sensitive: -8 },
+    ings: [
+      ['杏仁酸', 'Mandelic Acid', '分子較大的果酸（AHA），滲透速度慢、刺激性較低，能溫和代謝堆積的老廢角質。'],
+      ['乳酸', 'Lactic Acid', '兼具保濕性的果酸，讓膚觸更細緻。'],
+      ['泛醇', 'Panthenol（維他命 B5）', '保濕舒緩，降低酸類的刺激感。'] ],
+    why: { dull: '角質代謝變慢、堆積在表面，會讓膚色看起來灰暗；溫和煥膚能讓光澤透出來。', acne: '杏仁酸有抗菌作用，也能減少毛孔堵塞。', oily: '定期代謝角質，讓毛孔比較不容易堵塞。' },
+    how: '晚上潔面、擦完化妝水後塗在全臉，避開眼周與嘴角，接著擦保濕乳霜。',
+    note: '當晚不要再疊加其他酸類或 A 醇；白天務必防曬。' },
+
+  { id: 'x_slug', slot: 'special', name: '夜間封閉修護膏', time: ['PM'], freq: '乾燥時夜間使用',
+    tagline: '在夜裡，為肌膚搭一座小小的溫室。',
+    fit: { dry: 3.5, sensitive: 2.5, dehydrated: 2.5, combo: -1, acne: -3, oily: -4 },
+    ings: [
+      ['凡士林', 'Petrolatum', '極佳的封閉劑，在肌膚表面形成保護層，大幅減少經皮水分散失，讓屏障在夜間修復。'],
+      ['角鯊烷', 'Squalane', '柔軟肌膚，讓質地比較好推開。'],
+      ['泛醇', 'Panthenol（維他命 B5）', '保濕並幫助修護。'] ],
+    why: { dry: '乾性肌在夜間最容易流失水分，封閉一層能讓前面擦的保養品發揮最大效果。', sensitive: '凡士林本身極少引起過敏，能保護屏障在夜間修復。', dehydrated: '鎖住水分，隔天早上肌膚明顯比較不乾。' },
+    how: '晚上保養的最後一步，取少量薄擦在乾燥部位（兩頰、嘴角）。',
+    note: '容易長粉刺的 T 字避開；用量少即可。' },
+];
+
+const NEED_LABELS = [
+  ['hydrate', '補水', '#7fb3c2'],
+  ['oil',     '控油', '#e6b84a'],
+  ['repair',  '修護', '#9cbf74'],
+  ['clear',   '淨化', '#b9a7d6'],
+  ['bright',  '透亮', '#d6869a'],
+];
+const NEED_BASE = {
+  neutral: { hydrate: 35, oil: 20, repair: 20, clear: 20, bright: 30 },
+  dry:     { hydrate: 70, oil: 5,  repair: 55, clear: 10, bright: 25 },
+  oily:    { hydrate: 40, oil: 80, repair: 20, clear: 60, bright: 25 },
+  combo:   { hydrate: 50, oil: 50, repair: 30, clear: 40, bright: 25 },
+};
+const NEED_SUB = { oily: { oil: 15, clear: 10 }, dry: { hydrate: 15, repair: 10, oil: -15 }, balanced: {} };
+const NEED_COND = {
+  sensitive:  { repair: 40, hydrate: 10, clear: -5 },
+  dehydrated: { hydrate: 35, repair: 10 },
+  acne:       { clear: 40, oil: 10, repair: 5 },
+  dull:       { bright: 55, clear: 10 },
+};
+
+/* =========================================================
+   Recommendation engine
+   ========================================================= */
+function collect() {
+  const baseEl = $('input[name="base"]:checked');
+  if (!baseEl) return null;
+  const base = baseEl.value;
+  const sub = base === 'combo' ? ($('input[name="comboSub"]:checked') || {}).value || 'balanced' : null;
+  const conds = $$('input[name="cond"]:checked').map(i => i.value);
+  return { base, sub, conds };
+}
+
+function weightsOf(sel) {
+  const w = {};
+  if (sel.base === 'combo') {
+    w.combo = 1;
+    if (sel.sub === 'oily') w.oily = .5;
+    if (sel.sub === 'dry') w.dry = .5;
+  } else {
+    w[sel.base] = 1;
+  }
+  sel.conds.forEach(c => { w[c] = 1.2; });
+  return w;
+}
+
+function recommend(sel) {
+  const w = weightsOf(sel);
+  const sensitive = sel.conds.includes('sensitive');
+  const scored = PRODUCTS.map(p => {
+    let s = 0;
+    for (const k in w) s += (p.fit[k] || 0) * w[k];
+    const vetoed = (sensitive && p.strong) || Object.keys(w).some(k => (p.fit[k] || 0) <= -4);
+    return { p, s: vetoed ? -Infinity : s };
+  });
+  const usedKeys = new Set();
+  const chosen = [];
+  const take = (slot, n, minForExtra) => {
+    const pool = scored.filter(x => x.p.slot === slot && x.s > -Infinity).sort((a, b) => b.s - a.s);
+    let count = 0;
+    for (const x of pool) {
+      if (count >= n) break;
+      if (x.p.key && usedKeys.has(x.p.key)) continue;
+      if (count > 0 && x.s < minForExtra) break;
+      if (count === 0 && slot === 'special' && x.s < minForExtra) break;
+      chosen.push(x);
+      if (x.p.key) usedKeys.add(x.p.key);
+      count++;
+    }
+  };
+  take('cleanse', 1, 0);
+  take('prep', 1, 0);
+  take('treat', 2, 2);
+  take('moisturize', 1, 0);
+  take('protect', 1, 0);
+  take('special', sel.conds.length >= 2 ? 2 : 1, 3.5);
+
+  return chosen.map(({ p, s }) => {
+    const reasons = Object.keys(w)
+      .map(k => ({ k, c: (p.fit[k] || 0) * w[k] }))
+      .filter(x => x.c > 0 && p.why[x.k])
+      .sort((a, b) => b.c - a.c)
+      .slice(0, 3)
+      .map(x => p.why[x.k]);
+    return { ...p, score: s, reasons: reasons.length ? reasons : [p.tagline] };
+  });
+}
+
+function needsOf(sel) {
+  const v = { ...NEED_BASE[sel.base] };
+  if (sel.base === 'combo') for (const k in NEED_SUB[sel.sub]) v[k] += NEED_SUB[sel.sub][k];
+  sel.conds.forEach(c => { for (const k in NEED_COND[c]) v[k] += NEED_COND[c][k]; });
+  for (const k in v) v[k] = clamp(Math.round(v[k]), 5, 100);
+  return v;
+}
+
+
+/* =========================================================
+   Concise copy used on screen (the longer notes above stay as hover text)
+   ========================================================= */
+const SHORT = {
+  neutral:    { desc: '油水平衡，保養以維持為主。', focus: '溫和清潔、保濕、天天防曬' },
+  dry:        { desc: '皮脂較少，重點是補油又鎖水。', focus: '補充油脂，用乳霜鎖水' },
+  oily:       { desc: '出油旺盛，控油但別過度清潔。', focus: '控油不過度，保持毛孔通暢' },
+  combo:      { desc: 'T 字與兩頰需求不同，分區保養。', focus: 'T 字控油，兩頰加強保濕' },
+  sensitive:  { focus: '精簡步驟，暫停酸類與 A 醇' },
+  dehydrated: { focus: '多層補水，再用乳霜鎖住' },
+  acne:       { focus: '保持毛孔通暢，不擠痘' },
+  dull:       { focus: '抗氧化、溫和代謝、確實防曬' },
+};
+const SHORT_ING = {
+  '椰油醯甘胺酸鈉': '胺基酸系清潔，不過度去脂', '甘油': '吸附水分，減少緊繃', '尿囊素': '舒緩並柔軟角質',
+  '癸基葡糖苷': '植物來源，低泡低刺激', '乳木果油': '補充脂肪酸，洗後不乾', '泛醇': '維他命 B5，保濕修護',
+  '椰油醯基羥乙磺酸酯鈉': '洗淨力足，泡沫綿密', '鋅 PCA': '幫助調節皮脂', '綠茶萃取': '抗氧化、舒緩',
+  '燕麥萃取': '舒緩泛紅與搔癢', '椰油基葡糖苷': '溫和清潔，低刺激', '甘草酸二鉀': '鎮靜、抗發炎',
+  '玻尿酸鈉': '抓住大量水分', 'PCA 鈉': '天然保濕因子之一', '積雪草萃取': '舒緩泛紅，幫助修復',
+  '羥基積雪草苷': '積雪草活性成分，修護屏障', '金縷梅萃取': '清爽收斂（選無酒精款）',
+  '菸鹼醯胺': '維他命 B3，控油、提亮、強化屏障', '乙醯基葡糖胺': '搭配菸鹼醯胺淡化色素',
+  '3-O-乙基抗壞血酸': '穩定型維他命C，抗氧化亮白', '維他命E': '抗氧化，和維他命C 互補', '阿魏酸': '提升維他命C、E 的穩定度',
+  '傳明酸': '阻斷黑色素生成訊號', 'α-熊果素': '減少黑色素生成', '甘草萃取': '提亮並舒緩',
+  '杜鵑花酸': '抗菌消炎，淡化痘疤', '水楊酸': '油溶性，清理毛孔堵塞', '柳樹皮萃取': '天然水楊苷，輔助代謝',
+  '神經醯胺 NP': '補強屏障，減少水分流失', '馬齒莧萃取': '舒緩泛紅', '海藻糖': '乾燥環境中幫助留水',
+  'β-葡聚醣': '保濕、舒緩', '神經醯胺': '屏障主要脂質，修補鎖水', '膽固醇與脂肪酸': '和神經醯胺一起修護屏障',
+  '角鯊烷': '類皮脂輕油，不易致粉刺', '蘆薈葉汁': '清涼保濕', '聚二甲基矽氧烷': '輕薄鎖水，不悶',
+  '荷荷芭籽油': '接近皮脂，維持油水平衡', '膠體燕麥': '形成保護膜，止癢舒緩', '甜沒藥醇': '洋甘菊成分，減少刺激',
+  '氧化鋅': '物理防曬，UVA、UVB 都擋', '二氧化鈦': '物理防曬，主擋 UVB', '雙-乙基己氧苯酚甲氧苯基三嗪': '光穩定的廣譜濾劑',
+  '二氧化矽': '吸油，觸感清爽', '廣譜防曬濾劑': '同時阻擋 UVA 與 UVB', '高嶺土': '溫和吸附油脂髒污',
+  '膨潤土': '加強清潔毛孔', '水膠體': '吸收滲出液，幫助癒合', '聚氨酯薄膜': '透氣防水，隔絕摩擦',
+  '杏仁酸': '溫和果酸，代謝老廢角質', '乳酸': '保濕型果酸，膚觸細緻', '凡士林': '封閉鎖水，減少水分散失',
+};
+const SHORT_USE = {
+  c_amino: '早晚各一次，起泡後輕洗 30 秒', c_cream: '晚上用；早上可只用清水', c_oil: '早晚各一次，T 字多停留幾秒',
+  c_calm: '早晚使用，輕壓不搓揉', t_ha: '潔面後輕壓全臉，乾處可疊擦', t_cica: '輕壓全臉，泛紅處可濕敷 3 分鐘',
+  t_balance: '輕拍全臉，選無酒精款', s_niacinamide: '早晚 2–3 滴；初用可隔天', s_vitc: '早上用，之後一定擦防曬',
+  s_tranexamic: '早晚皆可，約 8 週見效', s_azelaic: '晚上薄擦，先隔天使用', s_bha: '晚上用，先每週 2–3 次；白天要防曬',
+  s_b5: '早晚使用，乾紅處多擦一層', s_ha: '早晚擦完化妝水後使用', m_ceramide: '早晚最後一步，乾燥時加厚',
+  m_gel: '早晚薄擦全臉', m_lotion: '早晚最後一步，均勻推開', m_oat: '早晚使用，泛紅處多擦一層',
+  p_mineral: '早上最後一步，戶外 2–3 小時補擦', p_light: '早上最後一步，戶外 2–3 小時補擦', p_moist: '早上最後一步，戶外 2–3 小時補擦',
+  x_mask: '敷 10–15 分鐘，別敷到乾', x_clay: 'T 字敷 8–10 分鐘，未乾就洗掉', x_patch: '貼在冒白頭的痘痘上，變白就換',
+  x_aha: '晚上用，當晚不疊其他酸類；白天防曬', x_slug: '晚上最後一步，薄擦乾燥處',
+};
+const ingName = raw => raw.replace(/（.*?）/, '').trim();
+
+function specialsOf(sel) {
+  const c = new Set(sel.conds);
+  const oilyish = sel.base === 'oily' || (sel.base === 'combo' && sel.sub === 'oily');
+  const dryish = sel.base === 'dry' || (sel.base === 'combo' && sel.sub === 'dry');
+  const out = [];
+  if (oilyish && c.has('dehydrated')) out.push(['外油內乾', '出油不代表不缺水，控油也要補水。']);
+  if (sel.base === 'dry' && c.has('dehydrated')) out.push(['缺油也缺水', '先補水，再用乳霜鎖住。']);
+  if (c.has('sensitive') && (c.has('acne') || c.has('dull'))) out.push(['敏感時放慢', '選溫和成分，一次只加一項新品。']);
+  if (dryish && c.has('acne')) out.push(['乾性長痘', '抗痘局部用，全臉做好保濕。']);
+  if (c.has('acne') && c.has('dull')) out.push(['痘印也會暗沉', '菸鹼醯胺、杜鵑花酸加防曬一起照顧。']);
+  return out;
+}
+function tipsOf(list) {
+  const ids = new Set(list.map(p => p.id));
+  const acid = ids.has('s_bha') || ids.has('x_aha');
+  const out = [];
+  if (ids.has('s_vitc') && acid) out.push('維他命C 早上用，酸類晚上用。');
+  if (ids.has('s_bha') && ids.has('x_aha')) out.push('水楊酸與杏仁酸錯開日期。');
+  if (ids.has('s_bha') && ids.has('s_azelaic')) out.push('水楊酸與杜鵑花酸隔天交替。');
+  if (ids.has('s_azelaic') && ids.has('x_aha')) out.push('擦杏仁酸那晚停用杜鵑花酸。');
+  out.push('新品一次加一項，觀察 1–2 週。');
+  out.push('對照成分表選購，品牌可自選。');
+  return out;
+}
+
+/* =========================================================
+   Render results
+   ========================================================= */
+const NEED_TONE = { hydrate: '#8FD3F4', oil: '#FFD23F', repair: '#4CB878', clear: '#B9A6F0', bright: '#FF9AAE' };
+const outEmpty = $('#outEmpty'), outBusy = $('#outBusy'), outResult = $('#outResult');
+
+function productCard(p, d) {
+  const slot = SLOTS[p.slot];
+  const extra = p.slot === 'special';
+  const when = p.time.map(t => `<i title="${t === 'AM' ? '早上' : '晚上'}">${t === 'AM' ? MINI.sun : MINI.moon}</i>`).join('');
+  const chips = p.ings.map(g => `<span class="chip">${ingName(g[0])}</span>`).join('');
+  const ings = p.ings.map(g => {
+    const n = ingName(g[0]);
+    return `<li title="${g[2]}">${n}<small>${SHORT_ING[n] || g[2]}</small></li>`;
+  }).join('');
+  const badge = extra ? `<span class="step step-x">${p.freq}</span>` : `<span class="step" aria-label="第 ${p.step} 步">${p.step}</span>`;
+  return `<div class="col-12 col-sm-6 col-lg-4 col-xl-3 card-col" style="--d:${d}ms">
+    <div class="fcard" style="--tone:${slot.tone};--soft:${slot.soft}" tabindex="0" role="button" aria-pressed="false" aria-label="${p.name}，按下翻面看成分">
+      <div class="tilt"><div class="flip">
+        <div class="face front">
+          <div class="glare"></div>
+          <div class="f-art">${badge}<span class="when">${when}</span><div class="f-mascot">${ICONS[slot.icon]}</div></div>
+          <div class="f-body">
+            <span class="slot-tag">${slot.label}</span>
+            <h4 class="f-name">${p.name}</h4>
+            <div class="chips">${chips}</div>
+            <span class="hint">${MINI.flip}翻面</span>
+          </div>
+        </div>
+        <div class="face back" aria-hidden="true">
+          <div class="glare"></div>
+          <div class="b-head"><span class="slot-tag">${slot.label}</span><h4>${p.name}</h4></div>
+          <div class="b-body">
+            <h5>成分</h5><ul class="ing-list">${ings}</ul>
+            <h5>適合你</h5><p>${p.reasons[0]}</p>
+            <h5>用法</h5><p>${SHORT_USE[p.id] || p.how}</p>
+          </div>
+          <span class="hint">${MINI.flip}翻回</span>
+        </div>
+      </div></div>
+    </div>
+  </div>`;
+}
+
+function renderResult(sel) {
+  const list = recommend(sel);
+  const needs = needsOf(sel);
+  let step = 0;
+  list.forEach(p => { if (p.slot !== 'special') p.step = ++step; });
+
+  const label = sel.base === 'combo' ? COMBO_SUB[sel.sub].label : BASE[sel.base].label;
+  const chips = `<span class="pchip base">${label}</span>` +
+    (sel.conds.length ? sel.conds.map(c => `<span class="pchip cond">${COND[c].short}</span>`).join('') : '<span class="pchip">狀態穩定</span>');
+  const needRows = NEED_LABELS.map(([k, name]) => `
+    <div class="need" style="--tone:${NEED_TONE[k]};--v:${needs[k]}">
+      <span>${name}</span>
+      <span class="need-track" role="img" aria-label="${name}需求 ${needs[k]}／100"><span class="need-fill"></span></span>
+      <span class="need-val" data-count="${needs[k]}">0</span>
+    </div>`).join('');
+  const n = String(list.length).padStart(2, '0');
+  const focus = [SHORT[sel.base].focus, ...sel.conds.map(c => SHORT[c].focus)];
+  const specials = specialsOf(sel);
+  const am = list.filter(p => p.time.includes('AM'));
+  const pm = list.filter(p => p.time.includes('PM'));
+  const amItems = (am.some(p => p.slot === 'cleanse') ? [] : ['<li>清水洗臉</li>'])
+    .concat(am.map(p => `<li>${p.name}</li>`)).join('');
+  const pmItems = pm.filter(p => p.slot !== 'special').map(p => `<li>${p.name}</li>`).join('');
+  const extras = list.filter(p => p.slot === 'special').map(p => `<li>${p.name}（${p.freq}）</li>`).join('');
+
+  outResult.innerHTML = `
+    <div class="summary">
+      <div class="sum-left">
+        <span class="mascot-wrap" data-mascot="run" data-pose="happy"></span>
+        <div>
+          <div class="chips-row">${chips}</div>
+          <h3 class="sum-title">${label}</h3>
+          <p class="sum-desc">${SHORT[sel.base].desc}</p>
+        </div>
+      </div>
+      <div class="needs">${needRows}</div>
+    </div>
+
+    <div class="list-head">
+      <h3>推薦<span class="digit">${n[0]}</span><span class="digit">${n[1]}</span>項</h3>
+      <button type="button" class="btn btn-chip" id="flipAll" aria-pressed="false">${MINI.flip}全部翻面</button>
+    </div>
+    <div class="row g-4">${list.map((p, i) => productCard(p, 150 + i * 90)).join('')}</div>
+
+    <div class="row g-4 tips">
+      <div class="col-md-4"><div class="tip-box"><h4>${MINI.bulb}保養重點</h4>
+        <ul>${focus.map(f => `<li>${f}</li>`).join('')}</ul>
+        ${specials.map(([t, x]) => `<div class="special"><b>${t}</b>${x}</div>`).join('')}
+      </div></div>
+      <div class="col-md-4"><div class="tip-box"><h4>${MINI.clock}早晚順序</h4>
+        <p class="sub">早上</p><ol>${amItems}</ol>
+        <p class="sub">晚上</p><ol>${pmItems}</ol>
+        ${extras ? `<p class="sub">加強</p><ul>${extras}</ul>` : ''}
+      </div></div>
+      <div class="col-md-4"><div class="tip-box"><h4>${MINI.note}小提醒</h4>
+        <ul>${tipsOf(list).map(t => `<li>${t}</li>`).join('')}</ul>
+      </div></div>
+    </div>
+    <p class="disclaimer">本結果為保養建議，不是醫療診斷；嚴重或持續的皮膚問題請找皮膚科醫師。</p>`;
+
+  paint(outResult);
+  $$('.fcard', outResult).forEach(bindCard);
+  $('#flipAll').addEventListener('click', toggleAll);
+  watchReveal();
+}
+
+/* bars + numbers start when the summary scrolls into view */
+function watchReveal() {
+  const box = $('.needs', outResult);
+  const start = () => {
+    box.classList.add('go');
+    $$('.need-val', box).forEach((el, i) => countUp(el, +el.dataset.count, 1100, 200 + i * 90));
+  };
+  if (!('IntersectionObserver' in window)) return start();
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); start(); } }, { threshold: .4 });
+  io.observe(box);
+}
+function countUp(el, to, dur, delay) {
+  if (reduceMotion) { el.textContent = to; return; }
+  const t0 = performance.now() + delay;
+  const tick = now => {
+    const t = clamp((now - t0) / dur, 0, 1);
+    el.textContent = Math.round(to * (1 - Math.pow(1 - t, 3)));
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* =========================================================
+   Flip cards
+   ========================================================= */
+function flipCard(card, force) {
+  const on = typeof force === 'boolean' ? force : !card.classList.contains('is-flipped');
+  if (on === card.classList.contains('is-flipped')) return;
+  card.classList.toggle('is-flipped', on);
+  card.setAttribute('aria-pressed', String(on));
+  $('.face.front', card).setAttribute('aria-hidden', String(on));
+  $('.face.back', card).setAttribute('aria-hidden', String(!on));
+  const r = card.getBoundingClientRect();
+  FX.burst(r.left + r.width / 2, r.top + 50, 8, [getComputedStyle(card).getPropertyValue('--tone').trim(), '#FFD23F', '#fff']);
+}
+function bindCard(card) {
+  const tilt = $('.tilt', card);
+  card.addEventListener('click', () => flipCard(card));
+  card.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCard(card); }
+  });
+  if (!canHover || reduceMotion) return;
+  let raf = 0;
+  card.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      const flipped = card.classList.contains('is-flipped');
+      card.style.setProperty('--mx', `${(flipped ? 1 - px : px) * 100}%`);
+      card.style.setProperty('--my', `${py * 100}%`);
+      tilt.style.transform = `rotateX(${((.5 - py) * 10).toFixed(2)}deg) rotateY(${((px - .5) * 12).toFixed(2)}deg)`;
+    });
+  });
+  card.addEventListener('pointerleave', () => { cancelAnimationFrame(raf); tilt.style.transform = ''; });
+}
+function toggleAll() {
+  const btn = $('#flipAll');
+  const on = btn.getAttribute('aria-pressed') !== 'true';
+  btn.setAttribute('aria-pressed', String(on));
+  btn.innerHTML = `${MINI.flip}${on ? '全部翻回' : '全部翻面'}`;
+  $$('.fcard', outResult).forEach((c, i) => setTimeout(() => flipCard(c, on), reduceMotion ? 0 : i * 70));
+}
+
+/* =========================================================
+   Form
+   ========================================================= */
+const form = $('#skinForm');
+const comboSub = $('#comboSub');
+const formError = $('#formError');
+
+function setComboOpen(open) {
+  comboSub.classList.toggle('is-open', open);
+  if (open) comboSub.removeAttribute('inert'); else comboSub.setAttribute('inert', '');
+}
+form.addEventListener('change', e => {
+  const t = e.target;
+  if (t.name === 'base') { setComboOpen(t.value === 'combo'); formError.hidden = true; }
+  if ((t.name === 'base' || t.name === 'cond') && t.checked) {
+    const r = t.nextElementSibling.getBoundingClientRect();
+    FX.burst(r.left + r.width / 2, r.top + 40, 10);
+  }
+});
+form.addEventListener('reset', () => setTimeout(() => { setComboOpen(false); formError.hidden = true; }, 0));
+
+const BUSY_MS = reduceMotion ? 0 : 1000;
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const sel = collect();
+  if (!sel) {
+    formError.hidden = false;
+    const part = $('#partBase');
+    part.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    if (!reduceMotion) part.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(-4px)' }, { transform: 'none' }], { duration: 450 });
+    $('#base-neutral').focus({ preventScroll: true });
+    return;
+  }
+  formError.hidden = true;
+  const r = $('#submitBtn').getBoundingClientRect();
+  FX.burst(r.left + r.width / 2, r.top + 10, 26);
+  outEmpty.hidden = true; outResult.hidden = true; outBusy.hidden = false;
+  $('#container-output').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  setTimeout(() => {
+    outBusy.hidden = true; outResult.hidden = false;
+    renderResult(sel);
+  }, BUSY_MS);
+});
+
+/* =========================================================
+   Confetti
+   ========================================================= */
+const FX = (() => {
+  const cv = $('#fx'), ctx = cv.getContext('2d');
+  const COLORS = ['#FFD23F', '#4CB878', '#8FD3F4', '#FF9AAE', '#B9A6F0', '#fff'];
+  let W = 0, H = 0, running = false, last = 0;
+  const P = [];
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function burst(x, y, n = 12, colors = COLORS) {
+    if (reduceMotion) return;
+    for (let i = 0; i < n; i++) {
+      const a = rnd(-Math.PI, 0) + rnd(-.4, .4), sp = rnd(2.4, 6.5);
+      P.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.4, rot: rnd(0, 6.28), vr: rnd(-.25, .25),
+        s: rnd(3.5, 6.5), c: pick(colors), sh: pick(['rect', 'circle', 'star']), life: 0, max: rnd(50, 90) });
+    }
+    if (!running) { running = true; last = performance.now(); requestAnimationFrame(tick); }
+  }
+  function star(s) {
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) { const r = i % 2 ? s * .45 : s, a = i * Math.PI / 4 - Math.PI / 2; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    ctx.closePath();
+  }
+  function tick(now) {
+    const k = Math.min(3, (now - last) / 16.67); last = now;
+    ctx.clearRect(0, 0, W, H);
+    for (let i = P.length - 1; i >= 0; i--) {
+      const p = P[i];
+      p.life += k; p.vy += .17 * k; p.vx *= Math.pow(.985, k);
+      p.x += p.vx * k; p.y += p.vy * k; p.rot += p.vr * k;
+      if (p.life > p.max || p.y > H + 20) { P.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, (p.max - p.life) / 20);
+      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.c; ctx.strokeStyle = INK; ctx.lineWidth = 1.3;
+      if (p.sh === 'rect') { ctx.beginPath(); ctx.rect(-p.s, -p.s * .55, p.s * 2, p.s * 1.1); }
+      else if (p.sh === 'circle') { ctx.beginPath(); ctx.arc(0, 0, p.s * .7, 0, Math.PI * 2); }
+      else star(p.s * 1.1);
+      ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    if (P.length) requestAnimationFrame(tick); else { running = false; ctx.clearRect(0, 0, W, H); }
+  }
+  resize(); addEventListener('resize', resize);
+  return { burst };
+})();
+
+/* =========================================================
+   Mouse: eyes follow the cursor, decorations drift
+   ========================================================= */
+(() => {
+  if (!canHover || reduceMotion) return;
+  let mx = innerWidth / 2, my = innerHeight / 2, queued = false;
+  function update() {
+    queued = false;
+    $$('.look').forEach(g => {
+      const r = g.getBoundingClientRect();
+      if (!r.width || r.bottom < 0 || r.top > innerHeight) return;
+      const dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy) || 1, m = Math.min(1, d / 160) * 2.6;
+      g.setAttribute('transform', `translate(${(dx / d * m).toFixed(2)} ${(dy / d * m).toFixed(2)})`);
+    });
+    const ox = mx / innerWidth - .5, oy = my / innerHeight - .5;
+    $$('.deco[data-depth]').forEach(el => {
+      const k = +el.dataset.depth * 14;
+      el.style.translate = `${(-ox * k).toFixed(1)}px ${(-oy * k).toFixed(1)}px`;
+    });
+  }
+  addEventListener('pointermove', e => {
+    mx = e.clientX; my = e.clientY;
+    if (!queued) { queued = true; requestAnimationFrame(update); }
+  }, { passive: true });
+})();
+
+/* =========================================================
+   Loader
+   ========================================================= */
+const loader = $('#loader');
+const hideLoader = () => loader.classList.add('is-done');
+if (reduceMotion) hideLoader();
+else {
+  const t0 = performance.now();
+  const done = () => setTimeout(hideLoader, Math.max(0, 900 - (performance.now() - t0)));
+  if (document.readyState === 'complete') done(); else addEventListener('load', done);
+  setTimeout(hideLoader, 3500);
+}
+})();
+</script>
+</body>
+</html>

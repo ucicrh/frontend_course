@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>天氣小兔｜可愛天氣查詢</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background:
+                radial-gradient(circle at 15% 15%, #fff8cc 0 7%, transparent 7.5%),
+                linear-gradient(145deg, #c8efff, #f8e9ff);
+            color: #39475c;
+            font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+        }
+
+        main {
+            width: min(100%, 470px);
+            padding: clamp(24px, 6vw, 40px);
+            border: 3px solid #fff;
+            border-radius: 30px;
+            background: #ffffffed;
+            box-shadow: 0 18px 50px #526b8b24;
+        }
+
+        .bunny {
+            margin-bottom: 4px;
+            text-align: center;
+            font-size: 3.5rem;
+            line-height: 1.2;
+        }
+
+        h1 {
+            margin: 0;
+            color: #5684ad;
+            text-align: center;
+            font-size: clamp(1.7rem, 6vw, 2.2rem);
+        }
+
+        .intro {
+            margin: 10px 0 26px;
+            color: #78869a;
+            text-align: center;
+            line-height: 1.7;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: #56657a;
+            font-weight: 700;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 9px;
+        }
+
+        input {
+            min-width: 0;
+            flex: 1;
+            padding: 13px 15px;
+            border: 2px solid #dceaf5;
+            border-radius: 14px;
+            background: #fbfdff;
+            color: inherit;
+            font: inherit;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #83b9de;
+        }
+
+        button {
+            padding: 12px 17px;
+            border: 0;
+            border-radius: 14px;
+            background: #75b8d9;
+            color: white;
+            font: inherit;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background: #5da4c9;
+        }
+
+        button:disabled {
+            cursor: wait;
+            opacity: 0.7;
+        }
+
+        output {
+            display: block;
+            min-height: 154px;
+            margin-top: 22px;
+            padding: 20px;
+            border: 2px dashed #dceaf5;
+            border-radius: 20px;
+            background: #f5fbff;
+            text-align: center;
+        }
+
+        .weather-icon {
+            font-size: 3rem;
+            line-height: 1.2;
+        }
+
+        .weather-city {
+            margin: 8px 0 0;
+            color: #607890;
+            font-weight: 700;
+        }
+
+        .weather-temp {
+            margin: 2px 0;
+            color: #4b83a8;
+            font-size: 2.7rem;
+            font-weight: 700;
+        }
+
+        .weather-description,
+        .weather-detail {
+            margin: 4px 0 0;
+            color: #718094;
+        }
+
+        .message {
+            margin: 0;
+            color: #718094;
+            line-height: 1.7;
+        }
+
+        .source {
+            margin: 16px 0 0;
+            color: #97a1af;
+            text-align: center;
+            font-size: 0.78rem;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 390px) {
+            .search-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <div class="bunny" aria-hidden="true">🐰☁️</div>
+        <h1>天氣小兔</h1>
+        <p class="intro">輸入城市名稱，小兔幫你看看今天的天氣！</p>
+
+        <form id="weather-form">
+            <label for="city">想查哪個城市呢？</label>
+            <div class="search-row">
+                <input id="city" name="city" type="text" placeholder="例如：台北、台中、東京" required>
+                <button id="search-button" type="submit">查天氣</button>
+            </div>
+        </form>
+
+        <output id="result" aria-live="polite">
+            <p class="message">在上面輸入城市，按下「查天氣」吧！</p>
+        </output>
+        <p class="source">天氣資料由 Open-Meteo 提供，查詢需要連接網路。</p>
+    </main>
+
+    <script>
+        const form = document.querySelector("#weather-form");
+        const cityInput = document.querySelector("#city");
+        const searchButton = document.querySelector("#search-button");
+        const result = document.querySelector("#result");
+
+        const cityAliases = new Map([
+            ["台北", "Taipei"], ["臺北", "Taipei"], ["台北市", "Taipei"], ["臺北市", "Taipei"],
+            ["台中", "Taichung"], ["臺中", "Taichung"], ["台中市", "Taichung"], ["臺中市", "Taichung"],
+            ["台南", "Tainan"], ["臺南", "Tainan"], ["台南市", "Tainan"], ["臺南市", "Tainan"],
+            ["高雄", "Kaohsiung"], ["高雄市", "Kaohsiung"],
+            ["新北", "New Taipei"], ["新北市", "New Taipei"],
+            ["桃園", "Taoyuan"], ["桃園市", "Taoyuan"],
+            ["新竹", "Hsinchu"], ["新竹市", "Hsinchu"],
+            ["基隆", "Keelung"], ["基隆市", "Keelung"],
+            ["嘉義", "Chiayi"], ["嘉義市", "Chiayi"],
+            ["花蓮", "Hualien"], ["花蓮市", "Hualien"],
+            ["台東", "Taitung"], ["臺東", "Taitung"], ["台東市", "Taitung"], ["臺東市", "Taitung"],
+            ["東京", "Tokyo"], ["大阪", "Osaka"], ["首爾", "Seoul"], ["香港", "Hong Kong"],
+            ["新加坡", "Singapore"], ["紐約", "New York"], ["倫敦", "London"], ["巴黎", "Paris"]
+        ]);
+
+        const weatherDescriptions = {
+            0: ["☀️", "晴朗"],
+            1: ["🌤️", "大致晴朗"],
+            2: ["⛅", "晴時多雲"],
+            3: ["☁️", "陰天"],
+            45: ["🌫️", "有霧"],
+            48: ["🌫️", "有霧"],
+            51: ["🌦️", "毛毛雨"],
+            53: ["🌦️", "毛毛雨"],
+            55: ["🌧️", "毛毛雨"],
+            56: ["🌧️", "凍毛毛雨"],
+            57: ["🌧️", "凍毛毛雨"],
+            61: ["🌧️", "小雨"],
+            63: ["🌧️", "下雨"],
+            65: ["🌧️", "大雨"],
+            66: ["🌧️", "凍雨"],
+            67: ["🌧️", "凍雨"],
+            71: ["🌨️", "小雪"],
+            73: ["🌨️", "下雪"],
+            75: ["❄️", "大雪"],
+            77: ["🌨️", "雪粒"],
+            80: ["🌦️", "短暫陣雨"],
+            81: ["🌧️", "陣雨"],
+            82: ["⛈️", "強陣雨"],
+            85: ["🌨️", "陣雪"],
+            86: ["❄️", "強陣雪"],
+            95: ["⛈️", "雷雨"],
+            96: ["⛈️", "雷雨，可能有冰雹"],
+            99: ["⛈️", "強雷雨，可能有冰雹"]
+        };
+
+        function showMessage(message) {
+            const paragraph = document.createElement("p");
+            paragraph.className = "message";
+            paragraph.textContent = message;
+            result.replaceChildren(paragraph);
+        }
+
+        function addTextElement(parent, tagName, className, text) {
+            const element = document.createElement(tagName);
+            element.className = className;
+            element.textContent = text;
+            parent.append(element);
+        }
+
+        async function getWeather(city) {
+            const geocodingUrl = new URL("https://geocoding-api.open-meteo.com/v1/search");
+            const searchName = cityAliases.get(city.replace(/\s/g, "").toLowerCase()) || city;
+            geocodingUrl.search = new URLSearchParams({
+                name: searchName,
+                count: "1",
+                language: "zh",
+                format: "json"
+            });
+
+            const locationResponse = await fetch(geocodingUrl);
+            if (!locationResponse.ok) {
+                throw new Error("目前無法搜尋城市，請稍後再試。");
+            }
+
+            const locationData = await locationResponse.json();
+            const location = locationData.results && locationData.results[0];
+            if (!location) {
+                showMessage("找不到這個城市耶，試試「台北」或「東京」吧！");
+                return;
+            }
+
+            const forecastUrl = new URL("https://api.open-meteo.com/v1/forecast");
+            forecastUrl.search = new URLSearchParams({
+                latitude: String(location.latitude),
+                longitude: String(location.longitude),
+                current: "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m",
+                timezone: "auto"
+            });
+
+            const weatherResponse = await fetch(forecastUrl);
+            if (!weatherResponse.ok) {
+                throw new Error("目前無法取得天氣資料，請稍後再試。");
+            }
+
+            const weatherData = await weatherResponse.json();
+            const current = weatherData.current;
+            if (!current) {
+                throw new Error("天氣資料格式不完整，請稍後再試。");
+            }
+
+            const [icon, description] = weatherDescriptions[current.weather_code] || ["🌈", "天氣多變"];
+            const cityName = location.name;
+            result.replaceChildren();
+            addTextElement(result, "div", "weather-icon", icon);
+            addTextElement(result, "p", "weather-city", cityName);
+            addTextElement(result, "p", "weather-temp", `${Math.round(current.temperature_2m)}°C`);
+            addTextElement(result, "p", "weather-description", description);
+            addTextElement(
+                result,
+                "p",
+                "weather-detail",
+                `體感 ${Math.round(current.apparent_temperature)}°C　濕度 ${current.relative_humidity_2m}%`
+            );
+            addTextElement(result, "p", "weather-detail", `風速 ${current.wind_speed_10m} km/h`);
+        }
+
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            const city = cityInput.value.trim();
+            if (!city) {
+                showMessage("先輸入城市名稱，小兔才能幫你查詢喔！");
+                cityInput.focus();
+                return;
+            }
+
+            searchButton.disabled = true;
+            searchButton.textContent = "查詢中…";
+            showMessage("小兔正在查看天氣，請稍等一下 ☁️");
+
+            try {
+                await getWeather(city);
+            } catch (error) {
+                showMessage(error instanceof Error ? error.message : "查詢失敗，請確認網路連線後再試。");
+            } finally {
+                searchButton.disabled = false;
+                searchButton.textContent = "查天氣";
+            }
+        });
+    </script>
+</body>
+
+</html>

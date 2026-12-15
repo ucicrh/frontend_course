@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    body {
+      padding-bottom: 200px;
+    }
+
+    .container {
+      width: 75%;
+      margin: 2rem auto;
+      background: #ccc;
+      padding: 1rem;
+      border-radius: 1rem;
+    }
+
+    /* 浮動只有 left、right */
+    .float-left {
+      float: left;
+      margin-right: 20px;
+      margin-bottom: 20px;
+    }
+
+    .float-right {
+      float: right;
+      margin-left: 20px;
+      margin-bottom: 20px;
+    }
+
+    .clear-both {
+      clear: both;
+    }
+
+    .container2 {
+      width: 75%;
+      margin: 2rem auto;
+      background: #ccc;
+      border-radius: 1rem;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- float 原本是文繞圖功能，但後來被設計師發現可以排版(早期排版) -->
+  <div class="container">
+    <h1>浮動（float）</h1>
+    <h2>float:left、float:right</h2>
+    <img class="float-left" src="https://picsum.photos/200/200/?random=10">
+    <img class="float-right" src="https://picsum.photos/200/200/?random=10">
+    <p>
+      Lorem ipsum dolor sit amet consectetur adipisicing elit. Ab dolore provident odio repellendus perferendis error nemo, quasi distinctio sed possimus eum assumenda, voluptate rerum adipisci quaerat tempore enim soluta? Consectetur labore rerum obcaecati modi necessitatibus repellat, tempore nam. Esse consequatur, reprehenderit saepe tempore quas ad quo a, labore animi numquam assumenda accusamus fugiat cumque accusantium amet ratione vero iste tenetur facere eum impedit! Deleniti reiciendis sit velit omnis veritatis rerum inventore mollitia alias excepturi autem molestiae molestias corporis ipsam a, aspernatur dolore laudantium incidunt voluptatum nobis? Odit labore quasi temporibus magni, repellat hic, necessitatibus similique nulla placeat sit amet dolorum at nesciunt ratione id. Dicta animi nam, ab neque, tenetur explicabo vitae commodi quod id atque quas inventore expedita. Dolor fugiat ullam natus. Ad culpa voluptates, dolores, consequuntur rem perspiciatis itaque repellendus quae est id beatae eveniet, incidunt harum omnis asperiores aspernatur quas debitis nam saepe? Illum ratione dolorem quis.
+      Lorem ipsum dolor sit amet consectetur adipisicing elit. Ab dolore provident odio repellendus perferendis error nemo, quasi distinctio sed possimus eum assumenda, voluptate rerum adipisci quaerat tempore enim soluta? Consectetur labore rerum obcaecati modi necessitatibus repellat, tempore nam. Esse consequatur, reprehenderit saepe tempore quas ad quo a, labore animi numquam assumenda accusamus fugiat cumque accusantium amet ratione vero iste tenetur facere eum impedit! Deleniti reiciendis sit velit omnis veritatis rerum inventore mollitia alias excepturi autem molestiae molestias corporis ipsam a, aspernatur dolore laudantium incidunt voluptatum nobis? Odit labore quasi temporibus magni, repellat hic, necessitatibus similique nulla placeat sit amet dolorum at nesciunt ratione id. Dicta animi nam, ab neque, tenetur explicabo vitae commodi quod id atque quas inventore expedita. Dolor fugiat ullam natus. Ad culpa voluptates, dolores, consequuntur rem perspiciatis itaque repellendus quae est id beatae eveniet, incidunt harum omnis asperiores aspernatur quas debitis nam saepe? Illum ratione dolorem quis.
+      Lorem ipsum dolor sit amet consectetur adipisicing elit. Ab dolore provident odio repellendus perferendis error nemo, quasi distinctio sed possimus eum assumenda, voluptate rerum adipisci quaerat tempore enim soluta? Consectetur labore rerum obcaecati modi necessitatibus repellat, tempore nam. Esse consequatur, reprehenderit saepe tempore quas ad quo a, labore animi numquam assumenda accusamus fugiat cumque accusantium amet ratione vero iste tenetur facere eum impedit! Deleniti reiciendis sit velit omnis veritatis rerum inventore mollitia alias excepturi autem molestiae molestias corporis ipsam a, aspernatur dolore laudantium incidunt voluptatum nobis? Odit labore quasi temporibus magni, repellat hic, necessitatibus similique nulla placeat sit amet dolorum at nesciunt ratione id. Dicta animi nam, ab neque, tenetur explicabo vitae commodi quod id atque quas inventore expedita. Dolor fugiat ullam natus. Ad culpa voluptates, dolores, consequuntur rem perspiciatis itaque repellendus quae est id beatae eveniet, incidunt harum omnis asperiores aspernatur quas debitis nam saepe? Illum ratione dolorem quis.
+    </p>
+
+    <h2>clear 清除浮動</h2>
+    <img class="float-left" src="https://picsum.photos/200/200/?random=10">
+    <img class="float-right" src="https://picsum.photos/200/200/?random=10">
+    <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Tenetur enim porro, nemo aspernatur et possimus at quia aut expedita eveniet sunt ipsa reprehenderit id veritatis voluptatibus laborum ab eligendi harum quaerat, quisquam dolores, illo saepe minima facere. Quod molestiae a ratione. Id aut, in tenetur quae ex natus? Labore quasi laudantium eum? Fugit omnis nobis dolores aut assumenda non. Aliquid fugit odit optio ad aliquam delectus saepe, neque voluptatem labore, dolore veritatis expedita magnam necessitatibus cumque repellendus incidunt voluptate facilis aperiam ratione rem perferendis rerum perspiciatis alias! Quibusdam, in error! Dolorum earum voluptates laboriosam rem culpa perferendis quod dolorem ullam?</p>
+
+    <!-- 清除兩側的浮動，讓段落不被浮動影響 -->
+    <p class="clear-both">Lorem ipsum dolor sit amet consectetur adipisicing elit. Quasi sunt harum quam maxime alias autem nostrum sed commodi perspiciatis asperiores ducimus facilis, fugiat voluptas natus provident fuga in voluptatum ad totam numquam cum. Iure necessitatibus doloremque aperiam, cum quasi sit vel ipsa illum excepturi molestiae minima. Alias, facilis quaerat vitae eos dolore velit eius hic sapiente nostrum nisi non quis numquam natus esse pariatur animi amet qui repellat nemo tempora optio? Similique qui nam deserunt inventore dolorum. Eum cum quibusdam nobis nisi id reiciendis consequuntur magni error nihil earum est minima deleniti repellendus rem iste esse similique eveniet aliquam voluptatum, a itaque odio consequatur fuga! Eum nulla dolor non odio tempore pariatur repudiandae ipsa alias illo cum quaerat, iusto totam ex! Harum pariatur earum provident quia minus perferendis atque doloremque voluptas. Placeat necessitatibus eveniet enim officiis corrupti eos temporibus maxime sed quidem aliquam, in harum illo voluptatum, sequi magni ea ad, iusto porro nesciunt quod consequuntur modi provident. Tempora recusandae qui officia nulla expedita, ullam accusamus perferendis id, harum in quidem rerum ratione nisi fugit eius corporis ipsam enim iusto veniam, veritatis sapiente blanditiis iste! Magni ipsum itaque unde deleniti magnam rem, repellat maiores illum tempora ab est repellendus eaque!</p>
+  </div>
+
+  <div class="container">
+    <h2>浮動的特性</h2>
+    <p>浮動元素會獨立於正常流向之外，如果父容器沒有其他元素或文字(正常流向)，等同沒有任何東西包覆，所以背景會消失</p>
+    <p>可以在父元素設定 overflow: hidden; 將背景取回（BFC，塊級格式化上下文）</p>
+    <p>行內元素浮動後會自動轉型回塊級元素，可以設定寬、高</p>
+  </div>
+  <div class="container2" style="overflow:hidden;">
+    <span style="float:left; width:300px;height:100px; background:#000; color:white;">我是 span</span>
+    <span style="float:right;">我是 span</span>
+  </div>
+</body>
+
+</html>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GSAP 基礎設定</title>
+  <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/css/bootstrap.css' />
+  <style>
+    body {
+      padding-bottom: 500px;
+    }
+
+    h3,
+    h4 {
+      margin-bottom: 20px;
+    }
+
+    .wrap {
+      width: 600px;
+      height: 300px;
+      display: flex;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      border: 1px solid #000;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .box1,
+    .box2,
+    .box3,
+    .box4,
+    .box5,
+    .box6,
+    .box7 {
+      width: 50px;
+      height: 50px;
+      background: black;
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar navbar-expand-lg bg-dark navbar-dark">
+    <div class="container">
+      <a class="navbar-brand" href="#">MyLogo</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="#">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">About</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">Services</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">Portfolio</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">Contact</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h3>Stagger 效果</h3>
+    <h4>基礎設定</h4>
+    <div class="wrap">
+      <div class="box1"></div>
+      <div class="box1"></div>
+      <div class="box1"></div>
+      <div class="box1"></div>
+      <div class="box1"></div>
+      <div class="box1"></div>
+      <div class="box1"></div>
+      <div class="box1"></div>
+      <div class="box1"></div>
+      <div class="box1"></div>
+    </div>
+
+    <h3>動畫狀態與生命週期事件函式</h3>
+    <div class="box5"></div>
+
+    <div class="progress mb-3">
+      <div class="progress-bar text-end">
+      </div>
+    </div>
+
+    <button id="btn1">播放</button>
+    <button id="btn2">暫停狀態</button>
+    <button id="btn3">反轉狀態</button>
+
+    <hr>
+
+
+    <div class="row">
+      <div class="col">
+        <div class="card">
+          <img src="https://picsum.photos/300/200/?random=10" class="card-img-top" alt="...">
+          <div class="card-body">
+            <h5 class="card-title">Card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            <a href="#" class="btn btn-primary">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <img src="https://picsum.photos/300/200/?random=10" class="card-img-top" alt="...">
+          <div class="card-body">
+            <h5 class="card-title">Card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            <a href="#" class="btn btn-primary">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <img src="https://picsum.photos/300/200/?random=10" class="card-img-top" alt="...">
+          <div class="card-body">
+            <h5 class="card-title">Card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            <a href="#" class="btn btn-primary">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.js'></script>
+  <script src='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/js/bootstrap.bundle.min.js'></script>
+  <script src="./gsap/gsap.js"></script>
+
+  <script>
+    gsap.from(".navbar-brand", {
+      y: -30,
+      opacity: 0,
+      duration: 0.8
+    });
+
+    gsap.from(".nav-item", {
+      y: -30,
+      opacity: 0,
+      duration: 0.6,
+      stagger: 0.15
+    });
+
+    // Stagger 效果 -------------------------------------------------------------------------------------------
+    // gsap.to('.box1', {
+    //   y: 200,
+    //   rotation: 360,
+    //   scale: 2,
+    //   backgroundColor: 'rgba(random(0, 255), random(0, 255), random(0, 255), random(0, 1))',
+    //   stagger: 0.1, // 每個目標的交錯延遲時間，單位為秒
+    //   stagger: {
+    //     each: 0.1,
+    //     from: 'random', // 'start'、'center'、'end'、'random'、'edges'，也可以從索引第幾個開始，索引從 0 開始
+    //     repeat: -1,
+    //     yoyo: true,
+    //   },
+    //   ease: 'elastic',
+    //   duration: 2
+    // })
+
+    // 動畫狀態與生命週期事件函式 -------------------------------------------------------------------------------------------
+    const tween = gsap.to('.box5', {
+      x: '80vw',
+      duration: 5,
+      yoyo: true,
+      paused: true,
+      reversed: false,
+      ease: 'none',
+      onStart: function (p1, p2) {
+        console.log('動畫開始', `${p1}！${p2}`)
+        console.log(this)
+        console.log(this.targets())
+      },
+      // 在動畫開始時，會觸發 onStart 事件，並傳入參數 p1 和 p2，分別為 'Hello' 和 'KaiFu
+      onStartParams: ['KaiFu', 'GO GO GO！'],
+      onUpdate(p1, p2) {
+        console.log('動畫更新', `${p1}！${p2}`)
+        // console.log(this.progress())
+        let progressValue = this.progress()
+        let percentValue = Math.floor(progressValue * 100)
+        $('.progress-bar').css({
+          width: `${percentValue}%`
+        })
+          .text(`${percentValue}%`)
+      },
+      onUpdateParams: ['動起來', 'GO GO GO！'],
+      onComplete(p1, p2) {
+        console.log('動畫完成', `${p1}！${p2}`)
+      },
+      onCompleteParams: ['完成了', 'GO GO GO！'],
+    })
+
+    // 正向播放
+    $('#btn1').on('click', function () {
+      tween.play()
+    })
+
+    // 暫停狀態
+    $('#btn2').on('click', function () {
+      console.log(tween.paused()) // 取出 true(暫停狀態) / false(播放狀態)
+      tween.paused(!(tween.paused())) // 改變暫停狀態，暫停->播放 / 播放->暫停
+    })
+
+    // 反轉狀態
+    $('#btn3').on('click', function () {
+      tween.reversed(!(tween.reversed())) // 改變反轉狀態，正向->反向 / 反向->正向
+    })
+
+    document.querySelectorAll(".card").forEach(card => {
+      card.addEventListener("mouseenter", () => {
+        gsap.to(card, {
+          scale: 1.05,
+          y: -30,
+          ease: 'power1.out',
+          boxShadow: '0 10px 20px rgba(0, 0, 0, 0.2)',
+          duration: 0.5
+        });
+      });
+
+      card.addEventListener("mouseleave", () => {
+        gsap.to(card, {
+          scale: 1,
+          y: 0,
+          duration: 0.3
+        });
+      });
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,223 @@
+/* 基礎重置與變數 */
+:root {
+    --bg-color: #0f172a;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --primary: #3b82f6;
+    --primary-glow: rgba(59, 130, 246, 0.5);
+    --secondary: #8b5cf6;
+    --surface: #1e293b;
+    --surface-hover: #334155;
+    --border: #334155;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    line-height: 1.6;
+    padding-bottom: 50px;
+}
+
+/* Typography */
+h1, h2, h3 {
+    font-weight: 800;
+    letter-spacing: -0.05em;
+}
+
+h2 {
+    margin-bottom: 0.5rem;
+    color: #e2e8f0;
+}
+
+p {
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+}
+
+code {
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    font-family: monospace;
+    color: #38bdf8;
+}
+
+/* 佈局 */
+.hero {
+    text-align: center;
+    padding: 6rem 2rem;
+    background: linear-gradient(135deg, var(--bg-color) 0%, #172033 100%);
+    border-bottom: 1px solid var(--border);
+}
+
+.hero h1 {
+    font-size: 4rem;
+    background: linear-gradient(to right, #38bdf8, #818cf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1rem;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.lesson {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 3rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.lesson:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+}
+
+footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    margin-top: 4rem;
+}
+
+/* --- 共用網格元素樣式 --- */
+.grid-container {
+    background-color: rgba(0, 0, 0, 0.3);
+    border: 1px dashed #475569;
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.item {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s;
+}
+
+.item:hover {
+    transform: scale(1.02);
+}
+
+
+/* --- 1. Basic Grid --- */
+.basic-grid {
+    display: grid;
+    /* 3 個直排，寬度比例 1:1:1 */
+    grid-template-columns: 1fr 1fr 1fr;
+    /* 間距 */
+    gap: 1rem; 
+}
+
+
+/* --- 2. Grid Template Areas --- */
+.area-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 250px 1fr; /* 左側 250px, 右側剩餘空間 */
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas: 
+        "header header"
+        "sidebar content"
+        "footer footer";
+    min-height: 300px;
+}
+
+.area-grid .header { grid-area: header; background: #f43f5e; }
+.area-grid .sidebar { grid-area: sidebar; background: #8b5cf6; }
+.area-grid .content { grid-area: content; background: #3b82f6; }
+.area-grid .footer { grid-area: footer; background: #10b981; }
+
+@media (max-width: 600px) {
+    .area-grid {
+        grid-template-columns: 1fr;
+        grid-template-areas: 
+            "header"
+            "content"
+            "sidebar"
+            "footer";
+    }
+}
+
+
+/* --- 3. Responsive Grid (Auto-fit & Minmax) --- */
+.responsive-grid {
+    display: grid;
+    gap: 1rem;
+    /* 每個卡片最小 200px，最大 1fr。容器空間夠就自動增加欄數 */
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+
+/* --- 4. Alignment --- */
+.align-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: 150px 150px;
+    gap: 1rem;
+}
+
+/* 修改預設的 stretch, 讓對齊效果明顯 */
+.align-grid .item {
+    padding: 0.5rem 1rem;
+}
+
+.align-grid .top-left {
+    align-self: start;  /* 垂直靠上 */
+    justify-self: start; /* 水平靠左 */
+}
+
+.align-grid .center {
+    align-self: center; /* 垂直置中 */
+    justify-self: center; /* 水平置中 */
+}
+
+.align-grid .bottom-right {
+    align-self: end;    /* 垂直靠下 */
+    justify-self: end;   /* 水平靠右 */
+}
+
+.align-grid .stretch {
+    align-self: stretch; /* 垂直延展 (預設) */
+    justify-self: stretch; /* 水平延展 (預設) */
+}
+
+
+/* --- 5. Spanning --- */
+.span-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: 100px; /* 自動產生的列高為 100px */
+    gap: 1rem;
+}
+
+.span-grid .span-col-2 {
+    grid-column: span 2; /* 佔據 2 欄 */
+    background: #eab308;
+}
+
+.span-grid .span-row-2 {
+    grid-row: span 2; /* 佔據 2 列 */
+    background: #ec4899;
+}

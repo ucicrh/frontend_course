@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>輕重緩急系統</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- SheetJS：在瀏覽器直接產生 Excel (.xlsx) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        body {
+            background-color: #f4f6f9;
+        }
+
+        /* 每個區塊的白色卡片 (沿用 05.html 的 .box 概念) */
+        .box {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            height: 100%;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+        }
+
+        .section-title {
+            border-left: 6px solid #0d6efd;
+            padding-left: 12px;
+            margin: 40px 0 10px;
+        }
+
+        /* 輪播圖：加深色遮罩讓文字看得清楚 */
+        .carousel-item img {
+            height: 420px;
+            object-fit: cover;
+            filter: brightness(.45);
+        }
+
+        .carousel-caption {
+            bottom: 30%;
+        }
+
+        /* 圓圈圈進度條：用 conic-gradient 畫出圓環 */
+        .ring {
+            --p: 0;
+            --c: #198754;
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            margin: 10px auto;
+            background: conic-gradient(var(--c) calc(var(--p) * 1%), #e9ecef 0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ring-inner {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.4rem;
+        }
+
+        .ring-inner small {
+            font-size: .75rem;
+            font-weight: normal;
+            color: #6c757d;
+        }
+
+        .task-list {
+            max-height: 420px;
+            overflow-y: auto;
+        }
+
+        .task-done {
+            text-decoration: line-through;
+            opacity: .5;
+        }
+
+        .overload {
+            outline: 3px solid #dc3545;
+        }
+
+        .role-hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- nav -->
+    <nav class="navbar navbar-expand-sm navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="javascript:void(0)">⚖️ 輕重緩急系統</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mynavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mynavbar">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="#c1">系統理念</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#c2">工程師</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#c3">主管</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#c4">副總</a></li>
+                </ul>
+                <!-- 原本的 Search 改成「切換登入身分」 -->
+                <form class="d-flex">
+                    <select class="form-select me-2" id="roleSelect">
+                        <option value="all">訪客（全部展示）</option>
+                        <option value="eng">工程師登入</option>
+                        <option value="mgr">主管登入</option>
+                        <option value="vp">副總登入</option>
+                    </select>
+                    <button class="btn btn-primary text-nowrap" type="button" id="loginBtn">登入</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+    <!-- nav end -->
+
+    <!-- carousel -->
+    <div id="demo" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#demo" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#demo" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#demo" data-bs-slide-to="2"></button>
+        </div>
+
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="https://picsum.photos/id/180/1920/600" alt="工程師" class="d-block w-100">
+                <div class="carousel-caption">
+                    <h1 class="fw-bold">工程師：工作量一鍵說清楚</h1>
+                    <p class="fs-5">臨時交辦隨手記，輕重緩急自動評分，開會前一鍵產出報告</p>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://picsum.photos/id/3/1920/600" alt="主管" class="d-block w-100">
+                <div class="carousel-caption">
+                    <h1 class="fw-bold">主管：不用再一直追問進度</h1>
+                    <p class="fs-5">每位工程師的負載用圓圈一眼看完，避免工作壓在少數人身上</p>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://picsum.photos/id/1067/1920/600" alt="副總" class="d-block w-100">
+                <div class="carousel-caption">
+                    <h1 class="fw-bold">副總：掌握全公司的案件脈動</h1>
+                    <p class="fs-5">直接看各主管的專案進度與接案數，減少管理盲區</p>
+                </div>
+            </div>
+        </div>
+
+        <button class="carousel-control-prev" type="button" data-bs-target="#demo" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#demo" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+    <!-- carousel end -->
+
+
+    <!-- ===================== c1：系統理念（1 欄） ===================== -->
+    <div id="c1"></div>
+    <div class="container mt-3">
+        <h3 class="section-title">系統理念</h3>
+        <div class="row">
+            <div class="col">
+                <div class="box box11">
+                    <p class="fs-5 mb-3">
+                        如果 PM 不追蹤工程師手上的工作量，只會一昧地交付工作，結果就是
+                        <span class="text-danger fw-bold">少數人過勞、案子延誤、主管看不到問題</span>。
+                        「輕重緩急系統」讓每一層的人都看到自己該看的資訊：
+                    </p>
+                    <div class="row text-center g-3">
+                        <div class="col-12 col-md-4">
+                            <div class="p-3 rounded bg-primary-subtle h-100">
+                                <div class="fs-1">👨‍💻</div>
+                                <h5>工程師</h5>
+                                <p class="mb-0">輸入交辦事項 → 評分重要／緊急 → 一鍵匯出工作量報告</p>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="p-3 rounded bg-success-subtle h-100">
+                                <div class="fs-1">🧑‍💼</div>
+                                <h5>主管</h5>
+                                <p class="mb-0">圓圈進度看每位工程師的負載，紅圈就是快爆了</p>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="p-3 rounded bg-warning-subtle h-100">
+                                <div class="fs-1">🏢</div>
+                                <h5>副總</h5>
+                                <p class="mb-0">不看底層細節，只看各主管專案整體進度與接案數</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ===================== c2：工程師（2 欄） ===================== -->
+    <div id="c2"></div>
+    <div class="container role-section" data-role="eng">
+        <h3 class="section-title">工程師工作台 <small class="text-muted fs-6">登入者：王小明</small></h3>
+        <div class="row">
+            <!-- 左：新增交辦事項 -->
+            <div class="col-12 col-sm-6 mt-3">
+                <div class="box box21">
+                    <h5 class="mb-3">📝 新增臨時交辦事項</h5>
+                    <div class="mb-3">
+                        <label class="form-label">事項名稱</label>
+                        <input type="text" class="form-control" id="taskTitle" placeholder="例如：修正登入頁 Bug">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">交辦人</label>
+                        <input type="text" class="form-control" id="taskFrom" placeholder="例如：PM 陳先生">
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">重要程度：<b id="impVal">3</b></label>
+                            <input type="range" class="form-range" min="1" max="5" value="3" id="taskImp">
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">緊急程度：<b id="urgVal">3</b></label>
+                            <input type="range" class="form-range" min="1" max="5" value="3" id="taskUrg">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">預估工時（小時）</label>
+                        <input type="number" class="form-control" id="taskHours" min="0.5" step="0.5" value="2">
+                    </div>
+                    <div class="alert alert-secondary py-2" id="scorePreview">優先分數：9（重要且緊急）</div>
+                    <button class="btn btn-primary w-100" id="addTaskBtn">＋ 加入我的工作清單</button>
+                </div>
+            </div>
+
+            <!-- 右：我的工作清單 + 一鍵產出 -->
+            <div class="col-12 col-sm-6 mt-3">
+                <div class="box box22">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">📋 我身上的工作量</h5>
+                        <button class="btn btn-success btn-sm" id="exportBtn">⬇ 一鍵產出 Excel</button>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 my-2">
+                        <div class="ring" id="myRing">
+                            <div class="ring-inner"><span id="myPct">0%</span><small>本週負載</small></div>
+                        </div>
+                        <div class="small">
+                            <div>未完成：<b id="myCount">0</b> 件</div>
+                            <div>剩餘工時：<b id="myHours">0</b> / 40 小時</div>
+                            <div class="text-danger">急件（分數 ≥ 16）：<b id="myUrgent">0</b> 件</div>
+                        </div>
+                    </div>
+                    <ul class="list-group task-list" id="taskList"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ===================== c3：主管（3 欄） ===================== -->
+    <div id="c3"></div>
+    <div class="container mt-3 role-section" data-role="mgr">
+        <h3 class="section-title">主管視角：團隊負載 <small class="text-muted fs-6">登入者：林主管（研發一部）</small></h3>
+        <div class="alert alert-warning mt-3" id="mgrHint"></div>
+        <div class="row" id="engCards">
+            <!-- 由 JS 產生，每位工程師一格 col-sm-4 -->
+        </div>
+    </div>
+
+
+    <!-- ===================== c4：副總（4 欄） ===================== -->
+    <div id="c4"></div>
+    <div class="container mt-3 mb-5 role-section" data-role="vp">
+        <h3 class="section-title">副總視角：各部門專案總覽 <small class="text-muted fs-6">登入者：張副總</small></h3>
+        <div class="row" id="mgrCards">
+            <!-- 由 JS 產生，每位主管一格 col-sm-3 -->
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white-50 text-center py-3">
+        輕重緩急系統 © 2026 專題作品
+    </footer>
+
+
+    <script>
+        // ===================== 共用小工具 =====================
+        const CAPACITY = 40; // 每人每週可負荷工時
+
+        // 防止使用者輸入的文字被當成 HTML
+        function esc(str) {
+            const d = document.createElement('div');
+            d.textContent = str;
+            return d.innerHTML;
+        }
+
+        // 輕重緩急分類（艾森豪矩陣）
+        function quadrant(imp, urg) {
+            if (imp >= 3 && urg >= 3) return { text: '重要且緊急', color: 'danger' };
+            if (imp >= 3) return { text: '重要不緊急', color: 'primary' };
+            if (urg >= 3) return { text: '緊急不重要', color: 'warning' };
+            return { text: '不重要不緊急', color: 'secondary' };
+        }
+
+        // 負載 % → 顏色
+        function loadColor(pct) {
+            if (pct > 100) return '#dc3545'; // 紅：超載
+            if (pct >= 75) return '#fd7e14'; // 橘：吃緊
+            return '#198754';                // 綠：正常
+        }
+
+        // 設定圓圈圈
+        function setRing(el, pct) {
+            el.style.setProperty('--p', Math.min(pct, 100));
+            el.style.setProperty('--c', loadColor(pct));
+        }
+
+        function ringHTML(pct, label) {
+            return `<div class="ring" style="--p:${Math.min(pct, 100)};--c:${loadColor(pct)}">
+                        <div class="ring-inner">${pct}%<small>${label}</small></div>
+                    </div>`;
+        }
+
+
+        // ===================== 工程師 =====================
+        let tasks = JSON.parse(localStorage.getItem('prioTasks') || 'null') || [
+            { title: '修正會員登入 Bug', from: 'PM 陳先生', imp: 5, urg: 5, hours: 6, done: false },
+            { title: '撰寫 API 文件', from: '林主管', imp: 4, urg: 2, hours: 8, done: false },
+            { title: '協助業務做 Demo', from: '業務部', imp: 2, urg: 4, hours: 3, done: false },
+            { title: '整理舊程式碼', from: '自己', imp: 2, urg: 1, hours: 5, done: true }
+        ];
+
+        const impEl = document.getElementById('taskImp');
+        const urgEl = document.getElementById('taskUrg');
+
+        function updatePreview() {
+            const imp = +impEl.value, urg = +urgEl.value;
+            document.getElementById('impVal').textContent = imp;
+            document.getElementById('urgVal').textContent = urg;
+            const q = quadrant(imp, urg);
+            const box = document.getElementById('scorePreview');
+            box.className = `alert alert-${q.color} py-2`;
+            box.textContent = `優先分數：${imp * urg}（${q.text}）`;
+        }
+        impEl.addEventListener('input', updatePreview);
+        urgEl.addEventListener('input', updatePreview);
+
+        function saveTasks() {
+            localStorage.setItem('prioTasks', JSON.stringify(tasks));
+        }
+
+        // 我自己的統計（主管畫面也會用到）
+        function myStats() {
+            const todo = tasks.filter(t => !t.done);
+            const hours = todo.reduce((s, t) => s + t.hours, 0);
+            return {
+                count: todo.length,
+                hours: hours,
+                urgent: todo.filter(t => t.imp * t.urg >= 16).length,
+                pct: Math.round(hours / CAPACITY * 100)
+            };
+        }
+
+        function renderTasks() {
+            // 依優先分數排序（未完成在前）
+            const sorted = tasks
+                .map((t, i) => ({ ...t, i }))
+                .sort((a, b) => a.done - b.done || b.imp * b.urg - a.imp * a.urg);
+
+            document.getElementById('taskList').innerHTML = sorted.map(t => {
+                const q = quadrant(t.imp, t.urg);
+                return `<li class="list-group-item d-flex align-items-center gap-2 ${t.done ? 'task-done' : ''}">
+                            <input class="form-check-input" type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.i})">
+                            <div class="flex-grow-1">
+                                <div class="fw-bold">${esc(t.title)}</div>
+                                <small class="text-muted">${esc(t.from)}・${t.hours}h</small>
+                            </div>
+                            <span class="badge bg-${q.color}">${t.imp * t.urg} 分</span>
+                            <button class="btn btn-sm btn-outline-danger" onclick="removeTask(${t.i})">✕</button>
+                        </li>`;
+            }).join('') || '<li class="list-group-item text-muted">目前沒有交辦事項 🎉</li>';
+
+            const s = myStats();
+            document.getElementById('myCount').textContent = s.count;
+            document.getElementById('myHours').textContent = s.hours;
+            document.getElementById('myUrgent').textContent = s.urgent;
+            document.getElementById('myPct').textContent = s.pct + '%';
+            setRing(document.getElementById('myRing'), s.pct);
+
+            renderManager(); // 工程師一更新，主管畫面同步更新
+        }
+
+        function toggleTask(i) { tasks[i].done = !tasks[i].done; saveTasks(); renderTasks(); }
+        function removeTask(i) { tasks.splice(i, 1); saveTasks(); renderTasks(); }
+
+        document.getElementById('addTaskBtn').addEventListener('click', () => {
+            const title = document.getElementById('taskTitle').value.trim();
+            const hours = parseFloat(document.getElementById('taskHours').value);
+            if (!title) { alert('請輸入事項名稱'); return; }
+            if (!(hours > 0)) { alert('請輸入正確的預估工時'); return; }
+            tasks.push({
+                title: title,
+                from: document.getElementById('taskFrom').value.trim() || '未填寫',
+                imp: +impEl.value,
+                urg: +urgEl.value,
+                hours: hours,
+                done: false
+            });
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskFrom').value = '';
+            saveTasks();
+            renderTasks();
+        });
+
+        // 一鍵產出報告（下載 Excel，開會時直接給主管看）
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const s = myStats();
+            const now = new Date().toLocaleString('zh-TW');
+            const byScore = (a, b) => b.imp * b.urg - a.imp * a.urg;
+            const todo = tasks.filter(t => !t.done).sort(byScore);
+            const done = tasks.filter(t => t.done).sort(byScore);
+            const header = ['#', '事項名稱', '交辦人', '重要程度', '緊急程度', '優先分數', '分類', '預估工時(h)', '狀態'];
+            const toRow = (t, n) => [n + 1, t.title, t.from, t.imp, t.urg, t.imp * t.urg,
+                quadrant(t.imp, t.urg).text, t.hours, t.done ? '已完成' : '未完成'];
+
+            // 工作表 1：工作量報告（摘要 + 未完成清單，依優先分數排序）
+            const sheet1 = [
+                ['【工作量報告】王小明'],
+                ['產出時間', now],
+                ['本週負載', s.pct + '%'],
+                ['剩餘工時', `${s.hours} / ${CAPACITY} 小時`],
+                ['未完成件數', s.count],
+                ['急件（分數 ≥ 16）', s.urgent],
+                [],
+                header,
+                ...todo.map(toRow)
+            ];
+            // 工作表 2：已完成事項
+            const sheet2 = [header, ...done.map(toRow)];
+
+            // 欄寬設定
+            const colWidths = [{ wch: 5 }, { wch: 28 }, { wch: 14 }, { wch: 9 }, { wch: 9 },
+                { wch: 9 }, { wch: 14 }, { wch: 12 }, { wch: 8 }];
+
+            const ws1 = XLSX.utils.aoa_to_sheet(sheet1);
+            ws1['!cols'] = colWidths;
+            ws1['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 8 } }]; // 標題跨欄合併
+            const ws2 = XLSX.utils.aoa_to_sheet(sheet2);
+            ws2['!cols'] = colWidths;
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws1, '工作量報告');
+            XLSX.utils.book_append_sheet(wb, ws2, '已完成');
+            XLSX.writeFile(wb, `工作量報告_王小明_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        });
+
+
+        // ===================== 主管 =====================
+        // 其他工程師的資料（示範用假資料，實際上會從後端取得）
+        const engineers = [
+            { name: '李大華', title: '後端工程師', count: 9, hours: 46, urgent: 4 },
+            { name: '陳美玲', title: '前端工程師', count: 3, hours: 12, urgent: 0 },
+            { name: '黃志明', title: '全端工程師', count: 7, hours: 33, urgent: 2 },
+            { name: '吳佳穎', title: 'QA 工程師', count: 2, hours: 8, urgent: 0 },
+            { name: '周建宏', title: 'DevOps', count: 5, hours: 22, urgent: 1 }
+        ];
+
+        function renderManager() {
+            const me = myStats();
+            const all = [{ name: '王小明', title: '前端工程師', ...me }, ...engineers]
+                .map(e => ({ ...e, pct: Math.round(e.hours / CAPACITY * 100) }))
+                .sort((a, b) => b.pct - a.pct); // 最忙的排前面
+
+            document.getElementById('engCards').innerHTML = all.map(e => `
+                <div class="col-12 col-sm-4 mt-3">
+                    <div class="box box3 text-center ${e.pct > 100 ? 'overload' : ''}">
+                        <h5 class="mb-0">${e.name}</h5>
+                        <small class="text-muted">${e.title}</small>
+                        ${ringHTML(e.pct, '負載')}
+                        <div class="d-flex justify-content-around small">
+                            <span>📌 ${e.count} 件</span>
+                            <span>⏱ ${e.hours}h</span>
+                            <span class="text-danger">🔥 急件 ${e.urgent}</span>
+                        </div>
+                        ${e.pct > 100 ? '<span class="badge bg-danger mt-2">超載！請勿再交辦</span>' : ''}
+                    </div>
+                </div>`).join('');
+
+            // 分配建議：最閒的人
+            const idle = all[all.length - 1];
+            const busy = all.filter(e => e.pct > 100).map(e => e.name);
+            document.getElementById('mgrHint').innerHTML =
+                (busy.length ? `⚠️ <b>${busy.join('、')}</b> 已超載。` : '✅ 目前沒有人超載。') +
+                ` 新任務建議優先交給 <b>${idle.name}</b>（負載 ${idle.pct}%）。`;
+        }
+
+
+        // ===================== 副總 =====================
+        const managers = [
+            {
+                name: '林主管', dept: '研發一部', cases: 4, projects: [
+                    { name: '會員系統改版', p: 72 }, { name: '金流串接', p: 45 }, { name: 'App 2.0', p: 20 }
+                ]
+            },
+            {
+                name: '許主管', dept: '研發二部', cases: 3, projects: [
+                    { name: 'ERP 導入', p: 88 }, { name: '報表平台', p: 60 }
+                ]
+            },
+            {
+                name: '鄭主管', dept: '基礎架構部', cases: 2, projects: [
+                    { name: '雲端搬遷', p: 35 }, { name: '資安稽核', p: 90 }
+                ]
+            },
+            {
+                name: '蔡主管', dept: '客製專案部', cases: 6, projects: [
+                    { name: 'A 客戶官網', p: 95 }, { name: 'B 客戶電商', p: 50 }, { name: 'C 客戶 CRM', p: 15 }
+                ]
+            }
+        ];
+
+        function barColor(p) {
+            if (p >= 80) return 'bg-success';
+            if (p >= 40) return 'bg-info';
+            return 'bg-warning';
+        }
+
+        function renderVP() {
+            document.getElementById('mgrCards').innerHTML = managers.map(m => {
+                const avg = Math.round(m.projects.reduce((s, x) => s + x.p, 0) / m.projects.length);
+                return `
+                <div class="col-12 col-sm-6 col-lg-3 mt-3">
+                    <div class="box box4">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="mb-0">${m.name}</h5>
+                                <small class="text-muted">${m.dept}</small>
+                            </div>
+                            <div class="text-end">
+                                <div class="fs-3 fw-bold text-primary lh-1">${m.cases}</div>
+                                <small class="text-muted">接案數</small>
+                            </div>
+                        </div>
+                        <hr>
+                        ${m.projects.map(x => `
+                            <div class="small d-flex justify-content-between"><span>${x.name}</span><span>${x.p}%</span></div>
+                            <div class="progress mb-2" style="height:10px">
+                                <div class="progress-bar ${barColor(x.p)}" style="width:${x.p}%"></div>
+                            </div>`).join('')}
+                        <hr>
+                        <div class="small fw-bold">部門整體進度 ${avg}%</div>
+                        <div class="progress" style="height:16px">
+                            <div class="progress-bar progress-bar-striped bg-primary" style="width:${avg}%">${avg}%</div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+
+        // ===================== 切換登入身分 =====================
+        document.getElementById('loginBtn').addEventListener('click', () => {
+            const role = document.getElementById('roleSelect').value;
+            document.querySelectorAll('.role-section').forEach(sec => {
+                sec.classList.toggle('role-hidden', role !== 'all' && sec.dataset.role !== role);
+            });
+            const target = { eng: '#c2', mgr: '#c3', vp: '#c4' }[role];
+            if (target) document.querySelector(target).scrollIntoView({ behavior: 'smooth' });
+        });
+
+
+        // ===================== 初始化 =====================
+        updatePreview();
+        renderTasks();
+        renderVP();
+    </script>
+</body>
+
+</html>

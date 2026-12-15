@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cyberpunk Mecha - Person Class</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cyber-cyan: #00f3ff;
+      --cyber-pink: #ff003c;
+      --cyber-yellow: #fcee0a;
+      --cyber-dark: #050914;
+      --cyber-gray: #1a1e29;
+      --scanline-color: rgba(0, 243, 255, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--cyber-dark);
+      color: var(--cyber-cyan);
+      font-family: 'Share Tech Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Grid Background */
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: 
+        linear-gradient(rgba(0, 243, 255, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.1) 1px, transparent 1px);
+      background-size: 30px 30px;
+      z-index: -2;
+      opacity: 0.3;
+      transform: perspective(500px) rotateX(60deg) scale(2) translateY(-100px);
+      animation: grid-move 10s linear infinite;
+    }
+
+    /* Scanlines */
+    body::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(to bottom, transparent 50%, var(--scanline-color) 51%);
+      background-size: 100% 4px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    @keyframes grid-move {
+      0% { background-position: 0 0; }
+      100% { background-position: 0 30px; }
+    }
+
+    .hud-container {
+      position: relative;
+      width: 90%;
+      max-width: 600px;
+      padding: 2px;
+      background: linear-gradient(45deg, transparent 20px, var(--cyber-cyan) 20px, var(--cyber-cyan) 100%);
+      clip-path: polygon(0 20px, 20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+      filter: drop-shadow(0 0 10px rgba(0, 243, 255, 0.5));
+    }
+
+    .pilot-card {
+      background: var(--cyber-gray);
+      padding: 40px;
+      clip-path: polygon(0 18px, 18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%);
+      position: relative;
+      border: 1px solid rgba(0, 243, 255, 0.2);
+    }
+
+    .pilot-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.8) 100%);
+      pointer-events: none;
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--cyber-pink);
+      padding-bottom: 10px;
+      margin-bottom: 30px;
+      position: relative;
+    }
+
+    .header-bar::after {
+      content: 'SYS.VER.9.4.2';
+      position: absolute;
+      bottom: -20px;
+      right: 0;
+      font-size: 0.6rem;
+      color: var(--cyber-pink);
+      letter-spacing: 2px;
+    }
+
+    h1.glitch-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 2rem;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 4px;
+      position: relative;
+      text-shadow: 
+        2px 0 var(--cyber-pink), 
+        -2px 0 var(--cyber-cyan);
+      margin: 0;
+      cursor: default;
+    }
+
+    .pilot-info {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      background: rgba(0, 243, 255, 0.05);
+      padding: 10px 15px;
+      border-left: 4px solid var(--cyber-cyan);
+      transition: all 0.3s ease;
+    }
+
+    .info-row:hover {
+      background: rgba(0, 243, 255, 0.15);
+      transform: translateX(10px);
+      border-left-color: var(--cyber-yellow);
+    }
+
+    .info-label {
+      font-weight: bold;
+      color: var(--cyber-pink);
+      width: 100px;
+      text-transform: uppercase;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+    }
+
+    .info-value {
+      flex: 1;
+      font-size: 1.1rem;
+      color: #fff;
+      text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+    }
+
+    .skills-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .skill-tag {
+      background: transparent;
+      border: 1px solid var(--cyber-cyan);
+      color: var(--cyber-cyan);
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: inset 0 0 5px rgba(0, 243, 255, 0.3);
+      transition: all 0.2s ease;
+    }
+    
+    .skill-tag:hover {
+      background: var(--cyber-cyan);
+      color: var(--cyber-dark);
+      box-shadow: 0 0 10px rgba(0, 243, 255, 0.8);
+    }
+
+    .console-output {
+      margin-top: 20px;
+      background: #000;
+      border: 1px solid #333;
+      padding: 15px;
+      font-size: 0.85rem;
+      color: #0f0;
+      height: 90px;
+      overflow-y: auto;
+      font-family: monospace;
+      position: relative;
+      z-index: 1;
+      border-radius: 2px;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+    }
+
+    .console-output::before {
+      content: '>_ LOG TERMINAL';
+      position: absolute;
+      top: 0px;
+      left: 10px;
+      background: #000;
+      padding: 0 5px;
+      font-size: 0.7rem;
+      color: #555;
+    }
+
+    .cyber-btn {
+      margin-top: 30px;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      padding: 15px;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--cyber-dark);
+      background: var(--cyber-yellow);
+      border: none;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+      transition: all 0.3s ease;
+      box-shadow: 0 0 15px rgba(252, 238, 10, 0.5);
+    }
+
+    .cyber-btn:hover {
+      background: var(--cyber-cyan);
+      color: var(--cyber-dark);
+      box-shadow: 0 0 25px rgba(0, 243, 255, 0.8);
+      transform: scale(1.02);
+    }
+
+    .cyber-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Glitch Animation */
+    @keyframes glitch {
+      0% { clip-path: inset(10% 0 80% 0); transform: translate(-2px, 2px); }
+      20% { clip-path: inset(80% 0 10% 0); transform: translate(2px, -2px); }
+      40% { clip-path: inset(40% 0 50% 0); transform: translate(2px, 2px); }
+      60% { clip-path: inset(50% 0 40% 0); transform: translate(-2px, -2px); }
+      80% { clip-path: inset(20% 0 70% 0); transform: translate(2px, -2px); }
+      100% { clip-path: inset(70% 0 20% 0); transform: translate(-2px, 2px); }
+    }
+
+    h1.glitch-title:hover::before, h1.glitch-title:hover::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+    }
+    h1.glitch-title:hover::before {
+      left: 2px;
+      text-shadow: -2px 0 var(--cyber-pink);
+      animation: glitch 2s infinite linear alternate-reverse;
+    }
+    h1.glitch-title:hover::after {
+      left: -2px;
+      text-shadow: 2px 0 var(--cyber-cyan);
+      animation: glitch 3s infinite linear alternate-reverse;
+    }
+
+    .blinking-cursor {
+      display: inline-block;
+      width: 8px;
+      height: 15px;
+      background: #0f0;
+      animation: blink 1s step-end infinite;
+      vertical-align: middle;
+      margin-left: 5px;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    
+    #logContent {
+      display: inline;
+      word-break: break-all;
+    }
+    #logContent div {
+      margin-bottom: 5px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="hud-container">
+    <div class="pilot-card">
+      <div class="header-bar">
+        <h1 class="glitch-title" data-text="PILOT // STATUS">PILOT // STATUS</h1>
+        <div style="text-align: right; line-height: 1.2;">
+          <div style="font-size: 0.7rem; color: var(--cyber-cyan); font-weight: bold; letter-spacing: 1px;">ONLINE</div>
+          <div style="font-size: 0.7rem; color: var(--cyber-pink); font-weight: bold; letter-spacing: 1px;">SECURE</div>
+        </div>
+      </div>
+      
+      <div class="pilot-info" id="pilotInfo">
+        <!-- Rendered by JS -->
+      </div>
+
+      <div class="console-output" id="consoleOutput">
+        <div style="margin-top: 15px;"></div>
+        <span id="logContent"></span><span class="blinking-cursor"></span>
+      </div>
+
+      <button class="cyber-btn" id="levelUpBtn">UPGRADE_AGE // INITIATE</button>
+    </div>
+  </div>
+
+  <script>
+    // Custom Logger to display in UI terminal
+    const logConsole = document.getElementById('logContent');
+    const originalLog = console.log;
+    console.log = function (message) {
+      originalLog.apply(console, arguments);
+      const newLog = document.createElement('div');
+      newLog.innerText = `[SYS_MSG]: ${message}`;
+      logConsole.appendChild(newLog);
+      const outputContainer = document.getElementById('consoleOutput');
+      outputContainer.scrollTop = outputContainer.scrollHeight;
+    };
+
+    class Person {
+      // 建構子
+      constructor(name, age, skills) {
+        this.name = name; // 屬性
+        this.age = age;   // 屬性
+        this.skills = skills;
+      }
+
+      // 方法：自我介紹
+      introduce() {
+        console.log(`大家好，我叫 ${this.name}，今年 ${this.age} 歲。我會的技能有：${this.skills.join(', ')}。`);
+      }
+
+      // 方法：生日，年齡 +1
+      haveBirthday() {
+        this.age++;
+        console.log(`${this.name} 生日快樂！現在 ${this.age} 歲。`);
+        this.updateUI(); // 自動更新畫面
+      }
+
+      // 渲染畫面
+      renderUI() {
+        const container = document.getElementById('pilotInfo');
+        
+        const skillsHtml = this.skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('');
+
+        container.innerHTML = `
+          <div class="info-row">
+            <div class="info-label">IDENTIFIER</div>
+            <div class="info-value" id="ui-name">${this.name}</div>
+          </div>
+          <div class="info-row">
+            <div class="info-label">EXP_LEVEL</div>
+            <div class="info-value" id="ui-age">${this.age}</div>
+          </div>
+          <div class="info-row" style="flex-direction: column; gap: 10px;">
+            <div class="info-label">CORE_SKILLS</div>
+            <div class="skills-container" id="ui-skills">
+              ${skillsHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      updateUI() {
+        const ageEl = document.getElementById('ui-age');
+        if(ageEl) {
+          ageEl.innerText = this.age;
+          // Add a flash effect
+          ageEl.style.color = 'var(--cyber-yellow)';
+          ageEl.style.textShadow = '0 0 10px var(--cyber-yellow)';
+          setTimeout(() => {
+            ageEl.style.color = '#fff';
+            ageEl.style.textShadow = '0 0 5px rgba(255, 255, 255, 0.3)';
+          }, 300);
+        }
+      }
+    }
+
+    // 初始化人物 (稍微增加一點賽博龐克風格的技能)
+    const p1 = new Person('KaiFu', 25, ['前端技術', '後端技術', '資料庫', '機甲駕駛(Mecha)']);
+    p1.renderUI();
+    
+    // 延遲執行自我介紹，產生載入感
+    setTimeout(() => {
+      p1.introduce();
+    }, 800);
+
+    // 綁定按鈕事件
+    document.getElementById('levelUpBtn').addEventListener('click', () => {
+      console.log('INITIATING UPGRADE SEQUENCE...');
+      setTimeout(() => {
+        p1.haveBirthday();
+      }, 500);
+    });
+
+  </script>
+</body>
+
+</html>

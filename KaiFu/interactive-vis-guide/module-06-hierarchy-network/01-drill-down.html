@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6.1 Drill-down / Roll-up 階層鑽取 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-base: 16px;
+      --font-md: 18px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { background: #f1f5f9; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .nav-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .breadcrumb { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: var(--font-sm); }
+    .crumb {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: #f8fafc; color: var(--primary); cursor: pointer;
+    }
+    .crumb:hover { background: #eff6ff; }
+    .crumb.current { background: var(--primary); color: #ffffff; border-color: var(--primary); cursor: default; }
+    .sep { color: #94a3b8; }
+
+    .layout { display: grid; grid-template-columns: 1fr 300px; gap: 24px; align-items: start; }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
+    .side-title { font-size: var(--font-md); font-weight: 700; margin-bottom: 12px; }
+    .stat { padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .stat-label { font-size: var(--font-xs); color: var(--text-secondary); }
+    .stat-val { font-size: 24px; font-weight: 700; }
+    .depth-track { display: flex; gap: 6px; margin-top: 8px; }
+    .depth-dot { flex: 1; height: 8px; border-radius: 999px; background: #e2e8f0; }
+    .depth-dot.on { background: var(--primary); }
+    .note { font-size: var(--font-xs); color: var(--text-secondary); margin-top: 16px; }
+
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; pointer-events: none; }
+    .cell-name { font-size: 15px; font-weight: 700; fill: #ffffff; }
+    .cell-val { font-size: 14px; fill: rgba(255, 255, 255, 0.9); }
+    .cell rect { cursor: pointer; transition: filter 0.15s ease; }
+    .cell rect:hover { filter: brightness(1.08); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組六 · 6.1 Drill-down / Roll-up</span>
+        <h1>年度總預算樹狀圖：一層層往下鑽取、往上彙總</h1>
+        <p class="subtitle">點擊任一色塊往下鑽取（Drill-down）到下一層明細；點擊上方麵包屑或按 Esc 往上彙總（Roll-up）。每次切換都以「從色塊放大／縮回色塊」的動畫維持空間脈絡。</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <section class="card nav-bar">
+      <nav class="breadcrumb" id="breadcrumb" aria-label="階層路徑"></nav>
+      <button class="btn" id="upBtn">↑ 回上一層（Esc）</button>
+    </section>
+
+    <div class="layout">
+      <section class="card" style="padding:16px;">
+        <div id="chart"></div>
+      </section>
+
+      <aside class="card">
+        <h2 class="side-title" id="sideTitle">年度總預算</h2>
+        <div class="stat">
+          <div class="stat-label">本層總額</div>
+          <div class="stat-val" id="statTotal">--</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">佔上一層比例</div>
+          <div class="stat-val" id="statShare">--</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">本層最大項目</div>
+          <div class="stat-val" id="statTop" style="font-size:18px;">--</div>
+        </div>
+        <div class="stat" style="border-bottom:none;">
+          <div class="stat-label" id="depthLabel">目前層級：第 0 層 / 共 3 層</div>
+          <div class="depth-track" id="depthTrack"></div>
+        </div>
+        <p class="note" id="leafNote">提示：色塊面積與預算金額成正比；最底層的色塊已無法再往下鑽取。</p>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 三層階層資料（單位：億元，模擬數值）
+    // =========================================================
+    const rawTree = {
+      name: '年度總預算',
+      children: [
+        { name: '社會福利', children: [
+          { name: '老人福利', children: [{ name: '國民年金', value: 1200 }, { name: '長期照顧', value: 800 }, { name: '敬老補助', value: 300 }] },
+          { name: '兒少福利', children: [{ name: '育兒津貼', value: 400 }, { name: '公共托育', value: 250 }] },
+          { name: '身障照顧', children: [{ name: '生活津貼', value: 260 }, { name: '支持服務', value: 140 }] }
+        ]},
+        { name: '教育科學文化', children: [
+          { name: '高等教育', children: [{ name: '大學補助', value: 500 }, { name: '研究計畫', value: 300 }] },
+          { name: '國民教育', children: [{ name: '師資人事', value: 600 }, { name: '校園設施', value: 200 }] },
+          { name: '科技研發', children: [{ name: 'AI 計畫', value: 180 }, { name: '半導體', value: 220 }, { name: '太空科技', value: 90 }] }
+        ]},
+        { name: '經濟發展', children: [
+          { name: '交通建設', children: [{ name: '鐵路', value: 450 }, { name: '公路', value: 300 }, { name: '捷運', value: 260 }] },
+          { name: '能源轉型', children: [{ name: '綠能', value: 350 }, { name: '電網韌性', value: 200 }] },
+          { name: '農業', children: [{ name: '農民補助', value: 180 }, { name: '水利設施', value: 120 }] }
+        ]},
+        { name: '國防', children: [
+          { name: '人員維持', children: [{ name: '官兵薪資', value: 900 }] },
+          { name: '軍事投資', children: [{ name: '裝備採購', value: 700 }, { name: '國防研發', value: 250 }] },
+          { name: '作業維持', children: [{ name: '訓練', value: 300 }, { name: '後勤', value: 260 }] }
+        ]},
+        { name: '一般政務', children: [
+          { name: '行政管理', children: [{ name: '人事', value: 400 }, { name: '數位服務', value: 120 }] },
+          { name: '外交', children: [{ name: '援外', value: 90 }, { name: '駐外單位', value: 110 }] }
+        ]}
+      ]
+    };
+
+    const root = d3.hierarchy(rawTree).sum(d => d.value || 0).sort((a, b) => b.value - a.value);
+    const MAX_DEPTH = root.height; // 3
+
+    // 第一層類別決定色相，往下層級僅微調明度，維持「同族同色」
+    const topColors = {
+      '社會福利': '#2563eb', '教育科學文化': '#10b981', '經濟發展': '#f97316', '國防': '#8b5cf6', '一般政務': '#64748b'
+    };
+    function colorOf(node, index) {
+      const top = node.ancestors().find(a => a.depth === 1);
+      const base = d3.hsl(top ? topColors[top.data.name] : '#2563eb');
+      if (node.depth > 1) base.l = Math.min(0.62, base.l + (index % 4) * 0.06);
+      return base.formatHex();
+    }
+
+    // =========================================================
+    // 2. 畫布（含 clipPath 避免縮放動畫溢出）
+    // =========================================================
+    const W = 900, H = 560;
+    const svg = d3.select('#chart').append('svg').attr('viewBox', `0 0 ${W} ${H}`).style('width', '100%');
+    svg.append('defs').append('clipPath').attr('id', 'tm-clip').append('rect').attr('width', W).attr('height', H).attr('rx', 8);
+    const stage = svg.append('g').attr('clip-path', 'url(#tm-clip)');
+
+    const treemap = d3.treemap().size([W, H]).paddingInner(4).round(true);
+    const fmt = v => `${d3.format(',')(v)} 億`;
+
+    let current = root;
+    let layer = null;
+
+    // 計算某一節點的子項目佈局（copy 後佈局，不污染原始樹）
+    function layoutOf(node) {
+      const copy = node.copy();
+      treemap(copy);
+      return copy.children || [];
+    }
+
+    // 將佈局矩形線性映射到另一個矩形（用於縮放動畫的起始位置）
+    function mapRect(c, ref, inverse) {
+      const rw = ref.x1 - ref.x0, rh = ref.y1 - ref.y0;
+      if (!inverse) {
+        // Drill-down：新子項目從「被點擊的色塊」內部長出來
+        return {
+          x0: ref.x0 + (c.x0 / W) * rw, x1: ref.x0 + (c.x1 / W) * rw,
+          y0: ref.y0 + (c.y0 / H) * rh, y1: ref.y0 + (c.y1 / H) * rh
+        };
+      }
+      // Roll-up：上一層佈局以「原本所在的色塊」撐滿全畫面為起點，再縮回原位
+      return {
+        x0: (c.x0 - ref.x0) * W / rw, x1: (c.x1 - ref.x0) * W / rw,
+        y0: (c.y0 - ref.y0) * H / rh, y1: (c.y1 - ref.y0) * H / rh
+      };
+    }
+
+    function setRect(sel, r) {
+      sel.attr('transform', `translate(${r.x0},${r.y0})`);
+      sel.select('rect').attr('width', Math.max(0, r.x1 - r.x0)).attr('height', Math.max(0, r.y1 - r.y0));
+    }
+
+    // =========================================================
+    // 3. 渲染某一層（mode：'init' | 'in' | 'out'；ref：動畫參考矩形）
+    // =========================================================
+    function render(node, mode, ref) {
+      const cells = layoutOf(node);
+      const duration = mode === 'init' ? 0 : 650;
+
+      // 舊圖層淡出移除
+      if (layer) {
+        const old = layer;
+        old.style('pointer-events', 'none')
+          .transition().duration(duration * 0.6).style('opacity', 0).remove();
+      }
+
+      layer = stage.append('g');
+      const groups = layer.selectAll('g.cell')
+        .data(cells, d => d.data.name)
+        .join('g')
+        .attr('class', 'cell');
+
+      groups.append('rect')
+        .attr('rx', 6)
+        .attr('fill', (d, i) => colorOf(findOriginal(node, d.data.name), i))
+        .on('click', (event, d) => {
+          const target = findOriginal(node, d.data.name);
+          if (target.children) drillDown(target, d);
+        });
+
+      groups.append('title').text(d => `${d.data.name}：${fmt(d.value)}`);
+
+      groups.append('text').attr('class', 'cell-name').attr('x', 12).attr('y', 26)
+        .text(d => (d.x1 - d.x0 > 80 && d.y1 - d.y0 > 36) ? d.data.name : '');
+      groups.append('text').attr('class', 'cell-val').attr('x', 12).attr('y', 48)
+        .text(d => (d.x1 - d.x0 > 80 && d.y1 - d.y0 > 60) ? `${fmt(d.value)}（${((d.value / node.value) * 100).toFixed(1)}%）` : '');
+      groups.append('text').attr('class', 'cell-val').attr('x', 12).attr('y', 70)
+        .text(d => {
+          const orig = findOriginal(node, d.data.name);
+          return (orig.children && d.x1 - d.x0 > 120 && d.y1 - d.y0 > 84) ? `▸ 含 ${orig.children.length} 個子項目，點擊鑽取` : '';
+        });
+
+      // 起始位置 → 最終位置
+      groups.each(function(d) {
+        const start = mode === 'in' ? mapRect(d, ref, false) : mode === 'out' ? mapRect(d, ref, true) : d;
+        setRect(d3.select(this), start);
+      });
+      groups.style('opacity', mode === 'init' ? 1 : 0.2)
+        .transition().duration(duration).ease(d3.easeCubicInOut)
+        .style('opacity', 1)
+        .attr('transform', d => `translate(${d.x0},${d.y0})`)
+        .select('rect')
+        .attr('width', d => d.x1 - d.x0)
+        .attr('height', d => d.y1 - d.y0);
+
+      updatePanel(node);
+    }
+
+    function findOriginal(parent, name) {
+      return parent.children.find(c => c.data.name === name);
+    }
+
+    // =========================================================
+    // 4. 鑽取與彙總
+    // =========================================================
+    function drillDown(target, clickedCell) {
+      current = target;
+      render(current, 'in', clickedCell);
+    }
+
+    function rollUpTo(ancestor) {
+      if (ancestor === current) return;
+      // 找出「上一層佈局中」原本包含目前節點的那個色塊，作為縮回動畫的參考
+      const childOnPath = current.ancestors().find(a => a.parent === ancestor);
+      const refCell = layoutOf(ancestor).find(c => c.data.name === childOnPath.data.name);
+      current = ancestor;
+      render(current, 'out', refCell);
+    }
+
+    // =========================================================
+    // 5. 側欄統計與麵包屑
+    // =========================================================
+    function updatePanel(node) {
+      d3.select('#sideTitle').text(node.data.name);
+      d3.select('#statTotal').text(fmt(node.value));
+      d3.select('#statShare').text(node.parent ? `${((node.value / node.parent.value) * 100).toFixed(1)}%` : '100%（最上層）');
+      const top = node.children ? node.children[0] : null;
+      d3.select('#statTop').text(top ? `${top.data.name}（${fmt(top.value)}）` : '--');
+      d3.select('#depthLabel').text(`目前層級：第 ${node.depth} 層 / 共 ${MAX_DEPTH} 層`);
+      d3.select('#depthTrack').selectAll('.depth-dot')
+        .data(d3.range(MAX_DEPTH + 1))
+        .join('div')
+        .attr('class', i => `depth-dot ${i <= node.depth ? 'on' : ''}`);
+      d3.select('#upBtn').property('disabled', !node.parent);
+
+      const crumbs = node.ancestors().reverse();
+      const bc = d3.select('#breadcrumb').html('');
+      crumbs.forEach((c, i) => {
+        if (i > 0) bc.append('span').attr('class', 'sep').text('›');
+        bc.append('button')
+          .attr('class', `crumb ${c === node ? 'current' : ''}`)
+          .attr('aria-current', c === node ? 'page' : null)
+          .text(c.data.name)
+          .on('click', () => rollUpTo(c));
+      });
+    }
+
+    d3.select('#upBtn').on('click', () => { if (current.parent) rollUpTo(current.parent); });
+    d3.select(window).on('keydown', (event) => {
+      if (event.key === 'Escape' && current.parent) rollUpTo(current.parent);
+    });
+
+    render(root, 'init');
+  </script>
+</body>
+</html>

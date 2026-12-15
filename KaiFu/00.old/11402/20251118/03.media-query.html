@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    /* 0~575px 的樣式 */
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      box-sizing: border-box;
+      transition: 1s;
+    }
+
+    :root {
+      /* CSS 原生變數 */
+      /* 全域變數-文件每個地方都可以使用 */
+      --primary: lightblue;
+      --secondary: gray;
+      --success: lightgreen;
+      --info: blue;
+      --warning: orange;
+      --danger: red;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: url("https://picsum.photos/1920/1080/?random=10") no-repeat center/cover;
+    }
+
+    .container {
+      background: #fff;
+      width: 95%;
+      margin: 1rem auto;
+      padding: 15px;
+      border: 1px solid #000;
+    }
+
+    h1 {
+      /* 區域變數 */
+      --main: purple;
+      color: var(--warning);
+      background: var(--main);
+    }
+
+    li {
+      margin-bottom: 0.5rem;
+    }
+
+    .sidebar {
+      display: none;
+      width: 150px;
+      color: white;
+      border-radius: 1rem;
+      padding: 1rem;
+      background: #000;
+      position: fixed;
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+    }
+
+    .isShow {
+      display: none;
+    }
+
+    /* 576、768、992 稱為斷點(breakpoint) */
+    /* min-width 尺寸以上(包含) */
+    /* 裝置 576px 以上 */
+    /* 576 ~ 767px 的樣式 */
+
+    @media (min-width: 576px) {
+      body {
+        background: url("https://picsum.photos/1920/1080/?random=2") no-repeat center/cover;
+      }
+
+      .container {
+        border: 3px dashed #000;
+      }
+
+      h1 {
+        color: yellow;
+        background: green;
+      }
+    }
+
+    /* 裝置 768px 以上 */
+    /* 768 ~ 991px 的樣式 */
+    @media (min-width: 768px) {
+      body {
+        background: url("https://picsum.photos/1920/1080/?random=4") no-repeat center/cover;
+        backdrop-filter: blur(10px);
+      }
+
+      .container {
+        width: 80%;
+        border: 13px solid red;
+        box-shadow: 0 0 50px 25px rgba(0, 0, 0, 0.5);
+        outline: 10px dashed white;
+      }
+
+      h1 {
+        color: red;
+        background: palegoldenrod;
+      }
+    }
+
+    /* 裝置 992px 以上 */
+    /* 992px之後樣式  */
+    @media (min-width: 992px) {
+      :root {
+        font-size: 1.25rem;
+      }
+
+      .isShow {
+        display: inline;
+      }
+
+      .sidebar {
+        display: block;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>響應式網頁 <span class="isShow">(Responsive web design, RWD)</span></h1>
+    <ul>
+      <li>1.響應式網頁設計，讓內容如流水般能適應各種形狀的容器，在每個裝置尺寸正常瀏覽。</li>
+      <li>2.CSS的媒體查詢(media query) 負責響應式最主要的工作。</li>
+      <li>3.媒體查詢的斷點(breakpoint) 為不同裝置尺寸設定通過的位置點，當通過設定的位置點套用該尺寸的樣式。</li>
+      <li>4.容器 weight、height 使用 %，字體大小使用 rem、使用相對單位設定(rem、%、vh、vw...)。</li>
+      <li>5.行動裝置優先的漸進概念，基於最小尺寸開始思考的設計模式。</li>
+    </ul>
+    <div class="sidebar">
+      東方妹妹為什麼雜誌走到，例如財經高達穿著無門俱樂部，彩色推坑王，加大參數聊天，但他內部指數無疑職工前面動力世界盃移動興奮，體力配套品質字元通信今日輕輕多年，運作部落，註冊時間就是思維招商，點頭完整，價格看法以上性感我不屏東說道並非，水晶性格，大賽出口，表。
+    </div>
+  </div>
+</body>
+
+</html>

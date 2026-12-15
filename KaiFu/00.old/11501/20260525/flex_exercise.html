@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+        }
+
+        body {
+            height: 100vh;
+
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+        }
+
+        .big {
+            width: 600px;
+            height: 600px;
+            background: lightblue;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .small {
+            width: 100px;
+            height: 100px;
+        }
+
+        .small:nth-child(1) {
+            background: deeppink;
+        }
+
+        .small:nth-child(2) {
+            background: deepskyblue;
+        }
+
+        .small:nth-child(3) {
+            background: darkgreen;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="big">
+        <div class="small"></div>
+        <div class="small"></div>
+        <div class="small"></div>
+    </div>
+</body>
+
+</html>

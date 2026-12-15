@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>又揚音響 YOU YANG AUDIO｜高雄精品音響</title>
+  <meta name="theme-color" content="#121214">
+  <!-- 有 JavaScript 才顯示開場；沒有 JS 時直接看到網頁 -->
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- =====================================================
+       開場：一開始全黑，中間畫出一條細直線，
+       接著畫面從這條線往左右打開，露出網站
+       ===================================================== -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro-half intro-left"></div>
+    <div class="intro-half intro-right"></div>
+    <span class="intro-line"></span>
+  </div>
+
+  <!-- =====================================================
+       導覽列（全站暗色）
+       左：選單 ｜ 中：品牌名稱 ｜ 右：門市、預約試聽
+       ===================================================== -->
+  <header class="header" id="header">
+    <div class="header-inner">
+
+      <button class="menu-toggle" id="menuOpen" aria-label="開啟選單" aria-controls="drawer" aria-expanded="false">
+        <span class="burger"><i></i><i></i></span>
+        <span class="menu-text">選單</span>
+      </button>
+
+      <a href="#top" class="logo" aria-label="又揚音響 回首頁">
+        <span class="logo-en">YOU YANG AUDIO</span>
+        <span class="logo-sub">— Sound · Life · Beyond —</span>
+      </a>
+
+      <ul class="header-tools">
+        <li class="tool-hide-sm">
+          <a href="#store" aria-label="門市資訊">
+            <svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+            <span>門市</span>
+          </a>
+        </li>
+        <li class="tool-divider tool-hide-sm" aria-hidden="true"></li>
+        <li>
+          <a href="#booking" class="tool-book" aria-label="預約試聽">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="1"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+            <span>預約試聽</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- 抽屜選單 -->
+  <div class="overlay" id="overlay"></div>
+  <nav class="drawer" id="drawer" aria-label="主選單">
+    <button class="drawer-close" id="menuClose">
+      <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      <span>關閉</span>
+    </button>
+
+    <ul class="drawer-main">
+      <li><a href="#store">門市介紹</a></li>
+      <li><a href="#services">服務項目</a></li>
+      <li>
+        <button class="has-sub" aria-expanded="false">商品分類<span class="plus"></span></button>
+        <div class="sub"><ul>
+          <li><a href="#products" data-pick="speaker">喇叭</a></li>
+          <li><a href="#products" data-pick="amp">擴大機</a></li>
+          <li><a href="#products" data-pick="source">串流・DAC・訊源</a></li>
+          <li><a href="#products" data-pick="vinyl">黑膠唱盤</a></li>
+          <li><a href="#products" data-pick="tv">電視・投影機</a></li>
+          <li><a href="#products" data-pick="headphone">耳機</a></li>
+          <li><a href="#products" data-pick="cable">線材・電源</a></li>
+          <li><a href="#products" data-pick="karaoke">卡拉 OK 設備</a></li>
+        </ul></div>
+      </li>
+      <li><a href="#booking">預約試聽</a></li>
+    </ul>
+
+    <ul class="drawer-minor">
+      <li><a href="#brands">經銷品牌一覽</a></li>
+    </ul>
+
+    <div class="drawer-foot">
+      <a href="tel:072221090">07-222-1090</a>
+      <span>視聽室採預約制</span>
+    </div>
+  </nav>
+
+  <main id="top">
+
+    <!-- =====================================================
+         主視覺 Hero
+         背景：深炭灰＋大型細圓線
+         聲波：兩條由細線組成的絲帶，由左往右流動、扭轉，交會處發出微光
+         標語：三則自動輪播，和聲波連動——
+           1. 舊標題的字由右往左散開消失，聲波同時「吸一口氣」變平
+           2. 一道光沿著聲波從畫面左邊跑過來，聲波跟著漲起來
+           3. 光跑到文字的位置時，新標題的字由左往右被「帶出來」
+         ===================================================== -->
+    <section class="hero" id="hero" aria-label="主視覺">
+      <svg class="hero-waves" id="heroWaves" aria-hidden="true" focusable="false"></svg>
+
+      <div class="hero-slides" id="heroSlides">
+        <div data-side="right" class="hero-slide is-active" aria-hidden="false">
+          <h1 class="hero-title"><span>讓聲音，</span><span>回到感動的本質。</span></h1>
+          <p class="hero-en">Listen Deeper</p>
+          <p class="hero-lead">以聲音，構築更美好的生活</p>
+          <div class="hero-actions">
+            <a href="#brands" class="btn btn-light">探索品牌 <span class="arrow" aria-hidden="true">→</span></a>
+            <a href="#store" class="btn btn-line">了解更多</a>
+          </div>
+        </div>
+        <div data-side="left" class="hero-slide" aria-hidden="true">
+          <h2 class="hero-title"><span>先坐下來，</span><span>用耳朵挑選。</span></h2>
+          <p class="hero-en">Listening Room</p>
+          <p class="hero-lead">視聽室採預約制，帶著常聽的音樂來</p>
+          <div class="hero-actions">
+            <a href="#booking" class="btn btn-light">預約試聽 <span class="arrow" aria-hidden="true">→</span></a>
+            <a href="#store" class="btn btn-line">門市介紹</a>
+          </div>
+        </div>
+        <div data-side="right" class="hero-slide" aria-hidden="true">
+          <h2 class="hero-title"><span>從客廳到包廂，</span><span>每個空間都有好聲音。</span></h2>
+          <p class="hero-en">For Every Space</p>
+          <p class="hero-lead">Hi-Fi、家庭劇院、商業空間與歡唱設備</p>
+          <div class="hero-actions">
+            <a href="#services" class="btn btn-light">服務項目 <span class="arrow" aria-hidden="true">→</span></a>
+            <a href="#products" class="btn btn-line">商品分類</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 左下：往下捲提示 -->
+      <a href="#float" class="scroll-hint" aria-label="往下捲動">
+        <span class="scroll-line"><i></i></span>
+        <span class="scroll-text">Scroll Down</span>
+      </a>
+
+      <!-- 右下：自動輪播的頁數與進度線（不用點） -->
+      <div class="hero-pager" aria-hidden="true">
+        <span class="pager-now" id="pagerNow">01</span>
+        <span class="pager-bar"><i id="pagerBar"></i></span>
+        <span class="pager-total">03</span>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         下拉浮動區（參考 Fuoripista）
+         整段比畫面高，內層固定在畫面上（sticky）
+         往下捲時：大圖依序浮上來、放大縮小交替，小圖用不同速度漂浮
+         左下圓點顯示目前第幾張
+         ===================================================== -->
+    <section class="float" id="float" aria-label="聆聽的細節">
+      <div class="float-sticky">
+        <div class="float-scenes">
+          <figure class="float-scene">
+            <div class="float-media"><img src="./store.jpg" alt="又揚音響高雄門市視聽室"></div>
+            <figcaption>
+              <span class="float-en">Listening Room</span>
+              <span class="float-title">每一套系統，<br>都在真實的空間裡調整。</span>
+            </figcaption>
+          </figure>
+          <figure class="float-scene">
+            <div class="float-media"><img src="https://picsum.photos/id/39/1600/1000" alt="黑膠唱盤的唱臂與唱片" loading="lazy"></div>
+            <figcaption>
+              <span class="float-en">Analog</span>
+              <span class="float-title">黑膠與唱頭，<br>留住音樂的呼吸。</span>
+            </figcaption>
+          </figure>
+          <figure class="float-scene">
+            <div class="float-media"><img src="https://picsum.photos/id/529/1600/1000" alt="桌上的白色喇叭" loading="lazy"></div>
+            <figcaption>
+              <span class="float-en">Speakers</span>
+              <span class="float-title">依房間與擺位，<br>找到恰好的聲音。</span>
+            </figcaption>
+          </figure>
+          <figure class="float-scene">
+            <div class="float-media"><img src="https://picsum.photos/id/145/1600/1000" alt="音響器材上的旋鈕特寫" loading="lazy"></div>
+            <figcaption>
+              <span class="float-en">Amplification</span>
+              <span class="float-title">擴大機與電源，<br>是整套系統的底氣。</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- 漂浮的小圖：捲動時以不同速度移動，做出前後景深 -->
+        <div class="float-bits" aria-hidden="true">
+          <img class="float-bit" data-speed="1.6" src="https://picsum.photos/id/1082/480/600" alt="" loading="lazy">
+          <img class="float-bit" data-speed="2.2" src="https://picsum.photos/id/26/480/480" alt="" loading="lazy">
+          <img class="float-bit" data-speed="1.2" src="https://picsum.photos/id/679/480/600" alt="" loading="lazy">
+        </div>
+
+        <ol class="float-dots" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         氛圍區：從服務項目到預約，背景加上緩慢漂浮的光源和顆粒雜訊
+         （光源和雜訊都是純 CSS，不影響點擊）
+         ===================================================== -->
+    <div class="ambient">
+      <div class="ambient-lights" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+
+    <!-- =====================================================
+         服務項目：輪播圖＋圖下描述
+         圖片來源：picsum.photos（練習用示意照片）
+         ===================================================== -->
+    <section class="services" id="services">
+      <div class="section-inner">
+        <div class="section-head">
+          <h2 class="section-title">服務項目</h2>
+          <p class="section-lead">先聊需求，再到視聽室試聽，最後依空間搭配整套系統。</p>
+        </div>
+
+        <!-- 上方分頁：點服務名稱直接切換 -->
+        <div class="svc-tabs" role="tablist" aria-label="服務項目">
+          <button role="tab" class="svc-tab" aria-selected="true">兩聲道／Hi-Fi</button>
+          <button role="tab" class="svc-tab" aria-selected="false">家庭劇院</button>
+          <button role="tab" class="svc-tab" aria-selected="false">商業空間與會議影音</button>
+          <button role="tab" class="svc-tab" aria-selected="false">卡拉 OK 歡唱設備</button>
+        </div>
+
+        <div class="svc-carousel" id="svcCarousel">
+          <div class="svc-track" id="svcTrack">
+            <article class="svc-slide">
+              <div class="svc-media"><img src="https://picsum.photos/id/1082/1600/900" alt="雙手彈奏鋼琴的黑白照片" loading="lazy"></div>
+              <div class="svc-body">
+                <h3>兩聲道／Hi-Fi</h3>
+                <p>從喇叭、擴大機到串流與黑膠訊源，依空間條件與聆聽習慣搭配整套系統，聽見音樂的質感與細節。</p>
+                <span class="svc-items">喇叭　擴大機　串流 DAC　黑膠　耳機系統</span>
+              </div>
+            </article>
+            <article class="svc-slide">
+              <div class="svc-media"><img src="https://picsum.photos/id/1008/1600/900" alt="昏暗客廳裡的沙發" loading="lazy"></div>
+              <div class="svc-body">
+                <h3>家庭劇院</h3>
+                <p>客廳或獨立視聽室，規劃電視或投影、多聲道喇叭與環繞擴大機，兼顧臨場感與居家動線。</p>
+                <span class="svc-items">電視　投影機　布幕　多聲道喇叭　超低音</span>
+              </div>
+            </article>
+            <article class="svc-slide">
+              <div class="svc-media"><img src="https://picsum.photos/id/192/1600/900" alt="咖啡廳室內，窗邊坐著客人" loading="lazy"></div>
+              <div class="svc-body">
+                <h3>商業空間與會議影音</h3>
+                <p>餐酒館、餐廳的背景音樂與電視投影，會議室與教室的簡報投影和麥克風擴音。</p>
+                <span class="svc-items">會議室　教室　餐廳　背景音樂　麥克風</span>
+              </div>
+            </article>
+            <article class="svc-slide">
+              <div class="svc-media"><img src="https://picsum.photos/id/158/1600/900" alt="舞台燈光照向台下觀眾" loading="lazy"></div>
+              <div class="svc-body">
+                <h3>卡拉 OK 歡唱設備</h3>
+                <p>客廳、視聽室或私人包廂的伴唱機、擴大機、喇叭與麥克風，也能和家庭劇院共用空間。</p>
+                <span class="svc-items">客廳　視聽室　私人包廂</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="carousel-nav">
+            <span class="carousel-count"><b id="svcNow">01</b> / 04</span>
+            <button class="circle-btn" id="svcPrev" aria-label="上一個服務">
+              <svg viewBox="0 0 24 24"><path d="M14 7l-5 5 5 5M9 12h10"/></svg>
+            </button>
+            <button class="circle-btn" id="svcNext" aria-label="下一個服務">
+              <svg viewBox="0 0 24 24"><path d="M10 7l5 5-5 5M15 12H5"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         商品分類：一整排可滑動的卡片，點卡片選擇分類
+         ===================================================== -->
+    <section class="products" id="products">
+      <div class="section-inner">
+        <div class="section-head section-head-row">
+          <div>
+            <h2 class="section-title">商品分類</h2>
+            <p class="section-lead">左右滑動瀏覽，點選分類後即可預約到店試聽。</p>
+          </div>
+          <div class="carousel-nav">
+            <button class="circle-btn" id="catPrev" aria-label="往左捲動">
+              <svg viewBox="0 0 24 24"><path d="M14 7l-5 5 5 5M9 12h10"/></svg>
+            </button>
+            <button class="circle-btn" id="catNext" aria-label="往右捲動">
+              <svg viewBox="0 0 24 24"><path d="M10 7l5 5-5 5M15 12H5"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 卡片列（超出畫面的部分可以滑動） -->
+      <ul class="cat-track" id="catTrack" aria-label="商品分類">
+        <li><button class="cat-card" data-id="speaker" data-name="喇叭" aria-pressed="false">
+          <span class="cat-media"><img src="https://picsum.photos/id/529/800/1000" alt="" loading="lazy" draggable="false"></span>
+          <span class="cat-name">喇叭</span>
+          <span class="cat-desc">書架、落地與多聲道喇叭</span>
+          <span class="cat-brands">TAD・Focal・KEF・Amphion</span>
+        </button></li>
+        <li><button class="cat-card" data-id="amp" data-name="擴大機" aria-pressed="false">
+          <span class="cat-media"><img src="https://picsum.photos/id/145/800/1000" alt="" loading="lazy" draggable="false"></span>
+          <span class="cat-name">擴大機</span>
+          <span class="cat-desc">綜合擴大機、前級與後級</span>
+          <span class="cat-brands">Pass Labs・Luxman・Naim</span>
+        </button></li>
+        <li><button class="cat-card" data-id="source" data-name="串流・DAC・訊源" aria-pressed="false">
+          <span class="cat-media"><img src="https://picsum.photos/id/119/800/1000" alt="" loading="lazy" draggable="false"></span>
+          <span class="cat-name">串流・DAC・訊源</span>
+          <span class="cat-desc">網路串流播放機、DAC、CD 唱盤</span>
+          <span class="cat-brands">LUMIN・dCS・Esoteric</span>
+        </button></li>
+        <li><button class="cat-card" data-id="vinyl" data-name="黑膠唱盤" aria-pressed="false">
+          <span class="cat-media"><img src="https://picsum.photos/id/39/800/1000" alt="" loading="lazy" draggable="false"></span>
+          <span class="cat-name">黑膠唱盤</span>
+          <span class="cat-desc">唱盤、唱頭與唱頭放大器</span>
+          <span class="cat-brands">Gold Note・Rega</span>
+        </button></li>
+        <li><button class="cat-card" data-id="tv" data-name="電視・投影機" aria-pressed="false">
+          <span class="cat-media"><img src="https://picsum.photos/id/494/800/1000" alt="" loading="lazy" draggable="false"></span>
+          <span class="cat-name">電視・投影機</span>
+          <span class="cat-desc">顯示器、投影機、布幕與聲霸</span>
+          <span class="cat-brands">Samsung・Sony・KEF</span>
+        </button></li>
+        <li><button class="cat-card" data-id="headphone" data-name="耳機" aria-pressed="false">
+          <span class="cat-media"><img src="https://picsum.photos/id/26/800/1000" alt="" loading="lazy" draggable="false"></span>
+          <span class="cat-name">耳機</span>
+          <span class="cat-desc">耳罩、入耳與耳機擴大機</span>
+          <span class="cat-brands">Focal・Sony・Audiolab</span>
+        </button></li>
+        <li><button class="cat-card" data-id="cable" data-name="線材・電源" aria-pressed="false">
+          <span class="cat-media"><img src="https://picsum.photos/id/893/800/1000" alt="" loading="lazy" draggable="false"></span>
+          <span class="cat-name">線材・電源</span>
+          <span class="cat-desc">訊號線、喇叭線與電源處理器</span>
+          <span class="cat-brands">Nordost・IsoTek・SUPRA</span>
+        </button></li>
+        <li><button class="cat-card" data-id="karaoke" data-name="卡拉 OK 設備" aria-pressed="false">
+          <span class="cat-media"><img src="https://picsum.photos/id/452/800/1000" alt="" loading="lazy" draggable="false"></span>
+          <span class="cat-name">卡拉 OK 設備</span>
+          <span class="cat-desc">伴唱機、卡拉 OK 擴大機與麥克風</span>
+          <span class="cat-brands">BMB</span>
+        </button></li>
+      </ul>
+
+      <div class="section-inner">
+        <!-- 進度條＋已選擇的分類 -->
+        <div class="cat-progress"><i id="catProgress"></i></div>
+        <div class="cat-picked" id="catPicked" aria-live="polite">
+          <span class="picked-label">已選擇</span>
+          <span class="picked-name" id="pickedName">尚未選擇分類</span>
+          <a href="#booking" class="text-link" id="pickedGo" hidden>預約試聽這個分類</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         店面介紹
+         ===================================================== -->
+    <section class="store" id="store">
+      <div class="store-inner">
+        <figure class="store-figure">
+          <img class="store-photo" src="./store.jpg" alt="又揚音響門市視聽室">
+          <figcaption>高雄門市視聽室</figcaption>
+        </figure>
+
+        <div class="store-text">
+          <h2 class="store-title">先坐下來，<br>用耳朵挑。</h2>
+          <p class="store-lead">又揚音響在高雄，經銷七十多個國際音響品牌。視聽室採預約制，歡迎帶著常聽的音樂來，聽過再決定。</p>
+          <dl class="store-facts">
+            <div><dt>地點</dt><dd>高雄市</dd></div>
+            <div><dt>視聽室</dt><dd>採預約制</dd></div>
+            <div><dt>電話</dt><dd><a href="tel:072221090">07-222-1090</a></dd></div>
+          </dl>
+          <a href="#booking" class="text-link">預約參觀視聽室</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         品牌
+         ===================================================== -->
+    <section class="brands" id="brands">
+      <div class="brands-inner">
+        <div class="dealers" id="dealers">
+          <h2 class="section-title">經銷品牌</h2>
+          <p class="section-lead">七十多個國際音響品牌，門市可預約試聽。</p>
+          <!-- 品牌 Logo：檔案放在 images/brands/，CSS 統一轉成白色
+               Luxman 官網只有 PNG，這裡直接連到官網圖片；想放本機檔就下載後改 src -->
+          <ul class="logo-wall">
+            <li><img src="images/brands/focal.svg" alt="Focal"></li>
+            <li><img src="images/brands/naim.svg" alt="Naim"></li>
+            <li><img src="images/brands/kef.svg" alt="KEF"></li>
+            <li><img src="https://www.luxman.com/images/common/logo.png" alt="Luxman"></li>
+            <li><img src="images/brands/lumin.svg" alt="LUMIN"></li>
+          </ul>
+          <p class="dealers-note">以及其他七十多個國際品牌，歡迎來電詢問。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         預約試聽 & 諮詢（練習用，不會真的送出）
+         ===================================================== -->
+    <section class="booking" id="booking">
+      <div class="booking-inner">
+        <div class="booking-info">
+          <h2 class="section-title">預約試聽 &amp; 諮詢</h2>
+          <p class="section-lead">視聽室採預約制，歡迎帶著常聽的音樂來。送出後我們會來電確認時間。</p>
+          <dl class="store-facts">
+            <div><dt>電話</dt><dd><a href="tel:072221090">07-222-1090</a></dd></div>
+            <div><dt>地點</dt><dd>高雄市</dd></div>
+            <div><dt>地圖</dt><dd><a href="https://share.google/spWiRSHvkliNGQZBJ" target="_blank" rel="noopener">在 Google 地圖開啟</a></dd></div>
+          </dl>
+        </div>
+
+        <form class="booking-form" id="bookingForm" novalidate>
+          <fieldset class="field-type">
+            <legend>預約類型</legend>
+            <label><input type="radio" name="type" value="試聽" checked><span>到店試聽</span></label>
+            <label><input type="radio" name="type" value="諮詢"><span>系統規劃諮詢</span></label>
+          </fieldset>
+
+          <div class="field-row">
+            <label class="field">
+              <span>姓名</span>
+              <input type="text" name="name" autocomplete="name" required>
+              <small class="error">請填寫姓名</small>
+            </label>
+            <label class="field">
+              <span>電話</span>
+              <input type="tel" name="phone" autocomplete="tel" inputmode="tel" pattern="[0-9\-\s]{8,}" required>
+              <small class="error">請填寫可以聯絡到你的電話</small>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>想了解的內容</span>
+            <select name="interest" id="interestSelect">
+              <option>兩聲道／Hi-Fi</option>
+              <option>家庭劇院</option>
+              <option>商業空間與會議影音</option>
+              <option>卡拉 OK 歡唱設備</option>
+              <option>系統規劃諮詢</option>
+            </select>
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span>希望日期</span>
+              <input type="date" name="date" id="dateInput">
+            </label>
+            <label class="field">
+              <span>時段</span>
+              <select name="time">
+                <option>上午</option>
+                <option selected>下午</option>
+                <option>晚上</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span>備註（選填）</span>
+            <textarea name="note" rows="3" placeholder="空間大小、預算、常聽的音樂類型"></textarea>
+          </label>
+
+          <button type="submit" class="btn btn-light">送出預約</button>
+          <p class="form-done" id="formDone" role="status" hidden>已收到預約，我們會來電確認時間。（練習用，資料沒有真的送出）</p>
+        </form>
+      </div>
+    </section>
+    </div><!-- /.ambient -->
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="logo-en">YOU YANG AUDIO</span>
+        <span class="logo-sub">— Sound · Life · Beyond —</span>
+      </div>
+      <ul class="footer-nav">
+        <li><a href="#store">門市介紹</a></li>
+        <li><a href="#services">服務項目</a></li>
+        <li><a href="#products">商品分類</a></li>
+        <li><a href="#booking">預約試聽</a></li>
+      </ul>
+      <ul class="footer-social">
+        <li><a href="https://www.facebook.com/sinruav" target="_blank" rel="noopener">Facebook</a></li>
+        <li><a href="https://www.instagram.com/_xing_ru_" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="https://www.youtube.com/channel/UClzE9jBPgiRBEPKU6wzih1A" target="_blank" rel="noopener">YouTube</a></li>
+      </ul>
+      <p class="footer-note">電話 <a href="tel:072221090">07-222-1090</a>｜本頁為前端課程學生練習作品，非又揚音響官方網站。服務與商品照片來自 picsum.photos，僅為示意。</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/hero.js"></script>
+  <script src="js/float.js"></script>
+</body>
+</html>

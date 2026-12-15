@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7.2 Annotation & Share 標註與分享 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --accent: #f97316;
+      --success: #10b981;
+      --danger: #ef4444;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-base: 16px;
+      --font-md: 18px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn.primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .btn.primary:hover { background: #1d4ed8; }
+    .btn.small { font-size: 14px; padding: 4px 10px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .share-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .share-bar input {
+      flex: 1; min-width: 260px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 14px;
+      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; color: var(--text-secondary);
+    }
+    .toast { font-size: var(--font-xs); color: var(--success); font-weight: 700; min-width: 120px; }
+
+    .layout { display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start; }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
+    .stage { position: relative; }
+    .stage svg { width: 100%; display: block; }
+
+    .editor {
+      position: absolute;
+      display: none;
+      width: 280px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+      padding: 12px;
+      z-index: 20;
+    }
+    .editor-title { font-size: var(--font-xs); color: var(--text-secondary); margin-bottom: 6px; }
+    .editor input {
+      width: 100%; font-family: inherit; font-size: var(--font-sm); padding: 8px 10px;
+      border-radius: 8px; border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .editor-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    .side-title { font-size: var(--font-md); font-weight: 700; margin-bottom: 12px; }
+    .note-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .note-item { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; font-size: var(--font-sm); }
+    .note-date { font-size: 14px; color: var(--text-secondary); }
+    .note-actions { display: flex; gap: 6px; margin-top: 6px; }
+    .empty { font-size: var(--font-sm); color: var(--text-secondary); }
+    .hint { font-size: var(--font-xs); color: var(--text-secondary); margin-top: 8px; }
+
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; fill: #475569; }
+    .note-label text { fill: #0f172a; font-weight: 700; }
+    .note-label { cursor: move; }
+    .selection { fill: #2563eb; fill-opacity: 0.14; stroke: #2563eb; stroke-width: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組七 · 7.2 Annotation & Share</span>
+        <h1>標註洞見並分享：把探索狀態寫進網址</h1>
+        <p class="subtitle">點擊折線上任一點新增文字標註（可拖曳標籤調整位置）；拖曳下方小圖選擇時間區間。所有狀態即時寫入網址，複製連結給同學，對方開啟時會看到一模一樣的畫面。</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <section class="card share-bar">
+      <strong style="font-size:15px;">分享連結：</strong>
+      <input type="text" id="shareUrl" readonly aria-label="目前狀態的分享連結" />
+      <button class="btn primary" id="copyBtn">📋 複製連結</button>
+      <button class="btn" id="openBtn">↗ 新分頁開啟驗證</button>
+      <button class="btn" id="downloadBtn">⬇ 下載 SVG</button>
+      <span class="toast" id="toast"></span>
+    </section>
+
+    <div class="layout">
+      <section class="card">
+        <div class="stage" id="stage">
+          <svg id="chart"></svg>
+          <div class="editor" id="editor">
+            <div class="editor-title" id="editorTitle">新增標註</div>
+            <input type="text" id="editorInput" maxlength="30" placeholder="輸入標註內容（最多 30 字）" />
+            <div class="editor-actions">
+              <button class="btn small" id="editorCancel">取消</button>
+              <button class="btn small primary" id="editorSave">儲存</button>
+            </div>
+          </div>
+        </div>
+        <p class="hint">提示：在主圖上移動滑鼠會出現對準線，點擊即可在該日期新增標註；按 Enter 儲存、Esc 取消。</p>
+      </section>
+
+      <aside class="card">
+        <h2 class="side-title">標註清單</h2>
+        <ul class="note-list" id="noteList"></ul>
+        <div style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;">
+          <button class="btn small" id="clearNotesBtn">清除所有標註</button>
+          <button class="btn small" id="resetBtn">還原預設範例</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 模擬 120 天每日註冊人數
+    // =========================================================
+    let seed = 9091;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const N = 120;
+    const start = new Date(2026, 0, 1);
+    const series = d3.range(N).map(i => {
+      const date = new Date(start.getTime() + i * 86400000);
+      const weekly = [0.82, 1.05, 1.08, 1.06, 1.02, 0.9, 0.78][date.getDay()];
+      const trend = 220 + i * 1.6;
+      const campaign = 160 * Math.exp(-Math.pow(i - 30, 2) / 18) + 120 * Math.exp(-Math.pow(i - 78, 2) / 10);
+      const outage = i === 52 ? -170 : 0;
+      return { i, date, v: Math.round(trend * weekly + campaign + outage + (rand() - 0.5) * 30) };
+    });
+    const fmtDate = d3.timeFormat('%m/%d');
+
+    // =========================================================
+    // 2. 狀態：時間區間 + 標註；預設範例
+    // =========================================================
+    const defaultState = () => ({
+      range: [10, 100],
+      notes: [
+        { id: 1, i: 30, text: '春季行銷活動上線', dx: -40, dy: -56 },
+        { id: 2, i: 52, text: '金流服務中斷 6 小時', dx: 30, dy: 46 }
+      ]
+    });
+    let state = defaultState();
+    let nextId = 3;
+
+    // ---- 序列化：狀態 ⇄ 網址 hash ----
+    function encodeState() {
+      const compact = { r: state.range, n: state.notes.map(n => [n.i, n.text, Math.round(n.dx), Math.round(n.dy)]) };
+      return `#s=${encodeURIComponent(JSON.stringify(compact))}`;
+    }
+
+    function decodeState() {
+      const m = location.hash.match(/^#s=(.+)$/);
+      if (!m) return null;
+      try {
+        const o = JSON.parse(decodeURIComponent(m[1]));
+        // 驗證外部輸入：網址可能被手動竄改，必須防呆
+        const r0 = Math.max(0, Math.min(N - 2, Math.round(o.r[0])));
+        const r1 = Math.max(r0 + 1, Math.min(N - 1, Math.round(o.r[1])));
+        const notes = (Array.isArray(o.n) ? o.n : [])
+          .filter(n => Array.isArray(n) && Number.isFinite(n[0]) && n[0] >= 0 && n[0] < N)
+          .slice(0, 20)
+          .map((n, k) => ({ id: k + 1, i: Math.round(n[0]), text: String(n[1] || '').slice(0, 30), dx: +n[2] || 0, dy: +n[3] || -40 }));
+        return { range: [r0, r1], notes };
+      } catch (err) {
+        console.warn('網址狀態解析失敗，改用預設狀態：', err);
+        return null;
+      }
+    }
+
+    function syncUrl() {
+      const hash = encodeState();
+      try {
+        history.replaceState(null, '', hash); // 不新增瀏覽紀錄
+      } catch (err) {
+        location.replace(hash);
+      }
+      d3.select('#shareUrl').property('value', location.href);
+    }
+
+    // =========================================================
+    // 3. 畫布：主圖（Focus）+ 小圖（Context）
+    // =========================================================
+    const W = 880, H = 470;
+    const M = { top: 24, right: 24, bottom: 130, left: 60 };
+    const CM = { top: 380, bottom: 30 };
+    const innerW = W - M.left - M.right;
+    const innerH = H - M.top - M.bottom;
+    const ctxH = H - CM.top - CM.bottom;
+
+    const svg = d3.select('#chart').attr('viewBox', `0 0 ${W} ${H}`).attr('xmlns', 'http://www.w3.org/2000/svg');
+    svg.append('rect').attr('width', W).attr('height', H).attr('fill', '#ffffff');
+    svg.append('defs').append('clipPath').attr('id', 'focus-clip').append('rect').attr('width', innerW).attr('height', innerH);
+
+    const focus = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
+    const context = svg.append('g').attr('transform', `translate(${M.left},${CM.top})`);
+
+    const x = d3.scaleTime().range([0, innerW]);
+    const y = d3.scaleLinear().domain([0, d3.max(series, d => d.v) * 1.15]).range([innerH, 0]);
+    const xc = d3.scaleTime().domain(d3.extent(series, d => d.date)).range([0, innerW]);
+    const yc = d3.scaleLinear().domain(y.domain()).range([ctxH, 0]);
+
+    const xAxisG = focus.append('g').attr('transform', `translate(0,${innerH})`);
+    focus.append('g').call(d3.axisLeft(y).ticks(5));
+    focus.append('text').attr('x', 0).attr('y', -8).style('font-weight', '700').style('fill', '#0f172a').text('每日新註冊人數');
+
+    const plot = focus.append('g').attr('clip-path', 'url(#focus-clip)');
+    const linePath = plot.append('path').attr('fill', 'none').attr('stroke', '#2563eb').attr('stroke-width', 2.5);
+    const notesG = focus.append('g');
+
+    // 對準線（Crosshair）
+    const cross = focus.append('g').style('display', 'none').style('pointer-events', 'none');
+    cross.append('line').attr('y1', 0).attr('y2', innerH).attr('stroke', '#94a3b8').attr('stroke-dasharray', '4 4');
+    cross.append('circle').attr('r', 6).attr('fill', '#f97316').attr('stroke', '#ffffff').attr('stroke-width', 2);
+    const crossText = cross.append('text').style('font-weight', '700').style('fill', '#0f172a');
+
+    // 點擊感測層（放在標註層之下）
+    const hitRect = focus.insert('rect', () => notesG.node())
+      .attr('width', innerW).attr('height', innerH).attr('fill', 'transparent').style('cursor', 'crosshair');
+
+    // 小圖
+    context.append('path').datum(series).attr('fill', '#e2e8f0')
+      .attr('d', d3.area().x(d => xc(d.date)).y0(ctxH).y1(d => yc(d.v)));
+    context.append('g').attr('transform', `translate(0,${ctxH})`).call(d3.axisBottom(xc).ticks(6).tickFormat(d3.timeFormat('%m月')));
+    context.append('text').attr('y', -8).text('拖曳選擇時間區間');
+
+    const brush = d3.brushX().extent([[0, 0], [innerW, ctxH]])
+      .on('end', (event) => {
+        if (!event.sourceEvent || !event.selection) return;
+        const [s0, s1] = event.selection.map(xc.invert);
+        const i0 = d3.bisector(d => d.date).center(series, s0);
+        const i1 = d3.bisector(d => d.date).center(series, s1);
+        if (i1 - i0 < 3) return;
+        state.range = [i0, i1];
+        render();
+        syncUrl();
+      });
+    const brushG = context.append('g').call(brush);
+
+    // =========================================================
+    // 4. 渲染
+    // =========================================================
+    function render() {
+      const [r0, r1] = state.range;
+      x.domain([series[r0].date, series[r1].date]);
+      xAxisG.call(d3.axisBottom(x).ticks(8).tickFormat(fmtDate));
+      linePath.datum(series).attr('d', d3.line().x(d => x(d.date)).y(d => y(d.v)).curve(d3.curveMonotoneX));
+      brushG.call(brush.move, [xc(series[r0].date), xc(series[r1].date)]);
+
+      const visible = state.notes.filter(n => n.i >= r0 && n.i <= r1);
+      const groups = notesG.selectAll('g.note')
+        .data(visible, d => d.id)
+        .join(enter => {
+          const ng = enter.append('g').attr('class', 'note');
+          ng.append('line').attr('class', 'connector').attr('stroke', '#0f172a').attr('stroke-width', 1.5);
+          ng.append('circle').attr('r', 6).attr('fill', '#f97316').attr('stroke', '#ffffff').attr('stroke-width', 2);
+          const lbl = ng.append('g').attr('class', 'note-label');
+          lbl.append('rect').attr('rx', 6).attr('fill', '#fff7ed').attr('stroke', '#f97316').attr('stroke-width', 1.5);
+          lbl.append('text').attr('x', 10).attr('dy', '0.35em');
+          return ng;
+        });
+
+      groups.each(function(n) {
+        const px = x(series[n.i].date);
+        const py = y(series[n.i].v);
+        const gsel = d3.select(this);
+        gsel.select('circle').attr('cx', px).attr('cy', py);
+        gsel.select('line').attr('x1', px).attr('y1', py).attr('x2', px + n.dx).attr('y2', py + n.dy);
+        const lbl = gsel.select('.note-label').attr('transform', `translate(${px + n.dx},${py + n.dy})`);
+        const txt = lbl.select('text').text(n.text);
+        const tw = txt.node().getComputedTextLength();
+        lbl.select('rect').attr('x', 0).attr('y', -15).attr('width', tw + 20).attr('height', 30);
+      });
+
+      // 拖曳標籤：調整偏移量 dx / dy，放開時寫回網址
+      groups.select('.note-label').call(
+        d3.drag()
+          .on('drag', function(event, n) {
+            n.dx += event.dx;
+            n.dy += event.dy;
+            const px = x(series[n.i].date);
+            const py = y(series[n.i].v);
+            d3.select(this).attr('transform', `translate(${px + n.dx},${py + n.dy})`);
+            d3.select(this.parentNode).select('line').attr('x2', px + n.dx).attr('y2', py + n.dy);
+          })
+          .on('end', syncUrl)
+      );
+
+      renderList();
+    }
+
+    function renderList() {
+      const list = d3.select('#noteList').html('');
+      if (!state.notes.length) {
+        list.append('li').attr('class', 'empty').text('尚無標註，點擊左側折線即可新增。');
+        return;
+      }
+      [...state.notes].sort((a, b) => a.i - b.i).forEach(n => {
+        const li = list.append('li').attr('class', 'note-item');
+        li.append('div').attr('class', 'note-date').text(`${fmtDate(series[n.i].date)} · ${series[n.i].v} 人`);
+        li.append('div').text(n.text);
+        const act = li.append('div').attr('class', 'note-actions');
+        act.append('button').attr('class', 'btn small').text('定位').on('click', () => {
+          state.range = [Math.max(0, n.i - 15), Math.min(N - 1, n.i + 15)];
+          render();
+          syncUrl();
+        });
+        act.append('button').attr('class', 'btn small').text('刪除').style('color', '#ef4444').on('click', () => {
+          state.notes = state.notes.filter(k => k.id !== n.id);
+          render();
+          syncUrl();
+        });
+      });
+    }
+
+    // =========================================================
+    // 5. 新增標註：對準線 + 浮動編輯器
+    // =========================================================
+    let pendingIndex = null;
+    const editor = d3.select('#editor');
+
+    function nearestIndex(event) {
+      const [mx] = d3.pointer(event, focus.node());
+      const date = x.invert(mx);
+      const idx = d3.bisector(d => d.date).center(series, date);
+      return Math.max(state.range[0], Math.min(state.range[1], idx));
+    }
+
+    hitRect
+      .on('mousemove', (event) => {
+        const idx = nearestIndex(event);
+        const d = series[idx];
+        cross.style('display', null);
+        cross.select('line').attr('x1', x(d.date)).attr('x2', x(d.date));
+        cross.select('circle').attr('cx', x(d.date)).attr('cy', y(d.v));
+        crossText.attr('x', x(d.date) + 10).attr('y', y(d.v) - 12).text(`${fmtDate(d.date)}：${d.v} 人（點擊標註）`);
+      })
+      .on('mouseleave', () => cross.style('display', 'none'))
+      .on('click', (event) => {
+        pendingIndex = nearestIndex(event);
+        const d = series[pendingIndex];
+        const svgRect = svg.node().getBoundingClientRect();
+        const scale = svgRect.width / W;
+        const left = Math.min((M.left + x(d.date)) * scale + 12, svgRect.width - 290);
+        const top = Math.max(0, (M.top + y(d.v)) * scale - 110);
+        d3.select('#editorTitle').text(`新增標註：${fmtDate(d.date)}（${d.v} 人）`);
+        editor.style('display', 'block').style('left', `${Math.max(0, left)}px`).style('top', `${top}px`);
+        d3.select('#editorInput').property('value', '').node().focus();
+      });
+
+    function saveNote() {
+      const text = d3.select('#editorInput').property('value').trim();
+      if (text && pendingIndex !== null) {
+        state.notes.push({ id: nextId++, i: pendingIndex, text, dx: 24, dy: -48 });
+        render();
+        syncUrl();
+      }
+      closeEditor();
+    }
+    function closeEditor() {
+      editor.style('display', 'none');
+      pendingIndex = null;
+    }
+
+    d3.select('#editorSave').on('click', saveNote);
+    d3.select('#editorCancel').on('click', closeEditor);
+    d3.select('#editorInput').on('keydown', (event) => {
+      if (event.key === 'Enter') saveNote();
+      if (event.key === 'Escape') closeEditor();
+    });
+
+    // =========================================================
+    // 6. 分享：複製連結（含舊瀏覽器 fallback）、開新分頁、下載 SVG
+    // =========================================================
+    function toast(msg) {
+      d3.select('#toast').text(msg);
+      setTimeout(() => d3.select('#toast').text(''), 2000);
+    }
+
+    d3.select('#copyBtn').on('click', async () => {
+      const input = document.getElementById('shareUrl');
+      try {
+        await navigator.clipboard.writeText(input.value);
+        toast('✓ 已複製到剪貼簿');
+      } catch (err) {
+        input.select();
+        const ok = document.execCommand('copy');
+        toast(ok ? '✓ 已複製到剪貼簿' : '請手動選取網址複製');
+      }
+    });
+
+    d3.select('#openBtn').on('click', () => window.open(location.href, '_blank'));
+
+    d3.select('#downloadBtn').on('click', () => {
+      cross.style('display', 'none');
+      const clone = svg.node().cloneNode(true);
+      clone.querySelectorAll('.brush-overlay, .handle').forEach(el => el.remove());
+      const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+      style.textContent = "text{font-family:'Noto Sans TC',sans-serif;font-size:14px;fill:#475569}.note-label text{fill:#0f172a;font-weight:700}";
+      clone.insertBefore(style, clone.firstChild);
+      const blob = new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'annotated-chart.svg';
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('✓ 已下載 SVG');
+    });
+
+    d3.select('#clearNotesBtn').on('click', () => { state.notes = []; render(); syncUrl(); });
+    d3.select('#resetBtn').on('click', () => { state = defaultState(); nextId = 3; render(); syncUrl(); });
+
+    // =========================================================
+    // 7. 啟動：優先從網址還原狀態
+    // =========================================================
+    const restored = decodeState();
+    if (restored) {
+      state = restored;
+      nextId = restored.notes.length + 1;
+      toast('✓ 已從網址還原分享狀態');
+    }
+    render();
+    syncUrl();
+  </script>
+</body>
+</html>

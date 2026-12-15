@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <!-- 1.設定 bootstrap css -->
+  <link rel="stylesheet" href="./css/bootstrap.css">
+</head>
+
+<body>
+  <div class="container">
+    <h1>Accordion</h1>
+    <div class="row">
+      <div class="col-6">
+        <div id="kaifu" class="accordion">
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="headingOne">
+              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#kaifu01">
+                星期一
+              </button>
+            </h2>
+            <div id="kaifu01" class="accordion-collapse collapse show" data-bs-parent="#kaifu">
+              <div class="accordion-body">
+                猴子穿新衣:lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptas, voluptate. Doloribus, quisquam. Voluptas, voluptate. Doloribus, quisquam.
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="headingTwo">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#kaifu02">
+                星期二
+              </button>
+            </h2>
+            <div id="kaifu02" class="accordion-collapse collapse" data-bs-parent="#kaifu">
+              <div class="accordion-body">
+                猴子肚子餓:lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptas, voluptate. Doloribus, quisquam. Voluptas, voluptate. Doloribus, quisquam.
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="headingThree">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#kaifu03">
+                星期三
+              </button>
+            </h2>
+            <div id="kaifu03" class="accordion-collapse collapse" data-bs-parent="#kaifu">
+              <div class="accordion-body">
+                猴子去爬山：Lorem ipsum dolor sit, amet consectetur adipisicing elit. Nisi fugiat quia perferendis ullam. Minima at quasi fugiat eveniet aliquid doloremque doloribus eum beatae aperiam, distinctio corporis facere nemo ut soluta.
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="headingThree">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#kaifu04">
+                星期四
+              </button>
+            </h2>
+            <div id="kaifu04" class="accordion-collapse collapse" data-bs-parent="#kaifu">
+              <div class="accordion-body">
+                <div class="row">
+                  <div class="col-6">
+                    <img src="https://picsum.photos/300/200/?random=10">
+                  </div>
+                  <div class="col-6">猴子看電視:lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptas, voluptate. Doloribus, quisquam. Voluptas, voluptate. Doloribus, quisquam.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div id="afu" class="accordion">
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="headingOne">
+              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#afu01">
+                星期一
+              </button>
+            </h2>
+            <div id="afu01" class="accordion-collapse collapse show">
+              <div class="accordion-body">
+                猴子穿新衣:lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptas, voluptate. Doloribus, quisquam. Voluptas, voluptate. Doloribus, quisquam.
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="headingTwo">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#afu02">
+                星期二
+              </button>
+            </h2>
+            <div id="afu02" class="accordion-collapse collapse">
+              <div class="accordion-body">
+                猴子肚子餓:lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptas, voluptate. Doloribus, quisquam. Voluptas, voluptate. Doloribus, quisquam.
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="headingThree">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#afu03">
+                星期三
+              </button>
+            </h2>
+            <div id="afu03" class="accordion-collapse collapse">
+              <div class="accordion-body">
+                猴子去爬山：Lorem ipsum dolor sit, amet consectetur adipisicing elit. Nisi fugiat quia perferendis ullam. Minima at quasi fugiat eveniet aliquid doloremque doloribus eum beatae aperiam, distinctio corporis facere nemo ut soluta.
+              </div>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <h2 class="accordion-header" id="headingThree">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#afu04">
+                星期四
+              </button>
+            </h2>
+            <div id="afu04" class="accordion-collapse collapse">
+              <div class="accordion-body">
+                <div class="row">
+                  <div class="col-6">
+                    <img src="https://picsum.photos/300/200/?random=10">
+                  </div>
+                  <div class="col-6">猴子看電視:lorem ipsum dolor sit amet consectetur adipisicing elit. Voluptas, voluptate. Doloribus, quisquam. Voluptas, voluptate. Doloribus, quisquam.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.設定 bootstrap js -->
+  <script src="./js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

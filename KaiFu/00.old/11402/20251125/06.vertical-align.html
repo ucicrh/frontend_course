@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <!-- 1.引入bootstrap 樣式需要的檔案-->
+    <link rel="stylesheet" href="./css/bootstrap.css">
+</head>
+
+<body>
+    <div class="container">
+        <h2>上標</h2>
+        <span>X</span><sup>2</sup><br>
+        <span>X</span><span style="vertical-align: 10px;font-size:10px;">2</span>
+
+        <hr>
+
+        <h2>vertical-align 可以去除 img 底下的空白(框架都會幫忙去除掉)</h2>
+        <p>除了 vertical-align: baseline 不行，其他都可以</p>
+        <div class="border border-dark">
+            <img src="https://picsum.photos/100/100/?random=10">
+            <img src="https://picsum.photos/100/100/?random=10">
+            <img src="https://picsum.photos/100/100/?random=10">
+            <img src="https://picsum.photos/100/100/?random=10">
+        </div>
+
+        <div class="border border-dark d-flex">
+            <img src="https://picsum.photos/100/100/?random=10">
+            <img src="https://picsum.photos/100/100/?random=10">
+            <img src="https://picsum.photos/100/100/?random=10">
+            <img src="https://picsum.photos/100/100/?random=10">
+        </div>
+    </div>
+    <!-- 2.引入bootstrap.js 元件主程式使用需要的檔案 -->
+    <script src="./js/bootstrap.js"></script>
+</body>
+
+</html>

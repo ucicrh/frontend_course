@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5.3 You Draw It 讀者先畫預測 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --accent: #f97316;
+      --danger: #ef4444;
+      --success: #10b981;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-base: 16px;
+      --font-md: 18px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { background: #f1f5f9; }
+    .btn.primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .btn.primary:hover:not(:disabled) { background: #1d4ed8; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .question { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    .q-hint { font-size: var(--font-sm); color: var(--text-secondary); margin-bottom: 16px; }
+
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
+    .progress { font-size: var(--font-sm); }
+    .progress strong { color: var(--accent); }
+
+    .result {
+      display: none;
+      margin-top: 16px;
+      padding: 16px 20px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: var(--font-base);
+    }
+    .result strong { color: var(--primary); }
+
+    .legend { display: flex; gap: 20px; flex-wrap: wrap; font-size: var(--font-xs); margin-bottom: 8px; }
+    .legend-line { display: inline-block; width: 24px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
+
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; fill: #475569; }
+    .draw-zone { cursor: crosshair; touch-action: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組五 · 5.3 You Draw It</span>
+        <h1>先猜再看：你覺得台灣新生兒數會怎麼變？</h1>
+        <p class="subtitle">致敬《紐約時報》經典互動手法：在右半邊空白區域由左往右拖曳畫出你的預測，畫完後才揭曉真實走勢，並比較你的誤差與其他讀者的平均預測。</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <section class="card">
+      <div class="question">2016 年之後，每年新生兒人數會如何變化？</div>
+      <div class="q-hint">已知 2010～2016 年的數據（藍線）。請在橘色虛線框內按住滑鼠畫出 2017～2026 年的走勢（模擬資料，近似真實趨勢）。</div>
+
+      <div class="legend">
+        <span><span class="legend-line" style="border-color:#2563eb;"></span>已知數據</span>
+        <span><span class="legend-line" style="border-color:#f97316; border-top-style:dashed;"></span>你的預測</span>
+        <span><span class="legend-line" style="border-color:#0f172a;"></span>實際走勢（揭曉後）</span>
+        <span><span class="legend-line" style="border-color:#94a3b8; border-top-style:dotted;"></span>其他讀者平均預測</span>
+      </div>
+
+      <div id="chart"></div>
+
+      <div class="toolbar">
+        <div class="progress">已完成預測：<strong id="progressVal">0 / 10</strong> 年</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" id="resetBtn">重新畫</button>
+          <button class="btn" id="skipBtn">直接看答案</button>
+          <button class="btn primary" id="revealBtn" disabled>揭曉真實走勢</button>
+        </div>
+      </div>
+
+      <div class="result" id="resultBox"></div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 模擬資料（單位：萬人）：2010～2026 年新生兒數
+    // =========================================================
+    const actual = [
+      { year: 2010, v: 16.7 }, { year: 2011, v: 19.6 }, { year: 2012, v: 22.9 },
+      { year: 2013, v: 19.9 }, { year: 2014, v: 21.1 }, { year: 2015, v: 21.4 },
+      { year: 2016, v: 20.8 }, { year: 2017, v: 19.4 }, { year: 2018, v: 18.1 },
+      { year: 2019, v: 17.8 }, { year: 2020, v: 16.5 }, { year: 2021, v: 15.4 },
+      { year: 2022, v: 13.9 }, { year: 2023, v: 13.6 }, { year: 2024, v: 13.4 },
+      { year: 2025, v: 12.7 }, { year: 2026, v: 12.1 }
+    ];
+    // 模擬「其他讀者」的平均預測：多數人低估了下降幅度
+    const crowd = [20.8, 20.4, 20.0, 19.7, 19.3, 19.0, 18.6, 18.3, 18.0, 17.7, 17.4];
+
+    const KNOWN_END = 2016;
+    const LAST_YEAR = 2026;
+    const actualMap = new Map(actual.map(d => [d.year, d.v]));
+    const guessYears = d3.range(KNOWN_END, LAST_YEAR + 1); // 2016 ~ 2026（2016 為錨點）
+
+    // =========================================================
+    // 2. 畫布
+    // =========================================================
+    const W = 1040, H = 460, M = { top: 24, right: 32, bottom: 48, left: 64 };
+    const innerW = W - M.left - M.right;
+    const innerH = H - M.top - M.bottom;
+
+    const svg = d3.select('#chart').append('svg').attr('viewBox', `0 0 ${W} ${H}`).style('width', '100%');
+    const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
+
+    const x = d3.scaleLinear().domain([2010, LAST_YEAR]).range([0, innerW]);
+    const y = d3.scaleLinear().domain([0, 26]).range([innerH, 0]);
+
+    g.append('g').attr('transform', `translate(0,${innerH})`).call(d3.axisBottom(x).ticks(16).tickFormat(d3.format('d')));
+    g.append('g').call(d3.axisLeft(y).ticks(6).tickFormat(d => `${d} 萬`));
+    g.append('g').selectAll('line').data(y.ticks(6)).join('line')
+      .attr('x1', 0).attr('x2', innerW).attr('y1', d => y(d)).attr('y2', d => y(d)).attr('stroke', '#f1f5f9');
+
+    // 作畫區提示框
+    const zoneX = x(KNOWN_END);
+    const drawZone = g.append('rect')
+      .attr('class', 'draw-zone')
+      .attr('x', zoneX).attr('y', 0)
+      .attr('width', innerW - zoneX).attr('height', innerH)
+      .attr('fill', 'rgba(249, 115, 22, 0.05)')
+      .attr('stroke', '#f97316').attr('stroke-dasharray', '6 5').attr('rx', 8);
+
+    const zoneHint = g.append('text')
+      .attr('x', zoneX + (innerW - zoneX) / 2).attr('y', innerH / 2)
+      .attr('text-anchor', 'middle').style('font-size', '18px').style('font-weight', '700').style('fill', '#f97316')
+      .style('pointer-events', 'none')
+      .text('✏️ 按住滑鼠，從這裡往右畫出你的預測');
+
+    const lineGen = d3.line().x(d => x(d.year)).y(d => y(d.v)).curve(d3.curveMonotoneX);
+    const guessLineGen = d3.line().defined(d => d.v !== null).x(d => x(d.year)).y(d => y(d.v));
+
+    // 已知數據
+    g.append('path')
+      .datum(actual.filter(d => d.year <= KNOWN_END))
+      .attr('fill', 'none').attr('stroke', '#2563eb').attr('stroke-width', 3.5)
+      .attr('d', lineGen);
+    g.append('circle').attr('cx', x(KNOWN_END)).attr('cy', y(actualMap.get(KNOWN_END))).attr('r', 6).attr('fill', '#2563eb');
+    g.append('text').attr('x', x(KNOWN_END) - 8).attr('y', y(actualMap.get(KNOWN_END)) - 14).attr('text-anchor', 'end')
+      .style('font-weight', '700').style('fill', '#2563eb').text(`2016：${actualMap.get(KNOWN_END)} 萬`);
+
+    const gapArea = g.append('path').attr('fill', 'rgba(239, 68, 68, 0.14)');
+    const crowdPath = g.append('path').attr('fill', 'none').attr('stroke', '#94a3b8').attr('stroke-width', 2.5).attr('stroke-dasharray', '2 4').style('opacity', 0);
+    const guessPath = g.append('path').attr('fill', 'none').attr('stroke', '#f97316').attr('stroke-width', 3.5).attr('stroke-dasharray', '8 5');
+    const guessDots = g.append('g');
+    const actualPath = g.append('path').attr('fill', 'none').attr('stroke', '#0f172a').attr('stroke-width', 3.5);
+    const endLabel = g.append('text').style('font-weight', '700').style('fill', '#0f172a').style('opacity', 0);
+
+    // =========================================================
+    // 3. 預測狀態與繪製邏輯
+    // =========================================================
+    let guess;
+    let isDrawing = false;
+    let lastYear = null;
+    let revealed = false;
+
+    function resetGuess() {
+      guess = new Map(guessYears.map(yr => [yr, yr === KNOWN_END ? actualMap.get(KNOWN_END) : null]));
+      revealed = false;
+      lastYear = null;
+      gapArea.attr('d', null);
+      crowdPath.style('opacity', 0);
+      actualPath.attr('d', null);
+      endLabel.style('opacity', 0);
+      zoneHint.style('opacity', 1);
+      drawZone.style('cursor', 'crosshair');
+      d3.select('#resultBox').style('display', 'none');
+      renderGuess();
+    }
+
+    function renderGuess() {
+      const data = guessYears.map(yr => ({ year: yr, v: guess.get(yr) }));
+      guessPath.attr('d', guessLineGen(data));
+      guessDots.selectAll('circle')
+        .data(data.filter(d => d.v !== null && d.year > KNOWN_END), d => d.year)
+        .join('circle')
+        .attr('cx', d => x(d.year)).attr('cy', d => y(d.v)).attr('r', 4.5)
+        .attr('fill', '#f97316').attr('stroke', '#ffffff').attr('stroke-width', 1.5);
+
+      const filled = data.filter(d => d.year > KNOWN_END && d.v !== null).length;
+      d3.select('#progressVal').text(`${filled} / ${LAST_YEAR - KNOWN_END}`);
+      d3.select('#revealBtn').property('disabled', revealed || filled < LAST_YEAR - KNOWN_END);
+    }
+
+    // 依滑鼠位置寫入預測值；若跳過中間年份則線性補齊，畫起來更順手
+    function handlePointer(event) {
+      if (revealed) return;
+      const [px, py] = d3.pointer(event, g.node());
+      const yr = Math.max(KNOWN_END + 1, Math.min(LAST_YEAR, Math.round(x.invert(px))));
+      const val = Math.max(0, Math.min(26, y.invert(py)));
+
+      if (lastYear !== null && Math.abs(yr - lastYear) > 1) {
+        const prevVal = guess.get(lastYear);
+        const step = yr > lastYear ? 1 : -1;
+        for (let k = lastYear + step; k !== yr; k += step) {
+          const ratio = (k - lastYear) / (yr - lastYear);
+          guess.set(k, prevVal + (val - prevVal) * ratio);
+        }
+      }
+      guess.set(yr, val);
+      lastYear = yr;
+      zoneHint.style('opacity', 0);
+      renderGuess();
+    }
+
+    drawZone
+      .on('pointerdown', (event) => {
+        isDrawing = true;
+        lastYear = null;
+        drawZone.node().setPointerCapture(event.pointerId);
+        handlePointer(event);
+      })
+      .on('pointermove', (event) => { if (isDrawing) handlePointer(event); })
+      .on('pointerup pointercancel', () => { isDrawing = false; lastYear = null; });
+
+    // =========================================================
+    // 4. 揭曉：畫出實際走勢、差距面積與其他讀者平均
+    // =========================================================
+    function reveal(skipped) {
+      revealed = true;
+      drawZone.style('cursor', 'default');
+      zoneHint.style('opacity', 0);
+      d3.select('#revealBtn').property('disabled', true);
+
+      const future = actual.filter(d => d.year >= KNOWN_END);
+      actualPath.datum(future).attr('d', lineGen);
+      const len = actualPath.node().getTotalLength();
+      actualPath
+        .attr('stroke-dasharray', `${len} ${len}`)
+        .attr('stroke-dashoffset', len)
+        .transition().duration(1400).ease(d3.easeCubicOut)
+        .attr('stroke-dashoffset', 0)
+        .on('end', () => actualPath.attr('stroke-dasharray', null));
+
+      const last = actual[actual.length - 1];
+      endLabel.attr('x', x(last.year) - 4).attr('y', y(last.v) + 28).attr('text-anchor', 'end')
+        .text(`實際 2026：${last.v} 萬`)
+        .transition().delay(1200).duration(400).style('opacity', 1);
+
+      crowdPath.datum(guessYears.map((yr, i) => ({ year: yr, v: crowd[i] })))
+        .attr('d', lineGen)
+        .transition().delay(1400).duration(500).style('opacity', 1);
+
+      const box = d3.select('#resultBox').style('display', 'block');
+      if (skipped) {
+        box.html('實際走勢為<strong>持續下滑</strong>，十年間減少約 <strong>42%</strong>。下次試著先畫出你的預測，看看自己的直覺準不準！');
+        return;
+      }
+
+      // 差距面積（你的預測 vs 實際）
+      const pairs = guessYears.map(yr => ({ year: yr, g: guess.get(yr), a: actualMap.get(yr) }));
+      gapArea.datum(pairs)
+        .attr('d', d3.area().x(d => x(d.year)).y0(d => y(d.g)).y1(d => y(d.a)))
+        .style('opacity', 0).transition().delay(1400).duration(500).style('opacity', 1);
+
+      const future10 = pairs.filter(d => d.year > KNOWN_END);
+      const mae = d3.mean(future10, d => Math.abs(d.g - d.a));
+      const crowdMae = d3.mean(guessYears.slice(1), (yr, i) => Math.abs(crowd[i + 1] - actualMap.get(yr)));
+      const lastGuess = guess.get(LAST_YEAR);
+      const verdict = mae < crowdMae ? '比其他讀者的平均預測更準 🎯' : '和多數讀者一樣低估了下降速度';
+
+      box.html(`你的平均誤差為 <strong>${mae.toFixed(2)} 萬人／年</strong>（其他讀者平均：${crowdMae.toFixed(2)} 萬），${verdict}。<br/>
+        你預測 2026 年為 <strong>${lastGuess.toFixed(1)} 萬</strong>，實際為 <strong>${last.v} 萬</strong>；紅色區域就是你的直覺與現實之間的落差。`);
+    }
+
+    d3.select('#revealBtn').on('click', () => reveal(false));
+    d3.select('#skipBtn').on('click', () => { if (!revealed) reveal(true); });
+    d3.select('#resetBtn').on('click', resetGuess);
+
+    resetGuess();
+  </script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    /* 通用選擇器，除了偽元素 before、after，全部元素都選 */
+    /* 暴力的 reset，適合用在練習，一次清掉預設的 padding、margin，不會被預設干擾比較好排版 */
+    * {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    body {
+      background-image: url("https://picsum.photos/1920/1080/?random=10");
+      background-repeat: no-repeat;
+      /* 固定背景 */
+      background-attachment: fixed;
+    }
+
+    .box {
+      width: 600px;
+      height: 600px;
+      border: 5px solid #ffa;
+      margin: 100px auto;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+
+      font-size: 3rem;
+      color: yellow;
+      text-shadow: 0px 0px 3px rgb(0, 0, 0);
+
+      /* 可以讓盒子透明的地方變成模糊 */
+      backdrop-filter: blur(10px);
+      /* backdrop-filter: brightness(5); */
+    }
+
+    .bg-color {
+      background-color: #faa;
+    }
+
+    /* 沒有限制 background-repeat，由左至右，由上而下平鋪 */
+    .bg-img {
+      background-image: url("https://picsum.photos/100/100/?random=1");
+    }
+
+    /* 限制只能水平平鋪 */
+    .bg-repeat-x {
+      background-repeat: repeat-x;
+    }
+
+    /* 限制只能垂直平鋪 */
+    .bg-repeat-y {
+      background-repeat: repeat-y;
+    }
+
+    /* 限制不重複，只能出現一次 */
+    .bg-no-repeat {
+      background-repeat: no-repeat;
+    }
+
+    /* 背景尺寸 */
+    .bg-size {
+      background-image: url("https://picsum.photos/300/200/?random=1");
+      background-repeat: no-repeat;
+      /* 有兩種會等比例縮放 */
+      /* contain: 會完全顯示圖片，但可能會有空白 */
+      background-size: contain;
+      /* cover: 會完全蓋住容器，但可能會裁切 */
+      background-size: cover;
+      /* 單值，第一個值指的是寬度，第二個是高度會省略被設定為 auto */
+      /* 單位 px、rem、em、%.... */
+      background-size: 400px;
+      /* 雙值，寬度、高度都指定，比例可能會跑掉 */
+      background-size: 400px 500px;
+    }
+
+    /*
+      雙值，第一個是水平，第二個是垂直
+      第一個關鍵字 left(0%)、center(50%)、right(100%)
+      第二個關鍵字 top(0%)、center(50%)、bottom(100%)
+    */
+    .bg-position {
+      background-position: center center;
+      background-position: left top;
+      /* 單值 */
+      /* 另一個值會被設定成 center，可直接指定上、右、下、左、中 */
+      background-position: top;
+      background-position: right;
+      background-position: bottom;
+      background-position: left;
+      background-position: center;
+
+      /* 也可以 px 當單位 */
+      /* 0 0 是左上角 */
+      /* 往右為 +，往左為 - */
+      /* 往下為 +，往上為 - */
+      background-position: 300px 100px;
+    }
+
+    .bg-abbr {
+      /* 縮寫版 */
+      /* color image repeat position/size */
+      /* 注意 position 與 size 的寫法，中間一定要 / */
+      background: #aaa url("https://picsum.photos/300/200/?random=10") no-repeat center/100px 100px;
+    }
+
+    /*
+      圖片出現順序，由上而下排列，上方會蓋住下方(這與元素出現的順序不同，元素是後面蓋前面)
+      第一張在最上層，第二張在中間，第三張在最下層
+    */
+    .bg-three {
+      background-image:
+        url("https://picsum.photos/600/100/?random=1"),
+        url("https://picsum.photos/600/400/?random=2"),
+        url("https://picsum.photos/600/100/?random=1");
+      /* 寫一次值是對三張做設定，等同 no-repeat no-repeat no-repeat */
+      background-repeat: no-repeat;
+      background-position: left top, left 100px, left bottom;
+
+      /* 縮寫版 */
+      background:
+        url("https://picsum.photos/600/100/?random=1") no-repeat left top,
+        url("https://picsum.photos/600/400/?random=2") no-repeat left 100px,
+        url("https://picsum.photos/600/100/?random=1") no-repeat left bottom;
+    }
+
+    /* 漸層是 background-image 的一種，不是 background-color */
+    .linear-gradient {
+      /* 漸變顏色順序，角度 => 時針指向的方向 */
+      /* 預設是 180deg ↓ */
+      /* 90deg → */
+      /* 0deg = 360deg ↑ */
+      background-image: linear-gradient(red, yellow, white);
+      background-image: linear-gradient(90deg, red, yellow, white);
+      /* 可以設定漸層站點(顏色渲染範圍)，百分比 */
+      background-image: linear-gradient(to right top,
+          #fff 0%,
+          lightblue 25%,
+          #fff 50%,
+          lightblue 75%,
+          #fff 100%)
+    }
+
+    .radial-gradient {
+      background-image: radial-gradient(white, #ffa, pink);
+      background-image: radial-gradient(white 0%, #ffa 10%, pink 100%);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- <ul>
+    <li>List Item</li>
+    <li>List Item</li>
+    <li>List Item</li>
+    <li>List Item</li>
+    <li>List Item</li>
+  </ul>
+
+  <h1>Lorem ipsum dolor sit amet.</h1>
+  <p>Lorem ipsum dolor sit amet.lorem</p> -->
+  <!-- .box.bg-color -->
+  <div class="box bg-color">background-color</div>
+  <div class="box bg-img">background-image</div>
+  <!-- .box.bg-img.bg-repeat-x -->
+  <div class="box bg-img bg-repeat-x">background-repeat-x</div>
+  <div class="box bg-img bg-repeat-y">background-repeat-y</div>
+  <div class="box bg-img bg-no-repeat">background-no-repeat</div>
+  <div class="box bg-size">background-size</div>
+  <div class="box bg-img bg-no-repeat bg-position">background-position</div>
+  <div class="box bg-abbr">縮寫版</div>
+  <div class="box bg-three">多張背景圖</div>
+  <div class="box linear-gradient">漸層是 background-image 的一種</div>
+  <div class="box radial-gradient">放射漸層</div>
+</body>
+
+</html>

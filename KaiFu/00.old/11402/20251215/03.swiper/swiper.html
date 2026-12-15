@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="stylesheet" href=https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/css/bootstrap.css />
+  <!-- 01. 引入 swiper 的 css -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css" />
+  <style>
+    #kaifu.swiper {
+      /* 可以修改 swiper 的寬、高 */
+      height: 100vh;
+    }
+
+    /* 設定與外容器大小一致 */
+    #kaifu .swiper-slide img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* 渲染後的每一個分頁的 class */
+    #kaifu .swiper-pagination-bullet {
+      width: 30px;
+      height: 30px;
+      line-height: 30px;
+      text-align: center;
+      font-size: 1.2rem;
+      color: #fff;
+      border-radius: 0%;
+      opacity: 0.75;
+      background: rgba(0, 0, 0, 0.8);
+    }
+
+    /* 渲染後的每一個分頁被啟動的 class */
+    #kaifu .swiper-pagination-bullet-active {
+      background: rgb(255, 120, 120);
+    }
+
+    .autoplay-progress {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      z-index: 10;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: var(--swiper-theme-color);
+    }
+
+    .autoplay-progress svg {
+      --progress: 0;
+      position: absolute;
+      left: 0;
+      top: 0px;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      stroke-width: 4px;
+      stroke: var(--swiper-theme-color);
+      fill: none;
+      stroke-dashoffset: calc(125.6px * (1 - var(--progress)));
+      stroke-dasharray: 125.6;
+      transform: rotate(-90deg);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container-fluid p-0">
+    <!-- swiper 主結構 -->
+    <div id="kaifu" class="swiper">
+      <!-- 輪播圖片的容器 -->
+      <div class="swiper-wrapper">
+        <!-- 每個輪播圖的單片 -->
+        <div class="swiper-slide"><img src="https://picsum.photos/1920/1080/?random=1"></div>
+        <div class="swiper-slide"><img src="https://picsum.photos/1920/1080/?random=2"></div>
+        <div class="swiper-slide"><img src="https://picsum.photos/1920/1080/?random=3"></div>
+        <div class="swiper-slide"><img src="https://picsum.photos/1920/1080/?random=4"></div>
+        <div class="swiper-slide"><img src="https://picsum.photos/1920/1080/?random=5"></div>
+        <div class="swiper-slide"><img src="https://picsum.photos/1920/1080/?random=6"></div>
+        <div class="swiper-slide"><img src="https://picsum.photos/1920/1080/?random=7"></div>
+        <div class="swiper-slide"><img src="https://picsum.photos/1920/1080/?random=8"></div>
+      </div>
+
+      <!-- 分頁 -->
+      <div class="swiper-pagination"></div>
+      <div class="autoplay-progress">
+        <svg viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="20"></circle>
+        </svg>
+        <span></span>
+      </div>
+      <!-- 上一張、下一張 -->
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+
+      <!-- 進度條 -->
+      <div class="swiper-scrollbar"></div>
+    </div>
+  </div>
+  <!-- 02. 引入 swiper 的主程式 -->
+  <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
+
+  <script>
+    const progressCircle = document.querySelector(".autoplay-progress svg");
+    const progressContent = document.querySelector(".autoplay-progress span");
+    const kaifu = new Swiper('#kaifu', {
+      direction: "horizontal",
+      speed: 1000, // 轉場後的動畫要播放幾秒
+      mousewheel: true, // 滑鼠滾輪控制上、下一張
+      loop: true, // 圖片循環
+      spaceBetween: 10, // 圖片容器之間的距離
+      // 幾秒後轉場
+      autoplay: {
+        delay: 2500,
+        disableOnInteraction: false,
+      },
+      on: {
+        autoplayTimeLeft(s, time, progress) {
+          progressCircle.style.setProperty("--progress", 1 - progress);
+          progressContent.textContent = `${Math.ceil(time / 1000)}s`;
+        }
+      },
+      effect: "coverflow",
+      coverflowEffect: {
+        rotate: 50,
+        stretch: 0,
+        depth: 100,
+        modifier: 1,
+        slideShadows: true,
+      },
+      // 最小尺寸 0~591
+      slidesPerView: 1, // 每一頁顯示幾個 slides
+      // RWD 偵測裝置大小看圖片要顯示幾張
+      breakpoints: {
+        592: {
+          slidesPerView: 2,
+          spaceBetween: 20,
+        },
+        768: {
+          slidesPerView: 3,
+          spaceBetween: 25,
+        },
+        992: {
+          slidesPerView: 4,
+          spaceBetween: 30,
+        },
+        1200: {
+          slidesPerView: 5,
+          spaceBetween: 35,
+        },
+      },
+      // navigation: {
+      //   nextEl: ".swiper-button-next",
+      //   prevEl: ".swiper-button-prev",
+      // },
+      pagination: {
+        el: ".swiper-pagination",
+        clickable: true, // 可以點擊第幾張圖片
+        // type: "fraction", // 值: progressbar、fraction
+        // dynamicBullets: true,
+        // 自訂義分頁呈現的方式
+        renderBullet: function (index, className) {
+          return '<span class="' + className + '">' + (index + 1) + "</span>";
+        },
+      },
+    });
+  </script>
+</body>
+
+</html>

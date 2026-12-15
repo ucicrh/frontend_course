@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <!-- swiper css -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css" />
+  <style>
+    body {
+      margin: 0;
+    }
+
+    #product {
+      height: 100vh;
+    }
+
+    #kaifu {
+      /* 設定輪播圖的大小 */
+      /* width: 1000px;
+      height: 300px; */
+      width: 100%;
+      height: 100%;
+
+      .swiper-wrapper {
+        width: 100%;
+        height: 100%;
+      }
+
+      .swiper-slide {
+        width: 100%;
+        height: 100%;
+
+        img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+      }
+
+      .swiper-pagination-bullet {
+        width: 20px;
+        height: 20px;
+        text-align: center;
+        line-height: 20px;
+        font-size: 12px;
+        color: #000;
+        opacity: 1;
+        background: rgba(0, 0, 0, 0.2);
+      }
+
+      .swiper-pagination-bullet-active {
+        color: #000;
+        background: pink;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <section id="product">
+    <!-- swiper 主結構 -->
+    <div id="kaifu" class="swiper">
+      <!-- 輪播圖的容器 -->
+      <div class="swiper-wrapper">
+        <!-- 輪播圖 -->
+        <div class="swiper-slide">
+          <img src="https://picsum.photos/1920/1080/?random=1">
+        </div>
+        <div class="swiper-slide">
+          <img src="https://picsum.photos/1920/1080/?random=2">
+        </div>
+        <div class="swiper-slide">
+          <img src="https://picsum.photos/1920/1080/?random=3">
+        </div>
+        <div class="swiper-slide">
+          <img src="https://picsum.photos/1920/1080/?random=4">
+        </div>
+        <div class="swiper-slide">
+          <img src="https://picsum.photos/1920/1080/?random=5">
+        </div>
+        <div class="swiper-slide">
+          <img src="https://picsum.photos/1920/1080/?random=6">
+        </div>
+        <div class="swiper-slide">
+          <img src="https://picsum.photos/1920/1080/?random=7">
+        </div>
+        <div class="swiper-slide">
+          <img src="https://picsum.photos/1920/1080/?random=8">
+        </div>
+      </div>
+      <!-- 分頁器 -->
+      <div class="swiper-pagination"></div>
+
+      <!-- 上一張、下一張 -->
+      <div class="swiper-button-prev"></div>
+      <div class="swiper-button-next"></div>
+
+      <!-- 滾動條 -->
+      <!-- <div class="swiper-scrollbar"></div> -->
+    </div>
+  </section>
+  <!-- swiper 主程式 -->
+  <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
+
+  <script>
+    // 初始化 Swiper 與設定參數
+    const swiper = new Swiper('#kaifu', {
+      direction: 'vertical',
+      // direction: 'horizontal',
+      // 滑鼠滾輪控制輪播圖
+      mousewheel: true,
+      // 循環，可以無限輪播，最後一張之後會接回第一張
+      loop: true,
+      // 轉場持續時間
+      speed: 500,
+      // 自動播放，過了 5 秒就會自動切換到下一張
+      autoplay: {
+        delay: 5000,
+      },
+      // 圖片之間的間距
+      // spaceBetween: 30,
+      // RWD 響應式
+      // xs size 播放 1 張
+      sildesPerView: 1,
+      // sm、 md、lg、xl size，依序播放 2、3、4、5 張
+      // breakpoints: {
+      //   576: {
+      //     slidesPerView: 2,
+      //   },
+      //   768: {
+      //     slidesPerView: 3,
+      //   },
+      //   992: {
+      //     slidesPerView: 4,
+      //   },
+      //   1200: {
+      //     slidesPerView: 5,
+      //   },
+      // },
+
+      // 啟動上一張、下一張
+      // navigation: {
+      //   nextEl: '.swiper-button-next',
+      //   prevEl: '.swiper-button-prev',
+      // },
+      // 分頁器
+      pagination: {
+        el: '.swiper-pagination',
+        clickable: true,
+        renderBullet: function (index, className) {
+          return '<span class="' + className + '">' + (index + 1) + '</span>';
+        },
+        // type: 'fraction', // progressbar、bullets、fraction、custom
+        // dynamicBullets: true,
+      },
+      // 滾動條
+      scrollbar: {
+        el: '.swiper-scrollbar',
+        hide: true,
+      },
+
+      // 各類效果，分為 fade、cube、coverflow、flip，請至文件範例貼上修改
+      // effect: 'coverflow',
+      // coverflowEffect: {
+      //   rotate: 50,
+      //   stretch: 0,
+      //   depth: 100,
+      //   modifier: 1,
+      //   slideShadows: true,
+      // },
+    });
+  </script>
+</body>
+
+</html>

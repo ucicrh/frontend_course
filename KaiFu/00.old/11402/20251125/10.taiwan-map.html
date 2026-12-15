@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台灣環島地圖</title>
+    <link rel="stylesheet" href="./css/bootstrap.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 0;
+        }
+
+        .map-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .taiwan-map {
+            max-width: 600px;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .county {
+            fill: #e0e7ff;
+            stroke: #4f46e5;
+            stroke-width: 1.5;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .county:hover {
+            fill: #fbbf24;
+            stroke: #f59e0b;
+            stroke-width: 2.5;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+        }
+
+        .county.visited {
+            fill: #34d399;
+            stroke: #059669;
+        }
+
+        .county.visited:hover {
+            fill: #10b981;
+        }
+
+        .county-label {
+            font-size: 11px;
+            font-weight: 600;
+            fill: #1e293b;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .info-panel {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .county-info {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .county-info.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            flex: 1;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .reset-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .reset-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+
+<p>點擊任何縣市來標記您的環島足跡!</p>
+</div>
+
+<div id="keelung-info" class="county-info">
+    <h3>🌊 基隆市</h3>
+    <p>北台灣重要港口城市,以廟口夜市、和平島、潮境公園聞名。</p>
+</div>
+
+<div id="taipei-info" class="county-info">
+    <h3>🏙️ 台北市</h3>
+    <p>台灣首都,擁有台北101、故宮博物院、士林夜市等知名景點。</p>
+</div>
+
+<div id="new-taipei-info" class="county-info">
+    <h3>🏔️ 新北市</h3>
+    <p>環繞台北市,有九份、淡水、烏來等熱門觀光景點。</p>
+</div>
+
+<div id="taoyuan-info" class="county-info">
+    <h3>✈️ 桃園市</h3>
+    <p>台灣國際門戶,擁有桃園國際機場、大溪老街、石門水庫。</p>
+</div>
+
+<div id="hsinchu-info" class="county-info">
+    <h3>💨 新竹縣市</h3>
+    <p>科技重鎮,以新竹科學園區、城隍廟、米粉聞名。</p>
+</div>
+
+<div id="miaoli-info" class="county-info">
+    <h3>🌾 苗栗縣</h3>
+    <p>客家文化重鎮,有南庄老街、勝興車站、大湖草莓。</p>
+</div>
+
+<div id="taichung-info" class="county-info">
+    <h3>🌆 台中市</h3>
+    <p>中台灣第一大城,有逢甲夜市、高美濕地、彩虹眷村。</p>
+</div>
+
+<div id="changhua-info" class="county-info">
+    <h3>🐘 彰化縣</h3>
+    <p>以八卦山大佛、鹿港老街、肉圓美食聞名。</p>
+</div>
+
+<div id="nantou-info" class="county-info">
+    <h3>⛰️ 南投縣</h3>
+    <p>台灣唯一不靠海的縣,有日月潭、清境農場、合歡山。</p>
+</div>
+
+<div id="yunlin-info" class="county-info">
+    <h3>🌾 雲林縣</h3>
+    <p>農業大縣,有劍湖山世界、北港朝天宮、古坑咖啡。</p>
+</div>
+
+<div id="chiayi-info" class="county-info">
+    <h3>🌄 嘉義縣市</h3>
+    <p>阿里山的故鄉,有阿里山森林鐵路、奮起湖、雞肉飯。</p>
+</div>
+
+<div id="tainan-info" class="county-info">
+    <h3>🏛️ 台南市</h3>
+    <p>台灣古都,擁有豐富歷史古蹟、小吃美食、安平老街。</p>
+</div>
+
+<div id="kaohsiung-info" class="county-info">
+    <h3>🌃 高雄市</h3>
+    <p>南台灣第一大城,有愛河、駁二藝術特區、旗津海岸。</p>
+</div>
+
+<div id="pingtung-info" class="county-info">
+    <h3>🏖️ 屏東縣</h3>
+    <p>台灣最南端,有墾丁國家公園、小琉球、海生館。</p>
+</div>
+
+<div id="taitung-info" class="county-info">
+    <h3>🌊 台東縣</h3>
+    <p>後山淨土,有綠島、蘭嶼、池上伯朗大道、熱氣球嘉年華。</p>
+</div>
+
+<div id="hualien-info" class="county-info">
+    <h3>🏞️ 花蓮縣</h3>
+    <p>東台灣門戶,有太魯閣國家公園、七星潭、清水斷崖。</p>
+</div>
+
+<div id="yilan-info" class="county-info">
+    <h3>🌊 宜蘭縣</h3>
+    <p>台北後花園,有礁溪溫泉、羅東夜市、龜山島。</p>
+</div>
+
+<div id="penghu-info" class="county-info">
+    <h3>🏝️ 澎湖縣</h3>
+    <p>海上明珠,有雙心石滬、跨海大橋、花火節。</p>
+</div>
+
+<div id="kinmen-info" class="county-info">
+    <h3>🏰 金門縣</h3>
+    <p>戰地風光,有古寧頭戰史館、翟山坑道、金門高粱。</p>
+</div>
+
+<div id="lienchiang-info" class="county-info">
+    <h3>🌊 連江縣(馬祖)</h3>
+    <p>藍眼淚的故鄉,有北海坑道、芹壁聚落、馬祖酒廠。</p>
+</div>
+
+<div class="stats">
+    <div class="stat-card">
+        <div class="stat-number" id="visited-count">0</div>
+        <div>已造訪</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number" id="remaining-count">22</div>
+        <div>待探索</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number" id="progress">0%</div>
+        <div>完成度</div>
+    </div>
+</div>
+
+<div class="text-center mt-4">
+    <button class="reset-btn" onclick="resetMap()">🔄 重置地圖</button>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+    const counties = document.querySelectorAll('.county');
+    const totalCounties = counties.length;
+    let visitedSet = new Set();
+
+    // 載入已儲存的資料
+    loadProgress();
+
+    counties.forEach(county => {
+        county.addEventListener('click', function () {
+            const countyId = this.id;
+
+            // 切換造訪狀態
+            if (this.classList.contains('visited')) {
+                this.classList.remove('visited');
+                visitedSet.delete(countyId);
+            } else {
+                this.classList.add('visited');
+                visitedSet.add(countyId);
+            }
+
+            // 顯示縣市資訊
+            showCountyInfo(countyId);
+
+            // 更新統計
+            updateStats();
+
+            // 儲存進度
+            saveProgress();
+        });
+
+        // 滑鼠移入顯示資訊
+        county.addEventListener('mouseenter', function () {
+            showCountyInfo(this.id);
+        });
+    });
+
+    function showCountyInfo(countyId) {
+        // 隱藏所有資訊
+        document.querySelectorAll('.county-info').forEach(info => {
+            info.classList.remove('active');
+        });
+
+        // 顯示選中的縣市資訊
+        const infoElement = document.getElementById(`${countyId}-info`);
+        if (infoElement) {
+            infoElement.classList.add('active');
+        }
+    }
+
+    function updateStats() {
+        const visitedCount = visitedSet.size;
+        const remaining = totalCounties - visitedCount;
+        const progress = Math.round((visitedCount / totalCounties) * 100);
+
+        document.getElementById('visited-count').textContent = visitedCount;
+        document.getElementById('remaining-count').textContent = remaining;
+        document.getElementById('progress').textContent = progress + '%';
+    }
+
+    function resetMap() {
+        if (confirm('確定要重置所有造訪記錄嗎?')) {
+            counties.forEach(county => {
+                county.classList.remove('visited');
+            });
+            visitedSet.clear();
+            updateStats();
+            saveProgress();
+            document.getElementById('default-info').classList.add('active');
+        }
+    }
+
+    function saveProgress() {
+        localStorage.setItem('taiwanMapProgress', JSON.stringify([...visitedSet]));
+    }
+
+    function loadProgress() {
+        const saved = localStorage.getItem('taiwanMapProgress');
+        if (saved) {
+            visitedSet = new Set(JSON.parse(saved));
+            visitedSet.forEach(countyId => {
+                const county = document.getElementById(countyId);
+                if (county) {
+                    county.classList.add('visited');
+                }
+            });
+            updateStats();
+        }
+    }
+
+    // 初始化統計
+    updateStats();
+</script>
+</body>
+
+</html>

@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML5 語意化結構版型示範教學</title>
+  <style>
+    /* --------------------------------------------------
+       1. 全域重設與基礎設定 (Reset & Base)
+    -------------------------------------------------- */
+    * {
+      box-sizing: border-box;
+      /* 讓 padding 與 border 不會撐大元素的寬度 */
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+      line-height: 1.6;
+      background-color: #f8fafc;
+      color: #334155;
+      padding: 20px;
+    }
+
+    /* --------------------------------------------------
+       2. 教學導引與模式切換控制列
+    -------------------------------------------------- */
+    .edu-toolbar {
+      max-width: 1100px;
+      margin: 0 auto 24px auto;
+      background: #ffffff;
+      padding: 18px 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-left: 6px solid #6366f1;
+    }
+
+    .edu-toolbar h1 {
+      font-size: 20px;
+      color: #1e293b;
+    }
+
+    .edu-toolbar p {
+      font-size: 14px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .toggle-btn {
+      background: #6366f1;
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggle-btn:hover {
+      background: #4f46e5;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3);
+    }
+
+    /* --------------------------------------------------
+       3. 整個網頁的最外層排版容器 (Page Wrapper)
+    -------------------------------------------------- */
+    .page-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      /* 每個大區塊之間的間距 */
+    }
+
+    /* 語意化標籤角標樣式（教學輔助標記） */
+    .semantic-tag {
+      display: inline-block;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    /* --------------------------------------------------
+       4. <header> 頁首區塊
+          用途：放全站 Logo、網站名稱、Slogan 或招呼語
+    -------------------------------------------------- */
+    header.site-header {
+      background: #e0e7ff;
+      border: 2px solid #818cf8;
+      border-radius: 12px;
+      padding: 24px;
+      position: relative;
+    }
+
+    header.site-header .semantic-tag {
+      background: #4338ca;
+      color: #ffffff;
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .logo-area h2 {
+      font-size: 26px;
+      color: #312e81;
+    }
+
+    .logo-area p {
+      font-size: 14px;
+      color: #4338ca;
+    }
+
+    /* --------------------------------------------------
+       5. <nav> 導覽列區塊
+          用途：包含主選單、頁面分頁連結（全站最主要的導航）
+    -------------------------------------------------- */
+    nav.site-nav {
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      padding: 16px 24px;
+    }
+
+    nav.site-nav .semantic-tag {
+      background: #b45309;
+      color: #ffffff;
+    }
+
+    nav.site-nav ul {
+      list-style: none;
+      /* 移除預設的圓點清單符號 */
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 6px;
+    }
+
+    nav.site-nav a {
+      text-decoration: none;
+      color: #92400e;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    nav.site-nav a:hover,
+    nav.site-nav a.active {
+      background: #fde68a;
+      color: #78350f;
+    }
+
+    /* --------------------------------------------------
+       6. <main> 主要內容區塊
+          用途：整個網頁最核心的內容！一張網頁通常「只有一個」<main>
+    -------------------------------------------------- */
+    main.site-main {
+      background: #f1f5f9;
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    main.site-main>.semantic-tag {
+      background: #475569;
+      color: #ffffff;
+      align-self: flex-start;
+    }
+
+    /* 主體雙欄排版（內容欄 + 側邊欄） */
+    .content-layout {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    /* --------------------------------------------------
+       7. <article> 文章或主要物件區塊
+          用途：一塊完整、可獨立被轉載或引用的內容（如部落格文章、卡片）
+    -------------------------------------------------- */
+    article.main-article {
+      flex: 3;
+      /* 佔據 3 份比例（約 75% 寬度） */
+      background: #dcfce7;
+      border: 2px solid #22c55e;
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    article.main-article .semantic-tag {
+      background: #15803d;
+      color: #ffffff;
+    }
+
+    article.main-article h3 {
+      font-size: 22px;
+      color: #14532d;
+    }
+
+    .meta-info {
+      font-size: 13px;
+      color: #166534;
+      display: flex;
+      gap: 14px;
+    }
+
+    /* --------------------------------------------------
+       8. <section> 文章內的段落章節區塊
+          用途：將文章按主題細分為數個章節（如引言、步驟、結尾）
+    -------------------------------------------------- */
+    section.article-section {
+      background: #ffffff;
+      border: 1.5px solid #86efac;
+      border-radius: 8px;
+      padding: 16px;
+      position: relative;
+    }
+
+    section.article-section .semantic-tag {
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 11px;
+    }
+
+    section.article-section h4 {
+      font-size: 17px;
+      color: #166534;
+      margin-bottom: 8px;
+    }
+
+    section.article-section p {
+      font-size: 14px;
+      color: #374151;
+      margin-bottom: 10px;
+    }
+
+    /* --------------------------------------------------
+       9. <aside> 側邊欄區塊
+          用途：放次要或附帶資訊（如側邊推薦文章、作者介紹、標籤雲）
+    -------------------------------------------------- */
+    aside.site-aside {
+      flex: 1;
+      /* 佔據 1 份比例（約 25% 寬度） */
+      background: #fae8ff;
+      border: 2px solid #d946ef;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    aside.site-aside .semantic-tag {
+      background: #a21caf;
+      color: #ffffff;
+    }
+
+    aside.site-aside h3 {
+      font-size: 18px;
+      color: #701a75;
+    }
+
+    .aside-widget {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid #f0abfc;
+    }
+
+    .aside-widget h4 {
+      font-size: 14px;
+      color: #86198f;
+      margin-bottom: 8px;
+    }
+
+    .aside-widget ul {
+      list-style-type: square;
+      padding-left: 20px;
+      font-size: 13px;
+      color: #4b5563;
+    }
+
+    .aside-widget li {
+      margin-bottom: 6px;
+    }
+
+    /* --------------------------------------------------
+       10. <footer> 頁尾區塊
+           用途：放全站版權宣告、免責聲明、社群連結或聯絡資訊
+    -------------------------------------------------- */
+    footer.site-footer {
+      background: #ffedd5;
+      border: 2px solid #f97316;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    footer.site-footer .semantic-tag {
+      background: #c2410c;
+      color: #ffffff;
+    }
+
+    footer.site-footer p {
+      font-size: 14px;
+      color: #7c2d12;
+      margin-top: 4px;
+    }
+
+    /* --------------------------------------------------
+       11. RWD 響應式排版（手機螢幕自適應）
+    -------------------------------------------------- */
+    @media (max-width: 768px) {
+      .content-layout {
+        flex-direction: column;
+        /* 螢幕變小時，側邊欄排到文章下方 */
+      }
+
+      article.main-article,
+      aside.site-aside {
+        width: 100%;
+        flex: auto;
+      }
+    }
+
+    /* --------------------------------------------------
+       12. 純淨真實網頁預覽模式 (切換後的乾淨樣式)
+    -------------------------------------------------- */
+    body.clean-mode {
+      background-color: #f1f5f9;
+    }
+
+    body.clean-mode .semantic-tag {
+      display: none !important;
+      /* 隱藏教學標籤 */
+    }
+
+    body.clean-mode header.site-header {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    body.clean-mode .logo-area h2 {
+      color: #0f172a;
+    }
+
+    body.clean-mode .logo-area p {
+      color: #64748b;
+    }
+
+    body.clean-mode nav.site-nav {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    body.clean-mode nav.site-nav a {
+      color: #334155;
+    }
+
+    body.clean-mode nav.site-nav a:hover,
+    body.clean-mode nav.site-nav a.active {
+      background: #f1f5f9;
+      color: #2563eb;
+    }
+
+    body.clean-mode main.site-main {
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+
+    body.clean-mode article.main-article {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    body.clean-mode article.main-article h3 {
+      color: #0f172a;
+    }
+
+    body.clean-mode .meta-info {
+      color: #64748b;
+    }
+
+    body.clean-mode section.article-section {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    body.clean-mode section.article-section h4 {
+      color: #1e293b;
+    }
+
+    body.clean-mode aside.site-aside {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    body.clean-mode aside.site-aside h3 {
+      color: #0f172a;
+    }
+
+    body.clean-mode .aside-widget {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    body.clean-mode footer.site-footer {
+      background: #1e293b;
+      border: none;
+      color: #94a3b8;
+    }
+
+    body.clean-mode footer.site-footer p {
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 教學控制工具列 -->
+  <div class="edu-toolbar">
+    <div>
+      <h1>🏷️ HTML5 語意化結構版型教學 (Semantic HTML)</h1>
+      <p>告別 <code>&lt;div class="xxx"&gt;</code> 的混亂地獄！讓網頁程式碼自帶意義、提升 SEO 與無障礙體驗。</p>
+    </div>
+    <button class="toggle-btn" id="toggleModeBtn" onclick="toggleViewMode()">
+      <span id="btnIcon">👁️</span>
+      <span id="btnText">切換為「真實商業網頁風格」</span>
+    </button>
+  </div>
+
+  <!-- 整個版型的主容器 -->
+  <div class="page-container">
+
+    <!-- 1. HEADER (頁首) -->
+    <header class="site-header">
+      <span class="semantic-tag">&lt;header&gt; 全站頁首</span>
+      <div class="header-content">
+        <div class="logo-area">
+          <h2>前端探索學院 (Front-End Academy)</h2>
+          <p>零基礎入門，帶你一步步掌握現代網頁前端技術</p>
+        </div>
+        <div>
+          <button style="padding: 8px 16px; border-radius: 6px; border: 1px solid #6366f1; background: #fff; cursor: pointer; font-weight: 600;">登入 / 註冊</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. NAV (全站導覽列) -->
+    <nav class="site-nav">
+      <span class="semantic-tag">&lt;nav&gt; 主要導航列</span>
+      <ul>
+        <li><a href="#" class="active">首頁 Home</a></li>
+        <li><a href="#">HTML5 語意學</a></li>
+        <li><a href="#">CSS 現代排版</a></li>
+        <li><a href="#">JavaScript 核心</a></li>
+        <li><a href="#">常見問題 FAQ</a></li>
+      </ul>
+    </nav>
+
+    <!-- 3. MAIN (核心主內容區) -->
+    <main class="site-main">
+      <span class="semantic-tag">&lt;main&gt; 核心主要內容（一頁僅有一個）</span>
+
+      <div class="content-layout">
+
+        <!-- 4. ARTICLE (獨立文章區) -->
+        <article class="main-article">
+          <span class="semantic-tag">&lt;article&gt; 獨立完整文章</span>
+
+          <div>
+            <h3>為什麼我們不再用滿滿的 &lt;div&gt; 切版？</h3>
+            <div class="meta-info">
+              <span>✍️ 作者：KaiFu 導師</span>
+              <span>📅 發布日期：2026-10-13</span>
+              <span>⏱️ 閱讀時間：5 分鐘</span>
+            </div>
+          </div>
+
+          <!-- 5. SECTION (文章內的子章節) -->
+          <section class="article-section">
+            <span class="semantic-tag">&lt;section&gt; 章節段落 A</span>
+            <h4>1. 提高搜尋引擎親和力 (SEO 最佳化)</h4>
+            <p>搜尋引擎爬蟲（如 Googlebot）能一眼看懂 <code>&lt;header&gt;</code> 是標頭、<code>&lt;article&gt;</code> 是關鍵正文，進而給予正確的關鍵字權重，而不是在成堆無意義的 <code>&lt;div&gt;</code> 中猜測重要性。</p>
+          </section>
+
+          <section class="article-section">
+            <span class="semantic-tag">&lt;section&gt; 章節段落 B</span>
+            <h4>2. 螢幕閱讀器與無障礙網頁 (Accessibility)</h4>
+            <p>視障朋友使用螢幕報讀軟體時，可以一鍵直接跳到 <code>&lt;main&gt;</code> 開始閱讀正文，或利用 <code>&lt;nav&gt;</code> 快速導航，大幅改善使用者體驗。</p>
+          </section>
+
+          <section class="article-section">
+            <span class="semantic-tag">&lt;section&gt; 章節段落 C</span>
+            <h4>3. 團隊合作與程式碼可讀性</h4>
+            <p>打開程式碼看見標籤名稱就清楚各區塊功能，接手的工程師不用再去解讀五花八門的 Class 命名（例如 <code>.main-box-inner-wrapper</code>）。</p>
+          </section>
+
+        </article>
+
+        <!-- 6. ASIDE (側邊欄) -->
+        <aside class="site-aside">
+          <span class="semantic-tag">&lt;aside&gt; 附屬側邊欄 (與主文間接相關)</span>
+          <h3>側欄資訊</h3>
+
+          <div class="aside-widget">
+            <h4>熱門文章推薦</h4>
+            <ul>
+              <li>Flexbox 一秒搞定垂直置中</li>
+              <li>搞懂盒模型 Padding vs Margin</li>
+              <li>純 CSS 畫出太極圖教學</li>
+            </ul>
+          </div>
+
+          <div class="aside-widget">
+            <h4>學習標籤雲 (Tags)</h4>
+            <p style="font-size: 12px; color: #64748b; line-height: 2;">
+              #HTML5 #CSS3 #Semantic #RWD #Flexbox #Beginner
+            </p>
+          </div>
+        </aside>
+
+      </div>
+    </main>
+
+    <!-- 7. FOOTER (頁尾) -->
+    <footer class="site-footer">
+      <span class="semantic-tag">&lt;footer&gt; 全站頁尾</span>
+      <p>© 2026 前端探索學院 (Front-End Academy). 保留所有權利。</p>
+      <p style="font-size: 12px; margin-top: 6px;">本教材適用於初學者自主練習與課堂教學展示。</p>
+    </footer>
+
+  </div>
+
+  <script>
+    // 切換「彩色語意教學模式」與「純淨商業網頁預覽模式」
+    let isClean = false;
+
+    function toggleViewMode() {
+      isClean = !isClean;
+      document.body.classList.toggle('clean-mode', isClean);
+
+      const btnText = document.getElementById('btnText');
+      const btnIcon = document.getElementById('btnIcon');
+
+      if (isClean) {
+        btnText.textContent = "切換回「彩色語意解析模式」";
+        btnIcon.textContent = "🎨";
+      } else {
+        btnText.textContent = "切換為「真實商業網頁風格」";
+        btnIcon.textContent = "👁️";
+      }
+    }
+  </script>
+</body>
+
+</html>

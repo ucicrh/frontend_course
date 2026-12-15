@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    /* 通用選擇器，選擇所有元素 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      margin-bottom: 1rem;
+    }
+
+    h2,
+    h3,
+    h4 {
+      margin: 1rem 0;
+    }
+
+    hr {
+      margin: 2rem 0;
+    }
+
+    /* : 偽類家族 */
+    /* 選擇根元素 html */
+    :root {
+      font-size: 1rem;
+    }
+
+    .container {
+      width: 80%;
+      margin: auto;
+      padding: 2rem;
+      border: 1px solid #000;
+      border-radius: 10px;
+      margin-top: 2rem;
+    }
+
+    a[title="google"] {
+      color: green;
+      font-size: 2rem;
+    }
+
+    a[title="yahoo"] {
+      color: red;
+      font-size: 2rem;
+    }
+
+    a[href="http://www.pchome.com"][title="pchome"] {
+      color: orange;
+      font-size: 2rem;
+    }
+
+    img[src*="/200/200/"] {
+      border: 10px solid red;
+    }
+
+    img[src^="https://picsum.photos/100/"] {
+      border: 5px solid green;
+    }
+
+    img[src$="random=3"] {
+      border: 5px solid blue;
+    }
+
+    .case1 h2+p {
+      color: red;
+    }
+
+    .case2 h2~p {
+      color: blue;
+    }
+
+    .menu1 {
+      list-style: none;
+      background: #aaa;
+      font-size: 0;
+    }
+
+    .menu1 li {
+      display: inline-block;
+      background: lightblue;
+      width: 20%;
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    .menu1 a {
+      display: block;
+      background: yellow;
+      padding: 1rem 0;
+      text-decoration: none;
+    }
+
+    .menu1 a:hover {
+      /* text-decoration: underline; */
+      background: purple;
+      color: white;
+    }
+
+    /* .menu1 li {
+      border-left: 1px solid #000;
+    }
+
+    .menu1 li:first-child {
+      border-left: none;
+    } */
+
+    /* 使用同層相鄰、同層全體選擇器較乾淨的寫法，都可以選擇到第一個之後(不包含第一個)的 li */
+    /* .menu1 li+li {
+      border-left: 1px solid #000;
+    } */
+
+    .menu1 li~li {
+      border-left: 1px solid #000;
+    }
+
+    /* 輸入框可以輸入的狀態就會有樣式 */
+    input[type="text"]:enabled {
+      color: yellow;
+      background: black;
+    }
+
+    /* 禁用狀態 */
+    input[type="password"]:disabled {
+      color: white;
+      background: red;
+    }
+
+    input[type="text"] {
+      width: 100px;
+      transition: 0.5s;
+    }
+
+    /* 焦點狀態 */
+    input[type="text"]:focus {
+      width: 350px;
+      background: red;
+    }
+
+    input[type="checkbox"],
+    input[type="radio"] {
+      /* 重置 input 的外觀 */
+      appearance: none;
+      border: 1px solid #333;
+      width: 10px;
+      height: 10px;
+    }
+
+    input[type="checkbox"]:checked,
+    input[type="radio"]:checked {
+      background: black;
+    }
+
+    #child :first-child {
+      color: red;
+    }
+
+    #child :last-child {
+      color: blue;
+    }
+
+    #nth-child :nth-child(2) {
+      color: orangered;
+    }
+
+    #nth-child :nth-last-child(1) {
+      color: darkorchid;
+    }
+
+    #nth-child-2 :nth-child(odd) {
+      color: blue;
+      font-size: 1.2rem;
+    }
+
+    #nth-child-2 :nth-child(even) {
+      color: red;
+    }
+
+    #nth-child-3 :nth-child(2n+3) {
+      color: red;
+      font-style: italic;
+    }
+
+    #type div:first-of-type {
+      color: red;
+    }
+
+    #type p:first-of-type {
+      color: green;
+    }
+
+    #type div:last-of-type {
+      color: red;
+    }
+
+    #type p:last-of-type {
+      color: green;
+    }
+
+    #nth-of-type div:nth-of-type(2) {
+      color: blue;
+    }
+
+    #nth-of-type p:nth-of-type(2) {
+      color: red;
+    }
+
+    #nth-of-type div:nth-last-of-type(2) {
+      color: blue;
+    }
+
+    #nth-of-type p:nth-last-of-type(2) {
+      color: red;
+    }
+
+    #nth-of-type-2 div:nth-of-type(odd) {
+      color: red;
+    }
+
+    #nth-of-type-2 p:nth-of-type(even) {
+      color: green;
+    }
+
+    #pseudo-element::first-letter {
+      font-size: 5rem;
+      float: left;
+      color: red;
+      padding: 0 1rem 1rem 0;
+    }
+
+    #pseudo-element::first-line {
+      color: blue;
+    }
+
+    #pseudo-element::selection {
+      color: yellow;
+      background-color: green;
+    }
+
+    input::placeholder {
+      text-align: right;
+      color: red;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>1.屬性選擇器</h1>
+    <h2>單一屬性選擇</h2>
+    <a href="http://www.google.com" title="google">google</a>
+    <a href="http://www.yahoo.com" title="yahoo">yahoo</a>
+
+    <h2>多屬性選擇</h2>
+    <a href="http://www.pchome.com" title="pchome">pchome</a>
+
+    <h2>[attr*="選取字串"]</h2>
+    <p>例如：img[src*="/200/200/"]</p>
+    <p>選取 img 元素，src 屬性值包含 '/200/200/' 字串的元素</p>
+    <img src="https://picsum.photos/200/200/?random=1">
+
+    <h2>[attr^="選取字串"]</h2>
+    <p>例如：img[src^="https://picsum.photos/100/"]</p>
+    <p>選取 img 元素，src 屬性值開頭為 'https://picsum.photos/100/' 字串的元素</p>
+    <img src="https://picsum.photos/100/100/?random=1">
+
+    <h2>[attr$="選取字串"]</h2>
+    <p>例如：img[src$="random=3"]</p>
+    <p>選取 img 元素，src 屬性值結尾為 'random=3' 字串的元素</p>
+    <img src="https://picsum.photos/200/200/?random=3">
+
+    <hr>
+
+    <h1>2.同層相鄰選擇器 a + b</h1>
+    <p>選擇 a 元素同一層關係相鄰(隔壁)的 b 元素</p>
+    <div class="case1">
+      <h2>aaa</h2>
+      <p>bbbbbbbbbbbbbbbbbbbbb</p>
+      <p>bbbbbbbbbbbbbbbbbbbbb</p>
+      <p>bbbbbbbbbbbbbbbbbbbbb</p>
+      <p>bbbbbbbbbbbbbbbbbbbbb</p>
+    </div>
+
+    <h1>2.同層全體選擇器 a ~ b</h1>
+    <p>選擇 a 元素開始，之後遇到同層的 b 元素全部都選擇</p>
+    <div class="case2">
+      <h2>aaa</h2>
+      <p>bbbbbbbbbbbbbbbbbbbbb</p>
+      <p>bbbbbbbbbbbbbbbbbbbbb</p>
+      <p>bbbbbbbbbbbbbbbbbbbbb</p>
+      <p>bbbbbbbbbbbbbbbbbbbbb</p>
+    </div>
+
+    <h4>例子：選單</h4>
+    <ul class="menu1">
+      <li><a href="#">LIST ITEM</a></li>
+      <li><a href="#">LIST ITEM</a></li>
+      <li><a href="#">LIST ITEM</a></li>
+      <li><a href="#">LIST ITEM</a></li>
+      <li><a href="#">LIST ITEM</a></li>
+    </ul>
+
+    <hr>
+
+    <h1>4.虛擬類別(偽類)選擇器 :（單冒號）</h1>
+    <p>偽類與結構或狀態有關，例如 :link、:visited、:hover、:active...</p>
+    <p>偽類是一個大家族</p>
+
+    <h3>:enabled</h3>
+    <p>啟用點選或輸入的狀態</p>
+    <label for="name">
+      <input id="name" type="text" value="我是啟用狀態">
+    </label>
+
+    <h3>:disabled</h3>
+    <p>禁用狀態</p>
+    <label for="password">
+      <input id="password" type="password" value="我是禁用狀態" disabled>
+    </label>
+
+    <h3>:focus</h3>
+    <p>獲得焦點的狀態</p>
+    <input type="text">
+
+    <h3>:checked</h3>
+    <p>被核選的狀態</p>
+    <h4>在 checkbox 使用....</h4>
+    <!-- label 的值與 id 的值要一致，可以點選文字進行核選 -->
+    <label for="c1">
+      <input id="c1" type="checkbox" name="hobby">寫程式
+    </label>
+    <label for="c2">
+      <input id="c2" type="checkbox" name="hobby">吃大餐
+    </label>
+    <label for="c3">
+      <input id="c3" type="checkbox" name="hobby">看電影
+    </label>
+
+    <br>
+
+    <!-- 沒有 label，ux 使用體驗差 -->
+    <input id="c1" type="checkbox" name="hobby">寫程式
+    <input id="c2" type="checkbox" name="hobby">吃大餐
+    <input id="c3" type="checkbox" name="hobby">看電影
+
+    <h4>在 radio 使用....</h4>
+    <label for="r1">
+      <input id="r1" type="radio" name="gender">男
+    </label>
+    <label for="r2">
+      <input id="r2" type="radio" name="gender">女
+    </label>
+
+    <hr>
+
+    <h2>以元素的位置選擇元素</h2>
+    <h3>:first-child、:last-child</h3>
+    <p>選擇父元素的第一個和最後一個子元素</p>
+    <div id="child">
+      <p>ppppppppppppppppppppppppppp</p>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+    </div>
+
+    <h3>:nth-child(n)</h3>
+    <p>選擇父元素的第 n 個子元素</p>
+    <p>還有 :nth-last-child(n) 可以從最後一個子元素開始計算</p>
+    <div id="nth-child">
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+    </div>
+
+    <h3>:nth-child(odd)、:nth-child(even)</h3>
+    <p>選擇父元素的奇數或偶數位置的子元素</p>
+    <div id="nth-child-2">
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+    </div>
+
+    <h3>:nth-child(XN+n)</h3>
+    <p>選擇父元素的第 n 個子元素為起點，且重複第 XN 再選擇一次</p>
+    <p>例如 2N+3，從第 3 個開始，接著每 2 個選擇一次</p>
+    <div id="nth-child-3">
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+      <div>Lorem ipsum dolor sit amet.</div>
+    </div>
+
+    <h3>:first-of-type、:last-of-type</h3>
+    <p>選擇同類型中的第一個或最後一個元素</p>
+    <p>child 適合用在單一類型的元素上</p>
+    <p>type 適合用在多種類型的元素上，同層混合多類型元素</p>
+
+    <div id="type">
+      <div>標題</div>
+      <p>Lorem ipsum dolor sit amet.</p>
+      <div>標題</div>
+      <p>Lorem ipsum dolor sit amet.</p>
+      <div>標題</div>
+      <p>Lorem ipsum dolor sit amet.</p>
+      <div>標題</div>
+      <p>Lorem ipsum dolor sit amet.</p>
+      <div>標題</div>
+      <p>Lorem ipsum dolor sit amet.</p>
+    </div>
+
+    <h3>:nth-of-type、:nth-last-of-type</h3>
+    <p>選擇同類型中的第 n 個元素或從最後一個開始往回計算</p>
+
+    <div id="nth-of-type">
+      <div>標題</div>
+      <p>Lorem ipsum dolor sit amet.</p>
+      <div>標題</div>
+      <p>Lorem ipsum dolor sit amet.</p>
+      <div>標題</div>
+      <p>Lorem ipsum dolor sit amet.</p>
+      <div>標題</div>
+      <p>Lorem ipsum dolor sit amet.</p>
+      <div>標題</div>
+      <p>Lorem ipsum dolor sit amet.</p>
+    </div>
+
+    <h3>:nth-of-type(odd)、:nth-of-type(even)</h3>
+    <p>選擇同類型中的奇數或偶數位置的元素</p>
+
+    <div id="nth-of-type-2">
+      <div>標題</div>
+      <p>Lorem ipsum dolor sit amet.</p>
+      <div>標題</div>
+      <p>Lorem ipsum dolor sit amet.</p>
+      <div>標題</div>
+      <p>Lorem ipsum dolor sit amet.</p>
+      <div>標題</div>
+      <p>Lorem ipsum dolor sit amet.</p>
+      <div>標題</div>
+      <p>Lorem ipsum dolor sit amet.</p>
+    </div>
+
+    <hr>
+
+    <h1>5.虛擬元素(偽元素) :: 雙冒號</h1>
+    <p>::first-letter、::first-line、::selection、::placeholder</p>
+    <p>最重要的是 ::before、::after</p>
+
+    <h3>::first-letter、::first-line、::selection</h3>
+    <p id="pseudo-element">Lorem ipsum dolor sit amet consectetur adipisicing elit. Minus alias adipisci saepe libero vitae qui minima unde debitis quaerat facere ducimus ipsum, id ea et. Amet incidunt aspernatur consequuntur. Corporis nemo ipsam obcaecati ex, nam asperiores id voluptatum esse sequi sint necessitatibus pariatur consectetur optio temporibus libero eum harum tempore repellat. Cum autem magni dicta magnam iste! Impedit, voluptatem? A ipsa placeat velit magni eum accusantium voluptatum rerum dolorem laborum quam fugit facilis, itaque officiis distinctio cupiditate soluta inventore, veniam laboriosam quaerat quibusdam. Iste quam reiciendis fugit ipsa dicta provident. Vitae minus non omnis quam veritatis, sit mollitia modi sapiente.
+      Lorem ipsum, dolor sit amet consectetur adipisicing elit. Iste sint vel, nobis repellendus, quos cumque, ducimus laboriosam dolor odio in autem ea. Unde molestiae culpa recusandae, sequi quam quo aliquam mollitia sint veniam harum eligendi sed officiis voluptas aperiam atque corrupti hic. Quos, mollitia ut incidunt ad possimus non inventore sed dignissimos debitis labore veniam harum explicabo aliquid exercitationem facilis! At impedit corporis quaerat aliquam, recusandae nobis! Reprehenderit dolore corporis suscipit maxime iure quaerat adipisci vero cum et architecto fugiat non fugit sit qui quae eveniet ipsam similique saepe, rem necessitatibus unde. Inventore quo eum sequi aspernatur odio vitae nulla.
+    </p>
+
+    <h3>::placeholder 佔位文字</h3>
+    <input type="password" placeholder="請輸入密碼">
+  </div>
+</body>
+
+</html>

@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>世界旅遊支出預算 · Travel Budget</title>
+<style>
+  :root{
+    --navy:#1B3A5C;
+    --navy-l:#2F5D8A;
+    --sky:#8EC5E8;
+    --red:#B3262E;
+    --gold:#C8962E;
+    --gold-l:#F3D98B;
+    --parch:#F6EBD0;
+    --paper:#FFFBF0;
+    --ink:#2A2118;
+    --muted:#7A6A55;
+    --line:#D8C7A3;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:"Georgia","Noto Serif TC","Songti TC","PMingLiU",serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 15% 10%, rgba(200,150,46,.18) 0 18%, transparent 19%),
+      radial-gradient(circle at 85% 30%, rgba(27,58,92,.12) 0 22%, transparent 23%),
+      repeating-linear-gradient(0deg, transparent 0 38px, rgba(27,58,92,.06) 38px 39px),
+      repeating-linear-gradient(90deg, transparent 0 38px, rgba(27,58,92,.06) 38px 39px),
+      var(--parch);
+    background-attachment:fixed;
+    padding-bottom:40px;
+  }
+
+  /* 航空信封邊條 */
+  .airmail{
+    height:16px;
+    background:
+      linear-gradient(135deg, var(--red) 25%, transparent 25%) -8px 0/16px 16px,
+      linear-gradient(225deg, var(--navy) 25%, transparent 25%) -8px 0/16px 16px,
+      var(--paper);
+    border-bottom:2px solid var(--navy);
+  }
+  .airmail.bottom{border-bottom:none;border-top:2px solid var(--navy);margin-top:40px}
+
+  header{text-align:center;padding:26px 16px 6px}
+  .globe{font-size:44px;line-height:1}
+  h1{
+    margin:8px 0 0;
+    font-size:clamp(26px,5vw,42px);
+    color:var(--navy);
+    letter-spacing:3px;
+    font-weight:700;
+  }
+  .subtitle{
+    margin:8px 0 0;
+    font-style:italic;
+    color:var(--muted);
+  }
+
+  .wrap{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+    gap:24px;
+    max-width:1200px;
+    margin:20px auto 0;
+    padding:0 16px;
+  }
+  .wrap > *{min-width:0}
+  @media (max-width:880px){ .wrap{grid-template-columns:1fr} }
+
+  .container-input,
+  .container-output{
+    position:relative;
+    background:var(--paper);
+    border:3px solid var(--navy);
+    border-radius:16px;
+    padding:22px;
+    box-shadow:6px 6px 0 var(--navy);
+  }
+  .container-input::before,
+  .container-output::before{
+    content:"";
+    position:absolute;
+    inset:6px;
+    border:1px dashed var(--gold);
+    border-radius:12px;
+    pointer-events:none;
+  }
+
+  .stamp{
+    display:inline-block;
+    margin:0 0 8px;
+    padding:4px 12px;
+    border:3px double var(--red);
+    color:var(--red);
+    font-size:20px;
+    font-weight:700;
+    letter-spacing:2px;
+    transform:rotate(-2deg);
+  }
+  .hint{margin:4px 0 14px;font-size:14px;color:var(--muted)}
+  .sub-title{
+    margin:22px 0 10px;
+    font-size:16px;
+    color:var(--navy);
+    letter-spacing:2px;
+    border-bottom:2px solid var(--gold);
+    padding-bottom:4px;
+    display:inline-block;
+  }
+
+  /* ---------- 表單 ---------- */
+  label.field-label{
+    display:block;
+    font-size:14px;
+    font-weight:700;
+    color:var(--navy);
+    margin:14px 0 6px;
+  }
+  input[type=text],
+  input[type=number]{
+    width:100%;
+    font:inherit;
+    font-size:16px;
+    padding:10px 12px;
+    background:#fff;
+    color:var(--ink);
+    border:2px solid var(--line);
+    border-radius:10px;
+  }
+  input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,150,46,.25)}
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:480px){ .row-2{grid-template-columns:1fr} }
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chip-btn{
+    font:inherit;
+    font-size:13px;
+    padding:5px 11px;
+    border:1.5px dashed var(--navy-l);
+    border-radius:999px;
+    background:#fff;
+    color:var(--navy);
+    cursor:pointer;
+  }
+  .chip-btn:hover{background:var(--gold-l);border-style:solid}
+
+  .btn{
+    font:inherit;
+    font-weight:700;
+    letter-spacing:1px;
+    border:none;
+    border-radius:10px;
+    padding:12px 18px;
+    cursor:pointer;
+    color:#fff;
+    background:var(--navy);
+    box-shadow:0 4px 0 #0e2236;
+    transition:transform .08s, box-shadow .08s, filter .15s;
+  }
+  .btn:hover{filter:brightness(1.1)}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0e2236}
+  .btn-add{width:100%;margin-top:16px;font-size:16px}
+  .btn-ghost{
+    background:var(--paper);
+    color:var(--navy);
+    border:2px solid var(--navy);
+    box-shadow:none;
+    padding:8px 14px;
+    font-size:13px;
+  }
+  .btn-ghost:active{transform:none}
+  .btn-export{
+    display:block;
+    width:100%;
+    margin-top:20px;
+    font-size:17px;
+    background:var(--gold);
+    color:#fff;
+    box-shadow:0 4px 0 #8a6416;
+    text-shadow:0 1px 0 rgba(0,0,0,.2);
+  }
+  .btn-export:active{box-shadow:0 1px 0 #8a6416}
+  .btn-del{
+    background:transparent;
+    color:var(--muted);
+    border:1.5px solid var(--line);
+    box-shadow:none;
+    padding:3px 9px;
+    font-size:14px;
+    border-radius:8px;
+  }
+  .btn-del:hover{background:var(--red);border-color:var(--red);color:#fff}
+  .btn-del:active{transform:none}
+
+  /* ---------- 項目清單 ---------- */
+  .list-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin-top:22px;
+    font-size:14px;
+    color:var(--muted);
+  }
+  .items{list-style:none;margin:10px 0 0;padding:0}
+  .item{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto auto;
+    gap:10px;
+    align-items:center;
+    padding:10px 4px;
+    border-bottom:1px dashed var(--line);
+  }
+  .item:last-child{border-bottom:none}
+  .item-name{font-weight:700;overflow-wrap:anywhere}
+  .item-amt{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--navy);font-weight:700}
+  .empty{
+    list-style:none;
+    text-align:center;
+    padding:18px;
+    border:2px dashed var(--line);
+    border-radius:10px;
+    color:var(--muted);
+    font-style:italic;
+  }
+
+  /* ---------- 輸出區 ---------- */
+  .trip-line{
+    margin:0 0 14px;
+    padding:10px 14px;
+    background:var(--navy);
+    color:var(--gold-l);
+    border-radius:10px;
+    font-style:italic;
+    font-size:16px;
+    overflow-wrap:anywhere;
+  }
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stat{
+    background:#fff;
+    border:2px solid var(--line);
+    border-radius:12px;
+    padding:12px 14px;
+    border-top:5px solid var(--gold);
+  }
+  .stat.total{border-top-color:var(--red)}
+  .stat.sky{border-top-color:var(--sky)}
+  .stat.navy{border-top-color:var(--navy)}
+  .stat-label{display:block;font-size:13px;color:var(--muted)}
+  .stat-value{
+    display:block;
+    margin-top:4px;
+    font-size:22px;
+    font-weight:700;
+    color:var(--navy);
+    overflow-wrap:anywhere;
+  }
+  .stat.total .stat-value{color:var(--red)}
+
+  .bar-row{
+    display:grid;
+    grid-template-columns:minmax(0,120px) 1fr 70px;
+    gap:10px;
+    align-items:center;
+    margin:8px 0;
+    font-size:14px;
+  }
+  .bar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar-track{
+    height:16px;
+    background:var(--parch);
+    border:1.5px solid var(--navy);
+    border-radius:999px;
+    overflow:hidden;
+  }
+  .bar-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--navy), var(--sky));
+    transition:width .4s;
+  }
+  .bar-pct{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+
+  .table-wrap{
+    overflow-x:auto;
+    border:2px solid var(--navy);
+    border-radius:12px;
+    background:#fff;
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:380px;
+    font-size:15px;
+  }
+  th{
+    background:var(--navy);
+    color:#fff;
+    padding:9px 8px;
+    font-weight:700;
+    letter-spacing:1px;
+    font-size:14px;
+  }
+  td{
+    padding:9px 8px;
+    border-bottom:1px dashed var(--line);
+    text-align:center;
+    vertical-align:middle;
+  }
+  td.left{text-align:left;overflow-wrap:anywhere}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  tbody tr:nth-child(even){background:var(--paper)}
+  tfoot td{
+    background:var(--gold-l);
+    font-weight:700;
+    border-bottom:none;
+    color:var(--navy);
+  }
+  .muted{color:var(--muted);font-style:italic}
+
+  @media (max-width:480px){
+    .container-input,
+    .container-output{padding:16px}
+    .stats{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="airmail" aria-hidden="true"></div>
+
+<header>
+  <div class="globe" aria-hidden="true">🌏</div>
+  <h1>世界旅遊支出預算</h1>
+  <p class="subtitle">Plan your journey, budget every stop.</p>
+</header>
+
+<main class="wrap">
+
+  <!-- 輸入區 -->
+  <section class="container-input" aria-labelledby="input-title">
+    <h2 id="input-title" class="stamp">行程規劃</h2>
+    <p class="hint">輸入旅程名稱與天數，再加入每一項預估花費。</p>
+
+    <div class="row-2">
+      <div>
+        <label class="field-label" for="trip-name">✈️ 旅程名稱</label>
+        <input type="text" id="trip-name" maxlength="40" placeholder="例如：東京五日遊">
+      </div>
+      <div>
+        <label class="field-label" for="trip-days">🗓 旅遊天數</label>
+        <input type="number" id="trip-days" min="0" max="365" step="1" inputmode="numeric" placeholder="0">
+      </div>
+    </div>
+
+    <form id="item-form" autocomplete="off">
+      <label class="field-label" for="item-name">🧳 項目名稱</label>
+      <input type="text" id="item-name" list="item-suggestions" maxlength="40"
+             placeholder="輸入或點選下方常見項目" required>
+      <datalist id="item-suggestions"></datalist>
+      <div id="chips" class="chips" aria-label="常見項目"></div>
+
+      <label class="field-label" for="item-amount">💰 預估金額（NT$）</label>
+      <input type="number" id="item-amount" min="0" max="99999999" step="1" inputmode="numeric" placeholder="0" required>
+
+      <button type="submit" class="btn btn-add">＋ 加入項目</button>
+    </form>
+
+    <div class="list-head">
+      <span id="item-count">共 0 項</span>
+      <button type="button" id="btn-clear" class="btn btn-ghost">清空全部</button>
+    </div>
+    <ul id="item-list" class="items"></ul>
+  </section>
+
+  <!-- 輸出區 -->
+  <section class="container-output" aria-labelledby="output-title">
+    <h2 id="output-title" class="stamp">預估總覽</h2>
+    <p class="hint">依照左側項目自動計算預估總和。</p>
+
+    <div id="trip-line" class="trip-line">我的旅程</div>
+
+    <div class="stats">
+      <div class="stat total">
+        <span class="stat-label">預估總支出</span>
+        <span id="stat-total" class="stat-value">NT$ 0</span>
+      </div>
+      <div class="stat navy">
+        <span class="stat-label">項目數</span>
+        <span id="stat-count" class="stat-value">0 項</span>
+      </div>
+      <div class="stat sky">
+        <span class="stat-label">每日平均</span>
+        <span id="stat-daily" class="stat-value">—</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">最大支出</span>
+        <span id="stat-max" class="stat-value">—</span>
+      </div>
+    </div>
+
+    <h3 class="sub-title">支出占比</h3>
+    <div id="bars"></div>
+
+    <h3 class="sub-title">項目明細</h3>
+    <div class="table-wrap">
+      <table id="report">
+        <thead><tr><th>#</th><th>項目名稱</th><th>金額</th><th>占比</th></tr></thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table>
+    </div>
+
+    <button id="btn-export" class="btn btn-export" type="button">📸 下載預算表 JPG</button>
+  </section>
+
+</main>
+
+<div class="airmail bottom" aria-hidden="true"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const KEY = 'world-trip-budget-v1';
+  const SUGGESTIONS = [
+    '機票', '住宿', '交通（捷運／計程車）', '租車', '餐飲', '門票與景點',
+    '購物', '伴手禮', '旅遊保險', '網路 SIM 卡', '簽證費', '小費', '紀念品', '其他'
+  ];
+  const SERIF = 'Georgia,"Noto Serif TC","Songti TC","PMingLiU",serif';
+
+  const $ = id => document.getElementById(id);
+  const escapeHTML = s => String(s).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+  const fmt = n => `NT$ ${Number(n).toLocaleString('zh-TW')}`;
+  const toMoney = v => {
+    const n = Math.floor(Number(v));
+    return Number.isFinite(n) && n >= 0 ? Math.min(n, 99999999) : 0;
+  };
+  const toDays = v => {
+    const n = Math.floor(Number(v));
+    return Number.isFinite(n) && n > 0 ? Math.min(n, 365) : 0;
+  };
+  const pad = n => String(n).padStart(2, '0');
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  /* ---------- 資料 ---------- */
+  // { trip: 旅程名稱, days: 天數, items: [ {id, name, amount} ] }
+  function load() {
+    const empty = { trip: '', days: 0, items: [] };
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return empty;
+      const p = JSON.parse(raw);
+      if (!p || typeof p !== 'object') return empty;
+      return {
+        trip: String(p.trip || '').slice(0, 40),
+        days: toDays(p.days),
+        items: Array.isArray(p.items)
+          ? p.items
+              .filter(it => it && typeof it.name === 'string')
+              .map(it => ({
+                id: String(it.id || uid()),
+                name: String(it.name).slice(0, 40),
+                amount: toMoney(it.amount),
+              }))
+          : [],
+      };
+    } catch (e) {
+      return empty;
+    }
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* 略過 */ }
+  }
+
+  let state = load();
+
+  function summarize() {
+    const total = state.items.reduce((s, it) => s + it.amount, 0);
+    const max = state.items.reduce((m, it) => (!m || it.amount > m.amount ? it : m), null);
+    return { total, count: state.items.length, max };
+  }
+
+  /* ---------- 元素 ---------- */
+  const tripInput = $('trip-name');
+  const daysInput = $('trip-days');
+  const itemForm = $('item-form');
+  const itemName = $('item-name');
+  const itemAmount = $('item-amount');
+  const itemList = $('item-list');
+
+  // 常見項目：建議清單與快速按鈕
+  $('item-suggestions').innerHTML = SUGGESTIONS
+    .map(s => `<option value="${escapeHTML(s)}"></option>`).join('');
+  $('chips').innerHTML = SUGGESTIONS.map(s =>
+    `<button type="button" class="chip-btn" data-name="${escapeHTML(s)}">${escapeHTML(s)}</button>`
+  ).join('');
+
+  $('chips').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-name]');
+    if (!btn) return;
+    itemName.value = btn.dataset.name;
+    itemAmount.focus();
+  });
+
+  /* ---------- 輸入區 ---------- */
+  function renderInput() {
+    $('item-count').textContent = `共 ${state.items.length} 項`;
+    itemList.innerHTML = state.items.length
+      ? state.items.map(it => `
+        <li class="item" data-id="${escapeHTML(it.id)}">
+          <span class="item-name">${escapeHTML(it.name)}</span>
+          <span class="item-amt">${fmt(it.amount)}</span>
+          <button type="button" class="btn btn-del" data-action="del" aria-label="刪除">✕</button>
+        </li>`).join('')
+      : '<li class="empty">尚未加入項目，從上方開始規劃吧！</li>';
+  }
+
+  itemForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = itemName.value.trim();
+    const amountRaw = itemAmount.value.trim();
+    if (!name) { itemName.focus(); return; }
+    if (!amountRaw) { itemAmount.focus(); return; }
+
+    state.items.push({ id: uid(), name, amount: toMoney(amountRaw) });
+    itemName.value = '';
+    itemAmount.value = '';
+    itemName.focus();
+    commit();
+  });
+
+  itemList.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-action="del"]');
+    if (!btn) return;
+    const id = btn.closest('.item').dataset.id;
+    state.items = state.items.filter(it => it.id !== id);
+    commit();
+  });
+
+  tripInput.addEventListener('input', () => {
+    state.trip = tripInput.value.trim().slice(0, 40);
+    commit(false);
+  });
+
+  daysInput.addEventListener('input', () => {
+    state.days = toDays(daysInput.value);
+    commit(false);
+  });
+
+  $('btn-clear').addEventListener('click', () => {
+    if (state.items.length === 0) return;
+    if (confirm('確定要清空所有預算項目嗎？')) {
+      state.items = [];
+      commit();
+    }
+  });
+
+  /* ---------- 輸出區 ---------- */
+  function renderOutput() {
+    const s = summarize();
+    const tripLabel = state.trip || '我的旅程';
+    $('trip-line').textContent = `${tripLabel}${state.days ? ` ・ ${state.days} 天` : ''}`;
+
+    $('stat-total').textContent = fmt(s.total);
+    $('stat-count').textContent = `${s.count} 項`;
+    $('stat-daily').textContent = state.days
+      ? `${fmt(Math.round(s.total / state.days))} / 天`
+      : '請輸入天數';
+    $('stat-max').textContent = s.max ? `${s.max.name}（${fmt(s.max.amount)}）` : '—';
+
+    // 支出占比（依金額排序，最多 8 項）
+    const top = [...state.items].sort((a, b) => b.amount - a.amount).slice(0, 8);
+    const maxAmt = Math.max(1, ...top.map(it => it.amount));
+    $('bars').innerHTML = top.length
+      ? top.map(it => {
+          const pct = s.total ? (it.amount / s.total * 100) : 0;
+          return `
+            <div class="bar-row">
+              <span class="bar-label" title="${escapeHTML(it.name)}">${escapeHTML(it.name)}</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${(it.amount / maxAmt * 100).toFixed(1)}%"></div></div>
+              <span class="bar-pct">${pct.toFixed(1)}%</span>
+            </div>`;
+        }).join('')
+      : '<p class="muted">加入項目後會顯示占比。</p>';
+
+    // 明細表
+    const report = $('report');
+    report.querySelector('tbody').innerHTML = state.items.length
+      ? state.items.map((it, i) => {
+          const pct = s.total ? (it.amount / s.total * 100) : 0;
+          return `
+            <tr>
+              <td>${i + 1}</td>
+              <td class="left">${escapeHTML(it.name)}</td>
+              <td class="num">${fmt(it.amount)}</td>
+              <td class="num">${pct.toFixed(1)}%</td>
+            </tr>`;
+        }).join('')
+      : '<tr><td colspan="4" class="muted">尚無項目</td></tr>';
+    report.querySelector('tfoot').innerHTML = `
+      <tr>
+        <td colspan="2">預估總和</td>
+        <td class="num">${fmt(s.total)}</td>
+        <td class="num">100%</td>
+      </tr>`;
+  }
+
+  function commit(rerenderInput = true) {
+    save();
+    if (rerenderInput) renderInput();
+    renderOutput();
+  }
+
+  /* ---------- 匯出 JPG（原生 Canvas，世界旅遊風格） ---------- */
+  function wrapText(ctx, text, maxW) {
+    const lines = [];
+    let line = '';
+    for (const ch of String(text)) {
+      const test = line + ch;
+      if (line && ctx.measureText(test).width > maxW) {
+        lines.push(line);
+        line = ch;
+      } else {
+        line = test;
+      }
+    }
+    if (line || !lines.length) lines.push(line);
+    return lines;
+  }
+
+  // 航空信封邊條：紅藍三角交錯
+  function drawAirmail(ctx, y, W, h, flip) {
+    const step = 24;
+    ctx.fillStyle = '#FFFBF0';
+    ctx.fillRect(0, y, W, h);
+    for (let x = 0; x < W + step; x += step) {
+      ctx.fillStyle = ((x / step) % 2 === 0) ? '#B3262E' : '#1B3A5C';
+      ctx.beginPath();
+      if (!flip) {
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + step, y);
+        ctx.lineTo(x + step / 2, y + h);
+      } else {
+        ctx.moveTo(x, y + h);
+        ctx.lineTo(x + step, y + h);
+        ctx.lineTo(x + step / 2, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  function exportJpg() {
+    const s = summarize();
+    const d = new Date();
+    const dateStr = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const tripLabel = state.trip || '我的旅程';
+
+    const W = 960;
+    const SCALE = 2;
+    const TABLE_X = 20;
+    const COLS = [70, 470, 220, 160];           // 合計 920
+    const TABLE_W = COLS.reduce((a, b) => a + b, 0);
+    const EDGE = 18;
+    const TITLE_H = 150;
+    const HEAD_H = 56;
+    const TOT_H = 64;
+    const FOOT_H = 56;
+    const LINE_H = 30;
+    const CELL_PAD = 12;
+    const CONTENT_W = COLS[1] - 28;
+
+    const measure = document.createElement('canvas').getContext('2d');
+    measure.font = `22px ${SERIF}`;
+
+    const rowsData = state.items.length
+      ? state.items.map((it, i) => ({
+          idx: String(i + 1),
+          name: it.name,
+          amount: it.amount,
+          pct: s.total ? (it.amount / s.total * 100) : 0,
+        }))
+      : [{ idx: '-', name: '尚無項目', amount: 0, pct: 0 }];
+
+    const body = rowsData.map(r => {
+      const lines = wrapText(measure, r.name, CONTENT_W);
+      return { ...r, lines, h: Math.max(60, lines.length * LINE_H + CELL_PAD * 2) };
+    });
+    const bodyH = body.reduce((sum, r) => sum + r.h, 0);
+    const H = EDGE + TITLE_H + HEAD_H + bodyH + TOT_H + FOOT_H + EDGE;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W * SCALE;
+    canvas.height = H * SCALE;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(SCALE, SCALE);
+
+    // 紙張底色與淡格線（世界地圖經緯感）
+    ctx.fillStyle = '#F6EBD0';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(27,58,92,0.07)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 38) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for (let y = 0; y < H; y += 38) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+
+    // 上下信封邊條
+    drawAirmail(ctx, 0, W, EDGE, false);
+    drawAirmail(ctx, H - EDGE, W, EDGE, true);
+
+    // 標題
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#1B3A5C';
+    ctx.font = `bold 42px ${SERIF}`;
+    ctx.fillText('世界旅遊支出預算', W / 2, EDGE + 52);
+
+    ctx.font = `italic 20px ${SERIF}`;
+    ctx.fillStyle = '#7A6A55';
+    const daysText = state.days ? ` ・ ${state.days} 天` : '';
+    ctx.fillText(`${tripLabel}${daysText} ・ 製表日期 ${dateStr}`, W / 2, EDGE + 96);
+
+    // 紅色郵戳框
+    ctx.save();
+    ctx.translate(W - 130, EDGE + 52);
+    ctx.rotate(-0.12);
+    ctx.strokeStyle = '#B3262E';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(-70, -26, 140, 52);
+    ctx.font = `bold 18px ${SERIF}`;
+    ctx.fillStyle = '#B3262E';
+    ctx.fillText('ESTIMATE', 0, 0);
+    ctx.restore();
+
+    const top = EDGE + TITLE_H;
+    let y = top;
+
+    // 表頭
+    ctx.fillStyle = '#1B3A5C';
+    ctx.fillRect(TABLE_X, y, TABLE_W, HEAD_H);
+    ctx.fillStyle = '#FFFBF0';
+    ctx.font = `bold 21px ${SERIF}`;
+    ctx.textAlign = 'center';
+    const headers = ['#', '項目名稱', '預估金額', '占比'];
+    let hx = TABLE_X;
+    headers.forEach((h, i) => {
+      ctx.fillText(h, hx + COLS[i] / 2, y + HEAD_H / 2);
+      hx += COLS[i];
+    });
+    y += HEAD_H;
+
+    // 資料列
+    body.forEach((r, idx) => {
+      ctx.fillStyle = idx % 2 ? '#F6EBD0' : '#FFFBF0';
+      ctx.fillRect(TABLE_X, y, TABLE_W, r.h);
+      const mid = y + r.h / 2;
+      let cx = TABLE_X;
+
+      ctx.fillStyle = '#7A6A55';
+      ctx.font = `bold 20px ${SERIF}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(r.idx, cx + COLS[0] / 2, mid);
+      cx += COLS[0];
+
+      ctx.fillStyle = '#2A2118';
+      ctx.font = `22px ${SERIF}`;
+      ctx.textAlign = 'left';
+      const startY = y + (r.h - r.lines.length * LINE_H) / 2 + LINE_H / 2;
+      r.lines.forEach((ln, li) => ctx.fillText(ln, cx + 14, startY + li * LINE_H));
+      cx += COLS[1];
+
+      ctx.fillStyle = '#1B3A5C';
+      ctx.font = `bold 21px ${SERIF}`;
+      ctx.textAlign = 'right';
+      ctx.fillText(fmt(r.amount), cx + COLS[2] - 16, mid);
+      cx += COLS[2];
+
+      ctx.fillStyle = '#7A6A55';
+      ctx.font = `20px ${SERIF}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`${r.pct.toFixed(1)}%`, cx + COLS[3] / 2, mid);
+
+      y += r.h;
+    });
+
+    // 總計列
+    ctx.fillStyle = '#F3D98B';
+    ctx.fillRect(TABLE_X, y, TABLE_W, TOT_H);
+    ctx.fillStyle = '#1B3A5C';
+    ctx.font = `bold 22px ${SERIF}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('預估總和', TABLE_X + COLS[0] + COLS[1] / 2, y + TOT_H / 2);
+    ctx.textAlign = 'right';
+    ctx.font = `bold 23px ${SERIF}`;
+    ctx.fillText(fmt(s.total), TABLE_X + COLS[0] + COLS[1] + COLS[2] - 16, y + TOT_H / 2);
+    ctx.textAlign = 'center';
+    ctx.fillText('100%', TABLE_X + TABLE_W - COLS[3] / 2, y + TOT_H / 2);
+    y += TOT_H;
+
+    // 格線與外框
+    ctx.strokeStyle = '#D8C7A3';
+    ctx.lineWidth = 1.5;
+    let gx = TABLE_X;
+    for (let i = 0; i < COLS.length - 1; i++) {
+      gx += COLS[i];
+      ctx.beginPath();
+      ctx.moveTo(gx, top + HEAD_H);
+      ctx.lineTo(gx, y);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#1B3A5C';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(TABLE_X, top, TABLE_W, y - top);
+
+    // 頁尾
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `italic 19px ${SERIF}`;
+    ctx.fillStyle = '#1B3A5C';
+    ctx.fillText('Bon voyage！祝旅途平安愉快', W / 2, y + FOOT_H / 2);
+
+    canvas.toBlob(blob => {
+      if (!blob) {
+        alert('圖片產生失敗，請再試一次。');
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `travel-budget-${dateStr}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }, 'image/jpeg', 0.95);
+  }
+
+  $('btn-export').addEventListener('click', exportJpg);
+
+  /* ---------- 初始化 ---------- */
+  tripInput.value = state.trip;
+  daysInput.value = state.days || '';
+  commit();
+})();
+</script>
+</body>
+</html>

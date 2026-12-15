@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <title>九九乘法表 (JavaScript)</title>
+  <style>
+    body {
+      font-family: sans-serif;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin: 20px auto;
+    }
+
+    td {
+      border: 1px solid #999;
+      padding: 0.5rem;
+      text-align: left;
+      width: 100px;
+    }
+
+    .expression {
+      display: inline-block;
+      width: 100%;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1 style="text-align: center;">九九乘法表 (JavaScript)</h1>
+
+  <table>
+    <tbody id="multiplication-table-body">
+      <!-- JavaScript will generate table content here -->
+    </tbody>
+  </table>
+
+  <script>
+    const tableBody = document.getElementById('multiplication-table-body');
+    let tableContent = '';
+
+    for (let i = 1; i <= 9; i++) {
+      tableContent += '<tr>';
+      for (let j = 1; j <= 9; j++) {
+        tableContent += `<td><span class="expression">${j} × ${i} = ${i * j}</span></td>`;
+      }
+      tableContent += '</tr>';
+    }
+
+    tableBody.innerHTML = tableContent;
+  </script>
+
+</body>
+
+</html>

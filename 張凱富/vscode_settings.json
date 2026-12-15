@@ -10,3 +10,34 @@
 	"[html]": {
 		"editor.defaultFormatter": "vscode.html-language-features",
 	},
+
+    // Emmet --------------------------------------------------------------------------------------------
+	// 確保在輸入時會自動彈出建議視窗
+	"editor.quickSuggestions": {
+		"other": "on",
+		"comments": "off",
+		"strings": "off",
+	},
+	"emmet.includeLanguages": {
+		"plaintext": "html",
+		"markdown": "html",
+		"html": "html",
+		"css": "css",
+		"javascript": "javascript",
+		"scss": "scss",
+		"vue": "html",
+		"vue-html": "html",
+		"postcss": "css",
+		"django-html": "html",
+		"jsx": "jsx",
+		"tsx": "tsx",
+	},
+	"emmet.variables": {
+		"lang": "zh-TW",
+	},
+	"emmet.showExpandedAbbreviation": "always",
+	"emmet.showSuggestionsAsSnippets": true,
+	"editor.snippetSuggestions": "top",
+	"emmet.triggerExpansionOnTab": true,
+	"editor.suggestSelection": "first",
+	"editor.suggest.showSnippets": true,

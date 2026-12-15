@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/css/bootstrap.css' />
+
+  <title>GSAP3 - tween</title>
+  <style>
+    body {
+      padding: 20px 0;
+    }
+
+    .wrap {
+      width: 600px;
+      height: 300px;
+      display: flex;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .box1 {
+      width: 50px;
+      height: 50px;
+      margin: 5px;
+      background: #000;
+    }
+
+    button {
+      margin-bottom: 10px;
+    }
+
+    h4 {
+      margin-top: 24px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h3>tween 的方法（methods）</h3>
+    <p>
+      操控 tween 動畫時，使用<b class="bg-danger text-white p-1 mx-2"> Tween 的方法</b>來控制或修改動畫。
+      參考：<a href="https://greensock.com/docs/v3/GSAP/Tween" target="_blank">https://greensock.com/docs/v3/GSAP/Tween</a>
+    </p>
+    <div style="background-color:#eee;">
+      <div class="box1"></div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <h4>控制動畫的方法</h4>
+        <button id="play">play 正向播放</button>
+        <button id="reverse">reverse 反向播放</button>
+        <button id="pause">pause 暫停</button>
+        <button id="resume">resume 恢復</button>
+        <button id="restart">restart 重播</button>
+        <button id="seek">seek 跳至某個時間點</button>
+
+        <h4>延遲、重複方法</h4>
+        <button id="delay">delay</button>
+        <button id="repeat">repeat(1)</button>
+        <button id="repeatDelay">repeatDelay</button>
+
+        <h4>進度相關方法</h4>
+        <button id="progress">progress 與 totalProgress</button>
+        <button id="time">time 與 totalTime</button>
+        <button id="duration">duration 與 totalDuration</button>
+        <button id="timeScale">timeScale</button>
+
+        <h4>其他方法</h4>
+        <button id="targets">targets 與 then</button>
+        <button id="iteration">iteration</button>
+      </div>
+      <div class="col">
+        <h4>狀態</h4>
+        <p id="paused-text">paused 狀態（動畫目前是否暫停）：</p>
+        <p id="reversed-text">reversed 狀態（動畫是否反向進行）：</p>
+        <p id="isActive-text">isActive 狀態（動畫是否進行中）：</p>
+
+        <hr>
+
+        <h4>進度</h4>
+        <p id="progress-text">progress：</p>
+        <p id="totalProgress-text">totalProgress：</p>
+        <p id="time-text">time：</p>
+        <p id="totalTime-text">totalTime：</p>
+        <p id="duration-text">duration：</p>
+        <p id="totalDuration-text">totalDuration：</p>
+
+        <hr>
+
+        <h4>其他</h4>
+        <p id="iteration-text">iteration：</p>
+      </div>
+    </div>
+  </div>
+
+  <script src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.js'></script>
+  <script src='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/js/bootstrap.bundle.min.js'></script>
+  <script src="./gsap/gsap.js"></script>
+
+  <script>
+    // 建立補間動畫（Tween）
+    // 從 Tween 藍圖中建立一個 tween 物件(instance)，目標是 .box1，設定它的動畫屬性、事件函式
+    const tween = gsap.to('.box1', {
+      x: $('.container').width() - $('.box1').width(),
+      duration: 5,
+      paused: true,
+      reversed: false,
+      // delay: 3,
+      ease: 'none', // 線性速率
+
+      // 事件函式
+      onUpdate() {
+        // 狀態更新
+        $('#paused-text').text('paused 狀態（動畫目前是否暫停）：' + this.paused());
+        $('#reversed-text').text('reversed 狀態（動畫是否反向進行）：' + this.reversed());
+        $('#isActive-text').text('isActive 狀態（動畫是否進行中）：' + this.isActive());
+
+        // 動畫進度
+        $('#progress-text').text('progress：' + this.progress().toFixed(1));
+        $('#totalProgress-text').text('totalProgress：' + this.totalProgress().toFixed(1));
+
+        // 播放時間
+        $('#time-text').text('time：' + this.time().toFixed(1));
+        $('#totalTime-text').text('totalTime：' + this.totalTime().toFixed(1));
+
+        // 持續時間
+        $('#duration-text').text('duration：' + this.duration());
+        $('#totalDuration-text').text('totalDuration：' + this.totalDuration());
+      },
+      onStart() {
+        $('#iteration-text').text('iteration：播放第' + this.iteration() + '次');
+      },
+      onRepeat() {
+        $('#iteration-text').text('iteration：播放第' + this.iteration() + '次');
+      }
+    })
+
+    // 正向播放
+    $('#play').on('click', function () {
+      tween.play()
+      // tween.play(2) // 從 2 秒的時間點開始播放
+    })
+
+    // 反向播放
+    $('#reverse').on('click', function () {
+      // tween.reverse()
+      // tween.reverse(2) // 從 2 秒的時間點開始反向播放
+      tween.reversed(!(tween.reversed())) // 改變反向播放狀態，可以做到 toggle 正向/反向播放
+      $('#reversed-text').text('reversed 狀態（動畫是否反向進行）：' + tween.reversed());
+    })
+
+    // 暫停
+    $('#pause').on('click', function () {
+      tween.pause()
+      // tween.pause(5) // 從 5 秒的時間點開始暫停
+      $('#paused-text').text('paused 狀態（動畫目前是否暫停）：' + tween.paused());
+      $('#isActive-text').text('isActive 狀態（動畫是否進行中）：' + tween.isActive());
+    })
+
+    // 恢復播放（不會改變方向，看目前是正向還是反向播放）
+    $('#resume').on('click', function () {
+      tween.resume() // 將 tween 的 paused 狀態改為 false
+    })
+
+    // 重新播放
+    $('#restart').on('click', function () {
+      tween.restart() // 預設 false 不考慮 delay 直接重播，設定 true 會考慮 delay
+    })
+
+    // 跳至某個時間點
+    $('#seek').on('click', function () {
+      tween.seek(2) // 跳至 2 秒的時間點
+    })
+
+    // 延遲、重複 -------------------------------------------------------------------------------------
+    // 設定延遲時間
+    $('#delay').on('click', function () {
+      tween.play().delay(3) // 設定延遲時間，delay() 要在 play() 之後才會生效
+      console.log(tween.delay()) // 取得延遲時間
+    })
+
+    // 設定重複播放
+    $('#repeat').on('click', function () {
+      tween.repeat(1).play() // 設定重複次數，-1 無限次，會播兩次，第一次是初始播放，第二次是重複播放
+      console.log(tween.repeat()) // 取得重複次數
+    })
+
+    // 設定重複播放的延遲時間
+    $('#repeatDelay').on('click', function () {
+      // 有放參數的叫 setter，沒有放參數的叫 getter
+      tween.repeatDelay(3) // 設定重複播放的延遲時間
+      tween.repeat(1).play()
+      console.log(tween.repeatDelay()) // 取得重複播放的延遲
+    })
+
+    // 5 大設計原則、23 種 Design Pattern
+
+    // 進度相關方法 -------------------------------------------------------------------------------------
+    // 動畫進度
+    $('#progress').on('click', function () {
+      // progress() 是單次動畫的進度
+      // totalProgress() 是整個動畫的進度(範例：兩次播放的總進度)
+      // time() 是單次動畫的播放時間
+      // totalTime() 是整個動畫的播放時間(範例：兩次播放的總時間)
+      // duration() 是單次動畫的持續時間
+      // totalDuration() 是整個動畫的持續時間(範例：兩次動畫 + 重複播放的總持續時間)
+      tween.repeat(1).repeatDelay(2).play()
+    })
+  </script>
+</body>
+
+</html>

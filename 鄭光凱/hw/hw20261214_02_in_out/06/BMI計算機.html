@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMI計算機</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF8EF;
+    --paper:#FFFDF9;
+    --ink:#4A2F23;
+    --ink-soft:#8A6A5A;
+    --coral:#FF7A59;
+    --peach:#FFB38A;
+    --amber:#FFC94D;
+    --mint:#5CC9A7;
+    --sky:#6FB7E8;
+    --rose:#F2546B;
+    --line:#F3E2D3;
+    --shadow:0 18px 40px -18px rgba(180,90,40,.35);
+    --radius:26px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Noto Sans TC",system-ui,sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 8% 12%, #FFE3C7 0, transparent 38%),
+      radial-gradient(circle at 92% 8%, #FFD6CC 0, transparent 34%),
+      radial-gradient(circle at 80% 95%, #FFEFB8 0, transparent 40%),
+      var(--cream);
+    padding:36px 20px 48px;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+
+  /* ---------- Header ---------- */
+  header{display:flex;align-items:center;gap:18px;margin-bottom:28px}
+  .logo{
+    width:64px;height:64px;border-radius:20px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--amber),var(--coral));
+    display:grid;place-items:center;box-shadow:var(--shadow);
+    animation:bob 3.2s ease-in-out infinite;
+  }
+  .logo svg{width:36px;height:36px}
+  @keyframes bob{50%{transform:translateY(-5px) rotate(-4deg)}}
+  h1{font-family:"Baloo 2","Noto Sans TC",sans-serif;font-weight:800;font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:.5px}
+  h1 span{background:linear-gradient(90deg,var(--coral),#FF9F43);-webkit-background-clip:text;background-clip:text;color:transparent}
+  header p{color:var(--ink-soft);font-size:15px;margin-top:4px}
+
+  /* ---------- Layout ---------- */
+  .grid{display:grid;grid-template-columns:400px 1fr;gap:26px;align-items:start}
+  @media(max-width:920px){.grid{grid-template-columns:1fr}}
+  .card{
+    background:var(--paper);border-radius:var(--radius);
+    box-shadow:var(--shadow);border:1px solid var(--line);
+    padding:28px;
+  }
+  .card-title{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px;margin-bottom:22px}
+  .card-title .dot{width:10px;height:10px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 5px #FFE5DC}
+
+  /* ---------- Input ---------- */
+  .input-card{position:sticky;top:20px}
+  .field{margin-bottom:20px}
+  .label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:14px;margin-bottom:9px}
+  .label small{color:var(--ink-soft);font-weight:500}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg input{display:none}
+  .seg label{
+    border:2px solid var(--line);border-radius:16px;padding:12px;text-align:center;
+    cursor:pointer;font-weight:700;transition:.2s;background:#fff;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .seg label:hover{border-color:var(--peach)}
+  .seg input:checked + label{border-color:var(--coral);background:#FFF1EA;color:var(--coral);transform:translateY(-1px)}
+  .num-row{display:flex;align-items:center;gap:12px}
+  .num{
+    flex:1;display:flex;align-items:center;background:#fff;border:2px solid var(--line);
+    border-radius:16px;padding:0 14px;transition:.2s;
+  }
+  .num:focus-within{border-color:var(--coral);box-shadow:0 0 0 4px #FFE5DC}
+  .num input{
+    border:none;outline:none;width:100%;padding:12px 0;font:inherit;font-size:20px;font-weight:700;color:var(--ink);background:transparent;
+  }
+  .num span{color:var(--ink-soft);font-weight:500;font-size:14px}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;margin-top:12px;
+    background:linear-gradient(90deg,var(--amber),var(--coral));outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;
+    border:4px solid var(--coral);cursor:pointer;box-shadow:0 4px 10px rgba(255,122,89,.4)
+  }
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--coral);cursor:pointer}
+  select{
+    width:100%;padding:13px 14px;border-radius:16px;border:2px solid var(--line);font:inherit;font-weight:500;
+    color:var(--ink);background:#fff;outline:none;cursor:pointer;
+  }
+  select:focus{border-color:var(--coral)}
+  .btn{
+    width:100%;margin-top:6px;padding:16px;border:none;border-radius:18px;cursor:pointer;
+    font:inherit;font-weight:900;font-size:17px;letter-spacing:2px;color:#fff;
+    background:linear-gradient(135deg,#FFB547,var(--coral) 60%,#FF5E62);
+    box-shadow:0 12px 24px -10px rgba(255,94,98,.7);transition:.2s;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 16px 28px -10px rgba(255,94,98,.8)}
+  .btn:active{transform:translateY(0)}
+  .err{color:var(--rose);font-size:13px;margin-top:10px;min-height:18px;text-align:center}
+
+  /* ---------- Output ---------- */
+  .empty{text-align:center;padding:60px 20px;color:var(--ink-soft)}
+  .empty .sun{width:120px;height:120px;margin:0 auto 18px;border-radius:50%;
+    background:radial-gradient(circle,#FFE08A 0 40%,#FFC94D 41% 55%,transparent 56%);
+    animation:spin 14s linear infinite;position:relative}
+  .empty .sun::before{content:"";position:absolute;inset:0;border-radius:50%;
+    background:repeating-conic-gradient(#FFC94D 0 8deg,transparent 8deg 30deg);
+    -webkit-mask:radial-gradient(circle,transparent 58%,#000 59% 70%,transparent 71%);
+            mask:radial-gradient(circle,transparent 58%,#000 59% 70%,transparent 71%)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .empty h3{color:var(--ink);font-size:20px;margin-bottom:6px}
+
+  .result{display:none}
+  .result.show{display:block;animation:rise .55s cubic-bezier(.2,.8,.2,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}}
+
+  .hero{
+    border-radius:22px;padding:26px;color:#fff;position:relative;overflow:hidden;
+    display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;
+  }
+  @media(max-width:560px){.hero{grid-template-columns:1fr;text-align:center}}
+  .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.15)}
+  .bmi-ring{width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;margin:0 auto;border:3px solid rgba(255,255,255,.55)}
+  .bmi-ring b{font-family:"Baloo 2",sans-serif;font-size:50px;line-height:1}
+  .bmi-ring small{display:block;font-size:13px;opacity:.9;text-align:center;letter-spacing:2px}
+  .hero h2{font-size:28px;font-weight:900;margin-bottom:6px}
+  .hero p{opacity:.95;line-height:1.7;font-size:15px;position:relative;z-index:1}
+
+  .scale{margin:26px 4px 8px}
+  .bar{display:flex;height:14px;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%}
+  .marker-wrap{position:relative;height:0}
+  .marker{position:absolute;top:-28px;transform:translateX(-50%);transition:left .9s cubic-bezier(.2,.8,.2,1)}
+  .marker::after{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;border:5px solid var(--ink);box-shadow:0 3px 8px rgba(0,0,0,.25)}
+  .ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-soft);margin-top:8px}
+  .legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:12px;font-size:12.5px;color:var(--ink-soft)}
+  .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c);vertical-align:-1px}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0}
+  @media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:#FFF6EE;border-radius:18px;padding:16px;border:1px solid var(--line)}
+  .stat small{color:var(--ink-soft);font-size:12.5px;font-weight:500}
+  .stat b{display:block;font-size:22px;font-weight:900;margin-top:4px}
+  .stat b em{font-style:normal;font-size:13px;font-weight:500;color:var(--ink-soft);margin-left:3px}
+
+  .advice{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:720px){.advice{grid-template-columns:1fr}}
+  .tip{border-radius:22px;padding:22px;border:1px solid var(--line)}
+  .tip.food{background:linear-gradient(160deg,#FFF4E2,#FFFDF9 70%)}
+  .tip.move{background:linear-gradient(160deg,#E8F8F1,#FFFDF9 70%)}
+  .tip h4{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:900;margin-bottom:14px}
+  .tip h4 .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+  .food .ic{background:#FFE1B5}
+  .move .ic{background:#C9F0E0}
+  .tip ul{list-style:none}
+  .tip li{position:relative;padding-left:22px;margin-bottom:10px;line-height:1.65;font-size:14.5px}
+  .tip li::before{content:"";position:absolute;left:4px;top:9px;width:8px;height:8px;border-radius:50%}
+  .food li::before{background:#FFA62B}
+  .move li::before{background:var(--mint)}
+  .plan{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:99px;background:#fff;border:1px solid var(--line)}
+
+  .cheer{
+    margin-top:20px;padding:18px 22px;border-radius:20px;font-weight:700;line-height:1.6;
+    background:repeating-linear-gradient(135deg,#FFF0D6 0 14px,#FFF6E6 14px 28px);
+    border:2px dashed #FFC27A;display:flex;gap:12px;align-items:center;
+  }
+  .cheer .big{font-size:28px}
+  footer{text-align:center;color:var(--ink-soft);font-size:12.5px;margin-top:30px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>
+        <path d="M3.5 12h4l2-3 3 6 2-3h6"/>
+      </svg>
+    </div>
+    <div>
+      <h1><span>BMI</span> 計算機</h1>
+      <p>認識自己的身體，為每一天注入滿滿元氣 ☀️</p>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- ================= INPUT ================= -->
+    <section class="card input-card">
+      <div class="card-title"><span class="dot"></span>輸入你的資料</div>
+
+      <div class="field">
+        <div class="label">性別</div>
+        <div class="seg">
+          <input type="radio" name="sex" id="male" value="m" checked><label for="male">👦 男生</label>
+          <input type="radio" name="sex" id="female" value="f"><label for="female">👧 女生</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label">年齡 <small>18–100 歲</small></div>
+        <div class="num"><input id="age" type="number" min="18" max="100" value="25"><span>歲</span></div>
+      </div>
+
+      <div class="field">
+        <div class="label">身高 <small>100–230 cm</small></div>
+        <div class="num"><input id="height" type="number" min="100" max="230" step="0.1" value="165"><span>cm</span></div>
+        <input id="heightR" type="range" min="100" max="230" step="0.5" value="165">
+      </div>
+
+      <div class="field">
+        <div class="label">體重 <small>25–250 kg</small></div>
+        <div class="num"><input id="weight" type="number" min="25" max="250" step="0.1" value="60"><span>kg</span></div>
+        <input id="weightR" type="range" min="25" max="250" step="0.5" value="60">
+      </div>
+
+      <div class="field">
+        <div class="label">日常活動量</div>
+        <select id="activity">
+          <option value="1.2">🛋️ 久坐（幾乎不運動）</option>
+          <option value="1.375" selected>🚶 輕度（每週運動 1–3 天）</option>
+          <option value="1.55">🚴 中度（每週運動 3–5 天）</option>
+          <option value="1.725">🏃 高度（每週運動 6–7 天）</option>
+          <option value="1.9">🏋️ 非常高（體力工作或每天高強度訓練）</option>
+        </select>
+      </div>
+
+      <button class="btn" id="calc">開始計算 ✨</button>
+      <div class="err" id="err"></div>
+    </section>
+
+    <!-- ================= OUTPUT ================= -->
+    <section class="card">
+      <div class="card-title"><span class="dot" style="background:var(--mint);box-shadow:0 0 0 5px #D8F5EA"></span>你的健康報告</div>
+
+      <div class="empty" id="empty">
+        <div class="sun"></div>
+        <h3>準備好認識自己了嗎？</h3>
+        <p>在左側填好資料，按下「開始計算」，<br>就能看到你的 BMI 與專屬的飲食、運動建議。</p>
+      </div>
+
+      <div class="result" id="result">
+        <div class="hero" id="hero">
+          <div class="bmi-ring"><div><b id="bmiVal">--</b><small>BMI</small></div></div>
+          <div>
+            <h2 id="catName">--</h2>
+            <p id="catDesc"></p>
+          </div>
+        </div>
+
+        <div class="scale">
+          <div class="marker-wrap"><div class="marker" id="marker" style="left:0"></div></div>
+          <div class="bar" id="bar"></div>
+          <div class="ticks"><span>15</span><span>18.5</span><span>24</span><span>27</span><span>30</span><span>35</span><span>40</span></div>
+          <div class="legend" id="legend"></div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><small>理想體重範圍</small><b id="ideal">--</b></div>
+          <div class="stat"><small>距離正常範圍</small><b id="gap">--</b></div>
+          <div class="stat"><small>基礎代謝 BMR</small><b id="bmr">--</b></div>
+          <div class="stat"><small>每日建議熱量</small><b id="kcal">--</b></div>
+        </div>
+
+        <div class="advice">
+          <div class="tip food">
+            <h4><span class="ic">🥗</span>飲食建議</h4>
+            <ul id="foodList"></ul>
+            <div class="plan" id="foodChips"></div>
+          </div>
+          <div class="tip move">
+            <h4><span class="ic">🏃‍♀️</span>運動建議</h4>
+            <ul id="moveList"></ul>
+            <div class="plan" id="moveChips"></div>
+          </div>
+        </div>
+
+        <div class="cheer"><span class="big" id="cheerIcon">💪</span><span id="cheerText"></span></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    BMI ＝ 體重(kg) ÷ 身高(m)²　｜　分級依衛生福利部國民健康署成人標準<br>
+    BMR 以 Mifflin-St Jeor 公式估算。本工具僅供參考，若有特殊健康狀況請諮詢醫師或營養師。
+  </footer>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  // 衛福部國健署成人 BMI 分級
+  const CATS = [
+    { max:18.5, name:'體重過輕', color:'#6FB7E8', grad:'linear-gradient(135deg,#7CC4F0,#5B9BE0)', icon:'🌱',
+      desc:'你的體重低於健康範圍，身體可能缺少足夠的能量與營養儲備。讓我們用好好吃飯和肌力訓練，把元氣補回來！',
+      food:['每日熱量比消耗多約 300–500 大卡，循序漸進增重','採「少量多餐」，一天 5–6 餐，正餐間加入堅果、優格、香蕉等點心','每餐都要有優質蛋白質：蛋、魚、雞肉、豆腐、牛奶','選擇營養密度高的好油脂，如酪梨、橄欖油、堅果醬'],
+      foodChips:['🥜 堅果點心','🥛 鮮奶／豆漿','🍠 地瓜','🥑 酪梨'],
+      move:['以肌力訓練為主，每週 2–3 次，幫助增加肌肉量','動作可從深蹲、伏地挺身、彈力帶划船等開始','有氧運動適量即可，每次 20–30 分鐘，避免消耗過多','運動後 30 分鐘內補充蛋白質與碳水化合物'],
+      moveChips:['🏋️ 肌力 3次/週','🧘 瑜伽伸展','🚶 散步'],
+      cheer:'增重和減重一樣需要耐心，每一口好食物都是在為身體加油！' },
+    { max:24, name:'健康體位', color:'#5CC9A7', grad:'linear-gradient(135deg,#6BD6B2,#3FB58E)', icon:'🌟',
+      desc:'太棒了！你的體重落在健康範圍內。繼續保持均衡飲食與規律運動，讓這份好狀態成為長久的習慣。',
+      food:['遵循「我的餐盤」：每餐水果拳頭大、蔬菜比水果多一點','全穀雜糧占主食至少 1/3，如糙米、燕麥、地瓜','豆魚蛋肉一掌心，每天 1.5–2 杯乳品','多喝白開水（約體重 × 30 ml），少喝含糖飲料'],
+      foodChips:['🥦 蔬菜多一點','🍚 全穀主食','🐟 優質蛋白','💧 白開水'],
+      move:['每週累積 150 分鐘中等強度有氧，如快走、騎單車、游泳','每週 2 次肌力訓練，維持肌肉量與代謝','嘗試新的運動項目，讓運動保持新鮮有趣','久坐每 1 小時起身活動 3–5 分鐘'],
+      moveChips:['🚴 有氧 150分/週','🏋️ 肌力 2次/週','🏸 球類運動'],
+      cheer:'你已經做得很好了！保持這份節奏，健康就是最閃亮的光芒 ✨' },
+    { max:27, name:'體重過重', color:'#FFC94D', grad:'linear-gradient(135deg,#FFCF5C,#FFA62B)', icon:'🍊',
+      desc:'體重稍微超出健康範圍，現在正是調整的最佳時機！小小的改變，就能帶來大大的不同。',
+      food:['每日熱量比消耗少約 300–500 大卡，溫和減重最持久','先吃蔬菜、再吃蛋白質、最後吃澱粉，幫助穩定血糖','以原型食物取代加工品，減少油炸、甜點與含糖飲料','晚餐七分飽，睡前 3 小時不再進食'],
+      foodChips:['🥗 先吃蔬菜','🍗 去皮烹調','🚫 含糖飲料','🍵 無糖茶'],
+      move:['每週 150–300 分鐘中等強度有氧，如快走、慢跑、游泳','搭配每週 2–3 次肌力訓練，提升基礎代謝','日常多活動：走樓梯、提早一站下車、每天 8000 步','可嘗試間歇訓練（HIIT），每次 15–20 分鐘'],
+      moveChips:['🚶 每日 8000 步','🏊 游泳','🏋️ 肌力 3次/週'],
+      cheer:'每少一杯手搖飲、每多走一千步，都是在靠近更輕盈的自己！' },
+    { max:30, name:'輕度肥胖', color:'#FF9A5A', grad:'linear-gradient(135deg,#FFA66B,#FF7A45)', icon:'🔥',
+      desc:'體重已進入肥胖範圍，可能增加血壓、血糖相關風險。別擔心，從今天開始一步步調整，身體會感謝你的！',
+      food:['每日減少約 500 大卡攝取，目標每週減 0.5–1 公斤','以高纖蔬菜為主角，每餐至少半盤蔬菜','主食減量並改為全穀類，蛋白質選擇低脂來源','記錄飲食日記，找出隱藏的熱量來源'],
+      foodChips:['📒 飲食日記','🥬 半盤蔬菜','🐔 低脂蛋白','🍎 水果取代甜點'],
+      move:['從低衝擊運動開始，如快走、飛輪、水中有氧，保護膝蓋','目標每週 200–300 分鐘中等強度活動','每週 2–3 次肌力訓練，從自身體重動作開始','設定可達成的小目標，逐步增加運動時間'],
+      moveChips:['🚴 飛輪','🌊 水中有氧','🚶 快走 40分/天'],
+      cheer:'改變不必一步到位，持續才是最大的力量，我們一起加油！' },
+    { max:35, name:'中度肥胖', color:'#FF6F61', grad:'linear-gradient(135deg,#FF7E6B,#F2546B)', icon:'❤️',
+      desc:'體重明顯超出健康範圍，建議定期檢查血壓、血糖與血脂，並考慮尋求專業協助，讓減重更安全有效。',
+      food:['建議諮詢營養師，量身訂做飲食計畫','三餐定時定量，避免暴飲暴食與宵夜','減少精緻澱粉、油炸物與加工肉品','用蒸、煮、滷、烤取代煎炸'],
+      foodChips:['👩‍⚕️ 諮詢營養師','⏰ 定時定量','🍲 清淡烹調'],
+      move:['先從每天 10–15 分鐘的步行開始，慢慢增加','優先選擇游泳、水中走路等減輕關節負擔的運動','加入坐姿或扶牆的肌力訓練，安全提升肌力','開始新運動前，建議先與醫師討論'],
+      moveChips:['🏊 水中走路','🪑 坐姿肌力','🚶 步行漸進'],
+      cheer:'你值得被好好照顧。只要開始，就已經走在變好的路上了 💛' },
+    { max:Infinity, name:'重度肥胖', color:'#D9435B', grad:'linear-gradient(135deg,#E5566C,#B9324C)', icon:'🤝',
+      desc:'體重已達重度肥胖範圍，健康風險較高。強烈建議盡快就醫，與醫師、營養師一起擬定安全的體重管理計畫。',
+      food:['請由醫師與營養師共同評估，制定個人化飲食','記錄每日飲食與身體狀況，作為就醫參考','避免極端節食，循序漸進才能持久','以原型食物為主，戒除含糖飲料與高油零食'],
+      foodChips:['🏥 醫療評估','📒 飲食紀錄','💧 多喝水'],
+      move:['運動前務必先經醫師評估心肺與關節狀況','從低強度活動開始，如散步、坐姿伸展','可考慮在專業教練或物理治療師指導下運動','重點是「多動一點點」，每天都比昨天多一些'],
+      moveChips:['👨‍⚕️ 醫師評估','🧘 伸展','🚶 散步'],
+      cheer:'尋求協助是勇敢的第一步，你並不孤單，我們陪你一起前進！' }
+  ];
+
+  // 量表顏色條
+  const segs = [[15,18.5],[18.5,24],[24,27],[27,30],[30,35],[35,40]];
+  $('bar').innerHTML = segs.map((s,i)=>`<i style="flex:${s[1]-s[0]};background:${CATS[i].color}"></i>`).join('');
+  $('legend').innerHTML = CATS.map(c=>`<span style="--c:${c.color}">${c.name}</span>`).join('');
+
+  // 刻度不是等距 → 依數值比例重新排位
+  (function(){
+    const t = document.querySelector('.ticks');
+    t.style.position='relative'; t.style.height='18px'; t.style.display='block';
+    [...t.children].forEach(s=>{
+      const v = parseFloat(s.textContent);
+      s.style.position='absolute'; s.style.left=((v-15)/25*100)+'%'; s.style.transform='translateX(-50%)';
+    });
+  })();
+
+  // 數字框與滑桿同步
+  function link(n,r){
+    $(n).addEventListener('input',()=>{ $(r).value=$(n).value; });
+    $(r).addEventListener('input',()=>{ $(n).value=$(r).value; });
+  }
+  link('height','heightR'); link('weight','weightR');
+
+  function calc(){
+    const sex = document.querySelector('input[name=sex]:checked').value;
+    const age = parseFloat($('age').value);
+    const h = parseFloat($('height').value);
+    const w = parseFloat($('weight').value);
+    const act = parseFloat($('activity').value);
+
+    if(!(age>=18&&age<=100)) return showErr('請輸入 18–100 之間的年齡（兒童及青少年 BMI 標準不同）');
+    if(!(h>=100&&h<=230)) return showErr('請輸入 100–230 cm 之間的身高');
+    if(!(w>=25&&w<=250)) return showErr('請輸入 25–250 kg 之間的體重');
+    $('err').textContent='';
+
+    const m = h/100;
+    const bmi = w/(m*m);
+    const c = CATS.find(x=>bmi<x.max);
+
+    const lo = 18.5*m*m, hi = 24*m*m;
+    let gap;
+    if(w<lo) gap = `+${(lo-w).toFixed(1)}<em>kg</em>`;
+    else if(w>=hi) gap = `−${(w-hi).toFixed(1)}<em>kg</em>`;
+    else gap = `剛剛好 🎉`;
+
+    const bmr = 10*w + 6.25*h - 5*age + (sex==='m'?5:-161);
+    const tdee = bmr*act;
+    let target = tdee, note='維持';
+    if(bmi<18.5){ target = tdee+400; note='增重'; }
+    else if(bmi>=24){ target = Math.max(tdee-500, sex==='m'?1500:1200); note='減重'; }
+
+    $('bmiVal').textContent = bmi.toFixed(1);
+    $('catName').textContent = `${c.icon} ${c.name}`;
+    $('catDesc').textContent = c.desc;
+    $('hero').style.background = c.grad;
+    $('ideal').innerHTML = `${lo.toFixed(1)}–${hi.toFixed(1)}<em>kg</em>`;
+    $('gap').innerHTML = gap;
+    $('bmr').innerHTML = `${Math.round(bmr)}<em>大卡</em>`;
+    $('kcal').innerHTML = `${Math.round(target/10)*10}<em>大卡・${note}</em>`;
+
+    $('foodList').innerHTML = c.food.map(x=>`<li>${x}</li>`).join('');
+    $('moveList').innerHTML = c.move.map(x=>`<li>${x}</li>`).join('');
+    $('foodChips').innerHTML = c.foodChips.map(x=>`<span class="chip">${x}</span>`).join('');
+    $('moveChips').innerHTML = c.moveChips.map(x=>`<span class="chip">${x}</span>`).join('');
+    $('cheerIcon').textContent = c.icon;
+    $('cheerText').textContent = c.cheer;
+
+    $('empty').style.display='none';
+    const r = $('result');
+    r.classList.remove('show'); void r.offsetWidth; r.classList.add('show');
+
+    const pos = Math.min(Math.max((bmi-15)/25,0),1)*100;
+    $('marker').style.left='0%';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ $('marker').style.left=pos+'%'; }));
+
+    if(window.innerWidth<=920) r.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function showErr(t){ $('err').textContent = '⚠️ '+t; }
+
+  $('calc').addEventListener('click',calc);
+  document.querySelectorAll('.input-card input').forEach(el=>{
+    el.addEventListener('keydown',e=>{ if(e.key==='Enter') calc(); });
+  });
+</script>
+</body>
+</html>

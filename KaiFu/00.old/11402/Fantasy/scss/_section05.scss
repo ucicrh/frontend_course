@@ -1,0 +1,31 @@
+#section05 {
+  padding: 10rem 0;
+  .container {
+    padding: 0 3rem;
+  }
+  h1 {
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .card {
+    border: none;
+    border-radius: 0;
+    padding: 1rem;
+    .card-body {
+      // t-r-b-l
+      padding: 0.5rem 1rem 0;
+      h5 {
+        color: #333;
+        text-align: center;
+      }
+    }
+    .card-title {
+      margin-bottom: 0;
+      text-align: center;
+    }
+  }
+  @include lg {
+    padding: 15rem 0;
+  }
+}

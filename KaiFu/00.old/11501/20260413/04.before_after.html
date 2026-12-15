@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    .container {
+      width: 75%;
+      margin: 20px auto;
+    }
+
+    .box {
+      width: 100px;
+      height: 100px;
+      color: white;
+      background: black;
+      margin: auto;
+      position: relative;
+    }
+
+    /* 在 box 上建立 ::before 和 ::after 偽元素 */
+    .box::before {
+      content: "";
+      width: 100px;
+      height: 100px;
+      border: 5px solid yellow;
+      background: yellow;
+      /* 轉型 block 塊級元素，可以使用 width 和 height */
+      position: absolute;
+      left: -100%;
+      top: 0;
+      transition: 0.5s;
+    }
+
+    .box::after {
+      content: "";
+      width: 100px;
+      height: 100px;
+      border: 5px solid blue;
+      background: blue;
+      position: absolute;
+      left: 100%;
+      top: 0;
+      transition: 0.5s;
+    }
+
+    /* 滑鼠移到盒子上對 before 做事情 */
+    .box:hover::before {
+      left: 100%;
+      transform: rotate(360deg);
+    }
+
+    .box:hover::after {
+      left: -100%;
+      transform: rotate(360deg);
+    }
+
+    .content {
+      background: red;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>偽元素 ::before、::after</h1>
+    <p>大部分的元素都可以使用 ::before 和 ::after 偽元素，少數不行。</p>
+    <p>用途：使用於本體的輔助裝飾，讓本體擁有兩個分身來做事情。</p>
+    <h2>啟動條件：</h2>
+    <ul>
+      <li>一定要有 content 屬性，content 可以放文字內容</li>
+      <li>before 建立時的位置在內容區的前方、after 在後方</li>
+      <li>剛誕生的 before、after 是 inline 元素，無法使用 width 和 height 屬性</li>
+      <li>使用 display: block 或 position: absolute 可以轉型成 block 塊級元素，使用 width 和 height 屬性</li>
+      <li>::before::before 行不通，無法在偽元素身上再建立偽元素</li>
+      <li>before 與 after 定位時，遵循後蓋前(after 蓋住 before)，可以使用 z-index 來改變層級</li>
+    </ul>
+    <div class="box">
+      <div class="content">文字</div>
+    </div>
+  </div>
+</body>
+
+</html>

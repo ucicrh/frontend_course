@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海洋風商品關稅估算器</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    color: #0b3d52;
+    background: linear-gradient(180deg, #bdeefa 0%, #53c3e0 35%, #1a8fb5 70%, #0b4f6c 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding: 48px 16px 64px;
+  }
+
+  /* 水中氣泡 */
+  .bubble {
+    position: fixed;
+    bottom: -40px;
+    background: rgba(255, 255, 255, 0.35);
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    animation: rise linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes rise {
+    0%   { transform: translateY(0) translateX(0); opacity: 0; }
+    10%  { opacity: 1; }
+    50%  { transform: translateY(-50vh) translateX(12px); }
+    100% { transform: translateY(-110vh) translateX(-8px); opacity: 0; }
+  }
+
+  /* 頂部波浪 */
+  .wave-top {
+    position: fixed;
+    top: 0; left: 0; width: 200%; height: 90px;
+    z-index: 0;
+    pointer-events: none;
+    animation: drift 12s linear infinite;
+  }
+  @keyframes drift {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  .wrap { width: 100%; max-width: 960px; position: relative; z-index: 1; }
+
+  h1 {
+    font-size: 24px;
+    font-weight: 700;
+    text-align: center;
+    margin: 0 0 28px;
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(0, 60, 90, 0.35);
+  }
+  h1 span { display: inline-block; animation: bob 3s ease-in-out infinite; }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+
+  .layout { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+  @media (min-width: 576px) {
+    .layout { grid-template-columns: 1fr 1fr; }
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 22px;
+    padding: 28px;
+    box-shadow: 0 10px 30px rgba(0, 60, 90, 0.18);
+    position: relative;
+    overflow: hidden;
+  }
+  .card h2 {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 20px;
+    color: #0b6a8c;
+  }
+
+  .field { margin-bottom: 16px; }
+  label { display: block; font-size: 13px; color: #4f7f92; margin-bottom: 6px; }
+  input, select {
+    display: block;
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 15px;
+    font-family: inherit;
+    color: #0b3d52;
+    background: #f0fbff;
+    border: 2px solid #c4eaf6;
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  input:focus, select:focus { border-color: #22b0d6; background: #fff; }
+  .hint { font-size: 12px; color: #4f8fa6; margin-top: 6px; min-height: 16px; line-height: 1.5; }
+
+  button {
+    width: 100%;
+    margin-top: 8px;
+    padding: 13px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: inherit;
+    color: #fff;
+    background: #ff7a5c;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #d9563b;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  button:hover { background: #ff8c70; }
+  button:active { transform: translateY(4px); box-shadow: 0 1px 0 #d9563b; }
+
+  .placeholder { font-size: 15px; color: #4f8fa6; text-align: center; padding: 48px 0; line-height: 1.8; }
+  .placeholder .big { font-size: 44px; display: block; margin-bottom: 8px; }
+
+  .alert {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: #8a4b00;
+    background: #fff3d6;
+    border-radius: 12px;
+    border-left: 4px solid #ffb938;
+  }
+
+  .result {
+    background: linear-gradient(180deg, #e3f8fd, #c5eef9);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 15px; color: #2f6a80; }
+  .total {
+    border-top: 2px dashed #7fd3ea;
+    margin-top: 10px;
+    padding-top: 14px;
+    font-size: 19px;
+    font-weight: 700;
+    color: #0b6a8c;
+  }
+  .range { margin-top: 12px; font-size: 13px; color: #4f8fa6; text-align: right; }
+
+  /* 卡片底部小波浪 */
+  .card-wave {
+    position: absolute;
+    bottom: 0; left: 0; width: 100%; height: 26px;
+    pointer-events: none;
+  }
+
+  .note {
+    font-size: 12px;
+    color: #e6f9ff;
+    line-height: 1.8;
+    margin-top: 22px;
+    text-align: center;
+    text-shadow: 0 1px 3px rgba(0, 40, 60, 0.4);
+  }
+  .hidden { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bubble, .wave-top, h1 span { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 頂部波浪 -->
+<svg class="wave-top" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0,40 C120,80 240,0 360,40 C480,80 600,0 720,40 C840,80 960,0 1080,40 C1200,80 1320,0 1440,40 L1440,0 L0,0 Z" fill="rgba(255,255,255,0.35)"/>
+  <path d="M0,55 C140,15 280,85 420,55 C560,25 700,85 840,55 C980,25 1120,85 1260,55 C1340,40 1400,50 1440,55 L1440,0 L0,0 Z" fill="rgba(255,255,255,0.22)"/>
+</svg>
+
+<!-- 氣泡（由 JS 產生） -->
+<div id="bubbles"></div>
+
+<div class="wrap">
+  <h1><span>🐠</span> 海洋風商品關稅估算器 <span>🐚</span></h1>
+
+  <div class="layout">
+    <div class="card">
+      <h2>🌊 輸入資料</h2>
+
+      <div class="field">
+        <label for="category">商品類別</label>
+        <select id="category"></select>
+        <div id="hint" class="hint"></div>
+      </div>
+
+      <div class="field">
+        <label for="price">商品價格（新台幣）</label>
+        <input type="number" id="price" min="0" step="0.01" value="1000">
+      </div>
+      <div class="field">
+        <label for="freight">國際運費（新台幣）</label>
+        <input type="number" id="freight" min="0" step="0.01" value="0">
+      </div>
+      <div class="field">
+        <label for="insurance">保險費（新台幣）</label>
+        <input type="number" id="insurance" min="0" step="0.01" value="0">
+      </div>
+      <div class="field">
+        <label for="dutyRate">關稅率（%）</label>
+        <input type="number" id="dutyRate" min="0" step="0.01">
+      </div>
+      <div class="field">
+        <label for="taxRate">營業稅率（%）</label>
+        <input type="number" id="taxRate" min="0" step="0.01" value="5">
+      </div>
+
+      <button id="calc">🐙 計算</button>
+
+      <svg class="card-wave" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0,13 C50,0 100,26 150,13 C200,0 250,26 300,13 C350,0 375,20 400,13 L400,26 L0,26 Z" fill="#e3f8fd"/>
+      </svg>
+    </div>
+
+    <div class="card">
+      <h2>🐬 估算結果</h2>
+
+      <div id="alert" class="alert hidden"></div>
+      <div id="placeholder" class="placeholder">
+        <span class="big">🦀</span>
+        選擇類別並輸入金額後，<br>按下計算查看結果
+      </div>
+
+      <div id="result" class="result hidden">
+        <div class="row"><span>完稅價格</span><span id="outCustoms"></span></div>
+        <div class="row"><span>關稅</span><span id="outDuty"></span></div>
+        <div class="row"><span>營業稅</span><span id="outTax"></span></div>
+        <div class="row total"><span>估計總成本</span><span id="outTotal"></span></div>
+        <div class="range">參考範圍　<span id="outRange"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">
+    稅率為表格所列的大致範圍，並非品項層級的正式稅則，請至財政部關務署「稅則稅率查詢系統」確認。<br>
+    完稅價格 = 商品價格 + 運費 + 保險費；營業稅基礎 = 完稅價格 + 關稅；營業稅率 5%。<br>
+    未包含貨物稅、菸酒稅與小額免稅判斷。
+  </p>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  // 產生氣泡
+  (function makeBubbles() {
+    const box = $('bubbles');
+    for (let i = 0; i < 18; i++) {
+      const b = document.createElement('span');
+      b.className = 'bubble';
+      const size = 10 + Math.random() * 28;
+      b.style.width = b.style.height = size + 'px';
+      b.style.left = Math.random() * 100 + 'vw';
+      b.style.animationDuration = (8 + Math.random() * 10) + 's';
+      b.style.animationDelay = (-Math.random() * 15) + 's';
+      box.appendChild(b);
+    }
+  })();
+
+  // [名稱, 稅率下限%, 稅率上限%, 備註]
+  const groups = [
+    { label: '🐟 一、食品、農產與保健', items: [
+      ['保健食品 / 營養補充品', 10, 30, '依成分判定'],
+      ['茶葉與咖啡', 0, 25, '咖啡生豆 0%，烘焙豆約 5%，茶葉約 17%～25%'],
+      ['烘焙與甜食', 10, 27.5, '巧克力約 10%，餅乾、糖果多在 15%～27.5%'],
+      ['乳製品與堅果', 5, 20, '起司、奶油約 5%～10%'],
+      ['調味醬料與沖泡飲', 10, 20, '視含糖量與加工程度'],
+      ['酒類與菸品', 0, 40, '另徵菸酒稅，不適用免稅'],
+    ]},
+    { label: '🐚 二、穿搭、美妝與個人用品', items: [
+      ['一般服飾（針織 / 梭織）', 10.5, 12, '絕大多數成衣落在此區間'],
+      ['貼身衣物與配件', 10, 12, '絲質或特殊材質可能浮動'],
+      ['鞋類', 5, 10, '橡膠底約 5%～7.5%，真皮約 7.5%～10%'],
+      ['包袋與皮件', 6.6, 10, '紡織或塑膠約 6.6%～8%，真皮多為 10%'],
+      ['美妝與保養品', 0, 5, '多數已調降至 0%'],
+      ['香水與清潔洗沐', 0, 5, ''],
+      ['眼鏡與手錶', 0, 5, '智慧手錶歸 3C 為 0%'],
+      ['珠寶與飾品', 0, 5, '貴金屬多為 0%，人造首飾約 5%'],
+    ]},
+    { label: '🐳 三、3C、家電與影音', items: [
+      ['電腦與手機通訊', 0, 0, '資訊產品協定涵蓋，僅需繳營業稅'],
+      ['相機與攝影器材', 0, 5, ''],
+      ['音響與耳機', 0, 10, '耳機、麥克風多為 0%'],
+      ['小型生活家電', 0, 5, ''],
+      ['大型家電與廚房家電', 0, 10, '電視、冰箱等另課貨物稅（未計入）'],
+    ]},
+    { label: '🦑 四、居家、文創、運動與汽機車', items: [
+      ['寢具與家飾布品', 10, 12, '屬紡織製品'],
+      ['家具與燈具', 0, 7.5, '木質家具多為 0%'],
+      ['餐具與廚具', 5, 10, '不鏽鋼約 5%～7.5%，陶瓷玻璃約 7.5%～10%'],
+      ['書籍、文具與樂器', 0, 7.5, '書籍 0%'],
+      ['玩具、模型與公仔', 0, 5, '絕大多數為 0%'],
+      ['運動與露營器材', 0, 12, '球具約 0%～5%，紡織帳篷約 10%～12%'],
+      ['寵物用品', 0, 10, '飼料約 2%～5%'],
+      ['汽機車與零配件', 5, 20, '小客車 17.5%，整車另徵貨物稅（未計入）'],
+    ]},
+  ];
+
+  const items = {};
+  let n = 0;
+  const select = $('category');
+  select.innerHTML = '<option value="">🐠 請選擇商品類別</option>';
+  groups.forEach(g => {
+    const og = document.createElement('optgroup');
+    og.label = g.label;
+    g.items.forEach(([name, min, max, note]) => {
+      const id = 'i' + (n++);
+      items[id] = { name, min, max, note };
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = `${name}（${min}%～${max}%）`;
+      og.appendChild(opt);
+    });
+    select.appendChild(og);
+  });
+
+  const fmt = v => v.toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  // 選類別時自動帶入最高稅率
+  select.onchange = () => {
+    const it = items[select.value];
+    if (!it) { $('dutyRate').value = ''; $('hint').textContent = ''; return; }
+    $('dutyRate').value = it.max;
+    $('hint').textContent = `參考範圍 ${it.min}%～${it.max}%。${it.note}`;
+  };
+
+  function calc(customs, dutyPct, taxRate) {
+    const duty = customs * dutyPct / 100;
+    const tax  = (customs + duty) * taxRate;
+    return { duty, tax, total: customs + duty + tax };
+  }
+
+  function showAlert(msg) {
+    $('alert').textContent = '⚠️ ' + msg;
+    $('alert').classList.remove('hidden');
+    $('placeholder').classList.add('hidden');
+    $('result').classList.add('hidden');
+  }
+
+  $('calc').onclick = () => {
+    if (!select.value) return showAlert('請先選擇商品類別。');
+
+    const price     = parseFloat($('price').value) || 0;
+    const freight   = parseFloat($('freight').value) || 0;
+    const insurance = parseFloat($('insurance').value) || 0;
+    const dutyRate  = parseFloat($('dutyRate').value);
+    const taxRate   = (parseFloat($('taxRate').value) || 0) / 100;
+
+    if (isNaN(dutyRate)) return showAlert('請填入關稅率。');
+
+    const it = items[select.value];
+    const customs = price + freight + insurance; // 完稅價格
+
+    const r  = calc(customs, dutyRate, taxRate);
+    const lo = calc(customs, it.min, taxRate);
+    const hi = calc(customs, it.max, taxRate);
+
+    $('alert').classList.add('hidden');
+    $('placeholder').classList.add('hidden');
+    $('outCustoms').textContent = fmt(customs);
+    $('outDuty').textContent = fmt(r.duty);
+    $('outTax').textContent = fmt(r.tax);
+    $('outTotal').textContent = fmt(r.total);
+    $('outRange').textContent = `${fmt(lo.total)} ～ ${fmt(hi.total)}`;
+    $('result').classList.remove('hidden');
+  };
+</script>
+</body>
+</html>

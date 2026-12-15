@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .container {
+            width: 80%;
+            margin: auto;
+        }
+
+        .box {
+            float: left;
+            height: 100vh;
+            background-color: lightblue;
+            margin: auto;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .box11 {
+            width: 100%;
+        }
+
+        .box21,
+        .box22 {
+            width: 50%;
+        }
+
+        .box31,
+        .box32 {
+            width: 33.333%;
+        }
+
+        .box33 {
+            width: 33.333%;
+            float: right;
+        }
+
+        .box41,
+        .box42,
+        .box43,
+        .box44 {
+            width: 25%;
+        }
+
+        .clear-both {
+            clear: both;
+        }
+
+        .bg-pink {
+            background-color: lightpink;
+        }
+
+        .bg-yellow {
+            background-color: lightyellow;
+        }
+
+        .bg-green {
+            background-color: lightgreen;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="clear-both">
+            <div class="box box11">11</div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="clear-both">
+            <div class="box box21">21</div>
+            <div class="box box22 bg-pink">22</div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="clear-both">
+            <div class="box box31">31</div>
+            <div class="box box32 bg-pink">32</div>
+            <div class="box box33 bg-yellow">33</div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="clear-both">
+            <div class="box box41">41</div>
+            <div class="box box42 bg-pink">42</div>
+            <div class="box box43 bg-yellow">43</div>
+            <div class="box box44 bg-green">44</div>
+        </div>
+    </div>
+</body>
+
+</html>

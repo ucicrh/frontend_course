@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+
+  <style>
+    /*
+    float 練習
+    1. 設計一個 1024x768 水平置中的版面，
+    包含以下四個區塊 header、left、right、footer。
+    2. 區塊顏色自由設計。
+    3. 字形需用微軟正黑體。
+    4. 文字需水平、垂直置中。(text-align、line-height)
+    */
+
+    .container {
+      width: 1024px;
+      height: 768px;
+      margin: auto;
+      border: 1px solid #000;
+      color: white;
+      text-align: center;
+      font-size: 3rem;
+      font-family: "微軟正黑體";
+    }
+
+    .header {
+      width: 1024px;
+      height: 100px;
+      background: #000;
+      line-height: 100px;
+    }
+
+    .left {
+      width: 200px;
+      height: 568px;
+      background: #777;
+      float: left;
+      line-height: 568px;
+    }
+
+    .right {
+      width: 824px;
+      height: 568px;
+      background: #333;
+      float: right;
+      line-height: 568px;
+    }
+
+    .footer {
+      width: 1024px;
+      height: 100px;
+      background: #000;
+      line-height: 100px;
+      clear: both;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">Header</div>
+    <div class="left">Left</div>
+    <div class="right">Right</div>
+    <div class="footer">Footer</div>
+  </div>
+</body>
+
+</html>

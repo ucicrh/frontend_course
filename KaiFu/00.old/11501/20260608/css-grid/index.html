@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Grid 學習指南</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="hero">
+        <h1>CSS Grid 學習指南</h1>
+        <p>掌握現代網頁排版最強大的工具</p>
+    </header>
+
+    <main class="container">
+        <!-- 1. 基礎網格 -->
+        <section class="lesson">
+            <h2>1. 基礎網格 (Basic Grid)</h2>
+            <p>使用 <code>grid-template-columns</code> 和 <code>grid-template-rows</code> 定義網格軌道，以及 <code>gap</code> 設定間距。</p>
+            <div class="grid-container basic-grid">
+                <div class="item">1</div>
+                <div class="item">2</div>
+                <div class="item">3</div>
+                <div class="item">4</div>
+                <div class="item">5</div>
+                <div class="item">6</div>
+            </div>
+        </section>
+
+        <!-- 2. 網格區域 -->
+        <section class="lesson">
+            <h2>2. 網格區域 (Grid Template Areas)</h2>
+            <p>使用 <code>grid-template-areas</code> 進行直覺的版面配置。非常適合用在整體頁面架構 (Header, Sidebar, Main, Footer)。</p>
+            <div class="grid-container area-grid">
+                <div class="item header">Header</div>
+                <div class="item sidebar">Sidebar</div>
+                <div class="item content">Main Content</div>
+                <div class="item footer">Footer</div>
+            </div>
+        </section>
+
+        <!-- 3. 響應式網格 (Auto-fit & Minmax) -->
+        <section class="lesson">
+            <h2>3. 響應式自動填滿 (Auto-fit & Minmax)</h2>
+            <p>不需 Media Query 也能達成完美的響應式設計！利用 <code>repeat(auto-fit, minmax(...))</code> 讓卡片自動換行。</p>
+            <div class="grid-container responsive-grid">
+                <div class="item">Card 1</div>
+                <div class="item">Card 2</div>
+                <div class="item">Card 3</div>
+                <div class="item">Card 4</div>
+                <div class="item">Card 5</div>
+            </div>
+        </section>
+
+        <!-- 4. 對齊與排列 -->
+        <section class="lesson">
+            <h2>4. 對齊 (Alignment)</h2>
+            <p>使用 <code>justify-items</code> (水平), <code>align-items</code> (垂直), 或 <code>place-items</code> (兩者) 來對齊網格內的單一元素。</p>
+            <div class="grid-container align-grid">
+                <div class="item top-left">左上</div>
+                <div class="item center">置中</div>
+                <div class="item bottom-right">右下</div>
+                <div class="item stretch">延展</div>
+            </div>
+        </section>
+        
+        <!-- 5. 跨越軌道 (Spanning) -->
+        <section class="lesson">
+            <h2>5. 跨越行列 (Spanning)</h2>
+            <p>使用 <code>grid-column</code> 或 <code>grid-row</code> 讓單一元素跨越好幾個網格。</p>
+            <div class="grid-container span-grid">
+                <div class="item span-col-2">跨越 2 欄</div>
+                <div class="item">1</div>
+                <div class="item span-row-2">跨越 2 列</div>
+                <div class="item">2</div>
+                <div class="item">3</div>
+                <div class="item">4</div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Built with ❤️ using CSS Grid</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GSAP 基礎設定</title>
+  <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/css/bootstrap.css' />
+  <style>
+    body {
+      padding-bottom: 500px;
+    }
+
+    h3 {
+      margin: 20px 0;
+    }
+
+    .box1,
+    .box2,
+    .box3,
+    .box4,
+    .box5,
+    .box6,
+    .box7,
+    .box8,
+    .box9,
+    .box10,
+    .box11 {
+      width: 50px;
+      height: 50px;
+      background: black;
+      margin: 5px;
+    }
+
+    .box2 {
+      background: red;
+    }
+
+    .box3 {
+      background: green;
+    }
+
+    .box4 {
+      background: blue;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>GSAP</h1>
+
+    <h2>GSAP 全域物件</h2>
+    <ul>
+      <li>使用 gsap.to()、gsap.from()、gsap.fromTo() 三種建立補間動畫(tween)</li>
+      <li>使用 gsap.timeline() 建立時間軸，它是補間動畫或其他時間軸的容器</li>
+    </ul>
+
+    <h2>1.選擇目標</h2>
+    <div class="box1"></div>
+
+    <hr>
+
+    <h2>2.選擇群組使用陣列</h2>
+    <div class="box2"></div>
+    <div class="box2"></div>
+    <div class="box2"></div>
+    <div class="box3"></div>
+    <div class="box3"></div>
+    <div class="box3"></div>
+    <div class="box4"></div>
+    <div class="box4"></div>
+    <div class="box4"></div>
+
+    <hr>
+
+    <h2>3.絕對數值</h2>
+    <div class="box5"></div>
+
+    <hr>
+
+    <h2>4.相對數值</h2>
+    <div class="box6"></div>
+
+    <hr>
+
+    <h3>5.隨機函數值（字串）</h3>
+    <div class="box7"></div>
+    <div class="box7"></div>
+    <div class="box7"></div>
+
+    <hr>
+
+    <h3>6.函式作為值</h3>
+    <div class="box8"></div>
+    <div class="box8"></div>
+    <div class="box8"></div>
+
+    <hr>
+
+    <h3>7.設定 CSS 屬性</h3>
+    <div class="box9 mx-auto"></div>
+    <p id="word">新增一天留下認真水溝一項一份觀眾電力為止，想像電腦至今創造爸爸創意明星信箱等待，伺服器毫不父親產權什麼身邊，程式引發這樣故障中心將在證實台北網站家人一句，他在關鍵評論你怎不來的人邀請媽媽，如何皇帝文件把你設計教程大師第二章自我文字師傅同時，桌面也能，上升。</p>
+
+    <hr>
+
+    <h3>8.設定動畫屬性</h3>
+    <div class="box10"></div>
+    <button id="play">play</button>
+    <button id="pause">pause</button>
+
+    <hr>
+
+    <h3>9.keyframes 關鍵影格</h3>
+    <p>讓單一補間動畫具有更多的動作。</p>
+    <div class="box11"></div>
+
+  </div>
+
+
+
+
+  <script src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.js'></script>
+  <script src="./gsap/gsap.js"></script>
+
+  <script>
+    // 1.選擇目標 -------------------------------------------------------------------------------------------
+    // const b1 = document.querySelector('.box1')
+    // const b2 = $('.box1')
+    // // 官方建議使用 css 合法選擇器當作目標
+    // // 建立一個補間動畫
+    // const tween1 = gsap.to('.box1', {
+    //   x: 500, // translateX
+    //   duration: 3 // 持續時間
+    // })
+
+    // 2.選擇群組使用陣列 ----------------------------------------------------------------------------
+    const dom1 = document.querySelectorAll('.box2')
+    const dom2 = document.querySelectorAll('.box3')
+    const dom3 = document.querySelectorAll('.box4')
+
+    const jq1 = $('.box2')
+    const jq2 = $('.box3')
+    const jq3 = $('.box4')
+
+    // const tween2 = gsap.to([dom1, dom2, dom3], {
+    //   x: 500,
+    //   duration: 3
+    // })
+
+    // 建議用群組選擇器
+    // const tween2 = gsap.to('.box2, .box3, .box4', {
+    //   x: 500,
+    //   duration: 3
+    // })
+
+    // 3.絕對數值 -------------------------------------------------------------------------------------------
+    // const tween3 = gsap.to('.box5', {
+    //   // x: 500, // 無單位的絕對數值
+    //   // x: '500px', // 加單位的絕對數值
+    //   // x: '100%',
+    //   xPercent: 100, // 100 => 100%，translateX(100%)，相對於自身寬度
+    //   duration: 3
+    // })
+
+    // 4.相對數值 -------------------------------------------------------------------------------------------
+    // let myVar = '300'
+    // const tween4 = gsap.to('.box6', {
+    //   // x: 200,
+    //   x: '+=200', // 相對數值
+    //   // x: `+=${myVar}`, // 可以搭配變數 + 插值語法
+    //   repeat: 3, // 重複次數，但會播 4 次，第一次是初始播放 + 重複播放 3 次
+    //   repeatRefresh: true, // 每次重複播放時，會重新計算初始值，絕對數值不會變動，通常配合相對數值使用
+    //   duration: 1,
+    // })
+
+    // 5.隨機函數值（字串） -------------------------------------------------------------------------------------------
+    // const tween5 = gsap.to('.box7', {
+    //   // width: 'random(50, 100)',
+    //   // height: 'random(50, 100)',
+    //   // rotation: 'random(0, 3600)',
+    //   x: 'random(0, 1000)', // 0 ~ 1000 的隨機數值
+    //   x: 'random(500, 1000, 500)', // 結果是 500 或 1000，step = 500
+    //   background: 'random([red, green, blue])', // 從陣列挑一個顏色
+    //   border: '7px random([solid, dashed, double]) rgba(random(0, 255), random(0, 255), random(0, 255)',
+    //   duration: 3,
+    // })
+
+    // 6.函式作為值 -------------------------------------------------------------------------------------------
+    // const tween6 = gsap.to('.box8', {
+    //   x: function (index, target, targets) {
+    //     console.log(index, target, targets)
+    //     return 100 * (index + 1)
+    //   },
+    //   duration: 3,
+    // })
+
+    // 7.設定 CSS 屬性 -------------------------------------------------------------------------------------------
+    // 只要是 CSS 屬性，GSAP 都可以設定
+    // const tween7 = gsap.to('.box9', {
+    //   x: '+=random(-50, 50)',
+    //   y: '+=random(-50, 50)',
+    //   rotation: 720,
+    //   scale: 1.5,
+    //   skewX: 0,
+    //   skewY: 0,
+    //   width: 200,
+    //   height: 200,
+    //   background: 'transparent',
+    //   border: '2px solid #000',
+    //   backdropFilter: 'blur(5px)',
+    //   boxShadow: '0 0 10px rgba(255, 0, 0, 1)',
+
+    //   repeat: -1,
+    //   repeatRefresh: true,
+    //   duration: 1,
+    // })
+
+    // 操作 CSS 文字屬性
+    // const word = gsap.to('#word', {
+    //   color: 'random([red, green, blue])',
+    //   fontWeight: 'bold',
+    //   fontSize: '1.5rem',
+    //   lineHeight: 2,
+    //   letterSpacing: '1rem',
+
+    //   repeat: 5,
+    //   repeatRefresh: true,
+    //   duration: 5,
+    // })
+
+    // 8.設定動畫屬性 -------------------------------------------------------------------------------------------
+    // 第二參數也稱為 vars（tween 的屬性或生命週期方法） => https://gsap.com/docs/v3/GSAP/Tween/vars
+    const tween8 = gsap.to('.box10', {
+      // CSS 屬性
+      // x: '+=100',
+      x: 1000,
+      // 補間動畫屬性
+      duration: 5,
+      // delay: 3, // 初始播放的延遲時間
+      repeat: -1, // 重複播放的次數，-1 無限次
+      // repeatDelay: 1, // 重複播放的延遲時間
+      yoyo: true,
+      // repeatRefresh: true,
+      paused: true,
+
+      // 速率參考：https://gsap.com/docs/v3/Eases/
+      // ease: "elastic.in(1.2,0.5)",
+      ease: "steps(5)" // 步進動畫
+    })
+
+    $('#play').on('click', function () {
+      tween8.play()
+    })
+
+    $('#pause').on('click', function () {
+      tween8.pause()
+    })
+
+    // 9.keyframes 關鍵影格 -------------------------------------------------------------------------------------------
+    const tween9 = gsap.to('.box11', {
+      repeat: -1,
+      // 將相同的屬性提取到 defaults 中，避免重複設定
+      defaults: {
+        duration: 1,
+        delay: 1,
+        ease: 'elastic',
+      },
+      // 設定 keyframes 關鍵影格
+      keyframes: [
+        {
+          x: 200,
+          rotation: 360,
+        },
+        {
+          y: 100,
+          scale: 0.1,
+          duration: 3, // 可以覆蓋 defaults 的屬性
+          ease: 'steps(3)', // 可以覆蓋 defaults 的屬性
+        },
+        {
+          x: 0,
+          rotation: -360,
+          scale: 1.5,
+        },
+        {
+          y: 0,
+          scale: 1,
+        }
+      ]
+    })
+  </script>
+</body>
+
+</html>

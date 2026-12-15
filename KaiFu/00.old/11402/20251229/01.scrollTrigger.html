@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/css/bootstrap.css' />
+
+  <title>Document</title>
+
+  <style>
+    section {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    section:nth-child(odd) {
+      background: lightcyan;
+    }
+
+    section:nth-child(even) {
+      background: lightgray;
+      justify-content: center;
+    }
+
+    section h2 {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .box {
+      width: 100px;
+      height: 100px;
+      color: white;
+      background: darkorchid;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      /* transition: .5s; */
+    }
+
+    .active {
+      background: red;
+    }
+
+    .hello {
+      background: yellow;
+      color: black;
+    }
+  </style>
+
+</head>
+
+<body>
+  <section></section>
+
+  <section id="section01">
+    <h2>1.設定 triiger、start 與 end</h2>
+    <div class="box a1">a1</div>
+  </section>
+
+  <section></section>
+
+  <section id="section02">
+    <h2>2.設定 toggleActions</h2>
+    <div class="box b1">b1</div>
+    <div class="box b2">b2</div>
+  </section>
+
+  <section></section>
+
+  <section id="section03">
+    <h2>3.設定 scrub</h2>
+    <div class="box c1">c1</div>
+  </section>
+
+  <section></section>
+
+  <section id="section03">
+    <h2>4.timeline 與 scrollTrigger</h2>
+    <div class="box d1">d1</div>
+  </section>
+
+  <section></section>
+
+  <script src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.js'></script>
+  <!-- 1.主程式 -->
+  <script src="./gsap/gsap.js"></script>
+  <!-- 2.引入 plugin -->
+  <script src="./gsap/ScrollTrigger.js"></script>
+
+  <script>
+    // 3.註冊套件
+    gsap.registerPlugin(ScrollTrigger)
+
+    const tween1 = gsap.to('.a1', {
+      scrollTrigger: {
+        trigger: '.a1', // 觸發者是誰，也可以設定其他人為觸發者
+        // 雙值範例 - 預設
+        // 屬性值左邊為一組，表示元素的位置，右邊為一組，表示滾動軸的位置
+        start: 'top bottom', // start 的意思當滾動軸 scroller-start 位置碰到觸發者 start 位置
+        end: 'bottom top',// end 的意思當滾動軸 scroller-end 位置碰到觸發者 end 位置
+
+        // 關鍵字: top、center、bottom
+        start: 'center center', // 元素的中間碰到滾動軸的中間
+        end: 'bottom top',
+
+        // 雙值範例 - px、%，也可以與關鍵字一起組合
+        start: '50px 60%',
+        end: 'bottom 30%',
+
+        // 雙值範例 - 相對位置
+        // 根據 start 位置做相對位移，範例: 元素的 start 位置下移 100px
+        start: '100px 60%',
+        end: '+=100px 30%',
+
+        // 函式回傳值
+        // 回傳的是元素的位置，滾動軸的位置是跟隨另一個設定位置
+        start: 'center center',
+        end: () => `+=${$('.a1').height()}`,
+        // start: () => `+=${$('.a1').height()}`,
+        // end: 'center center',
+
+        // markers: true, // 顯示標記觀察觸發位置
+      },
+      x: '85vw',
+      duration: 3,
+      ease: 'none'
+    })
+
+    const tween2 = gsap.to('.b1', {
+      scrollTrigger: {
+        trigger: '.b1',
+        endTrigger: '.b2',
+        start: 'top center',
+        end: 'bottom 20%', // 如果設定 endTrigger，end 會是 .b2 的 end 位置
+        /*
+          toggleActions 有四個動作，分別對應四個階段:
+          1.進入觸發區域時 (onEnter) scroll-start（綠） 碰到 trigger 的 start（綠）
+          2.離開觸發區域時 (onLeave) scroll-end（紅） 碰到 trigger 的 end（紅）
+          3.重新進入觸發區域時 (onEnterBack) scroll-end（紅） 返回觸發 trigger 的 end（紅）
+          4.重新離開觸發區域時 (onLeaveBack) scroll-start（綠） 返回觸發 trigger 的 start（綠）
+
+          預設： play none none none
+          值可為： play（正向）, pause（暫停）, resume（恢復）,
+          reverse（反向）, restart（重播）, reset（重置不播放）, complete（完成動畫）, none
+        */
+        toggleActions: 'play pause resume reverse',
+
+        // toggleClass 觸發替 targets 加上或移除 className
+        // scroll-start 碰到 trigger 的 start 時，加入 className
+        // scroll-end 碰到 trigger 的 end 時，移除 className
+        // toggleClass: {
+        //   // targets: '.b1',
+        //   targets: ['.b1', '.b2'],
+        //   className: 'active',
+        // },
+
+        // 也可以使用事件函式切換 className 或做其他動作 （onEnter、onLeave、onEnterBack、onLeaveBack）
+        onEnterBack() {
+          $('.b2').addClass('hello')
+        },
+        onLeaveBack() {
+          $('.b2').removeClass('hello')
+        },
+        // markers: true,
+      },
+      x: '85vw',
+      duration: 5,
+      ease: 'none'
+    })
+
+
+    const tween3 = gsap.to('.c1', {
+      scrollTrigger: {
+        trigger: '.c1',
+        start: 'top 60%',
+        end: 'bottom 40%',
+        /*
+          ScrollTrigger 處於活動狀態時，
+          當 scroll-start 與 start 交會、scroll-end 與 end 交會這之間的距離，
+          在這之間動畫的進度會直接連結到滾動條的範圍進度，
+          在這範圍內滾動條上下移動，可以像滑塊控制元素動畫進度。
+          不過，會讓 duration、toggleActions 等設定失效。
+        */
+        // scrub: true,
+        scrub: 3, // 3 秒後跟上滾動軸的進度
+        // markers: true,
+      },
+      x: '85vw',
+      rotation: 3600,
+      backgroundColor: 'red',
+      duration: 5,  // 這個設定會失效
+      ease: 'none'
+    })
+
+    // 時間軸子動畫之間的距離比例與動畫的總持續時間有關
+    // 時間軸子動畫 duration 會與整體 scrub 進度分配比例綁在一起
+    // 例如 1、1、1，進度會被分成 33%3、33%、33%
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: '.d1',
+        start: 'center 80%',
+        end: 'center 20%',
+        scrub: 1,
+        markers: true,
+      }
+    })
+
+    tl
+      .to('.d1', {
+        x: '85vw',
+        duration: 1
+      })
+      .to('.d1', {
+        rotation: 360,
+        background: 'red',
+        duration: 1
+      })
+      .to('.d1', {
+        x: 0,
+        background: 'darkorchid',
+        duration: 1
+      })
+  </script>
+</body>
+
+</html>

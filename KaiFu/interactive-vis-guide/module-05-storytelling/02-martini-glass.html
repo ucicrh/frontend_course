@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5.2 Martini Glass 馬丁尼酒杯結構 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --accent: #f97316;
+      --success: #10b981;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-base: 16px;
+      --font-md: 18px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { background: #f1f5f9; }
+    .btn.primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .btn.primary:hover:not(:disabled) { background: #1d4ed8; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    /* 步進導覽列（Stepper） */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 720px) { .stepper { grid-template-columns: 1fr 1fr; } }
+
+    .step-tab {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: var(--font-xs);
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .step-tab.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .step-tab.explore-active {
+      background: #ecfdf5;
+      border-color: var(--success);
+      color: #047857;
+    }
+
+    .narrative-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 16px 20px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .narrative-text { max-width: 720px; font-size: var(--font-base); }
+    .narrative-text strong { color: var(--primary); }
+
+    /* 酒杯杯口：自由探索控制列 */
+    .explore-panel {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      transition: opacity 0.25s ease, border-color 0.25s ease;
+    }
+
+    .explore-panel.locked {
+      opacity: 0.45;
+      pointer-events: none;
+      background: #f8fafc;
+    }
+
+    .explore-panel.unlocked {
+      border-color: var(--success);
+      background: #f0fdf4;
+    }
+
+    .filter-chips { display: flex; gap: 12px; flex-wrap: wrap; font-size: var(--font-sm); font-weight: 600; }
+    .chip { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .chip input { width: 18px; height: 18px; cursor: pointer; accent-color: var(--primary); }
+
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; fill: #475569; }
+    .tooltip {
+      position: fixed; pointer-events: none;
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px);
+      color: #ffffff; padding: 10px 14px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12); font-size: 14px;
+      opacity: 0; transition: opacity 0.15s ease; z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組五 · 5.2 Martini Glass 馬丁尼酒杯結構</span>
+        <h1>全球電動車銷量演變：先引導敘事（杯腳），後自由探索（杯口）</h1>
+        <p class="subtitle">先依序點擊「下一步」看完作者精選的 3 幕關鍵洞見；到達第 4 步時，下方探索控制面板將全面解鎖開放。</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <section class="card">
+      <!-- 4 階段步進器 -->
+      <div class="stepper">
+        <button class="step-tab active" data-step="0">① 杯腳：總量起飛</button>
+        <button class="step-tab" data-step="1">② 杯腳：純電超車</button>
+        <button class="step-tab" data-step="2">③ 杯腳：2025 轉折</button>
+        <button class="step-tab" data-step="3">④ 杯口：自由探索</button>
+      </div>
+
+      <!-- 敘事解說與上/下一步導航 -->
+      <div class="narrative-box">
+        <div class="narrative-text" id="narrativeText"></div>
+        <div style="display:flex; gap:10px;">
+          <button id="prevBtn" class="btn">上一步</button>
+          <button id="nextBtn" class="btn primary">下一步 →</button>
+        </div>
+      </div>
+
+      <!-- 主圖表區 -->
+      <div id="martiniChart" style="margin-bottom: 20px;"></div>
+
+      <!-- 自由探索控制列（前 3 步鎖定，第 4 步解鎖） -->
+      <div class="explore-panel locked" id="explorePanel">
+        <div style="font-size:15px; font-weight:700;" id="lockNotice">🔒 自由探索控制列（請先完成上方 3 步敘事導覽，或直接點選「④ 杯口」解鎖）</div>
+        <div class="filter-chips">
+          <label class="chip"><input type="checkbox" class="series-cb" value="BEV" checked /> <span style="color:#2563eb;">● 純電車 (BEV)</span></label>
+          <label class="chip"><input type="checkbox" class="series-cb" value="PHEV" checked /> <span style="color:#f97316;">● 插電混動 (PHEV)</span></label>
+          <label class="chip"><input type="checkbox" class="series-cb" value="HEV" checked /> <span style="color:#10b981;">● 油電混動 (HEV)</span></label>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    // =========================================================
+    // 1. 2020~2026 模擬新能源車型年度銷量（單位：百萬輛）
+    // =========================================================
+    const years = [2020, 2021, 2022, 2023, 2024, 2025, 2026];
+    const seriesMeta = [
+      { key: 'BEV', label: '純電車 (BEV)', color: '#2563eb', values: [2.1, 4.6, 7.3, 9.5, 11.4, 14.8, 18.2] },
+      { key: 'PHEV', label: '插電混動 (PHEV)', color: '#f97316', values: [1.0, 1.9, 2.9, 4.3, 6.2, 8.1, 9.4] },
+      { key: 'HEV', label: '油電混動 (HEV)', color: '#10b981', values: [3.2, 4.1, 4.8, 5.4, 6.0, 6.3, 6.5] }
+    ];
+
+    // =========================================================
+    // 2. 初始化折線圖畫布
+    // =========================================================
+    const W = 1040, H = 360, M = { top: 28, right: 40, bottom: 44, left: 68 };
+    const innerW = W - M.left - M.right;
+    const innerH = H - M.top - M.bottom;
+
+    const svg = d3.select('#martiniChart').append('svg')
+      .attr('viewBox', `0 0 ${W} ${H}`)
+      .style('width', '100%');
+    const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
+
+    const x = d3.scalePoint().domain(years).range([0, innerW]).padding(0.25);
+    const y = d3.scaleLinear().domain([0, 20]).range([innerH, 0]);
+
+    g.append('g').attr('transform', `translate(0,${innerH})`).call(d3.axisBottom(x).tickFormat(d => `${d}年`));
+    g.append('g').call(d3.axisLeft(y).ticks(5).tickFormat(d => `${d}M`));
+
+    const lineGen = d3.line().x((_, i) => x(years[i])).y(d => y(d)).curve(d3.curveMonotoneX);
+    const tooltip = d3.select('#tooltip');
+
+    // 繪製三條曲線與節點群組
+    const seriesGroups = g.selectAll('.series-group')
+      .data(seriesMeta, d => d.key)
+      .join('g')
+      .attr('class', 'series-group');
+
+    seriesGroups.append('path')
+      .attr('class', 'series-line')
+      .attr('fill', 'none')
+      .attr('stroke', d => d.color)
+      .attr('stroke-width', 3.5)
+      .attr('d', d => lineGen(d.values));
+
+    seriesGroups.each(function(series) {
+      d3.select(this).selectAll('.series-dot')
+        .data(series.values.map((v, i) => ({ year: years[i], val: v, label: series.label, color: series.color })))
+        .join('circle')
+        .attr('class', 'series-dot')
+        .attr('cx', d => x(d.year))
+        .attr('cy', d => y(d.val))
+        .attr('r', 6)
+        .attr('fill', series.color)
+        .attr('stroke', '#ffffff')
+        .attr('stroke-width', 2)
+        .style('cursor', 'pointer')
+        .on('mouseenter', (event, d) => {
+          if (currentStep !== 3) return; // 僅在杯口探索階段開放自由 Tooltip
+          tooltip.html(`<strong>${d.year} 年 · ${d.label}</strong><br/>年度銷量：${d.val} 百萬輛`)
+            .style('opacity', 1)
+            .style('left', `${Math.min(event.clientX + 14, window.innerWidth - 220)}px`)
+            .style('top', `${Math.min(event.clientY + 14, window.innerHeight - 90)}px`);
+        })
+        .on('mouseleave', () => tooltip.style('opacity', 0));
+    });
+
+    // 敘事標註層（杯腳階段自動顯示關鍵註解）
+    const annoG = g.append('g');
+    const annoCircle = annoG.append('circle').attr('r', 14).attr('fill', 'none').attr('stroke', '#ef4444').attr('stroke-width', 2.5).attr('stroke-dasharray', '4 3');
+    const annoText = annoG.append('text').style('font-weight', '700').style('fill', '#0f172a');
+
+    // =========================================================
+    // 3. 馬丁尼酒杯狀態機（0~2 為杯腳敘事，3 為杯口自由探索）
+    // =========================================================
+    let currentStep = 0;
+
+    const steps = [
+      {
+        html: '<strong>【導覽 1/3】</strong>2020 年起全球新能源車進入高速成長期，三種動力路線（純電 BEV、插電混動 PHEV、油電 HEV）同步擴張，帶動整體滲透率躍升。',
+        focusKeys: ['BEV', 'PHEV', 'HEV'],
+        anno: null
+      },
+      {
+        html: '<strong>【導覽 2/3】</strong>關鍵交叉點出現在 <strong>2021 年</strong>：純電車（藍線）首度正式超越傳統油電混動（綠線），成為市場最主要的成長引擎。',
+        focusKeys: ['BEV', 'HEV'],
+        anno: { x: x(2021), y: y(4.6), text: '2021：BEV 正式超車 HEV', dx: 18, dy: -16 }
+      },
+      {
+        html: '<strong>【導覽 3/3】</strong>到了 <strong>2025 年</strong>，純電車突破 1,480 萬輛，而插電混動（橘線）憑藉無里程焦慮優勢也站上 810 萬輛，形成雙強格局。',
+        focusKeys: ['BEV', 'PHEV'],
+        anno: { x: x(2025), y: y(14.8), text: '2025：純電突破 1,480 萬輛', dx: -195, dy: -22 }
+      },
+      {
+        html: '<strong>【自由探索已解鎖 🎉】</strong>您已完成故事導覽！現在可自由勾選下方車系開關，並將滑鼠懸停於圖上任意節點查看精確年度數據。',
+        focusKeys: null, // 交由下方核取方塊控制
+        anno: null
+      }
+    ];
+
+    function renderStep() {
+      const cfg = steps[currentStep];
+      const isExplore = currentStep === 3;
+
+      d3.select('#narrativeText').html(cfg.html);
+      d3.select('#prevBtn').property('disabled', currentStep === 0);
+      d3.select('#nextBtn')
+        .text(currentStep === 2 ? '解鎖自由探索 →' : currentStep === 3 ? '已在探索模式' : '下一步 →')
+        .property('disabled', isExplore);
+
+      // 更新頂部 Stepper 樣式
+      d3.selectAll('.step-tab').each(function() {
+        const s = +this.dataset.step;
+        d3.select(this)
+          .classed('active', s === currentStep && s < 3)
+          .classed('explore-active', s === 3 && isExplore);
+      });
+
+      // 切換下方控制面板鎖定／解鎖狀態
+      const panel = d3.select('#explorePanel');
+      panel.classed('locked', !isExplore).classed('unlocked', isExplore);
+      d3.select('#lockNotice').text(
+        isExplore
+          ? '🔓 自由探索模式已啟用：勾選車系開關或懸停圖表節點查看明細'
+          : '🔒 自由探索控制列（請先完成上方 3 步敘事導覽，或直接點選「④ 杯口」解鎖）'
+      );
+
+      // 更新曲線可見度
+      const activeKeys = isExplore
+        ? Array.from(document.querySelectorAll('.series-cb:checked')).map(el => el.value)
+        : cfg.focusKeys;
+
+      seriesGroups.transition().duration(350)
+        .style('opacity', d => activeKeys.includes(d.key) ? 1 : 0.12);
+
+      // 更新敘事標註圈
+      if (cfg.anno) {
+        annoG.transition().duration(350).style('opacity', 1);
+        annoCircle.transition().duration(350).attr('cx', cfg.anno.x).attr('cy', cfg.anno.y);
+        annoText.transition().duration(350)
+          .attr('x', cfg.anno.x + cfg.anno.dx)
+          .attr('y', cfg.anno.y + cfg.anno.dy)
+          .text(cfg.anno.text);
+      } else {
+        annoG.transition().duration(250).style('opacity', 0);
+      }
+    }
+
+    // 綁定互動事件
+    d3.select('#prevBtn').on('click', () => { if (currentStep > 0) { currentStep--; renderStep(); } });
+    d3.select('#nextBtn').on('click', () => { if (currentStep < 3) { currentStep++; renderStep(); } });
+    d3.selectAll('.step-tab').on('click', function() { currentStep = +this.dataset.step; renderStep(); });
+    d3.selectAll('.series-cb').on('change', () => { if (currentStep === 3) renderStep(); });
+
+    renderStep();
+  </script>
+</body>
+</html>

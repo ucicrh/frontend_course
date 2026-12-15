@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/css/bootstrap.css' />
+
+  <title>GSAP3 - tween</title>
+  <style>
+    body {
+      height: 100vh;
+      background: black;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .banner {
+      width: 800px;
+      height: 100px;
+      position: relative;
+    }
+
+    .item {
+      width: 100%;
+      font-size: 50px;
+      color: white;
+      font-weight: 900;
+      text-align: center;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="banner">
+    <div class="item">今天天氣真好啊</div>
+    <div class="item">我想吃義大利麵</div>
+    <div class="item">想去日本旅遊喔</div>
+    <div class="item">買很多的衣服喔</div>
+    <div class="item">還有騎車環島喔</div>
+    <div class="item">想去看海喔喔喔</div>
+  </div>
+
+  <script src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.js'></script>
+  <script src='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/js/bootstrap.bundle.min.js'></script>
+  <script src="./gsap/gsap.js"></script>
+
+  <script>
+    // 設定補間動畫的初始狀態
+    gsap.set('.banner', {
+      // css 的 perspective 屬性，讓 3D 動畫有透視感
+      perspective: 300
+    })
+
+    // 設定場景時間軸
+    const tl = gsap.timeline({
+      repeat: -1,
+      repeatDelay: 1
+    })
+
+    tl
+      .from('.item', {
+        y: 60,
+        rotationX: -90,
+        autoAlpha: 0, // gsap 的屬性，可以同時控制透明度和顯示狀態
+        stagger: 2.5,
+      })
+      .to('.item', {
+        y: -60,
+        rotationX: 90,
+        autoAlpha: 0,
+        stagger: 2.5
+      }, 2.5)
+  </script>
+</body>
+
+</html>
+</script>
+</body>
+
+</html>

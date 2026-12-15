@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <!-- 1.設定 bootstrap css -->
+  <link rel="stylesheet" href="./css/bootstrap.css">
+
+  <style>
+    .row {
+      background: #eee;
+      margin-bottom: 1rem;
+    }
+
+    .row>*:nth-child(1) {
+      /* 使用引入的全域變數(寫在 :root 中) */
+      background: var(--bs-teal);
+    }
+
+    .row>*:nth-child(2) {
+      background: var(--bs-cyan);
+    }
+
+    .row>*:nth-child(3) {
+      background: var(--bs-yellow);
+    }
+
+    .row>*:nth-child(4) {
+      background: var(--bs-pink);
+    }
+
+    .row>*:nth-child(5) {
+      background: var(--bs-purple);
+    }
+
+    h3 {
+      margin: 1rem 0;
+    }
+
+    h4 {
+      margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Columns</h1>
+    <p>.row 是基於彈性盒， .col 是彈性項目</p>
+    <p>既然 .row 是彈性盒，就可以使用主軸(.justify-content-*)、交叉軸(.align-items-*)的屬性</p>
+    <p>主軸、交叉軸的屬性都是響應式，也就是可以用 sm、md、lg、xl、xxl 來表示</p>
+    <p>例如:.justify-content-sm-center、.align-items-md-end</p>
+
+    <h2>交叉軸對齊屬性</h2>
+    <div class="row align-items-start align-items-md-end align-items-xl-center" style="height:200px;">
+      <div class="col">Column 1</div>
+      <div class="col">Column 2</div>
+      <div class="col">Column 3</div>
+    </div>
+
+    <h2>主軸對齊屬性</h2>
+    <div class="row justify-content-sm-between justify-content-lg-evenly justify-content-xl-around" style="height:200px;">
+      <div class="col-auto">Column 1</div>
+      <div class="col-auto">Column 2</div>
+      <div class="col-auto">Column 3</div>
+    </div>
+
+    <h2>column-break</h2>
+    <div class="row">
+      <div class="col-6 col-sm-3">.col-6 .col-sm-3</div>
+      <div class="col-6 col-sm-3">.col-6 .col-sm-3</div>
+      <!-- Force next columns to break to new line -->
+      <div class="w-100"></div>
+      <div class="col-6 col-sm-3">.col-6 .col-sm-3</div>
+      <div class="col-6 col-sm-3">.col-6 .col-sm-3</div>
+    </div>
+
+    <div class="row">
+      <div class="col-6 col-sm-4">.col-6 .col-sm-4</div>
+      <div class="col-6 col-sm-4">.col-6 .col-sm-4</div>
+
+      <!-- Force next columns to break to new line at md breakpoint and up -->
+      <div class="w-100 d-none d-md-block"></div>
+
+      <div class="col-6 col-sm-4">.col-6 .col-sm-4</div>
+      <div class="col-6 col-sm-4">.col-6 .col-sm-4</div>
+    </div>
+
+    <h2>用 Margin 推移</h2>
+    <div class="row">
+      <div class="col-md-4">.col-md-4</div>
+      <div class="col-md-4 ms-auto">.col-md-4 .ms-auto</div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-4 me-auto">.col-md-4 .me-auto</div>
+      <div class="col-md-4">.col-md-4</div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-3 ms-md-auto">.col-md-3 .ms-md-auto</div>
+      <div class="col-md-3 ms-md-auto">.col-md-3 .ms-md-auto</div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-3 me-md-auto">.col-md-3 .me-md-auto</div>
+      <div class="col-md-3 me-md-auto">.col-md-3 .me-md-auto</div>
+    </div>
+
+    <div class="row">
+      <div class="col-auto me-auto">.col-auto .me-auto</div>
+      <div class="col-auto">.col-auto</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h2>Clearfix 與 float</h2>
+    <div class="clearfix">
+      <img src="https://picsum.photos/300/200/?random=10" class="w-50 float-md-end mb-3 ms-md-3">
+
+      <p>
+        A paragraph of placeholder text. We're using it here to show the use of the clearfix class. We're adding quite a few meaningless phrases here to demonstrate how the columns interact here with the floated image.
+      </p>
+
+      <p>
+        As you can see the paragraphs gracefully wrap around the floated image. Now imagine how this would look with some actual content in here, rather than just this boring placeholder text that goes on and on, but actually conveys no tangible information at. It simply takes up space and should not really be read.
+      </p>
+
+      <p>
+        And yet, here you are, still persevering in reading this placeholder text, hoping for some more insights, or some hidden easter egg of content. A joke, perhaps. Unfortunately, there's none of that here.
+      </p>
+
+      <p>
+        Lorem ipsum dolor sit amet consectetur adipisicing elit. Aspernatur, illo. Soluta mollitia eveniet assumenda blanditiis unde repellat neque sed porro cessitatibus doloribus ad. Eaque veritatis
+      </p>
+    </div>
+    <div>功夫現金用戶商標房地產實踐信箱位置一張點這裡下載企業，傳播格式，山西資料庫，我市一切都意外不懂魔法做法邀請主角不需要漫畫鎖定，沉默愛情新增障礙沒有什麼最高太麻里誠信螢幕每次資產各位印象，指數本報準確連載一支一體台北幾次，那位天氣暫無一道差距目標解決方案本。</div>
+  </div>
+
+
+
+  <!-- 2.設定 bootstrap js -->
+  <script src="./js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

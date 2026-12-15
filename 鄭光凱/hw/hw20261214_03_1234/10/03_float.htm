@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .container {
+            width: 80%;
+            margin: auto;
+        }
+
+        .box {
+            float: left;
+            height: 100vh;
+            background-color: blue;
+            margin: auto;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .box01 {
+            width: 100%;
+        }
+
+        .box11,
+        .box12 {
+            width: 50%;
+        }
+
+        .box21,
+        .box22 {
+            width: 33%;
+        }
+
+        .box23 {
+            float: right;
+            width: 33%;
+        }
+
+        .box31,
+        .box32,
+        .box33,
+        .box34 {
+            width: 25%;
+        }
+
+        .clear-both {
+            clear: both;
+        }
+
+        .bg-pink {
+            background-color: pink;
+        }
+
+        .bg-yellow {
+            background-color: yellow;
+        }
+
+        .bg-green {
+            background-color: green;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="clear-both">
+            <div class="box box01">01</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="clear-both">
+            <div class="box box11 bg-pink">11</div>
+            <div class="box box12 ">12</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="clear-both">
+            <div class="box box21 bg-pink">21</div>
+            <div class="box box22 bg-green">22</div>
+            <div class="box box23 bg-yellow">23</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="clear-both">
+            <div class="box box31">31</div>
+            <div class="box box32 bg-pink">32</div>
+            <div class="box box33 bg-green">33</div>
+            <div class="box box34 bg-yellow">34</div>
+        </div>
+    </div>
+</body>
+
+</html>

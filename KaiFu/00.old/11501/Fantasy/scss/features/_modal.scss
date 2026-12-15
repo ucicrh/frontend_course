@@ -1,0 +1,52 @@
+.modal {
+  .modal-content {
+    background-color: transparent;
+    border: none;
+  }
+  .modal-header {
+    color: white;
+    height: 165px;
+    background: url("../images/login_register_header.png") no-repeat center
+      top/100%;
+    padding: 5rem 5rem 2rem;
+    border: none;
+    justify-content: center;
+    .btn-close {
+      width: 0.5rem;
+      height: 0.5rem;
+      border: 1px solid #000;
+      border-radius: 0.3rem;
+      background-size: 0.8rem;
+      position: absolute;
+      right: 70px;
+      top: 80px;
+      // 可以使用 css filter generater 去修改 svg 的顏色
+      filter: invert(100%);
+    }
+  }
+  .modal-body {
+    padding: 0 5rem;
+    background:
+      url("../images/login_register_body_02.png") no-repeat center/contain,
+      url("../images/login_register_body_01.png") repeat-y center/100%;
+    margin-top: -10px;
+    margin-bottom: -10px;
+  }
+  .modal-footer {
+    border: none;
+    height: 130px;
+    padding: 0 5rem;
+    background: url("../images/login_register_footer.png") no-repeat center
+      bottom/100%;
+    justify-content: center;
+    align-items: start;
+    button {
+      width: 100%;
+      margin: 0;
+    }
+  }
+
+  .modal-dialog-centered {
+    justify-content: center;
+  }
+}

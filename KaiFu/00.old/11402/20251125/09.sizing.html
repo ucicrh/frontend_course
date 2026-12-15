@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <!-- 1.引入bootstrap 樣式需要的檔案-->
+    <link rel="stylesheet" href="./css/bootstrap.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Sizing</h1>
+        <p>高度的 % 使用時，要確定父元素有設定高度</p>
+        <div style="height: 100px; background-color: rgba(255,0,0,0.1);">
+            <div class="h-25 d-inline-block" style="width: 120px; background-color: rgba(0,0,255,.1)">Height 25%</div>
+            <div class="h-50 d-inline-block" style="width: 120px; background-color: rgba(0,0,255,.1)">Height 50%</div>
+            <div class="h-75 d-inline-block" style="width: 120px; background-color: rgba(0,0,255,.1)">Height 75%</div>
+            <div class="h-100 d-inline-block" style="width: 120px; background-color: rgba(0,0,255,.1)">Height 100%</div>
+            <div class="h-auto d-inline-block" style="width: 120px; background-color: rgba(0,0,255,.1)">Height auto
+            </div>
+        </div>
+
+        <p>寬度的 % 使用時，會以父元素的寬度為基準</p>
+        <div class="w-25 p-3" style="background-color: rgba(255,0,0,.1);">Width 25%</div>
+        <div class="w-50 p-3" style="background-color: rgba(255,0,0,.1);">Width 50%</div>
+        <div class="w-75 p-3" style="background-color: rgba(255,0,0,.1);">Width 75%</div>
+        <div class="w-100 p-3" style="background-color: rgba(255,0,0,.1);">Width 100%</div>
+        <div class="w-auto p-3" style="background-color: rgba(255,0,0,.1);">Width auto</div>
+
+    </div>
+
+    <br>
+
+    <div class="container bg-dark text-white" style="width: 90%; max-width: 1200px; min-width: 400px;">
+        <h2>max-width 與 min-width</h2>
+        <p>有限制的概念，出現場景是在響應式設計的布局，max-width 限制最大寬度，min-width 限制最小寬度</p>
+        <p>此範例是指最小寬度為 400px，最大寬度為 1200px， 400px~1200px 間的寬度會隨著螢幕寬度而變化</p>
+        Lorem ipsum, dolor sit amet consectetur adipisicing elit. Corrupti, natus.
+    </div>
+
+    <br>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-4">
+                <img class="img-fluid" src="https://picsum.photos/1920/800/?random=10">
+            </div>
+            <div class="col-4">
+                <img class="img-fluid" src="https://picsum.photos/1920/800/?random=10">
+            </div>
+            <div class="col-4">
+                <img class="img-fluid" src="https://picsum.photos/1920/800/?random=10">
+            </div>
+        </div>
+
+    </div>
+    <!-- 2.引入bootstrap.js 元件主程式使用需要的檔案 -->
+    <script src="./js/bootstrap.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今日穿搭 · Runway</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  body {
+    min-height: 100vh;
+    background: #0b0b0d;
+    color: #ececec;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  }
+
+  /* 標題 */
+  .runway-eyebrow {
+    font-size: .72rem;
+    letter-spacing: .45em;
+    text-transform: uppercase;
+    color: #8c8c96;
+  }
+  .runway-title {
+    font-weight: 300;
+    letter-spacing: .3em;
+    color: #f5f5f5;
+  }
+  .runway-line {
+    width: 64px;
+    height: 1px;
+    background: #f5f5f5;
+    margin: 1rem auto 0;
+  }
+
+  /* 面板 */
+  .panel {
+    background: #141417;
+    border: 1px solid #26262c;
+    border-radius: 4px;
+    padding: 1.5rem;
+    height: 100%;
+  }
+
+  /* 表單 */
+  .form-label {
+    font-size: .72rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: #9a9aa3;
+  }
+  .form-control,
+  .form-select {
+    background: #1c1c21;
+    border: 1px solid #33333b;
+    color: #f0f0f0;
+    border-radius: 2px;
+  }
+  .form-control:focus,
+  .form-select:focus {
+    background: #1c1c21;
+    color: #fff;
+    border-color: #e8e8e8;
+    box-shadow: 0 0 0 .15rem rgba(255, 255, 255, .15);
+  }
+  .form-select option { background: #1c1c21; }
+  .form-text { color: #6f6f78; }
+
+  .btn-runway {
+    background: #f2f2f2;
+    color: #0b0b0d;
+    border: none;
+    border-radius: 0;
+    text-transform: uppercase;
+    letter-spacing: .2em;
+    font-weight: 600;
+    padding: .8rem;
+    transition: background .25s ease;
+  }
+  .btn-runway:hover,
+  .btn-runway:focus { background: #fff; color: #0b0b0d; }
+
+  /* 伸展台舞台 */
+  /* 詳細資訊 */
+  .detail-label {
+    font-size: .72rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: #8c8c96;
+  }
+  .detail-value { color: #f0f0f0; line-height: 1.6; }
+  .look-tag {
+    display: inline-block;
+    border: 1px solid #4a4a52;
+    color: #d6d6dc;
+    padding: .2rem .65rem;
+    margin: .15rem .2rem .15rem 0;
+    font-size: .85rem;
+  }
+  .swatch {
+    display: inline-block;
+    width: 1.8rem;
+    height: 1.8rem;
+    border: 1px solid rgba(255, 255, 255, .15);
+    margin-right: .35rem;
+    vertical-align: middle;
+  }
+  .note { font-size: .85rem; color: #8c8c96; }
+  .result-main {
+    font-weight: 300;
+    font-size: 1.35rem;
+    letter-spacing: .08em;
+    color: #f5f5f5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container py-5">
+  <div class="text-center mb-5">
+    <div class="runway-eyebrow">Runway · Today's Look</div>
+    <h1 class="h3 runway-title mt-2 mb-0">今日穿搭</h1>
+    <div class="runway-line"></div>
+  </div>
+
+  <div class="row g-4">
+    <!-- 輸入區 -->
+    <div class="col-lg-5">
+      <div class="panel">
+        <form id="outfitForm" novalidate>
+          <div class="mb-3">
+            <label for="weather" class="form-label">天氣</label>
+            <select class="form-select" id="weather" required>
+              <option value="晴" selected>晴</option>
+              <option value="多雲">多雲</option>
+              <option value="陰">陰</option>
+              <option value="雨">雨</option>
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label for="occasion" class="form-label">今天的場合</label>
+            <select class="form-select" id="occasion" required>
+              <option value="上班">上班</option>
+              <option value="約會">約會</option>
+              <option value="運動">運動</option>
+              <option value="休閒" selected>休閒</option>
+              <option value="正式">正式場合</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-runway w-100">Submit</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 輸出區 -->
+    <div class="col-lg-7">
+      <div class="panel" id="output">
+        <p class="note mb-0">選擇今天的天氣與場合後按下 Submit，穿搭方案會出現在這裡。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById('outfitForm');
+  const output = document.getElementById('output');
+  const weatherEl = document.getElementById('weather');
+  const occasionEl = document.getElementById('occasion');
+
+  // 天氣修正
+  const WEATHER_RULES = {
+    '晴': { tips: ['陽光較強，出門前記得防曬'], acc: ['太陽眼鏡'] },
+    '多雲': { tips: ['天氣變化快，建議選擇可以穿脫的外套'], acc: [] },
+    '陰': { tips: ['濕度可能較高，優先選擇透氣的材質'], acc: [] },
+    '雨': { tips: ['褲管選擇稍短或不易濺濕的材質，避免淺色長褲', '鞋子以防水為優先'], acc: ['雨傘'] },
+  };
+
+  // 每個場合提供三組不同的搭配（方案 A、B、C），各自有獨立的單品與配色公式
+  const OCCASION_LOOKS = {
+    '上班': {
+      style: '俐落的辦公場合',
+      looks: [
+        { title: '俐落襯衫款', top: '白色或淺色襯衫', bottom: '西裝褲或直筒長褲', shoes: '樂福鞋或皮鞋',
+          acc: ['皮帶', '手錶'], scheme: 'neutral', note: '以黑、白、灰為底，配件選金屬或皮革材質，乾淨俐落。' },
+        { title: '針織柔和款', top: '細針織衫或V領針織上衣', bottom: '及膝窄裙或寬版長褲', shoes: '小跟鞋或樂福鞋',
+          acc: ['細項鍊', '小型托特包'], scheme: 'same', note: '同一色系由淺到深搭配，層次分明又不失穩重。' },
+        { title: '色彩點綴款', top: '淺色襯衫（領口或袖口有細節）', bottom: '卡其色或深藍色直筒長褲', shoes: '乾淨的皮鞋',
+          acc: ['皮帶', '簡約耳環'], scheme: 'analogous', note: '相鄰色相的搭配色調柔和，適合想多一點活力的日子。' },
+      ],
+    },
+    '約會': {
+      style: '柔和有氣質',
+      looks: [
+        { title: '柔感針織款', top: '針織衫或有質感的上衣', bottom: '及膝裙或合身長褲', shoes: '乾淨的皮鞋或小跟鞋',
+          acc: ['小包'], scheme: 'analogous', note: '選擇合身的版型，整體色調柔和。' },
+        { title: '俐落襯衫款', top: '合身剪裁的襯衫式上衣', bottom: '直筒牛仔褲或深色西褲', shoes: '小跟鞋或平底鞋',
+          acc: ['細項鍊'], scheme: 'same', note: '同色系深淺搭配，俐落又有統一感，適合想穿得乾淨一點的約會。' },
+        { title: '淺色甜美款', top: '淺色上衣（有蕾絲或荷葉細節）', bottom: '淺色長裙或窄管長褲', shoes: '小跟鞋',
+          acc: ['小包', '耳環'], scheme: 'neutral', note: '以淺色為主，再用一個小配件點綴，清新又不會太刻意。' },
+      ],
+    },
+    '運動': {
+      style: '機能舒適',
+      looks: [
+        { title: '排汗速乾款', top: '排汗速乾上衣', bottom: '運動褲', shoes: '運動鞋',
+          acc: ['運動水壺'], scheme: 'complementary', note: '以透氣與活動方便為優先，運動前後可再加一件外套。' },
+        { title: '機能短褲款', top: '透氣網眼背心或短袖運動上衣', bottom: '運動短褲', shoes: '慢跑鞋',
+          acc: ['運動水壺', '頭帶'], scheme: 'neutral', note: '短褲配透氣上衣最輕快，適合天氣熱或高強度運動。' },
+        { title: '外套層次款', top: '排汗速乾長袖上衣', bottom: '機能長褲', shoes: '運動鞋',
+          acc: ['運動水壺'], scheme: 'same', note: '用長袖與外套做層次，適合早晚溫差大或戶外活動。' },
+      ],
+    },
+    '休閒': {
+      style: '自在日常',
+      looks: [
+        { title: '基本款T恤', top: '基本款T恤或帽T', bottom: '牛仔褲或卡其褲', shoes: '球鞋',
+          acc: ['帆布包'], scheme: 'same', note: '用一件外套增加層次，就能讓休閒造型更完整。' },
+        { title: '襯衫外搭款', top: '直條紋或格紋襯衫（可當外套穿）', bottom: '深色牛仔褲', shoes: '休閒帆布鞋',
+          acc: ['帆布包', '帽子'], scheme: 'neutral', note: '襯衫敞開或繫在腰間當外套，層次感自然。' },
+        { title: '撞色活力款', top: '亮色圓領T恤', bottom: '白色或米色休閒褲', shoes: '白色球鞋',
+          acc: ['斜背包'], scheme: 'complementary', note: '上衣選亮色當作重點，下身保持淺色，避免顏色太雜。' },
+      ],
+    },
+    '正式': {
+      style: '端莊得體',
+      looks: [
+        { title: '經典套裝款', top: '襯衫或正式上衣', bottom: '西裝褲或及膝裙', shoes: '皮鞋',
+          acc: ['領帶或絲巾'], scheme: 'neutral', note: '注意版型與熨燙整齊，避免太休閒的單品。' },
+        { title: '優雅絲質款', top: '絲質或雪紡上衣', bottom: '及膝裙', shoes: '細跟鞋',
+          acc: ['珍珠耳環'], scheme: 'analogous', note: '絲質材質帶出光澤感，色調選相近色更顯柔和。' },
+        { title: '深色穩重款', top: '深色襯衫或高領上衣', bottom: '深色西裝褲', shoes: '黑色皮鞋',
+          acc: ['領帶或絲巾'], scheme: 'same', note: '同一深色系穿搭最穩重，搭配淺色配件提亮臉部。' },
+      ],
+    },
+  };
+
+  // 配色公式：同色系、類似色、互補色，以及以黑白灰為基底的中性色搭配
+  const COLOR_FORMULAS = {
+    neutral: {
+      name: '中性色搭配',
+      desc: '以黑、白、灰為基底，再搭配一個低彩度的亮點色，最容易上手、也最不容易出錯。',
+      roles: { top: '#f5f5f5', bottom: '#1c1c1f', outer: '#8f9196', shoes: '#1c1c1f' },
+    },
+    analogous: {
+      name: '類似色搭配',
+      desc: '選擇相鄰色相的顏色（如粉紅與橘），色調接近，整體看起來柔和又和諧。',
+      roles: { top: '#f3c6c0', bottom: '#e8a598', outer: '#f7efe3', shoes: '#b7796e' },
+    },
+    same: {
+      name: '同色系搭配',
+      desc: '使用同一色相，靠深淺差異區分層次（如淺藍與深藍），看起來俐落又有統一感。',
+      roles: { top: '#dce8f4', bottom: '#2f4a6d', outer: '#9bb7d4', shoes: '#1f2a3a' },
+    },
+    complementary: {
+      name: '互補色搭配',
+      desc: '選擇色環上相對的顏色（如藍與橘），對比強烈，建議只用一個高彩度色當重點。',
+      roles: { top: '#f5f5f0', bottom: '#2f5f8a', outer: '#e08a4c', shoes: '#1f2a3a' },
+    },
+  };
+
+  function buildOutfit(weather, occasion) {
+    const wr = WEATHER_RULES[weather];
+    const occ = OCCASION_LOOKS[occasion];
+
+    let outer;
+    if (weather === '雨') {
+      outer = '防潑水外套或風衣（帶帽款更實用）';
+    } else if (occasion === '正式') {
+      outer = '西裝外套（天氣熱可手提）';
+    } else if (occasion === '運動') {
+      outer = '輕量防風外套，運動前後可保暖';
+    } else if (weather === '晴') {
+      outer = '薄防曬外套，或不需外套';
+    } else if (weather === '多雲') {
+      outer = '薄外套或針織開襟衫，方便增減';
+    } else {
+      outer = '薄外套、風衣或針織開襟衫';
+    }
+
+    const looks = occ.looks.map((lk) => {
+      const formula = COLOR_FORMULAS[lk.scheme];
+      return {
+        title: lk.title,
+        top: lk.top,
+        bottom: lk.bottom,
+        shoes: lk.shoes,
+        outer,
+        accessories: [...new Set([...wr.acc, ...lk.acc])],
+        note: lk.note,
+        scheme: formula,
+        colors: [...new Set(Object.values(formula.roles))],
+      };
+    });
+
+    return { style: occ.style, looks, tips: [...wr.tips] };
+  }
+
+  function renderOutput(o, weather, occasion) {
+    const today = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+    const item = (label, value) => `
+      <div class="mb-3">
+        <div class="detail-label">${label}</div>
+        <div class="detail-value">${value}</div>
+      </div>`;
+
+    const cards = o.looks.map((lk, i) => `
+      <div style="${i > 0 ? 'border-top:1px solid #26262c;margin-top:2.5rem;padding-top:2.5rem' : ''}">
+        <div class="detail-label mb-1">方案 ${'ABC'[i]}</div>
+        <div class="fs-5 fw-light text-light mb-4">${lk.title}</div>
+        <div class="row g-4">
+          <div class="col-md-6">
+            ${item('上身', lk.top)}
+            ${item('下身', lk.bottom)}
+            ${item('外套', lk.outer)}
+            ${item('鞋子', lk.shoes)}
+            <div class="mb-3">
+              <div class="detail-label mb-1">配件</div>
+              ${lk.accessories.length
+                ? lk.accessories.map((a) => `<span class="look-tag">${a}</span>`).join('')
+                : '<span class="note">不需要特別準備</span>'}
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="detail-label mb-1">配色公式：${lk.scheme.name}</div>
+            <div class="note mb-2">${lk.scheme.desc}</div>
+            <div class="mb-3">
+              ${lk.colors.map((c) => `<span class="swatch" style="background:${c}" title="${c}"></span>`).join('')}
+            </div>
+            <div class="note">${lk.note}</div>
+          </div>
+        </div>
+      </div>`).join('');
+
+    output.innerHTML = `
+      <div class="result-main mb-1">${o.style}</div>
+      <div class="note small mb-4">${today}　|　${weather}・${occasion}</div>
+      ${cards}
+      <div class="mt-5 pt-4" style="border-top:1px solid #26262c">
+        <div class="detail-label mb-2">小提醒</div>
+        <ul class="mb-0 ps-3">
+          ${o.tips.map((t) => `<li class="note mb-1">${t}</li>`).join('')}
+        </ul>
+      </div>`;
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    form.classList.add('was-validated');
+    if (!form.checkValidity()) return;
+
+    const weather = weatherEl.value;
+    const occasion = occasionEl.value;
+    renderOutput(buildOutfit(weather, occasion), weather, occasion);
+  });
+</script>
+</body>
+</html>

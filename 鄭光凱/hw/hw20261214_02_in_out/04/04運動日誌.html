@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>陽光運動週報</title>
+<style>
+  :root{
+    --sun:#FFD23F;
+    --sun-deep:#FFB703;
+    --sky:#5BC0EB;
+    --sky-light:#E3F4FF;
+    --pink:#FF8FAB;
+    --green:#7BD389;
+    --navy:#1D3557;
+    --white:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;
+    color:var(--navy);
+    background:
+      radial-gradient(circle at 10% 10%, #fff6b3 0, transparent 35%),
+      radial-gradient(circle at 90% 20%, #bfe9ff 0, transparent 40%),
+      linear-gradient(180deg, #bfe9ff 0%, #fff8d6 60%, #ffe9a8 100%);
+    background-attachment:fixed;
+    padding-bottom:40px;
+  }
+  header{text-align:center;padding:28px 16px 8px}
+  h1{
+    margin:0;
+    font-size:clamp(28px,5vw,44px);
+    color:#ff7a00;
+    letter-spacing:2px;
+    text-shadow:3px 3px 0 #fff, 5px 5px 0 var(--navy);
+  }
+  .subtitle{margin:10px 0 0;font-weight:700}
+
+  .wrap{
+    display:grid;
+    grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+    gap:20px;
+    max-width:1200px;
+    margin:16px auto 0;
+    padding:0 16px;
+  }
+  .wrap > *{min-width:0}
+  @media (max-width:860px){
+    .wrap{grid-template-columns:1fr}
+  }
+
+  .container-input,
+  .container-output{
+    background:var(--white);
+    border:4px solid var(--navy);
+    border-radius:28px;
+    padding:20px;
+    box-shadow:8px 8px 0 var(--navy);
+  }
+  .panel-title{margin:0 0 6px;font-size:24px}
+  .hint{font-size:14px;margin:0 0 12px}
+  .sub-title{margin:20px 0 8px;font-size:18px;color:#ff7a00}
+
+  /* ---------- 輸入區 ---------- */
+  .day{
+    background:var(--sky-light);
+    border:3px solid var(--sky);
+    border-radius:20px;
+    padding:12px;
+    margin-bottom:12px;
+  }
+  .day-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+  }
+  .day-name{
+    font-size:18px;
+    font-weight:900;
+    background:var(--sun);
+    border:2px solid var(--navy);
+    border-radius:999px;
+    padding:4px 14px;
+  }
+  .entry{
+    display:grid;
+    grid-template-columns:1.4fr 1.1fr .8fr auto;
+    gap:6px;
+    margin-top:8px;
+    align-items:center;
+  }
+  .empty{margin:6px 0 0;opacity:.7;font-size:14px}
+
+  select,
+  input[type=number]{
+    font:inherit;
+    padding:8px 10px;
+    border:2px solid var(--sky);
+    border-radius:12px;
+    background:var(--white);
+    color:var(--navy);
+    width:100%;
+    min-width:0;
+  }
+  select:focus,
+  input[type=number]:focus{outline:3px solid var(--pink);outline-offset:1px}
+
+  /* ---------- 按鈕 ---------- */
+  .btn{
+    font:inherit;
+    font-weight:800;
+    border:3px solid var(--navy);
+    border-radius:999px;
+    padding:8px 16px;
+    background:var(--sun);
+    color:var(--navy);
+    cursor:pointer;
+    box-shadow:0 4px 0 var(--navy);
+    transition:transform .08s, box-shadow .08s;
+    white-space:nowrap;
+  }
+  .btn:hover{filter:brightness(1.05)}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
+  .btn-add{background:var(--green)}
+  .btn-del{background:var(--pink);padding:6px 11px}
+  .btn-ghost{background:var(--white);margin-top:12px}
+  .btn-big{
+    display:block;
+    width:100%;
+    margin-top:16px;
+    font-size:18px;
+    background:var(--sun-deep);
+    padding:12px;
+  }
+
+  /* ---------- 輸出區 ---------- */
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stat{
+    background:var(--sun);
+    border:3px solid var(--navy);
+    border-radius:18px;
+    padding:12px;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  .stat:nth-child(2){background:var(--sky)}
+  .stat:nth-child(3){background:var(--green)}
+  .stat:nth-child(4){background:var(--pink)}
+  .stat-label{font-size:14px;font-weight:700}
+  .stat strong{font-size:24px;word-break:break-all}
+  .stat small{font-size:13px}
+
+  .bar-row{
+    display:grid;
+    grid-template-columns:44px 1fr 80px;
+    align-items:center;
+    gap:8px;
+    margin:6px 0;
+    font-weight:700;
+    font-size:14px;
+  }
+  .bar-track{
+    height:18px;
+    background:var(--white);
+    border:2px solid var(--navy);
+    border-radius:999px;
+    overflow:hidden;
+  }
+  .bar-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--sun), var(--sun-deep));
+    transition:width .4s;
+  }
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    background:var(--sky-light);
+    border:2px solid var(--sky);
+    border-radius:999px;
+    padding:4px 10px;
+    font-size:13px;
+    font-weight:700;
+  }
+
+  .table-wrap{
+    overflow-x:auto;
+    border-radius:16px;
+    border:3px solid var(--navy);
+  }
+  table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:460px;
+    background:var(--white);
+  }
+  th{
+    background:var(--sun-deep);
+    padding:10px;
+    font-size:15px;
+    border-bottom:3px solid var(--navy);
+  }
+  td{
+    padding:10px;
+    border-bottom:2px dashed var(--sky);
+    text-align:center;
+    font-size:14px;
+    vertical-align:middle;
+  }
+  td.content{text-align:left}
+  tbody tr:nth-child(even){background:var(--sky-light)}
+  tfoot td{
+    background:var(--sun);
+    font-weight:900;
+    border-bottom:none;
+  }
+
+  @media (max-width:480px){
+    .container-input,
+    .container-output{padding:14px;box-shadow:5px 5px 0 var(--navy)}
+    .entry{grid-template-columns:1fr 1fr}
+    .entry .btn-del{grid-column:span 2;justify-self:end}
+    .stats{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>☀️ 陽光運動週報 ☀️</h1>
+  <p class="subtitle">記錄每一天的活力，看見一週的努力！</p>
+</header>
+
+<main class="wrap">
+
+  <!-- 輸入區 -->
+  <section class="container-input" aria-labelledby="input-title">
+    <h2 id="input-title" class="panel-title">🏰 運動紀錄</h2>
+    <p class="hint">選擇運動種類，並輸入時間（分鐘）或次數。</p>
+    <div id="day-list"></div>
+    <button id="btn-clear" class="btn btn-ghost" type="button">清空本週</button>
+  </section>
+
+  <!-- 輸出區 -->
+  <section class="container-output" aria-labelledby="output-title">
+    <h2 id="output-title" class="panel-title">🎢 本週統計</h2>
+    <p class="hint">依照左側紀錄自動計算。</p>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-label">總運動時間</span>
+        <strong id="stat-minutes">0 分</strong>
+        <small id="stat-minutes-sub">約 0 小時 0 分</small>
+      </div>
+      <div class="stat">
+        <span class="stat-label">總運動次數</span>
+        <strong id="stat-counts">0 次</strong>
+        <small>次數型紀錄加總</small>
+      </div>
+      <div class="stat">
+        <span class="stat-label">運動天數</span>
+        <strong id="stat-days">0 / 7 天</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">最常做的運動</span>
+        <strong id="stat-fav">—</strong>
+      </div>
+    </div>
+
+    <h3 class="sub-title">每日時間分布</h3>
+    <div id="bars"></div>
+
+    <h3 class="sub-title">運動種類統計</h3>
+    <div id="chips" class="chips"></div>
+
+    <h3 class="sub-title">每周明細表</h3>
+    <div class="table-wrap">
+      <table id="report">
+        <thead>
+          <tr><th>星期</th><th>運動內容</th><th>時間(分)</th><th>次數</th></tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table>
+    </div>
+
+    <button id="btn-export" class="btn btn-big" type="button">📸 下載表格 JPG</button>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const DAYS = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
+  const TYPES = ['跑步', '游泳', '騎自行車', '健走', '重量訓練', '瑜伽', '球類運動', '舞蹈', '其他'];
+  const STORAGE_KEY = 'sunny-weekly-exercise-v1';
+  const FONT = '"Microsoft JhengHei","PingFang TC","Noto Sans TC","Heiti TC",sans-serif';
+
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, '0');
+  const escapeHTML = s => String(s).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+  const toNonNeg = v => {
+    const n = Math.floor(Number(v));
+    return Number.isFinite(n) && n > 0 ? Math.min(n, 99999) : 0;
+  };
+
+  /* ---------- 資料 ---------- */
+  // 每一筆紀錄：{ type: 運動種類, mode: 'time'(分鐘) | 'count'(次數), value: 數值 }
+  const emptyWeek = () => DAYS.map(() => []);
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length === 7) return parsed;
+      }
+    } catch (e) { /* 無法讀取時使用空白資料 */ }
+    return emptyWeek();
+  }
+
+  function saveData() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) { /* 無法儲存時略過 */ }
+  }
+
+  let data = loadData();
+
+  /* ---------- 輸入區 ---------- */
+  const dayList = $('day-list');
+
+  function entryHTML(en, di, ei) {
+    const typeOpts = TYPES.map(t =>
+      `<option value="${escapeHTML(t)}" ${t === en.type ? 'selected' : ''}>${escapeHTML(t)}</option>`
+    ).join('');
+    return `
+      <div class="entry" data-day="${di}" data-index="${ei}">
+        <select data-field="type" aria-label="運動種類">${typeOpts}</select>
+        <select data-field="mode" aria-label="紀錄方式">
+          <option value="time" ${en.mode === 'time' ? 'selected' : ''}>時間（分）</option>
+          <option value="count" ${en.mode === 'count' ? 'selected' : ''}>次數（次）</option>
+        </select>
+        <input type="number" min="0" step="1" inputmode="numeric" data-field="value"
+               value="${en.value}" aria-label="數值">
+        <button type="button" class="btn btn-del" data-action="del" title="刪除">✕</button>
+      </div>`;
+  }
+
+  function renderInputs() {
+    dayList.innerHTML = DAYS.map((name, di) => {
+      const entries = data[di];
+      const body = entries.length
+        ? entries.map((en, ei) => entryHTML(en, di, ei)).join('')
+        : '<p class="empty">今天還沒有運動紀錄 ☀️</p>';
+      return `
+        <div class="day">
+          <div class="day-head">
+            <span class="day-name">${name}</span>
+            <button type="button" class="btn btn-add" data-action="add" data-day="${di}">＋ 新增運動</button>
+          </div>
+          ${body}
+        </div>`;
+    }).join('');
+  }
+
+  dayList.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    if (btn.dataset.action === 'add') {
+      data[Number(btn.dataset.day)].push({ type: TYPES[0], mode: 'time', value: 30 });
+    } else if (btn.dataset.action === 'del') {
+      const el = btn.closest('.entry');
+      data[Number(el.dataset.day)].splice(Number(el.dataset.index), 1);
+    }
+    commit(true);
+  });
+
+  function updateFromField(el) {
+    const field = el.dataset.field;
+    const entry = el.closest('.entry');
+    if (!field || !entry) return;
+    const en = data[Number(entry.dataset.day)][Number(entry.dataset.index)];
+    if (!en) return;
+    if (field === 'type') en.type = el.value;
+    if (field === 'mode') en.mode = el.value;
+    if (field === 'value') en.value = toNonNeg(el.value);
+  }
+
+  dayList.addEventListener('input', e => {
+    if (e.target.dataset.field === 'value') {
+      updateFromField(e.target);
+      commit(false);
+    }
+  });
+
+  dayList.addEventListener('change', e => {
+    updateFromField(e.target);
+    // 數值欄位離開時整理成合法整數
+    commit(e.target.dataset.field === 'value');
+  });
+
+  $('btn-clear').addEventListener('click', () => {
+    if (confirm('確定要清空本週所有紀錄嗎？')) {
+      data = emptyWeek();
+      commit(true);
+    }
+  });
+
+  /* ---------- 計算 ---------- */
+  function summarize() {
+    return data.map((entries, i) => {
+      let minutes = 0;
+      let counts = 0;
+      const parts = [];
+      entries.forEach(en => {
+        if (en.mode === 'time') minutes += en.value;
+        else counts += en.value;
+        parts.push(`${en.type} ${en.value}${en.mode === 'time' ? '分鐘' : '次'}`);
+      });
+      return {
+        name: DAYS[i],
+        entries,
+        minutes,
+        counts,
+        text: parts.length ? parts.join('、') : '—',
+      };
+    });
+  }
+
+  function calcTotals(rows) {
+    const t = { minutes: 0, counts: 0, sessions: 0, activeDays: 0, types: {}, favorite: '—' };
+    rows.forEach(r => {
+      if (r.entries.length) t.activeDays++;
+      r.entries.forEach(en => {
+        t.sessions++;
+        if (!t.types[en.type]) t.types[en.type] = { sessions: 0, minutes: 0, counts: 0 };
+        const tp = t.types[en.type];
+        tp.sessions++;
+        if (en.mode === 'time') {
+          t.minutes += en.value;
+          tp.minutes += en.value;
+        } else {
+          t.counts += en.value;
+          tp.counts += en.value;
+        }
+      });
+    });
+    const fav = Object.entries(t.types).sort((a, b) => b[1].sessions - a[1].sessions)[0];
+    if (fav) t.favorite = fav[0];
+    return t;
+  }
+
+  /* ---------- 輸出區 ---------- */
+  function renderOutput() {
+    const rows = summarize();
+    const t = calcTotals(rows);
+
+    $('stat-minutes').textContent = `${t.minutes} 分`;
+    $('stat-minutes-sub').textContent = `約 ${Math.floor(t.minutes / 60)} 小時 ${t.minutes % 60} 分`;
+    $('stat-counts').textContent = `${t.counts} 次`;
+    $('stat-days').textContent = `${t.activeDays} / 7 天`;
+    $('stat-fav').textContent = t.favorite;
+
+    const maxMin = Math.max(1, ...rows.map(r => r.minutes));
+    $('bars').innerHTML = rows.map(r => `
+      <div class="bar-row">
+        <span>${r.name}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${(r.minutes / maxMin * 100).toFixed(1)}%"></div></div>
+        <span>${r.minutes} 分</span>
+      </div>`).join('');
+
+    const typeEntries = Object.entries(t.types);
+    $('chips').innerHTML = typeEntries.length
+      ? typeEntries.map(([type, v]) =>
+          `<span class="chip">${escapeHTML(type)} · ${v.sessions} 項 · ${v.minutes} 分 / ${v.counts} 次</span>`
+        ).join('')
+      : '<span class="hint">尚無紀錄</span>';
+
+    const report = $('report');
+    report.querySelector('tbody').innerHTML = rows.map(r => `
+      <tr>
+        <td>${r.name}</td>
+        <td class="content">${escapeHTML(r.text)}</td>
+        <td>${r.minutes}</td>
+        <td>${r.counts}</td>
+      </tr>`).join('');
+    report.querySelector('tfoot').innerHTML = `
+      <tr>
+        <td>總計</td>
+        <td class="content">共 ${t.sessions} 項運動 ・ 運動 ${t.activeDays} 天</td>
+        <td>${t.minutes}</td>
+        <td>${t.counts}</td>
+      </tr>`;
+  }
+
+  function commit(rerenderInputs) {
+    if (rerenderInputs) renderInputs();
+    saveData();
+    renderOutput();
+  }
+
+  /* ---------- 匯出 JPG（原生 Canvas） ---------- */
+  function wrapText(ctx, text, maxW) {
+    const lines = [];
+    let line = '';
+    for (const ch of String(text)) {
+      const test = line + ch;
+      if (line && ctx.measureText(test).width > maxW) {
+        lines.push(line);
+        line = ch;
+      } else {
+        line = test;
+      }
+    }
+    if (line || !lines.length) lines.push(line);
+    return lines;
+  }
+
+  function exportJpg() {
+    const rows = summarize();
+    const t = calcTotals(rows);
+    const d = new Date();
+    const dateStr = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+    const W = 960;
+    const SCALE = 2;
+    const TABLE_X = 20;
+    const COLS = [120, 430, 190, 180];           // 合計 920
+    const TABLE_W = COLS.reduce((a, b) => a + b, 0);
+    const TITLE_H = 130;
+    const HEAD_H = 56;
+    const TOT_H = 64;
+    const FOOT_H = 56;
+    const LINE_H = 30;
+    const CELL_PAD = 12;
+    const CONTENT_W = COLS[1] - 28;
+
+    // 先量測文字高度
+    const measure = document.createElement('canvas').getContext('2d');
+    measure.font = `22px ${FONT}`;
+    const body = rows.map(r => {
+      const lines = wrapText(measure, r.text, CONTENT_W);
+      return { ...r, lines, h: Math.max(64, lines.length * LINE_H + CELL_PAD * 2) };
+    });
+    const bodyH = body.reduce((s, r) => s + r.h, 0);
+    const H = TITLE_H + HEAD_H + bodyH + TOT_H + FOOT_H;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W * SCALE;
+    canvas.height = H * SCALE;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(SCALE, SCALE);
+
+    // 背景（JPG 不支援透明，需先填滿）
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#BFE9FF');
+    bg.addColorStop(0.6, '#FFF8D6');
+    bg.addColorStop(1, '#FFE9A8');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // 標題
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `bold 46px ${FONT}`;
+    ctx.fillStyle = '#FF7A00';
+    ctx.fillText('陽光運動週報', W / 2, 58);
+    ctx.font = `bold 20px ${FONT}`;
+    ctx.fillStyle = '#1D3557';
+    ctx.fillText(`每周運動統計 ・ 匯出日期 ${dateStr}`, W / 2, 100);
+
+    const top = TITLE_H;
+    let y = top;
+
+    // 表頭
+    ctx.fillStyle = '#FFB703';
+    ctx.fillRect(TABLE_X, y, TABLE_W, HEAD_H);
+    ctx.fillStyle = '#1D3557';
+    ctx.font = `bold 22px ${FONT}`;
+    const headers = ['星期', '運動內容', '時間(分)', '次數'];
+    let x = TABLE_X;
+    headers.forEach((h, i) => {
+      ctx.fillText(h, x + COLS[i] / 2, y + HEAD_H / 2);
+      x += COLS[i];
+    });
+    y += HEAD_H;
+
+    // 每日資料列
+    body.forEach((r, idx) => {
+      ctx.fillStyle = idx % 2 ? '#E3F4FF' : '#FFFFFF';
+      ctx.fillRect(TABLE_X, y, TABLE_W, r.h);
+      ctx.fillStyle = '#1D3557';
+
+      let cx = TABLE_X;
+
+      // 星期
+      ctx.font = `bold 22px ${FONT}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(r.name, cx + COLS[0] / 2, y + r.h / 2);
+      cx += COLS[0];
+
+      // 運動內容（左對齊、多行置中）
+      ctx.font = `22px ${FONT}`;
+      ctx.textAlign = 'left';
+      const startY = y + (r.h - r.lines.length * LINE_H) / 2 + LINE_H / 2;
+      r.lines.forEach((ln, li) => ctx.fillText(ln, cx + 14, startY + li * LINE_H));
+      cx += COLS[1];
+
+      // 時間、次數
+      ctx.font = `bold 22px ${FONT}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(String(r.minutes), cx + COLS[2] / 2, y + r.h / 2);
+      cx += COLS[2];
+      ctx.fillText(String(r.counts), cx + COLS[3] / 2, y + r.h / 2);
+
+      y += r.h;
+    });
+
+    // 總計列
+    const totalTop = y;
+    ctx.fillStyle = '#FFD23F';
+    ctx.fillRect(TABLE_X, y, TABLE_W, TOT_H);
+    ctx.fillStyle = '#1D3557';
+    ctx.font = `bold 22px ${FONT}`;
+    ctx.textAlign = 'center';
+    let tx = TABLE_X;
+    ctx.fillText('總計', tx + COLS[0] / 2, y + TOT_H / 2);
+    tx += COLS[0];
+    ctx.textAlign = 'left';
+    ctx.fillText(`共 ${t.sessions} 項運動 ・ 運動 ${t.activeDays} 天`, tx + 14, y + TOT_H / 2);
+    tx += COLS[1];
+    ctx.textAlign = 'center';
+    ctx.fillText(String(t.minutes), tx + COLS[2] / 2, y + TOT_H / 2);
+    tx += COLS[2];
+    ctx.fillText(String(t.counts), tx + COLS[3] / 2, y + TOT_H / 2);
+    y += TOT_H;
+
+    // 格線與外框
+    ctx.strokeStyle = '#9ECBE8';
+    ctx.lineWidth = 1.5;
+    let gx = TABLE_X;
+    for (let i = 0; i < COLS.length - 1; i++) {
+      gx += COLS[i];
+      ctx.beginPath();
+      ctx.moveTo(gx, top + HEAD_H);
+      ctx.lineTo(gx, y);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#1D3557';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(TABLE_X, top, TABLE_W, y - top);
+
+    // 頁尾
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `bold 18px ${FONT}`;
+    ctx.fillStyle = '#1D3557';
+    ctx.fillText('堅持運動，每一天都是陽光好日子！', W / 2, H - FOOT_H / 2);
+
+    canvas.toBlob(blob => {
+      if (!blob) {
+        alert('圖片產生失敗，請再試一次。');
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `weekly-exercise-${dateStr}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }, 'image/jpeg', 0.95);
+  }
+
+  $('btn-export').addEventListener('click', exportJpg);
+
+  /* ---------- 初始化 ---------- */
+  renderInputs();
+  renderOutput();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCSS</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body>
+  <section id="section01">
+    <div class="container">
+      <h1>01.sass 介紹</h1>
+      <p>sass 是 css 的預處理器(preprocessor)，目的在減少 css 的重工，更有效率維護樣式的結構。</p>
+      <p>sass 使用變數(原生也支援)，函式、流程控制、嵌套(巢狀語法，原生也支援)...</p>
+
+      <h2>sass 與 scss</h2>
+      <p>scss 是後來推出的 sass，更貼近 css 的寫法，差異如下</p>
+      <table>
+        <tr>
+          <th>副檔名</th>
+          <th>語法</th>
+          <th>說明</th>
+        </tr>
+        <tr>
+          <td>.sass</td>
+          <td>縮排語法<br> 沒有大括號，結尾分號</td>
+          <td>語法無法兼容 css</td>
+        </tr>
+        <tr>
+          <td>.scss</td>
+          <td>塊語法<br> 寫法與 css 一致，兼容 css</td>
+          <td>常用於 bootstrap、套件，普及受歡迎，直接將 css 複製貼上即可使用</td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="section02">
+    <div class="container">
+      <h1>02.sass 資料型態</h1>
+      <ol>
+        <li>1.color: blue, #3498db, rgba(0,0,0,0.5), line-gradient()...</li>
+        <li>2.number: 數字有分有單位或無單位，1、10、10px、20rem...</li>
+        <li>3.string: 有引號字串 "Noto Sans TC", 無引號字串 Noto Sans TC...</li>
+        <li>4.boolean: true 或 false，常用於條件判斷...</li>
+        <li>5.null: 空值，表示沒有值或不存在...</li>
+        <li>6.list: 用半形空格或逗號作為分隔，例如 1.5rem 2rem 3rem 或 "Helvetica", "Arial", "sans-serif"...</li>
+        <li>7.map: 類似 Javascript 的物件，使用 key-value 配對...</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="section03">
+    <div class="container">
+      <h1>02.變數</h1>
+      <p>使用 $ 符號來定義變數，寫在大括號是區域範圍，寫在最外面是全域範圍。</p>
+      <p>變數可以使用底線 _ 和連字號 -，兩者是一樣的變數。</p>
+      <p>好處: 統一管理、方便修改、提高可讀性。</p>
+    </div>
+  </section>
+
+  <section id="section04">
+    <div class="container">
+      <h1>02.流程控制</h1>
+      <h3>@if、@else if、@else</h3>
+      <p>使用 and、or、not 處理判斷運算式是 true 或 false</p>
+      <div class="mybox">文字</div>
+
+      <h3>@for 迴圈有兩種 through 與 to</h3>
+      <h4>@for $i from (start) through (end) {...}，包含 end</h4>
+      <div class="through-1"></div>
+      <div class="through-2"></div>
+      <div class="through-3"></div>
+
+
+      <h4>@for $i from (start) to (end) {...}，不包含 end</h4>
+      <div class="to-1"></div>
+      <div class="to-2"></div>
+      <div class="to-3"></div>
+    </div>
+  </section>
+
+  <section id="section05">
+    <div class="container">
+      <h1>05.嵌套巢狀</h1>
+      <p>太好用了，勿過度使用嵌套，考慮用最少的選擇器選擇到想要的位置，維持 3 層</p>
+      <p>過度使用的問題：編譯過後的選擇器會過長，影響效能與維護性，不易閱讀，CSS 檔案容量較大。</p>
+      <ul class="menu">
+        <li><a href="#">LINK</a></li>
+        <li><a href="#">LINK</a></li>
+        <li><a href="#">LINK</a></li>
+        <li><a href="#">LINK</a></li>
+        <li><a href="#">LINK</a></li>
+      </ul>
+    </div>
+
+    <section id="bem">
+      <div class="container">
+        <h2>BEM 命名</h2>
+        <div class="sidebar">
+          <a class="sidebar__item sidebar__item--active" href="#">MENU1</a>
+          <a class="sidebar__item" href="#">MENU2</a>
+          <a class="sidebar__item" href="#">MENU3</a>
+          <a class="sidebar__item" href="#">MENU4</a>
+          <a class="sidebar__item" href="#">MENU5</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="exercise">
+      <div class="container">
+        <h2>練習: 使用巢狀建立三欄結構</h2>
+        <div class="row">
+          <div class="col">
+            <img src="https://picsum.photos/400/300/?random=10">
+            <h2><a href="#">Title</a></h2>
+            <p>代理解決商業沒有任何破解，合同聽說考試研究目標一致地方不代表，同一聽說同志報名不得不各類鈴聲下載有點遠從事不要，版面眼神彼此方法，第二次房價農村之家調節創造宣佈詳細內容附近笑話緊張，老大激情國有職責教師反覆望着意識促進結合字幕輸入有個，輔助在那裡收到，私。</p>
+          </div>
+          <div class="col">
+            <img src="https://picsum.photos/400/300/?random=10">
+            <h2><a href="#">Title</a></h2>
+            <p>代理解決商業沒有任何破解，合同聽說考試研究目標一致地方不代表，同一聽說同志報名不得不各類鈴聲下載有點遠從事不要，版面眼神彼此方法，第二次房價農村之家調節創造宣佈詳細內容附近笑話緊張，老大激情國有職責教師反覆望着意識促進結合字幕輸入有個，輔助在那裡收到，私。</p>
+          </div>
+          <div class="col">
+            <img src="https://picsum.photos/400/300/?random=10">
+            <h2><a href="#">Title</a></h2>
+            <p>代理解決商業沒有任何破解，合同聽說考試研究目標一致地方不代表，同一聽說同志報名不得不各類鈴聲下載有點遠從事不要，版面眼神彼此方法，第二次房價農村之家調節創造宣佈詳細內容附近笑話緊張，老大激情國有職責教師反覆望着意識促進結合字幕輸入有個，輔助在那裡收到，私。</p>
+          </div>
+          <div class="col">
+            <img src="https://picsum.photos/400/300/?random=10">
+            <h2><a href="#">Title</a></h2>
+            <p>代理解決商業沒有任何破解，合同聽說考試研究目標一致地方不代表，同一聽說同志報名不得不各類鈴聲下載有點遠從事不要，版面眼神彼此方法，第二次房價農村之家調節創造宣佈詳細內容附近笑話緊張，老大激情國有職責教師反覆望着意識促進結合字幕輸入有個，輔助在那裡收到，私。</p>
+          </div>
+          <div class="col">
+            <img src="https://picsum.photos/400/300/?random=10">
+            <h2><a href="#">Title</a></h2>
+            <p>代理解決商業沒有任何破解，合同聽說考試研究目標一致地方不代表，同一聽說同志報名不得不各類鈴聲下載有點遠從事不要，版面眼神彼此方法，第二次房價農村之家調節創造宣佈詳細內容附近笑話緊張，老大激情國有職責教師反覆望着意識促進結合字幕輸入有個，輔助在那裡收到，私。</p>
+          </div>
+          <div class="col">
+            <img src="https://picsum.photos/400/300/?random=10">
+            <h2><a href="#">Title</a></h2>
+            <p>代理解決商業沒有任何破解，合同聽說考試研究目標一致地方不代表，同一聽說同志報名不得不各類鈴聲下載有點遠從事不要，版面眼神彼此方法，第二次房價農村之家調節創造宣佈詳細內容附近笑話緊張，老大激情國有職責教師反覆望着意識促進結合字幕輸入有個，輔助在那裡收到，私。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="section06">
+      <div class="container">
+        <h1>06.extend 繼承</h1>
+        <p>繼承可以使用 % 佔位符來命名。</p>
+        <p>接著使用 @extend 繼承 % 佔位符選擇器的樣式，避免重複撰寫相同的 CSS。</p>
+        <div id="extend">
+          <div class="box1"></div>
+          <div class="box2"></div>
+          <div class="box3"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="section07">
+      <div class="container">
+        <h1>07.Functions</h1>
+        <p>@function 與 @mixin 有點像，函式必須使用 @return 回傳值。</p>
+        <p>函式在呼叫時，無法產生一段 css 樣式，但是 @mixin 則可以。</p>
+        <div class="funcbox">Hello</div>
+      </div>
+    </section>
+
+    <section id="section08">
+      <div class="container">
+        <h1>08.Mixins 混入</h1>
+        <p>@mixin 可以定義一段可重複使用的樣式區塊。</p>
+        <p>可以使用 @include 像函式一樣被呼叫。</p>
+
+        <h2>flex box</h2>
+        <div class="boxflex"></div>
+
+        <h2>mixins + for 建立多個不同顏色的按鈕</h2>
+        <button class="b1">button</button>
+        <button class="b2">button</button>
+        <button class="b3">button</button>
+        <button class="b4">button</button>
+        <button class="b5">button</button>
+
+        <h2>使用 @mixin + @content 設計 RWD</h2>
+        <div class="row">
+          <div class="col">
+            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ad autem modi repellendus minima dolorem saepe. Optio, eligendi et repellat voluptatum earum sed quisquam laborum repellendus. Facere, totam laboriosam? Fugit, voluptatibus?
+          </div>
+          <div class="col">
+            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ad autem modi repellendus minima dolorem saepe. Optio, eligendi et repellat voluptatum earum sed quisquam laborum repellendus. Facere, totam laboriosam? Fugit, voluptatibus?
+          </div>
+          <div class="col">
+            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ad autem modi repellendus minima dolorem saepe. Optio, eligendi et repellat voluptatum earum sed quisquam laborum repellendus. Facere, totam laboriosam? Fugit, voluptatibus?
+          </div>
+          <div class="col">
+            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ad autem modi repellendus minima dolorem saepe. Optio, eligendi et repellat voluptatum earum sed quisquam laborum repellendus. Facere, totam laboriosam? Fugit, voluptatibus?
+          </div>
+          <div class="col">
+            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ad autem modi repellendus minima dolorem saepe. Optio, eligendi et repellat voluptatum earum sed quisquam laborum repellendus. Facere, totam laboriosam? Fugit, voluptatibus?
+          </div>
+          <div class="col">
+            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ad autem modi repellendus minima dolorem saepe. Optio, eligendi et repellat voluptatum earum sed quisquam laborum repellendus. Facere, totam laboriosam? Fugit, voluptatibus?
+          </div>
+          <div class="col">
+            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ad autem modi repellendus minima dolorem saepe. Optio, eligendi et repellat voluptatum earum sed quisquam laborum repellendus. Facere, totam laboriosam? Fugit, voluptatibus?
+          </div>
+          <div class="col">
+            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ad autem modi repellendus minima dolorem saepe. Optio, eligendi et repellat voluptatum earum sed quisquam laborum repellendus. Facere, totam laboriosam? Fugit, voluptatibus?
+          </div>
+          <div class="col">
+            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ad autem modi repellendus minima dolorem saepe. Optio, eligendi et repellat voluptatum earum sed quisquam laborum repellendus. Facere, totam laboriosam? Fugit, voluptatibus?
+          </div>
+          <div class="col">
+            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ad autem modi repellendus minima dolorem saepe. Optio, eligendi et repellat voluptatum earum sed quisquam laborum repellendus. Facere, totam laboriosam? Fugit, voluptatibus?
+          </div>
+          <div class="col">
+            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ad autem modi repellendus minima dolorem saepe. Optio, eligendi et repellat voluptatum earum sed quisquam laborum repellendus. Facere, totam laboriosam? Fugit, voluptatibus?
+          </div>
+          <div class="col">
+            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ad autem modi repellendus minima dolorem saepe. Optio, eligendi et repellat voluptatum earum sed quisquam laborum repellendus. Facere, totam laboriosam? Fugit, voluptatibus?
+          </div>
+          <div class="col">
+            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ad autem modi repellendus minima dolorem saepe. Optio, eligendi et repellat voluptatum earum sed quisquam laborum repellendus. Facere, totam laboriosam? Fugit, voluptatibus?
+          </div>
+        </div>
+      </div>
+    </section>
+</body>
+
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4.4 Animated Playback 時間動畫播放 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-md: 18px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn.primary { background: var(--primary); color: #ffffff; border-color: var(--primary); min-width: 120px; }
+    .btn.primary:hover { background: #1d4ed8; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .player { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: var(--font-sm); }
+    .player input[type="range"] { flex: 1; min-width: 240px; accent-color: var(--primary); cursor: pointer; }
+    select {
+      font-family: inherit; font-size: var(--font-sm); padding: 8px 12px;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+    }
+    .toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
+    .toggle input { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: var(--font-xs); }
+    .legend-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .note { font-size: var(--font-xs); color: var(--text-secondary); }
+
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; fill: #475569; }
+    .year-bg { font-size: 120px; font-weight: 800; fill: #e2e8f0; }
+    .tooltip {
+      position: fixed; pointer-events: none;
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px);
+      color: #ffffff; padding: 10px 14px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12); font-size: 14px;
+      opacity: 0; transition: opacity 0.15s ease; z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組四 · 4.4 Animated Playback</span>
+        <h1>致敬 Gapminder：12 國經濟與健康 25 年動態演變</h1>
+        <p class="subtitle">按「播放」觀看泡泡隨時間移動，或拖曳年份滑桿手動逐年檢視；點擊泡泡可釘選該國，並畫出歷年移動軌跡。</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <section class="card player">
+      <button class="btn primary" id="playBtn">▶ 播放</button>
+      <input type="range" id="yearSlider" min="2000" max="2024" step="0.1" value="2000" aria-label="年份滑桿" />
+      <strong id="yearReadout" style="min-width:72px; color:var(--primary); font-size:18px;">2000 年</strong>
+      <label>速度
+        <select id="speedSelect">
+          <option value="0.5">0.5x（慢）</option>
+          <option value="1" selected>1x（每秒 1 年）</option>
+          <option value="2">2x（快）</option>
+        </select>
+      </label>
+      <label class="toggle"><input type="checkbox" id="trailToggle" checked /> 顯示釘選國家軌跡</label>
+      <button class="btn" id="clearPinBtn">清除釘選</button>
+    </section>
+
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+        <div class="legend" id="legend"></div>
+        <span class="note">泡泡大小＝人口｜X 軸為對數尺度｜模擬資料，非真實統計</span>
+      </div>
+      <div id="chart"></div>
+    </section>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    // =========================================================
+    // 1. 模擬 12 國參數：以連續函式產生任意（含小數）年份的數值
+    //    好處：播放時可做到逐幀平滑內插，不會一年一跳
+    // =========================================================
+    const continents = { '亞洲': '#2563eb', '歐洲': '#8b5cf6', '美洲': '#f97316', '非洲': '#10b981' };
+    const countries = [
+      { name: '台灣', cont: '亞洲', g0: 15000, gr: 0.032, l0: 76, lg: 0.18, p0: 22, pg: 0.002 },
+      { name: '日本', cont: '亞洲', g0: 32000, gr: 0.008, l0: 81, lg: 0.14, p0: 127, pg: -0.001 },
+      { name: '印度', cont: '亞洲', g0: 450, gr: 0.062, l0: 62, lg: 0.33, p0: 1050, pg: 0.013 },
+      { name: '越南', cont: '亞洲', g0: 400, gr: 0.075, l0: 70, lg: 0.22, p0: 80, pg: 0.010 },
+      { name: '德國', cont: '歐洲', g0: 24000, gr: 0.022, l0: 78, lg: 0.15, p0: 82, pg: 0.001 },
+      { name: '波蘭', cont: '歐洲', g0: 4500, gr: 0.058, l0: 73.5, lg: 0.22, p0: 38, pg: -0.001 },
+      { name: '美國', cont: '美洲', g0: 36000, gr: 0.025, l0: 76.5, lg: 0.07, p0: 282, pg: 0.007 },
+      { name: '巴西', cont: '美洲', g0: 3700, gr: 0.038, l0: 70, lg: 0.24, p0: 175, pg: 0.008 },
+      { name: '墨西哥', cont: '美洲', g0: 7000, gr: 0.022, l0: 73.5, lg: 0.08, p0: 98, pg: 0.010 },
+      { name: '奈及利亞', cont: '非洲', g0: 600, gr: 0.050, l0: 46, lg: 0.30, p0: 122, pg: 0.026 },
+      { name: '肯亞', cont: '非洲', g0: 420, gr: 0.052, l0: 51, lg: 0.55, p0: 31, pg: 0.024 },
+      { name: '衣索比亞', cont: '非洲', g0: 130, gr: 0.085, l0: 50, lg: 0.65, p0: 66, pg: 0.026 }
+    ];
+
+    function valueAt(c, yr) {
+      const t = yr - 2000;
+      // 2009 金融海嘯與 2020 疫情的短暫衝擊
+      const shock = 1 - 0.07 * Math.exp(-Math.pow(yr - 2009, 2) / 0.8) - 0.05 * Math.exp(-Math.pow(yr - 2020.3, 2) / 0.5);
+      return {
+        gdp: c.g0 * Math.pow(1 + c.gr, t) * shock,
+        life: Math.min(86, c.l0 + c.lg * t - 0.8 * Math.exp(-Math.pow(yr - 2020.8, 2) / 0.6)),
+        pop: c.p0 * Math.pow(1 + c.pg, t)
+      };
+    }
+
+    // 圖例
+    const legend = d3.select('#legend');
+    Object.entries(continents).forEach(([k, c]) => {
+      legend.append('span').html(`<span class="legend-dot" style="background:${c}"></span>${k}`);
+    });
+
+    // =========================================================
+    // 2. 畫布與比例尺（固定不變，確保動畫中的位置變化有意義）
+    // =========================================================
+    const W = 1120, H = 520, M = { top: 24, right: 32, bottom: 56, left: 64 };
+    const innerW = W - M.left - M.right;
+    const innerH = H - M.top - M.bottom;
+
+    const svg = d3.select('#chart').append('svg').attr('viewBox', `0 0 ${W} ${H}`).style('width', '100%');
+    const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
+
+    const x = d3.scaleLog().domain([100, 120000]).range([0, innerW]);
+    const y = d3.scaleLinear().domain([44, 90]).range([innerH, 0]);
+    const r = d3.scaleSqrt().domain([0, 1500]).range([0, 46]);
+
+    const yearBg = g.append('text').attr('class', 'year-bg')
+      .attr('x', innerW - 8).attr('y', innerH - 16).attr('text-anchor', 'end').text('2000');
+
+    g.append('g').attr('transform', `translate(0,${innerH})`)
+      .call(d3.axisBottom(x).tickValues([200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000]).tickFormat(d3.format('~s')));
+    g.append('g').call(d3.axisLeft(y).ticks(6));
+    g.append('text').attr('x', innerW / 2).attr('y', innerH + 44).attr('text-anchor', 'middle').text('人均 GDP（美元，對數尺度）');
+    g.append('text').attr('transform', 'rotate(-90)').attr('x', -innerH / 2).attr('y', -46).attr('text-anchor', 'middle').text('平均壽命（歲）');
+
+    const trailG = g.append('g');
+    const bubbleG = g.append('g');
+    const labelG = g.append('g').style('pointer-events', 'none');
+
+    // =========================================================
+    // 3. 狀態：目前年份、播放計時器、釘選國家
+    // =========================================================
+    let year = 2000;
+    let speed = 1;
+    let timer = null;
+    let lastElapsed = 0;
+    const pinnedSet = new Set();
+    const tooltip = d3.select('#tooltip');
+
+    // 依 2000 年人口排序：大泡泡先畫，小泡泡在上方
+    const ordered = [...countries].sort((a, b) => b.p0 - a.p0);
+
+    const bubbles = bubbleG.selectAll('circle')
+      .data(ordered, d => d.name)
+      .join('circle')
+      .attr('stroke', '#ffffff')
+      .attr('stroke-width', 1.5)
+      .style('cursor', 'pointer')
+      .on('mouseenter', function(event, d) {
+        const v = valueAt(d, year);
+        tooltip.html(`<strong>${d.name}</strong>（${d.cont}）· ${Math.floor(year)} 年<br/>人均 GDP：$${Math.round(v.gdp).toLocaleString()}<br/>平均壽命：${v.life.toFixed(1)} 歲<br/>人口：${Math.round(v.pop)} 百萬`)
+          .style('opacity', 1)
+          .style('left', `${Math.min(event.clientX + 14, window.innerWidth - 230)}px`)
+          .style('top', `${Math.min(event.clientY + 14, window.innerHeight - 110)}px`);
+      })
+      .on('mouseleave', () => tooltip.style('opacity', 0))
+      .on('click', (_, d) => {
+        pinnedSet.has(d.name) ? pinnedSet.delete(d.name) : pinnedSet.add(d.name);
+        render();
+      });
+
+    // =========================================================
+    // 4. 每幀渲染：依（小數）年份計算位置，不使用 transition
+    // =========================================================
+    function render() {
+      const hasPin = pinnedSet.size > 0;
+      d3.select('#yearReadout').text(`${Math.floor(year)} 年`);
+      d3.select('#yearSlider').property('value', year);
+      yearBg.text(Math.floor(year));
+
+      bubbles.each(function(d) {
+        const v = valueAt(d, year);
+        d3.select(this)
+          .attr('cx', x(v.gdp))
+          .attr('cy', y(v.life))
+          .attr('r', r(v.pop))
+          .attr('fill', continents[d.cont])
+          .attr('fill-opacity', !hasPin || pinnedSet.has(d.name) ? 0.8 : 0.18)
+          .attr('stroke', pinnedSet.has(d.name) ? '#0f172a' : '#ffffff')
+          .attr('stroke-width', pinnedSet.has(d.name) ? 2.5 : 1.5);
+      });
+
+      // 標籤：未釘選時全部顯示；有釘選時只顯示釘選國家
+      const labelData = countries.filter(c => !hasPin || pinnedSet.has(c.name));
+      labelG.selectAll('text')
+        .data(labelData, d => d.name)
+        .join('text')
+        .attr('text-anchor', 'middle')
+        .style('font-weight', '700')
+        .style('fill', '#0f172a')
+        .attr('x', d => x(valueAt(d, year).gdp))
+        .attr('y', d => y(valueAt(d, year).life) - r(valueAt(d, year).pop) - 6)
+        .text(d => d.name);
+
+      // 軌跡：從 2000 年到目前年份，每 0.25 年取樣一點
+      const showTrail = d3.select('#trailToggle').property('checked');
+      const trailData = showTrail ? countries.filter(c => pinnedSet.has(c.name)) : [];
+      trailG.selectAll('path')
+        .data(trailData, d => d.name)
+        .join('path')
+        .attr('fill', 'none')
+        .attr('stroke', d => continents[d.cont])
+        .attr('stroke-width', 2)
+        .attr('stroke-dasharray', '5 4')
+        .attr('d', d => {
+          const samples = d3.range(2000, year + 0.001, 0.25).map(yr => valueAt(d, yr));
+          return d3.line().x(v => x(v.gdp)).y(v => y(v.life)).curve(d3.curveCatmullRom)(samples);
+        });
+    }
+
+    // =========================================================
+    // 5. 播放控制：d3.timer 逐幀推進，可暫停 / 拖曳 / 調速
+    // =========================================================
+    function play() {
+      if (year >= 2024) year = 2000;
+      d3.select('#playBtn').text('❚❚ 暫停');
+      lastElapsed = 0;
+      timer = d3.timer(elapsed => {
+        const dt = elapsed - lastElapsed;
+        lastElapsed = elapsed;
+        year = Math.min(2024, year + (dt / 1000) * speed);
+        render();
+        if (year >= 2024) pause();
+      });
+    }
+
+    function pause() {
+      if (timer) timer.stop();
+      timer = null;
+      d3.select('#playBtn').text(year >= 2024 ? '↺ 重新播放' : '▶ 播放');
+    }
+
+    d3.select('#playBtn').on('click', () => (timer ? pause() : play()));
+    d3.select('#yearSlider').on('input', function() {
+      pause(); // 使用者手動拖曳時優先，自動播放讓位
+      year = +this.value;
+      render();
+    });
+    d3.select('#speedSelect').on('change', function() { speed = +this.value; });
+    d3.select('#trailToggle').on('change', render);
+    d3.select('#clearPinBtn').on('click', () => { pinnedSet.clear(); render(); });
+
+    // 預設釘選兩國作為示範
+    pinnedSet.add('越南');
+    pinnedSet.add('衣索比亞');
+    render();
+  </script>
+</body>
+</html>

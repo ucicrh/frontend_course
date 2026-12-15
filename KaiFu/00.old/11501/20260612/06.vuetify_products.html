@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vue 3 Vuetify Cards</title>
+  <!-- 載入 Material Design Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/@mdi/font@7.x/css/materialdesignicons.min.css" rel="stylesheet">
+  <!-- 載入 Vuetify 3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/vuetify@3/dist/vuetify.min.css" rel="stylesheet">
+</head>
+
+<body>
+  <div id="app">
+    <!-- Vuetify 必須以 v-app 作為最外層包裝 -->
+    <v-app>
+      <v-main>
+        <!-- 相當於 Bootstrap 的 container -->
+        <v-container class="mt-5">
+          <h2 class="text-h4 mb-6 font-weight-bold">熱門商品</h2>
+          <!-- 相當於 Bootstrap 的 row -->
+          <v-row>
+            <!-- 透過 v-for 生成欄位 (相當於 col) -->
+            <v-col cols="12" sm="6" md="4" lg="3" v-for="product in products" :key="product.id">
+              <!-- Vuetify 卡片設計 -->
+              <v-card class="mx-auto h-100 d-flex flex-column" elevation="3" hover>
+                <v-img :src="product.imageUrl" height="200px" cover></v-img>
+
+                <v-card-title>{{ product.name }}</v-card-title>
+
+                <v-card-text class="flex-grow-1 text-medium-emphasis">
+                  {{ product.description }}
+                </v-card-text>
+
+                <v-card-actions class="px-4 pb-4">
+                  <span class="text-h6 text-error font-weight-bold">NT$ {{ product.price }}</span>
+                  <v-spacer></v-spacer>
+                  <v-btn color="primary" variant="tonal">加入購物車</v-btn>
+                </v-card-actions>
+              </v-card>
+            </v-col>
+          </v-row>
+        </v-container>
+      </v-main>
+    </v-app>
+  </div>
+
+  <!-- 加入 Vue3 與 Vuetify CDN -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vuetify@3/dist/vuetify.min.js"></script>
+
+  <script>
+    const { createApp, ref } = Vue;
+    const { createVuetify } = Vuetify;
+
+    // 初始化 Vuetify
+    const vuetify = createVuetify();
+
+    createApp({
+      setup() {
+        // 定義商品資料
+        const products = ref([
+          {
+            id: 1,
+            name: '旗艦智慧手機',
+            description: '配備最新處理器與超高畫質相機。',
+            price: 28900,
+            imageUrl: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&q=80'
+          },
+          {
+            id: 2,
+            name: '降噪藍牙耳機',
+            description: '享受極致純淨的音質體驗與長效續航。',
+            price: 6490,
+            imageUrl: 'https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=500&q=80'
+          },
+          {
+            id: 3,
+            name: '輕薄文書筆電',
+            description: '極致輕薄，適合上班族與學生族群。',
+            price: 32500,
+            imageUrl: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=500&q=80'
+          },
+          {
+            id: 4,
+            name: '智慧運動手錶',
+            description: '全天候心率監測與多種運動模式。',
+            price: 7990,
+            imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&q=80'
+          }
+        ]);
+
+        return {
+          products
+        };
+      }
+    }).use(vuetify).mount('#app'); // 註冊 Vuetify 插件
+  </script>
+</body>
+
+</html>

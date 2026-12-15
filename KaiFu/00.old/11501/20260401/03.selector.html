@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>class、id 選擇器</title>
+  <style>
+    /* 畫盒子 */
+    .box {
+      width: 200px;
+      height: 200px;
+      border: 1px solid #000;
+    }
+
+    /* 盒子文字相關樣式 */
+    .box-text {
+      color: blue;
+      font-size: 30px;
+      font-weight: bold;
+      text-align: center;
+      line-height: 200px;
+    }
+
+    #kaifu {
+      width: 300px;
+      height: 300px;
+      background-color: lightblue;
+    }
+
+    /* 後代選擇器，選擇到 nav 元素內的 p 元素，兒子與孫子... */
+    nav p {
+      color: blue;
+    }
+
+    #nav2 p {
+      color: red;
+    }
+
+    /* 子代選擇器，只選擇到 nav 元素的直接子元素 p */
+    nav>p {
+      color: green;
+    }
+
+    /* : 偽類是一個大家族，但我們先知道幾個 */
+    /* LoVe,HAte 記的順序 */
+    /* 未點擊的狀態 */
+    a:link {
+      color: #000;
+      text-decoration: none;
+    }
+
+    /* 訪問過後的狀態 */
+    a:visited {
+      color: #aaa;
+    }
+
+    /* 滑鼠移上去的狀態 */
+    a:hover {
+      color: red;
+      text-decoration: underline;
+    }
+
+    /* 點擊時的狀態（滑鼠按住不放才看得到） */
+    a:active {
+      color: green;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>class 類別選擇器</h1>
+  <ul>
+    <li>具有重複使用的特性，所有選擇器使用率最高。</li>
+    <li>一個元素可以有很多類別去負責定義樣式的職責。</li>
+    <li>用於框架的樣式工具（元件、通用類別）。</li>
+  </ul>
+  <div class="box box-text">盒子</div>
+  <div class="box box-text">盒子</div>
+  <div class="box box-text">盒子</div>
+
+  <h1>id 選擇器</h1>
+  <ul>
+    <li>一份文件只允許一個獨一無二的 id，就像身分證不能重複。</li>
+    <li>用於程式操縱元素，id 是最直接快速的方式。</li>
+    <li>用於定義網頁區域的名稱。</li>
+  </ul>
+
+  <div id="kaifu">我是 KaiFu</div>
+  <hr>
+  <div id="kaifu">我是 KaiFu</div>
+
+  <h2>用 id 劃分區域名稱</h2>
+  <div id="header">Header</div>
+  <div id="main">Main</div>
+  <div id="sidebar">Sidebar</div>
+  <div id="footer">Footer</div>
+
+  <!--
+    html5 語意化標籤，可以讓結構與內容更清晰，對 SEO 也有幫助
+    <header>：頁面或區塊的標頭
+    <nav>：導覽列（選單）
+    <main>：主要內容（每頁通常只有一個）
+    <section>：章節區塊
+    <article>：獨立內容（文章、貼文）
+    <aside>：側邊欄（廣告、推薦）
+    <footer>：頁尾
+  -->
+
+  <hr>
+
+  <h1>後代選擇器、子代選擇器</h1>
+  <h2>nav1</h2>
+  <nav>
+    <p>Lorem ipsum dolor sit amet consectetur.</p>
+    <div>
+      <p>Lorem ipsum dolor sit amet consectetur.</p>
+    </div>
+  </nav>
+
+  <h2>nav2</h2>
+  <nav id="nav2">
+    <p>Lorem ipsum dolor sit amet consectetur.</p>
+    <div>
+      <p>Lorem ipsum dolor sit amet consectetur.</p>
+    </div>
+  </nav>
+
+  <hr>
+
+  <h1>一些偽類...</h1>
+  <a href="#">連結</a>
+
+
+  <!--
+    想像一份文件 = 舞台
+    html = 演員
+    css = 服裝、化妝設計師
+    js = 劇本、導演
+  -->
+
+  <script>
+    // DOM 操作，Document Object Model 文件物件模型
+    // 抓取 id 為 kaifu
+    const kaifu = document.getElementById('kaifu')
+    // 改變背景顏色，但只有第一個 id 為 kaifu 的元素會被改變
+    kaifu.style.backgroundColor = 'pink'
+
+    kaifu.onclick = function () {
+      kaifu.style.backgroundColor = 'lightgreen'
+    }
+  </script>
+</body>
+
+</html>

@@ -135,27 +135,33 @@
     // })
 
     // 另一種做法
-    $('.small').click(function () {
-      // 一個參數叫取值
-      // this 是當下小圖的元素
-      // 取得當下小圖的 src 屬性值，並存到 small_pic 變數
-      // 例如：../images/0202B.png
-      console.log($(this))
-      let small_pic = $(this).attr('src')
-      // 將 small_pic 的 B 改成 A，存到 big_pic 變數
-      // 例如：../images/0202B.png => ../images/0202A.png
-      let big_pic = small_pic.replace('B', 'A')
-      // 兩個參數叫設定值
-      // 最後再將 big_pic 設定給大圖的 src 屬性
-      $('#big').attr('src', big_pic)
+    // $('.small').click(function () {
+    //   // 一個參數叫取值
+    //   // this 是當下小圖的元素
+    //   // 取得當下小圖的 src 屬性值，並存到 small_pic 變數
+    //   // 例如：../images/0202B.png
+    //   console.log($(this))
+    //   let small_pic = $(this).attr('src')
+    //   // 將 small_pic 的 B 改成 A，存到 big_pic 變數
+    //   // 例如：../images/0202B.png => ../images/0202A.png
+    //   let big_pic = small_pic.replace('B', 'A')
+    //   // 兩個參數叫設定值
+    //   // 最後再將 big_pic 設定給大圖的 src 屬性
+    //   $('#big').attr('src', big_pic)
+    // })
+    $('.small').click(function (e) {
+      $('#big').attr('src', e.target.src.replace('B', 'A'))
     })
-
     /*
       物件會有自己的屬性與方法
       例如
       字串的屬性是 length、方法是 replace()...
       陣列也是一種物件，屬性是 length、方法是 push()、pop()、filter()、map()、forEach()...
     */
+
+    $('.small').click(function (e) {
+      $('#big').attr('src', e.target.src.replace('B', 'A'))
+    })
   </script>
 </body>
 

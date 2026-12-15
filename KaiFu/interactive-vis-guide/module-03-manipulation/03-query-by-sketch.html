@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3.3 Query-by-Sketch 草圖查詢 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --accent: #f97316;
+      --success: #10b981;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-md: 18px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn.primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .layout { display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+    @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-title { font-size: var(--font-md); font-weight: 700; margin-bottom: 6px; }
+    .card-hint { font-size: var(--font-xs); color: var(--text-secondary); margin-bottom: 16px; }
+
+    .sketch-pad {
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .series-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: #ffffff;
+      transition: all 0.2s ease;
+    }
+
+    .series-card.top-match {
+      border-color: var(--primary);
+      background: #eff6ff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+    }
+
+    .series-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: var(--font-xs); font-weight: 700; }
+    .sim-badge { padding: 2px 8px; border-radius: 999px; font-size: 14px; background: #e2e8f0; color: var(--text-primary); }
+    .top-match .sim-badge { background: var(--primary); color: #ffffff; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組三 · 3.3 Query-by-Sketch</span>
+        <h1>手繪波形草圖查詢（時間序列形態檢索）</h1>
+        <p class="subtitle">在左側畫板用滑鼠由左至右畫出任意趨勢（如 V 型反轉、急漲拉回），右側 12 檔歷史走勢將即時計算相似度並自動排序高亮。</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <div class="layout">
+      <!-- 左側手繪畫板 -->
+      <aside class="card">
+        <h2 class="card-title">手繪查詢畫板（Sketch Pad）</h2>
+        <p class="card-hint">按住滑鼠由左向右繪製曲線，橘色虛線會疊加到右側卡片供對照。</p>
+        <div id="padContainer"></div>
+        <div class="preset-row">
+          <button class="btn preset" data-shape="v">V 型反轉</button>
+          <button class="btn preset" data-shape="peak">倒 V 見頂</button>
+          <button class="btn preset" data-shape="climb">階梯上漲</button>
+          <button class="btn" id="clearPad">清除畫板</button>
+        </div>
+      </aside>
+
+      <!-- 右側 12 檔歷史時間序列比對結果 -->
+      <main class="card">
+        <h2 class="card-title">歷史序列相似度排序結果（Top 3 高亮）</h2>
+        <p class="card-hint" id="sortHint">請在左側繪製曲線或點擊預設形態，系統將依正規化歐氏距離即時重排。</p>
+        <div class="results-grid" id="resultsGrid"></div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 建立 12 檔具不同經典形態的模擬歷史時間序列（長度 20 點）
+    // =========================================================
+    const N = 20;
+    const t = d3.range(N).map(i => i / (N - 1));
+
+    const rawSeries = [
+      { id: 'S-01', name: '半導體指數 Q1', vals: t.map(x => Math.abs(x - 0.5) * 2 + Math.sin(x * 12) * 0.06) },
+      { id: 'S-02', name: '航運運價 Q2', vals: t.map(x => 1 - Math.abs(x - 0.45) * 1.9 + Math.cos(x * 10) * 0.05) },
+      { id: 'S-03', name: '雲端營收 Q3', vals: t.map(x => x * 0.85 + Math.sin(x * 14) * 0.08) },
+      { id: 'S-04', name: '能源期貨 Q4', vals: t.map(x => 1 - x * 0.85 + Math.sin(x * 9) * 0.07) },
+      { id: 'S-05', name: '電動車銷量 Q1', vals: t.map(x => Math.pow(x - 0.55, 2) * 3.5 + 0.1) },
+      { id: 'S-06', name: '觀光旅宿 Q2', vals: t.map(x => Math.sin(x * Math.PI * 2) * 0.45 + 0.5) },
+      { id: 'S-07', name: '生技股指數 Q3', vals: t.map(x => x < 0.35 ? 0.2 : x < 0.7 ? 0.55 : 0.9) },
+      { id: 'S-08', name: '零售消費 Q4', vals: t.map(x => Math.exp(-Math.pow((x - 0.5) * 4, 2))) },
+      { id: 'S-09', name: '記憶體報價 Q1', vals: t.map(x => x < 0.5 ? 0.9 - x * 1.4 : 0.2 + (x - 0.5) * 1.5) },
+      { id: 'S-10', name: '金融股指數 Q2', vals: t.map(x => 0.45 + Math.sin(x * Math.PI * 3) * 0.2 + x * 0.2) },
+      { id: 'S-11', name: '伺服器出貨 Q3', vals: t.map(x => Math.pow(x, 2.2)) },
+      { id: 'S-12', name: '原物料價格 Q4', vals: t.map(x => 1 - Math.pow(x - 0.3, 2) * 2.2) }
+    ];
+
+    // Min-Max 標準化至 [0, 1]，確保只比較「形狀」而非絕對高低
+    function normalize(arr) {
+      const min = d3.min(arr);
+      const max = d3.max(arr);
+      const span = max - min || 1;
+      return arr.map(v => (v - min) / span);
+    }
+
+    const database = rawSeries.map(item => ({
+      ...item,
+      norm: normalize(item.vals),
+      similarity: null
+    }));
+
+    // =========================================================
+    // 2. 建立手繪畫板（SVG Pointer Events）
+    // =========================================================
+    const padW = 330, padH = 220;
+    const padSvg = d3.select('#padContainer').append('svg')
+      .attr('viewBox', `0 0 ${padW} ${padH}`)
+      .attr('class', 'sketch-pad')
+      .style('width', '100%');
+
+    // 背景淡灰參考格線
+    [0.25, 0.5, 0.75].forEach(ratio => {
+      padSvg.append('line')
+        .attr('x1', 0).attr('x2', padW)
+        .attr('y1', padH * ratio).attr('y2', padH * ratio)
+        .attr('stroke', '#e2e8f0').attr('stroke-dasharray', '4 4');
+    });
+
+    const sketchPath = padSvg.append('path')
+      .attr('fill', 'none')
+      .attr('stroke', '#f97316')
+      .attr('stroke-width', 3.5)
+      .attr('stroke-linecap', 'round')
+      .attr('stroke-linejoin', 'round');
+
+    let isDrawing = false;
+    let rawPoints = [];
+    let currentSketchNorm = null;
+
+    // 將手繪原始點重取樣為 N=20 個等距點並標準化
+    function resampleAndQuery(points) {
+      if (points.length < 3) return;
+      // 依 X 座標排序防呆（處理往回畫的情況）
+      const sorted = [...points].sort((a, b) => a[0] - b[0]);
+      const minX = sorted[0][0];
+      const maxX = sorted[sorted.length - 1][0];
+      if (maxX - minX < 10) return;
+
+      const sampledY = d3.range(N).map(i => {
+        const targetX = minX + (i / (N - 1)) * (maxX - minX);
+        // 找到最接近 targetX 的線段做線性插值
+        let idx = sorted.findIndex(p => p[0] >= targetX);
+        if (idx <= 0) return padH - sorted[0][1];
+        const p0 = sorted[idx - 1];
+        const p1 = sorted[idx];
+        const ratio = (targetX - p0[0]) / ((p1[0] - p0[0]) || 1);
+        const interpY = p0[1] + ratio * (p1[1] - p0[1]);
+        return padH - interpY; // 翻轉 Y 軸（上方為高數值）
+      });
+
+      currentSketchNorm = normalize(sampledY);
+
+      // 計算與資料庫每一筆序列的歐氏距離並轉為 0~100% 相似度
+      database.forEach(item => {
+        let sumSq = 0;
+        for (let i = 0; i < N; i++) {
+          const diff = item.norm[i] - currentSketchNorm[i];
+          sumSq += diff * diff;
+        }
+        const rmse = Math.sqrt(sumSq / N);
+        item.similarity = Math.max(0, Math.round((1 - rmse * 1.4) * 100));
+      });
+
+      database.sort((a, b) => b.similarity - a.similarity);
+      d3.select('#sortHint').text('已完成形態比對！前 3 名最相似的歷史走勢已高亮顯示。');
+      renderResults();
+    }
+
+    padSvg
+      .on('pointerdown', (event) => {
+        isDrawing = true;
+        rawPoints = [d3.pointer(event)];
+        sketchPath.attr('d', d3.line()(rawPoints));
+      })
+      .on('pointermove', (event) => {
+        if (!isDrawing) return;
+        rawPoints.push(d3.pointer(event));
+        sketchPath.attr('d', d3.line()(rawPoints));
+      })
+      .on('pointerup pointerleave', () => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        resampleAndQuery(rawPoints);
+      });
+
+    // =========================================================
+    // 3. 繪製右側 12 張小型走勢卡片（並疊加橘色手繪草圖）
+    // =========================================================
+    function renderResults() {
+      const grid = d3.select('#resultsGrid');
+      grid.html('');
+
+      database.forEach((item, idx) => {
+        const isTop = currentSketchNorm && idx < 3;
+        const card = grid.append('div').attr('class', `series-card ${isTop ? 'top-match' : ''}`);
+        const head = card.append('div').attr('class', 'series-head');
+        head.append('span').text(`${idx + 1}. ${item.name}`);
+        head.append('span').attr('class', 'sim-badge')
+          .text(item.similarity !== null ? `相似度 ${item.similarity}%` : item.id);
+
+        const cw = 200, ch = 84, pad = 8;
+        const csvg = card.append('svg').attr('viewBox', `0 0 ${cw} ${ch}`).style('width', '100%');
+        const cx = d3.scaleLinear().domain([0, N - 1]).range([pad, cw - pad]);
+        const cy = d3.scaleLinear().domain([0, 1]).range([ch - pad, pad]);
+        const lineGen = d3.line().x((_, i) => cx(i)).y(d => cy(d)).curve(d3.curveMonotoneX);
+
+        // 若已有草圖，疊加橘色虛線作為視覺對照
+        if (currentSketchNorm) {
+          csvg.append('path')
+            .datum(currentSketchNorm)
+            .attr('fill', 'none')
+            .attr('stroke', '#f97316')
+            .attr('stroke-width', 2)
+            .attr('stroke-dasharray', '4 3')
+            .attr('opacity', 0.75)
+            .attr('d', lineGen);
+        }
+
+        csvg.append('path')
+          .datum(item.norm)
+          .attr('fill', 'none')
+          .attr('stroke', isTop ? '#2563eb' : '#64748b')
+          .attr('stroke-width', isTop ? 3 : 2)
+          .attr('d', lineGen);
+      });
+    }
+
+    // 預設形態快捷鍵
+    const presets = {
+      v: t.map((x, i) => [20 + x * (padW - 40), 30 + (1 - Math.abs(x - 0.5) * 2) * (padH - 60)]),
+      peak: t.map((x, i) => [20 + x * (padW - 40), 30 + Math.abs(x - 0.5) * 2 * (padH - 60)]),
+      climb: t.map((x, i) => [20 + x * (padW - 40), padH - 30 - x * (padH - 60)])
+    };
+
+    d3.selectAll('.preset').on('click', function() {
+      const pts = presets[this.dataset.shape];
+      sketchPath.attr('d', d3.line()(pts));
+      resampleAndQuery(pts);
+    });
+
+    d3.select('#clearPad').on('click', () => {
+      sketchPath.attr('d', '');
+      currentSketchNorm = null;
+      database.forEach(d => { d.similarity = null; });
+      database.sort((a, b) => a.id.localeCompare(b.id));
+      d3.select('#sortHint').text('請在左側繪製曲線或點擊預設形態，系統將依正規化歐氏距離即時重排。');
+      renderResults();
+    });
+
+    renderResults();
+  </script>
+</body>
+</html>

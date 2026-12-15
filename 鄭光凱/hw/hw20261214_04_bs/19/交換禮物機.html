@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>聖誕交換禮物抽籤</title>
+  <meta name="claude:search"
+    content="可愛聖誕風的交換禮物抽籤工具：輸入參加者名字，一鍵隨機配對送禮對象，保證每人只送一份、只收一份，也不會抽到自己。結果可一張張翻卡揭曉或全部顯示並複製。紅綠配色、飄雪與禮物盒插圖，也稱 Secret Santa、神秘聖誕老人、抽籤分配器。">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;700;900&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --red: #e5484d;
+      --red2: #ff8a8f;
+      --green: #2e8b62;
+      --mint: #d9f2e6;
+      --snow: #fff8f6;
+      --ink: #4a2c2a;
+      --gold: #f6b93b
+    }
+
+    * {
+      box-sizing: border-box;
+      min-width: 0
+    }
+
+    body {
+      margin: 0;
+      background: var(--snow);
+      color: var(--ink);
+      font: 16px/1.6 'Chiron GoRound TC', 'Noto Sans TC', system-ui, sans-serif;
+      overflow-x: clip
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-weight: 900;
+      line-height: 1.1
+    }
+
+    .btn {
+      min-height: 44px;
+      border-radius: 999px;
+      font-weight: 700;
+      padding-inline: 20px
+    }
+
+    .btn-xmas {
+      background: var(--red);
+      color: #fff;
+      border: 0;
+      box-shadow: 0 4px 0 #b8323a
+    }
+
+    .btn-xmas:hover,
+    .btn-xmas:focus {
+      background: #d63b41;
+      color: #fff
+    }
+
+    .btn-xmas:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #b8323a
+    }
+
+    .btn-pine {
+      background: var(--green);
+      color: #fff;
+      border: 0;
+      box-shadow: 0 4px 0 #1f6646
+    }
+
+    .btn-pine:hover,
+    .btn-pine:focus {
+      background: #277a55;
+      color: #fff
+    }
+
+    .form-control {
+      font-size: 16px;
+      border-radius: 16px;
+      border: 2px solid #f3d3cf;
+      min-height: 44px
+    }
+
+    .form-control:focus {
+      border-color: var(--red2);
+      box-shadow: 0 0 0 .25rem rgba(229, 72, 77, .18)
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <style>
+    .hero {
+      background: var(--red);
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      padding: 44px 0 70px
+    }
+
+    .hero h1 {
+      font-size: clamp(32px, 6vw, 52px)
+    }
+
+    .hero p {
+      max-width: 34em;
+      opacity: .95;
+      font-size: 17px
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 40px;
+      background: radial-gradient(circle at 20px 0, transparent 20px, var(--snow) 21px) 0 0/40px 40px repeat-x
+    }
+
+    .flake {
+      position: absolute;
+      top: -10px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff;
+      opacity: .85;
+      animation: fall linear infinite
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(420px) translateX(30px)
+      }
+    }
+
+    .gift {
+      width: min(260px, 70vw);
+      height: auto;
+      filter: drop-shadow(0 10px 0 rgba(0, 0, 0, .12));
+      animation: bob 3s ease-in-out infinite
+    }
+
+    @keyframes bob {
+      50% {
+        transform: translateY(-8px) rotate(-2deg)
+      }
+    }
+  </style>
+  <header class="hero">
+    <div id="snow" aria-hidden="true"></div>
+    <div class="container position-relative">
+      <div class="row align-items-center g-4">
+        <div class="col-md-7">
+          <h1>聖誕交換禮物抽籤 🎄</h1>
+          <p class="mt-3 mb-0">輸入大家的名字，一鍵抽出每個人要送禮的對象。每人只送一份、只收一份，也絕對不會抽到自己。</p>
+        </div>
+        <div class="col-md-5 text-center">
+          <svg class="gift" viewBox="0 0 220 200" role="img" aria-label="禮物盒">
+            <rect x="30" y="80" width="160" height="110" rx="14" fill="#fff" />
+            <rect x="20" y="60" width="180" height="38" rx="12" fill="#ffe1e2" />
+            <rect x="98" y="60" width="24" height="130" fill="#2e8b62" />
+            <path d="M110 60c-30-40-70-30-58-6 8 14 40 8 58 6zM110 60c30-40 70-30 58-6-8 14-40 8-58 6z"
+              fill="#2e8b62" />
+            <circle cx="110" cy="58" r="10" fill="#f6b93b" />
+            <circle cx="68" cy="140" r="5" fill="#ff8a8f" />
+            <circle cx="150" cy="128" r="5" fill="#ff8a8f" />
+            <circle cx="160" cy="165" r="4" fill="#f6b93b" />
+            <circle cx="58" cy="172" r="4" fill="#f6b93b" />
+            <circle cx="78" cy="120" r="4" fill="#4a2c2a" />
+            <circle cx="142" cy="120" r="4" fill="#4a2c2a" />
+            <path d="M100 134q10 10 20 0" stroke="#4a2c2a" stroke-width="4" fill="none" stroke-linecap="round" />
+            <circle cx="66" cy="132" r="7" fill="#ffc2c4" />
+            <circle cx="154" cy="132" r="7" fill="#ffc2c4" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <style>
+    .card-x {
+      background: #fff;
+      border: 3px solid #f6dcd8;
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 8px 0 #f6dcd8
+    }
+
+    .card-x h2 {
+      font-size: 22px;
+      color: var(--red)
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 44px
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--mint);
+      color: #1f6646;
+      border-radius: 999px;
+      padding: 6px 6px 6px 14px;
+      font-weight: 700
+    }
+
+    .chip button {
+      border: 0;
+      background: #fff;
+      color: var(--green);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      line-height: 1;
+      font-weight: 900
+    }
+
+    .chip button:hover {
+      background: var(--red);
+      color: #fff
+    }
+
+    .empty {
+      color: #a88;
+      font-size: 15px;
+      align-self: center
+    }
+
+    .count {
+      background: var(--gold);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 2px 12px;
+      font-size: 15px;
+      font-weight: 900
+    }
+  </style>
+  <main class="container py-4">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <section class="card-x">
+          <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
+            <h2 class="m-0">🎅 參加名單</h2><span class="count" id="count">0 人</span>
+          </div>
+          <form id="addForm" class="d-flex gap-2 mb-2">
+            <label for="nameIn" class="visually-hidden">名字</label>
+            <input id="nameIn" class="form-control" placeholder="輸入名字後按 Enter" autocomplete="off" maxlength="20">
+            <button class="btn btn-pine flex-shrink-0" type="submit">加入</button>
+          </form>
+          <details class="mb-3">
+            <summary class="small fw-bold" style="cursor:pointer;color:var(--green)">一次貼上多個名字</summary>
+            <textarea id="bulk" class="form-control mt-2" rows="3" placeholder="用換行、逗號或空格分開"></textarea>
+            <button type="button" class="btn btn-outline-success btn-sm mt-2" id="bulkBtn">全部加入</button>
+          </details>
+          <div id="msg" class="small fw-bold mb-2" style="color:var(--red);min-height:1.2em" role="alert"></div>
+          <div class="chips" id="chips"></div>
+          <div class="d-flex gap-2 mt-4 flex-wrap">
+            <button type="button" class="btn btn-xmas flex-grow-1" id="draw">🎁 開始抽籤</button>
+            <button type="button" class="btn btn-outline-secondary" id="clear">清空</button>
+          </div>
+        </section>
+      </div>
+
+      <style>
+        .res-head {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 12px;
+          flex-wrap: wrap;
+          margin-bottom: 16px
+        }
+
+        .tabs .btn {
+          min-height: 40px
+        }
+
+        .tabs .btn.active {
+          background: var(--green);
+          color: #fff;
+          border-color: var(--green)
+        }
+
+        .flip-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+          gap: 14px
+        }
+
+        .flip {
+          perspective: 800px;
+          height: 150px;
+          border: 0;
+          background: none;
+          padding: 0;
+          width: 100%
+        }
+
+        .flip .in {
+          position: relative;
+          width: 100%;
+          height: 100%;
+          transition: transform .6s;
+          transform-style: preserve-3d
+        }
+
+        .flip.open .in {
+          transform: rotateY(180deg)
+        }
+
+        .face {
+          position: absolute;
+          inset: 0;
+          backface-visibility: hidden;
+          border-radius: 22px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 10px;
+          text-align: center
+        }
+
+        .front {
+          background: var(--red);
+          color: #fff;
+          box-shadow: 0 6px 0 #b8323a;
+          background-image: linear-gradient(90deg, transparent 44%, var(--green) 44%, var(--green) 56%, transparent 56%)
+        }
+
+        .front b {
+          background: #fff;
+          color: var(--red);
+          border-radius: 999px;
+          padding: 4px 14px;
+          font-size: 17px;
+          max-width: 100%;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap
+        }
+
+        .front small {
+          margin-top: 8px;
+          background: rgba(0, 0, 0, .18);
+          border-radius: 999px;
+          padding: 0 10px;
+          font-size: 13px
+        }
+
+        .back {
+          background: #fff;
+          border: 3px dashed var(--red2);
+          transform: rotateY(180deg);
+          color: var(--ink)
+        }
+
+        .back small {
+          font-size: 13px;
+          color: #a77
+        }
+
+        .back b {
+          font-size: 22px;
+          color: var(--green);
+          word-break: break-all
+        }
+
+        .list {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+          display: grid;
+          gap: 10px
+        }
+
+        .list li {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+          gap: 10px;
+          align-items: center;
+          background: #fff7f6;
+          border-radius: 16px;
+          padding: 10px 16px;
+          font-weight: 700
+        }
+
+        .list li span:last-child {
+          color: var(--green);
+          text-align: end
+        }
+
+        .list .arr {
+          color: var(--red)
+        }
+
+        .wait {
+          text-align: center;
+          color: #a88;
+          padding: 40px 10px
+        }
+
+        .wait div {
+          font-size: 52px
+        }
+      </style>
+      <div class="col-lg-7">
+        <section class="card-x">
+          <div class="res-head">
+            <h2 class="m-0">🎄 抽籤結果</h2>
+            <div class="tabs btn-group" role="group" aria-label="顯示方式">
+              <button type="button" class="btn btn-outline-success active" data-v="cards">翻卡揭曉</button>
+              <button type="button" class="btn btn-outline-success" data-v="list">全部顯示</button>
+            </div>
+          </div>
+          <p class="small mb-3" id="hint" style="color:#a77">每個人點自己的禮物卡，偷偷看要送給誰，看完再點一次蓋回去。</p>
+          <div id="result">
+            <div class="wait">
+              <div>🎁</div>加入至少 2 個名字，再按「開始抽籤」
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4 flex-wrap" id="actions" hidden>
+            <button type="button" class="btn btn-pine" id="redraw">🔄 重新抽一次</button>
+            <button type="button" class="btn btn-outline-success" id="copy">📋 複製結果</button>
+            <span id="copied" class="align-self-center small fw-bold" style="color:var(--green)"></span>
+          </div>
+        </section>
+      </div>
+    </div>
+    <p class="text-center small mt-4 mb-0" style="color:#a88">名單只存在你自己的瀏覽器裡，不會上傳。</p>
+  </main>
+
+  <script>
+    {
+      const $ = id => document.getElementById(id);
+      let names = [], pairs = [], view = 'cards';
+      const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      // snow
+      $('snow').innerHTML = Array.from({ length: 24 }, () => { const l = Math.random() * 100, d = 6 + Math.random() * 8, s = 4 + Math.random() * 6, dl = -Math.random() * 14; return `<i class="flake" style="left:${l}%;width:${s}px;height:${s}px;animation-duration:${d}s;animation-delay:${dl}s"></i>` }).join('');
+
+      function save() { try { localStorage.setItem('xmasNames', JSON.stringify(names)) } catch (e) { } }
+      function load() { try { const s = JSON.parse(localStorage.getItem('xmasNames') || 'null'); if (Array.isArray(s)) names = s.filter(x => typeof x === 'string') } catch (e) { } }
+
+      function say(t) { $('msg').textContent = t }
+      function add(raw) {
+        const list = raw.split(/[\n,，、\s]+/).map(s => s.trim()).filter(Boolean);
+        let dup = [];
+        for (const n of list) { if (names.some(x => x.toLowerCase() === n.toLowerCase())) dup.push(n); else names.push(n) }
+        say(dup.length ? `「${dup.join('、')}」已經在名單裡了，名字不能重複喔` : '');
+        pairs = []; save(); renderChips(); renderResult();
+      }
+      function renderChips() {
+        $('count').textContent = names.length + ' 人';
+        $('chips').innerHTML = names.length ? names.map((n, i) => `<span class="chip">${esc(n)}<button type="button" data-i="${i}" aria-label="移除 ${esc(n)}">×</button></span>`).join('') : '<span class="empty">還沒有人，先加幾個名字吧！</span>';
+      }
+
+      // shuffle then each gives to the next: no one gets themselves, everyone gives & gets exactly once
+      function draw() {
+        if (names.length < 2) { say('至少要 2 個人才能交換禮物喔'); return }
+        say('');
+        const a = [...names];
+        for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] }
+        const to = new Map(a.map((n, i) => [n, a[(i + 1) % a.length]]));
+        pairs = names.map(n => [n, to.get(n)]);
+        renderResult();
+      }
+      function renderResult() {
+        $('actions').hidden = !pairs.length;
+        $('hint').hidden = view !== 'cards' || !pairs.length;
+        if (!pairs.length) { $('result').innerHTML = '<div class="wait"><div>🎁</div>加入至少 2 個名字，再按「開始抽籤」</div>'; return }
+        $('result').innerHTML = view === 'cards'
+          ? `<div class="flip-grid">${pairs.map(([g, r]) => `<button type="button" class="flip" aria-label="${esc(g)} 的禮物卡，點擊揭曉"><div class="in"><div class="face front"><b>${esc(g)}</b><small>點我揭曉</small></div><div class="face back"><small>${esc(g)} 要送禮給</small><b>${esc(r)}</b><small>🎀 保密喔</small></div></div></button>`).join('')}</div>`
+          : `<ul class="list">${pairs.map(([g, r]) => `<li><span>${esc(g)}</span><span class="arr">🎁 →</span><span>${esc(r)}</span></li>`).join('')}</ul>`;
+      }
+
+      $('addForm').addEventListener('submit', e => { e.preventDefault(); const v = $('nameIn').value; if (v.trim()) add(v); $('nameIn').value = ''; $('nameIn').focus() });
+      $('bulkBtn').addEventListener('click', () => { if ($('bulk').value.trim()) add($('bulk').value); $('bulk').value = '' });
+      $('chips').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; names.splice(+b.dataset.i, 1); pairs = []; save(); renderChips(); renderResult() });
+      $('clear').addEventListener('click', () => { names = []; pairs = []; say(''); save(); renderChips(); renderResult() });
+      $('draw').addEventListener('click', draw);
+      $('redraw').addEventListener('click', draw);
+      $('result').addEventListener('click', e => { const f = e.target.closest('.flip'); if (f) f.classList.toggle('open') });
+      document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; view = b.dataset.v; for (const x of b.parentNode.children) x.classList.toggle('active', x === b); renderResult() });
+      $('copy').addEventListener('click', async () => {
+        const t = '🎄 聖誕交換禮物名單\n' + pairs.map(([g, r]) => `${g} → ${r}`).join('\n');
+        try { await navigator.clipboard.writeText(t); $('copied').textContent = '已複製！' } catch (e) { $('copied').textContent = '無法複製，請改用「全部顯示」手動選取' }
+        setTimeout(() => $('copied').textContent = '', 2500);
+      });
+
+      load();
+      if (!names.length) names = ['小明', '小美', '阿傑', '佩佩', '大雄'];
+      renderChips(); renderResult();
+    }
+  </script>
+</body>
+
+</html>

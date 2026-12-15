@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <!-- 1.設定 bootstrap css -->
+  <link rel="stylesheet" href="./css/bootstrap.css">
+
+  <style>
+    body {
+      padding-bottom: 300px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>.row 列、.col 欄</h1>
+    <p>.col 是平均分配剩餘空間給每個欄位，等同均寬</p>
+    <p>範例是一列三欄(均寬)</p>
+    <div class="row">
+      <div class="col bg-primary text-white text-center">Column</div>
+      <div class="col bg-danger text-white text-center">Column</div>
+      <div class="col bg-success text-white text-center">Column</div>
+    </div>
+
+    <br>
+    <!--
+    <div class="d-flex bg-dark">
+      <div class="col bg-primary text-white text-center">Column</div>
+      <div class="col bg-danger text-white text-center">Column</div>
+      <div class="col bg-success text-white text-center">Column</div>
+    </div> -->
+
+    <div class="row">
+      <div class="col-md bg-primary text-white text-center">Column md</div>
+      <div class="col-md bg-danger text-white text-center">Column md</div>
+      <div class="col-md bg-success text-white text-center">Column md</div>
+    </div>
+  </div>
+
+  <br>
+
+  <div class="container">
+    <h1>12 欄位系統</h1>
+    <div class="row">
+      <div class="col bg-primary text-white">col</div>
+      <div class="col-6 bg-info text-white">col-6</div>
+      <div class="col bg-dark text-white">col</div>
+    </div>
+
+    <br>
+
+    <div class="row">
+      <div class="col-3 bg-primary text-white">col-3</div>
+      <div class="col-6 bg-info text-white">col-6</div>
+      <div class="col-3 bg-dark text-white">col-3</div>
+    </div>
+
+    <br>
+
+    <h2>超過 12 等份欄寬，會換行</h2>
+    <div class="row">
+      <div class="col-3 bg-primary text-white">col-3</div>
+      <div class="col-6 bg-info text-white">col-6</div>
+      <div class="col-4 bg-dark text-white">col-4</div>
+    </div>
+
+    <br>
+
+    <h2>一欄五等份，另外兩欄要均寬 </h2>
+    <div class="row">
+      <div class="col bg-primary text-white">col</div>
+      <div class="col-5 bg-info text-white">col-5</div>
+      <div class="col bg-dark text-white">col</div>
+    </div>
+
+    <br>
+
+    <h2>col-auto 會依內容寬度自動調整欄寬</h2>
+    <div class="row">
+      <div class="col bg-primary text-white">col</div>
+      <div class="col-auto bg-info text-white">col-auto</div>
+    </div>
+
+    <br>
+
+    <div class="row">
+      <div class="col-md-6 col-lg-4 col-xl-3 bg-primary text-white">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            <a href="#" class="btn btn-primary">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 col-xl-3 bg-info text-white">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            <a href="#" class="btn btn-primary">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 col-xl-3 bg-success text-white">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            <a href="#" class="btn btn-primary">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 col-xl-3 bg-danger text-white">
+        <div class="card">
+          <div class="card-body">
+            <h5 class="card-title">Card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+            <a href="#" class="btn btn-primary">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <br>
+
+    <div class="row justify-content-md-center bg-dark">
+      <div class="col col-lg-2 bg-danger">
+        1 of 3
+      </div>
+      <!-- xs->sm(576)-md(768)-lg(992)-xl(1200)-xxl(1400) -->
+      <div class="col-md-auto bg-primary">
+        Variable width content
+      </div>
+      <div class="col col-lg-2 bg-info">
+        3 of 3
+      </div>
+    </div>
+
+    <br>
+
+    <div class="row">
+      <div class="col bg-danger">
+        1 of 3
+      </div>
+      <!-- xs->sm-> 一般 div -->
+      <div class="col-md-auto">
+        Variable width content
+      </div>
+      <!-- xs->sm->md -> .col -->
+      <div class="col col-lg-2 bg-info">
+        3 of 3
+      </div>
+    </div>
+
+    <br>
+
+    <div class="row">
+      <div class="col-8 col-sm-4 col-md-6 col-lg-2 bg-danger">col</div>
+      <div class="col-4 col-sm-8 col-md-6 col-lg-10 bg-info">col</div>
+    </div>
+
+    <br>
+
+    <h1>.row-cols-*</h1>
+    <p>直接設定每列均寬欄位的數量</p>
+    <p>範例是每列 xs 2 個、md 3 個、xl 4 個均寬欄位</p>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4">
+      <div class="col">Column</div>
+      <div class="col">Column</div>
+      <div class="col">Column</div>
+      <div class="col">Column</div>
+    </div>
+  </div>
+
+  <!-- 2.設定 bootstrap js -->
+  <script src="./js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,15 @@
+// Partials 概念指的是拆分出來的 SCSS 檔案，再組合成一個完整的 SCSS 檔案。
+// 1. 以底線 (_) 開頭命名檔案，表示這是個 partial 檔案，Sass 編譯器不會單獨編譯這些檔案。
+// 2. 使用 @import 指令來匯入 partial 檔案，不需要包含底線 (_) 和副檔名 (.scss)。
+// 3. 匯入順序很重要
+
+// 匯入函式檔案
+@import "functions";
+// 匯入變數檔案
+@import "variables";
+// 匯入混入檔案，可以用一支 mixins 來管理所有混入
+@import "mixins";
+// 匯入重置樣式檔案
+@import "reset";
+// 匯入元件檔案，可以用一支 components 來管理所有元件
+@import "components";

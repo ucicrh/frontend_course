@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <!-- 1.設定 bootstrap css -->
+  <link rel="stylesheet" href="./css/bootstrap.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Iosevka+Charon:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap" rel="stylesheet">
+
+</head>
+
+<body style="padding-bottom:500px;">
+  <div class="container">
+    <h1>Background</h1>
+    <div class="row">
+      <div class="col-12 col-sm-6 col-lg-4 col-xl-3 bg-primary">column</div>
+      <div class="col-12 col-sm-6 col-lg-4 col-xl-3 bg-secondary">column</div>
+      <div class="col-12 col-sm-6 col-lg-4 col-xl-3 bg-success">column</div>
+      <div class="col-12 col-sm-6 col-lg-4 col-xl-3 bg-danger">column</div>
+      <div class="col-12 col-sm-6 col-lg-4 col-xl-3 bg-warning">column</div>
+      <div class="col-12 col-sm-6 col-lg-4 col-xl-3 bg-info">column</div>
+      <div class="col-12 col-sm-6 col-lg-4 col-xl-3 bg-light">column</div>
+      <div class="col-12 col-sm-6 col-lg-4 col-xl-3 bg-dark">column</div>
+      <div class="col-12 col-sm-6 col-lg-4 col-xl-3 bg-body">column</div>
+      <div class="col-12 col-sm-6 col-lg-4 col-xl-3 bg-white">column</div>
+      <div class="col-12 col-sm-6 col-lg-4 col-xl-3 bg-transparent">column</div>
+    </div>
+    <div class="row">
+      <div class="col bg-primary bg-gradient text-white">column</div>
+    </div>
+
+    <h1 class="mt-5">text</h1>
+    <div class="row">
+      <div class="col bg-dark text-primary">column</div>
+      <div class="col bg-dark text-secondary">column</div>
+      <div class="col bg-dark text-success">column</div>
+      <div class="col bg-dark text-danger">column</div>
+      <div class="col bg-dark text-warning">column</div>
+      <div class="col bg-dark text-info">column</div>
+      <div class="col bg-dark text-light">column</div>
+      <div class="col bg-white text-dark">column</div>
+      <div class="col bg-white text-body">column</div>
+      <div class="col bg-white text-muted">column</div>
+      <div class="col bg-dark text-white">column</div>
+      <div class="col bg-white text-black-50">column</div>
+      <div class="col bg-dark text-white-50">column</div>
+    </div>
+
+    <h1 class="mt-5">Border</h1>
+    <div class="row">
+      <div class="col">
+        <button type="button" class="btn btn-white border">white</button>
+      </div>
+      <div class="col">
+        <button type="button" class="btn btn-white border-top">white</button>
+      </div>
+      <div class="col">
+        <button type="button" class="btn btn-white border-end">white</button>
+      </div>
+      <div class="col">
+        <button type="button" class="btn btn-white border-bottom">white</button>
+      </div>
+      <div class="col">
+        <button type="button" class="btn btn-white border-start">white</button>
+      </div>
+    </div>
+
+    <h2 class="mt-3">border-color 與 border-width</h2>
+    <div class="row">
+      <div class="col">
+        <button type="button" class="btn btn-white border-primary border-1">white</button>
+      </div>
+      <div class="col">
+        <button type="button" class="btn btn-white border-secondary border-2">white</button>
+      </div>
+      <div class="col">
+        <button type="button" class="btn btn-white border-success border-3">white</button>
+      </div>
+      <div class="col">
+        <button type="button" class="btn btn-white border-danger border-4">white</button>
+      </div>
+      <div class="col">
+        <button type="button" class="btn btn-white border-info border-5">white</button>
+      </div>
+    </div>
+
+    <h2>Border-radius</h2>
+    <div class="row">
+      <div class="col">
+        <img src="https://picsum.photos/75/75/?random=10" class="rounded rounded-0">
+      </div>
+      <div class="col">
+        <img src="https://picsum.photos/75/75/?random=10" class="rounded rounded-1">
+      </div>
+      <div class="col">
+        <img src="https://picsum.photos/75/75/?random=10" class="rounded rounded-2">
+      </div>
+      <div class="col">
+        <img src="https://picsum.photos/75/75/?random=10" class="rounded rounded-3">
+      </div>
+      <div class="col">
+        <img src="https://picsum.photos/75/75/?random=10" class="rounded-top">
+      </div>
+      <div class="col">
+        <img src="https://picsum.photos/75/75/?random=10" class="rounded-end">
+      </div>
+      <div class="col">
+        <img src="https://picsum.photos/75/75/?random=10" class="rounded-bottom">
+      </div>
+      <div class="col">
+        <img src="https://picsum.photos/75/75/?random=10" class="rounded-start">
+      </div>
+      <div class="col">
+        <img src="https://picsum.photos/75/75/?random=10" class="rounded-circle">
+      </div>
+      <div class="col">
+        <img src="https://picsum.photos/150/75/?random=10" class="rounded-pill">
+      </div>
+    </div>
+
+    <h2 class="mt-5">Display</h2>
+    <div class="d-inline d-lg-block d-xl-flex justify-content-xl-between bg-primary text-white d-xxl-none">
+      <span class="bg-danger">xs => d-inline</span><span class="bg-info">lg => d-lg-block</span><span class="bg-warning">xl => d-xl-flex</span>
+    </div>
+    <br>
+    <div class="d-inline d-lg-block d-xl-flex justify-content-xl-evenly p-2 bg-dark text-white">
+      <span>xs => d-inline</span><span>lg => d-lg-block</span><span>xl => d-xl-flex</span>
+    </div>
+
+    <h2 class="mt-5">Flex</h2>
+    <h3>Inline Flex</h3>
+    <div class="d-inline-flex bg-primary justify-content-center align-items-center" style="width:500px;height:300px;">
+      <span>item</span>
+      <span>item</span>
+      <span>item</span>
+    </div>
+    <div class="d-inline-flex bg-info justify-content-center align-items-center" style="width:500px;height:300px;">
+      <span>item</span>
+      <span>item</span>
+      <span>item</span>
+    </div>
+
+    <h3 class="mt-3">flex-row、flex-column、flex-row-reverse、flex-column-reverse</h3>
+    <div class="d-flex flex-column flex-md-row flex-lg-row-reverse flex-xxl-column-reverse">
+      <span class="bg-info text-white">item1</span>
+      <span class="bg-primary text-white">item2</span>
+      <span class="bg-success text-white">item3</span>
+    </div>
+
+    <h3>主軸、交叉軸對齊以及</h3>
+    <!-- xd->左下，sm->左上，md->中上，lg->右上，xl->右中，xxl->右下  -->
+    <div class="d-flex
+      justify-content-start align-items-end
+      justify-content-sm-start align-items-sm-start
+      justify-content-md-center align-items-md-start
+      justify-content-lg-end align-items-lg-start
+      justify-content-xl-end align-items-xl-center
+      justify-content-xxl-end align-items-xxl-end
+      border border-dark" style="width:600px; height:400px;">
+      <div class="text-white bg-primary align-self-xxl-center">item1</div>
+      <div class="text-white bg-info">item2</div>
+      <div class="text-white bg-success align-self-xxl-stretch">item3</div>
+    </div>
+
+    <h3 class="mt-3">flex-fill</h3>
+    <p>flex: 1 1 auto !important;</p>
+    <p>flex-fill 感覺是均寬？</p>
+    <div class="d-flex bg-dark">
+      <span class="bg-primary text-white flex-fill">item1</span>
+      <span class="bg-info text-white flex-fill">item2</span>
+      <span class="bg-success text-white flex-fill">item3</span>
+    </div>
+    <p>但其實不是，flex-fill 並不是讓欄位均寬，文字會自動延伸以填滿可用空間</p>
+    <div class="d-flex bg-dark">
+      <span class="bg-primary text-white flex-fill">item1 Lorem ipsum dolor sit amet. lorem Lorem ipsum dolor sit amet.</span>
+      <span class="bg-info text-white flex-fill">item2</span>
+      <span class="bg-success text-white flex-fill">item3</span>
+    </div>
+
+    <h3 class="mt-3">flex-grow-1</h3>
+    <p>flex: 1 1 auto !important;</p>
+    <div class="d-flex bg-dark">
+      <span class="bg-primary text-white flex-grow-1">item1 Lorem ipsum dolor sit amet consectetur adipisicing elit. Omnis, optio. Facere hic debitis dolorem possimus asperiores quasi corrupti beatae incidunt ipsa laboriosam quisquam, rerum vero quas? Autem dicta suscipit cupiditate.</span>
+      <span class="bg-info text-white flex-grow-1">item2</span>
+      <span class="bg-success text-white flex-grow-1">item3</span>
+    </div>
+
+    <h3 class="mt-3">讓彈性項目均寬</h3>
+    <p>flex: 1 => flex: 1 1 0%;</p>
+    <div class="d-flex bg-dark">
+      <span class="bg-primary text-white" style="flex:1">item1 Lorem ipsum dolor sit amet consectetur adipisicing elit. Omnis, optio. Facere hic debitis dolorem possimus asperiores quasi corrupti beatae incidunt ipsa laboriosam quisquam, rerum vero quas? Autem dicta suscipit cupiditate.</span>
+      <span class="bg-info text-white" style="flex:1">item2</span>
+      <span class="bg-success text-white" style="flex:1">item3</span>
+    </div>
+
+    <h3 class="mt-3">align-content</h3>
+    <p>要搭配 flex-wrap 使用</p>
+    <div class="d-flex align-content-center flex-wrap border border-dark" style="height:500px;">
+      <span class="bg-primary text-white w-25">item1</span>
+      <span class="bg-info text-white w-25">item2</span>
+      <span class="bg-success text-white w-25">item3</span>
+      <span class="bg-danger text-white w-25">item4</span>
+      <span class="bg-warning text-white w-25">item5</span>
+      <span class="bg-dark text-white w-25">item6</span>
+    </div>
+
+    <h3 class="mt-3">float</h3>
+    <div class="clearfix">
+      <img src="https://picsum.photos/200/200/?random=10" class="float-end float-md-start">
+      <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Consequuntur magni aliquid assumenda optio tenetur maiores similique consectetur laborum beatae, atque natus fugiat voluptatem officia sunt culpa! Est iusto officiis, veritatis rerum ab reiciendis at modi laudantium, magnam architecto explicabo repudiandae tempore recusandae aut quae eum tempora dolorem, nihil quia. Soluta quod veritatis error molestiae nulla esse. Omnis, consequatur eveniet hic commodi, assumenda perferendis impedit harum dolores accusamus, voluptatibus unde ipsa at! Labore doloremque consectetur, aspernatur at corporis quis ipsa? Vel a, pariatur placeat facilis expedita explicabo consequatur. Perferendis, eaque hic vero quidem aliquam consequatur nostrum odio ipsa, exercitationem dolores facilis vel obcaecati libero a, cum ad architecto. Ad ea officiis, animi ipsam velit amet neque voluptatibus quisquam quos maiores voluptas perferendis temporibus optio porro consequatur eveniet. Aspernatur provident quibusdam quasi? Necessitatibus exercitationem cumque quasi quaerat ratione, doloremque rerum quidem veritatis, id voluptate unde natus! Molestias quis consequatur maxime earum, cumque ab nobis placeat sunt numquam totam ea laboriosam enim tempore. Vero, tempore. Consequatur laboriosam dignissimos laudantium neque veniam tempore illo iure. Dignissimos minus dolorem architecto dolor! Ab magni provident nam sed nesciunt quae distinctio, aspernatur quidem rerum. Officia veniam voluptates vel incidunt est voluptas aperiam consectetur, facere, esse cum architecto non. Impedit similique sequi accusantium inventore voluptatem nam culpa harum, aliquid soluta eius ipsam repellendus dolorem tempore, dolores dolore ullam possimus ea, quisquam aspernatur? Molestias, itaque cupiditate maiores ratione, labore quae in placeat sequi fuga repellendus voluptas vitae? Laborum quisquam cumque architecto asperiores quia voluptatem dolor, vitae, sequi eligendi nemo ea totam autem a obcaecati consequatur quam libero aut eum, fuga iste aspernatur! Maiores, officiis quisquam. Quasi temporibus recusandae nobis eius cum labore sunt praesentium qui ad quaerat neque repellat soluta, molestias nemo quod animi reiciendis commodi laboriosam suscipit doloribus eos non accusamus odit! Doloremque tempora voluptate reprehenderit ut quidem.</p>
+      <!-- ::after displat:block -->
+
+      <h3>text-break</h3>
+      <p class="text-break" style="width:300px;background:lightgoldenrodyellow">aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</p>
+
+      <h3>width 與 height</h3>
+      <div class="bg-dark text-white">
+        <div class="w-50 bg-primary">Lorem ipsum dolor sit amet.</div>
+      </div>
+      <br>
+      <div class="bg-dark text-white" style="height:300px;">
+        <div class="bg-primary h-50">Lorem ipsum dolor sit amet consectetur adipisicing elit. Iusto, neque fuga repudiandae tempore perspiciatis molestiae debitis laboriosam deserunt quis error, provident laborum facilis vel quia assumenda numquam mollitia veniam atque deleniti doloribus? Blanditiis magni eaque ex vel neque minima, incidunt facilis aliquid sed molestiae perferendis commodi nulla sit iste voluptatibus atque provident quod tempora, expedita quis. Eum velit qui ipsam consequuntur deserunt temporibus perspiciatis, ipsa maiores, voluptatum doloribus, quisquam accusantium quos? Rem molestias, id accusamus, molestiae a repellat amet adipisci enim quidem perspiciatis, hic velit. Soluta nihil quis iste voluptatibus, quae vero. Asperiores aut, expedita deleniti maxime omnis minima nam.</div>
+      </div>
+
+      <h3>max-width</h3>
+      <div style="width:1000px;border:10px solid black;">
+        <img class="mw-100" src="https://picsum.photos/1200/200/?random=10">
+      </div>
+    </div>
+
+
+
+    <!-- 2.設定 bootstrap js -->
+    <!-- 包含 popper.js，讓元件彈出的功能 -->
+    <script src=" ./js/bootstrap.bundle.min.js">
+    </script>
+</body>
+
+</html>

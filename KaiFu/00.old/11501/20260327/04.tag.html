@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>標籤練習</title>
+  <style>
+    body {
+      /* 屬性: 值 */
+      padding-bottom: 300px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>常用標籤</h1>
+  <p>先學常用的標籤就好，不需要一開始全部都學。</p>
+  <!-- 99% 的標籤都是頭、尾標籤，少數只有頭標籤 -->
+
+  <h2>標題 h1~h6</h2>
+  <h1>Hello World</h1>
+  <h2>Hello World</h2>
+  <h3>Hello World</h3>
+  <h4>Hello World</h4>
+  <h5>Hello World</h5>
+  <h6>Hello World</h6>
+
+  <!-- 水平線 -->
+  <hr>
+
+  <h2>段落 p</h2>
+  <!-- lorem 產生假字 -->
+  <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Quia incidunt iste a consequatur porro distinctio ex, cum in neque quam magni culpa deserunt unde laudantium nesciunt consectetur repellendus explicabo recusandae.</p>
+  <!-- lorem5 產生 5 個英文字 -->
+  <p>Lorem ipsum dolor sit amet.</p>
+  <!-- ctlorem 產生中文假字 -->
+  <p>演員收藏本頁是他受傷本帖教學三星自動幾天理由，適用有限責任角色，告訴我就是創業嘿嘿，比例本站攝影庫存住房新增誘惑昨天好看，地位以來放下法律責任家人實行奇怪期間有個，對外廠家鍵盤不願意呵呵，例如翻譯網遊哪個重新，禮物不喜歡歷史地區正好電子郵件，圖象家人，新。</p>
+  <!-- ctlorem10 產生 10 個中文字(包含標點符號) -->
+  <p>工作人員大全，意味。</p>
+  <hr>
+  <!-- 標籤都具有語意、語義 -->
+  <h2>超連結 a</h2>
+  <!-- 屬性名稱 = "值" -->
+  <!-- href 指的是前往指定的網址或位置 -->
+  <!-- 標籤(tag) 或 元素（element） -->
+  <a href="http://www.google.com">google</a>
+  <!-- _blank 開啟新的分頁 -->
+  <a href="http://www.yahoo.com" target="_blank">yahoo</a>
+
+  <!--
+    錨點，點擊後會跳轉到指定位置
+    1.先在要跳致的目標設定 id="名稱"
+    2.在 a 標籤裡面設定 href="#名稱"
+  -->
+  <a href="#nested">跳轉到 HTML 巢狀</a>
+  <a href="#iframe">跳轉到 頁框 iframe</a>
+
+  <hr>
+
+  <h2>換行 br</h2>
+  <!--
+   meta、link、br、hr、img、input...
+   稱為空元素、空標籤，只有起始標籤的元素
+  -->
+  我愛人人<br>
+  人人愛我<br />
+  我不是人<br>
+  我是超人
+
+  <hr>
+
+  <h2>無序清單 ul</h2>
+  <!-- ul 父元素、li 子元素 -->
+  <ul>
+    <li>項目1</li>
+    <li>項目2</li>
+    <li>項目3</li>
+    <li>項目4</li>
+    <li>項目5</li>
+  </ul>
+
+  <!-- emmet 輸入法 -->
+  <!-- ul>li*5 -->
+  <!--
+      [大範圍選取，一次輸入]
+      1.先點起始位置
+      2.shift + alt 按住
+      3.再點結束位置
+
+      [選擇位置輸入]
+      alt 按住，選擇想要的位置，再輸入
+
+      [選擇下一個相同的目標]
+      例如:
+      1.點兩下 ipsum 選擇
+      2.ctrl + d 可以選下一個相同的目標（每按一次選一次）
+      3.對他們做新增、修改、刪除
+  -->
+  <ul>
+    <li>Lorem ipsum dolor sit amet.</li>
+    <li>Lorem dolor sit amet ipsum.</li>
+    <li>ipsum Lorem dolor sit amet.</li>
+    <li>Lorem dolor sit ipsum amet.</li>
+    <li>Lorem ipsum dolor sit amet.</li>
+  </ul>
+
+  <h2>有序清單 ol</h2>
+  <!-- ol>li*5{項目$} -->
+  <ol>
+    <li>項目1</li>
+    <li>項目2</li>
+    <li>項目3</li>
+    <li>項目4</li>
+    <li>項目5</li>
+  </ol>
+
+  <h2 id="nested">HTML 巢狀</h2>
+  <p>HTML 幾乎都是巢狀內容，只是當下的內容呈現，要用甚麼巢狀標籤包覆</p>
+  <ul>
+    <li>
+      <h3>前端技能</h3>
+      <ol>
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+      </ol>
+    </li>
+    <li>
+      <h3>後端技能</h3>
+      <ol>
+        <li>Node.js</li>
+        <li>expres</li>
+        <li>MongoDB</li>
+      </ol>
+    </li>
+  </ul>
+  <a href="#">回頂端</a>
+  <hr>
+
+  <h2>圖片 img</h2>
+  <h3>絕對路徑</h3>
+  <p>連結外部資源使用</p>
+  <p>寬度、高度設定一個即可，另一個會自動比例縮放</p>
+  <img src="https://ws.wda.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvMzA4L2NrZmlsZS9iYTlhMGViZS05YjhkLTQ5OGMtYjlhYS1iNjUxYjYzN2ExODIuanBn&n=dGFpbG9nby5KUEc%3d&icon=.JPG" width="500">
+
+  <h3>相對路徑</h3>
+  <p>./ 是指當下的文件位置</p>
+  <p>./images/jotaro.png 從當下文件位置進入 images 資料夾，找到 jotaro.png</p>
+  <p>alt 替代文字，當圖片連結資源失效時出現的文字</p>
+  <p>tilte 圖片標題，滑鼠移上去會出現的文字</p>
+  <img src="./images/jotaro.png" width="300" alt="承太郎圖片" title="承太郎">
+  <br>
+  <a href="./others/others.html">前往 others 頁面</a>
+  <a href="./others/hello/hello.html">前往 hello 頁面</a>
+
+  <hr>
+
+  <h2>各種字體標籤</h2>
+  <!-- 粗體 -->
+  <b>粗體</b>
+  <strong>我也是粗體</strong>
+
+  <br>
+
+  <!-- 斜體 -->
+  <i>斜體</i>
+  <em>我也是斜體</em>
+
+  <br>
+
+  <!-- 刪除線 -->
+  <s>刪除線</s>
+  <del>我也是刪除線</del>
+
+  <br>
+
+  <u>底線</u>
+  <ins>我也是底線</ins>
+
+  <h2>程式碼標籤</h2>
+  <p>pre 代表空白都會打印到畫面上</p>
+  <p>標籤無法在 pre 裡面顯示，需要用 html 特殊字元來表示符號，例如 &lt; 和 &gt;、&copy;</p>
+  <!-- lt => less than，gt => greater than -->
+  <pre>
+    <code>
+      &lt;script&gt;
+        for (let i = 1; i <= 9; i++) {
+          console.log(i)
+        }
+      &lt;/script&gt;
+    </code>
+  </pre>
+
+  <hr>
+
+  <h2 id="iframe">頁框 iframe</h2>
+  <a href="./others/others.html" target="main">載入 others.html 到 iframe</a>
+  <br>
+  <!-- 預設頁面載入是 ./01.html_css_js.html -->
+  <!--
+    要將連結載入到 iframe 裡面，
+    需要在 a 標籤裡面加上 target="main"
+    以及在 iframe 標籤裡面加上 name="main"
+    名稱可以自取(例如:main)，但兩邊名稱要一致
+  -->
+  <iframe src="./01.html_css_js.html" frameborder="0" width="800" height="400" name="main"></iframe>
+
+  <hr>
+
+  <h2>表格（完整結構）</h2>
+  <p>caption 為表格標題，可不寫</p>
+  <p>thead、tbody、tfoot 拿掉不影響畫面，多包一層表示結構的分類</p>
+  <p>cellspacing 設定儲存格之間的間距</p>
+  <p>cellpadding 設定儲存格邊框與內容的間距</p>
+  <table border="1" width="600" align="center" cellspacing="20" cellpadding="10">
+    <caption>前端成績表</caption>
+    <!-- 頭 -->
+    <thead>
+      <!-- th 具有自動水平居中、粗體 -->
+      <tr>
+        <th>姓名</th>
+        <th>網頁排版</th>
+        <th>程式設計</th>
+      </tr>
+    </thead>
+    <!-- 身體 -->
+    <tbody>
+      <tr align="center">
+        <td>小明</td>
+        <td>100</td>
+        <td>100</td>
+      </tr>
+      <tr align="center">
+        <td>小華</td>
+        <td>100</td>
+        <td>100</td>
+      </tr>
+      <tr align="center">
+        <td>小李</td>
+        <td>100</td>
+        <td>100</td>
+      </tr>
+    </tbody>
+    <!-- 腳 -->
+    <tfoot>
+      <tr align="center">
+        <td>共 3 人</td>
+        <td>平均: 100</td>
+        <td>平均: 100</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <h2>表格合併</h2>
+  <p>colspan(欄合併)：左吃右，右消失，colspan="吃幾個+自己"</p>
+  <!-- table>tr*6>td{$}*6 -->
+  <table border="1" width="600" cellspacing="5" cellpadding="5">
+    <tr>
+      <td colspan="3">1</td>
+      <td>4</td>
+      <td>5</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>2</td>
+      <td>3</td>
+      <td>4</td>
+      <td colspan="2">5</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>2</td>
+      <td>3</td>
+      <td>4</td>
+      <td>5</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>2</td>
+      <td>3</td>
+      <td>4</td>
+      <td>5</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>2</td>
+      <td>3</td>
+      <td>4</td>
+      <td>5</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>2</td>
+      <td colspan="4">3</td>
+    </tr>
+  </table>
+
+  <p>rowspan(列合併)：上吃下，下消失，rowspan="吃幾個+自己"</p>
+  <table border="1" width="600" cellspacing="5" cellpadding="5">
+    <tr>
+      <td rowspan="3">1</td>
+      <td>2</td>
+      <td>3</td>
+      <td>4</td>
+      <td>5</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>3</td>
+      <td>4</td>
+      <td>5</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>3</td>
+      <td rowspan="2">4</td>
+      <td>5</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>2</td>
+      <td>3</td>
+      <td>5</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>2</td>
+      <td>3</td>
+      <td>4</td>
+      <td>5</td>
+      <td>6</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>2</td>
+      <td>3</td>
+      <td>4</td>
+      <td>5</td>
+      <td>6</td>
+    </tr>
+  </table>
+
+  <hr>
+
+  <h2>常用表單</h2>
+  <!-- 輸入欄位的資料要用 form 來包覆 -->
+  <form>
+    <table width="50%" border="1" cellspacing="5" cellpadding="5">
+      <tr>
+        <td width="100">帳號：</td>
+        <!-- size 寬度，maxlength 最大字元數 -->
+        <!-- name 通常是給後端處理用 -->
+        <td><input type="text" size="30" maxlength="10" name="id" placeholder="請輸入帳號"></td>
+      </tr>
+      <tr>
+        <td>密碼：</td>
+        <td><input type="password" name="pw" placeholder="請輸入密碼"></td>
+      </tr>
+      <tr>
+        <td>性別：</td>
+        <td>
+          <!-- radio 為單選，name 需相同，表示同一組選項 -->
+          <!-- 設定 checked 表示預設選取 -->
+          <input type="radio" name="gender" value="男">男
+          <input type="radio" name="gender" value="女" checked>女
+        </td>
+      </tr>
+      <tr>
+        <td>興趣：</td>
+        <td>
+          <!-- name 需一致，表示同一組興趣 -->
+          <!--
+            label 可以讓使用者體驗更好，點文字即可選取
+            for 屬性值對應 input 的 id 屬性值
+            表示點 label 的文字可以選取對應的 input
+            -->
+          <label for="hobby1"><input id="hobby1" type="checkbox" name="hobby" value="拍照">拍照</label>
+          <label for="hobby2"><input id="hobby2" type="checkbox" name="hobby" value="看書">看書</label>
+          <label for="hobby3"><input id="hobby3" type="checkbox" name="hobby" value="寫程式">寫程式</label>
+          <label for="hobby4"><input id="hobby4" type="checkbox" name="hobby" value="睡覺">睡覺</label>
+          <label for="hobby5"><input id="hobby5" type="checkbox" name="hobby" value="吃大餐">吃大餐</label>
+        </td>
+      </tr>
+      <tr>
+        <td>出生年份：</td>
+        <td>
+          <select name="birthYear">
+            <option value="1990">1990</option>
+            <option value="1991">1991</option>
+            <option value="1992">1992</option>
+            <option value="1993">1993</option>
+            <option value="1994">1994</option>
+          </select>
+          年
+        </td>
+      </tr>
+      <tr>
+        <td>留言訊息：</td>
+        <!-- rows 表示列數，cols 表示欄數 -->
+        <td><textarea name="message" cols="50" rows="5"></textarea></td>
+      </tr>
+      <tr>
+        <td></td>
+        <td>
+          <input type="submit" value="送出">
+          <input type="reset" value="重置">
+        </td>
+      </tr>
+    </table>
+  </form>
+
+  <!-- 錨點設定 -->
+  <a href="#">回頂端</a>
+</body>
+
+</html>

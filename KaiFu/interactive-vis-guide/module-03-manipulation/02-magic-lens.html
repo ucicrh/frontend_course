@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3.2 Magic Lens 魔法透鏡 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --success: #10b981;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: var(--font-sm);
+    }
+
+    .legend-row { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+    .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: middle; margin-right: 6px; }
+    input[type="range"] { width: 140px; cursor: pointer; accent-color: var(--primary); vertical-align: middle; }
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組三 · 3.2 Magic Lens 魔法透鏡</span>
+        <h1>雙維度空間透視：房價底圖 × 綠地與路網透鏡</h1>
+        <p class="subtitle">移動滑鼠即可在「社區房價熱度圖」上局部透視「綠地覆蓋率與社區聯絡路網」；點擊畫布可鎖定／解鎖透鏡位置。</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <section class="card toolbar">
+      <div class="legend-row">
+        <span><span class="swatch" style="background:#2563eb;"></span><strong>透鏡外（底圖）：</strong>平均房價（深藍＝高價）</span>
+        <span><span class="swatch" style="background:#10b981;"></span><strong>透鏡內（透視層）：</strong>綠地覆蓋率％ ＋ 交通路網</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <label for="radiusSlider"><strong>透鏡半徑：</strong></label>
+        <input id="radiusSlider" type="range" min="70" max="180" value="120" />
+        <span id="radiusVal" style="font-weight:700; color:var(--primary);">120 px</span>
+        <span id="lockStatus" style="color:var(--text-secondary);">（滑鼠跟隨中）</span>
+      </div>
+    </section>
+
+    <section class="card" style="padding: 16px;">
+      <div id="lensCanvas"></div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 生成 45 個模擬城市社區節點與鄰近聯絡路網
+    // =========================================================
+    let seed = 808;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+    const W = 1060, H = 520;
+    const nodes = Array.from({ length: 45 }, (_, i) => {
+      const col = i % 9;
+      const row = Math.floor(i / 9);
+      const x = 90 + col * 108 + (rand() - 0.5) * 44;
+      const y = 70 + row * 94 + (rand() - 0.5) * 34;
+      const price = Math.round(45 + rand() * 75);     // 萬/坪
+      const greenPct = Math.round(12 + rand() * 68);  // 綠地覆蓋率 %
+      return { id: `C${i + 1}`, x, y, price, greenPct };
+    });
+
+    // 建立距離小於 145px 的社區交通連線
+    const links = [];
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const dist = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+        if (dist < 145) links.push({ source: nodes[i], target: nodes[j] });
+      }
+    }
+
+    // =========================================================
+    // 2. 建立底層（Base Layer）與透視層（Lens Layer + clipPath）
+    // =========================================================
+    const svg = d3.select('#lensCanvas').append('svg')
+      .attr('viewBox', `0 0 ${W} ${H}`)
+      .style('width', '100%')
+      .style('border-radius', '8px')
+      .style('cursor', 'crosshair');
+
+    const priceColor = d3.scaleSequential(d3.interpolateBlues).domain([30, 125]);
+    const greenColor = d3.scaleSequential(d3.interpolateGreens).domain([5, 85]);
+
+    // 定義動態圓形裁切遮罩（Magic Lens 核心）
+    let lensRadius = 120;
+    let isLocked = false;
+
+    const clipCircle = svg.append('defs')
+      .append('clipPath')
+      .attr('id', 'magic-lens-clip')
+      .append('circle')
+      .attr('cx', W / 2)
+      .attr('cy', H / 2)
+      .attr('r', lensRadius);
+
+    // --- 圖層 A：底圖（顯示房價）---
+    const baseLayer = svg.append('g');
+    baseLayer.append('rect').attr('width', W).attr('height', H).attr('fill', '#f8fafc');
+
+    baseLayer.selectAll('.base-node')
+      .data(nodes)
+      .join('circle')
+      .attr('cx', d => d.x)
+      .attr('cy', d => d.y)
+      .attr('r', d => 10 + (d.price - 40) * 0.18)
+      .attr('fill', d => priceColor(d.price))
+      .attr('stroke', '#1e3a8a')
+      .attr('stroke-opacity', 0.25)
+      .attr('stroke-width', 1.5);
+
+    baseLayer.selectAll('.base-label')
+      .data(nodes)
+      .join('text')
+      .attr('x', d => d.x)
+      .attr('y', d => d.y + 30)
+      .attr('text-anchor', 'middle')
+      .style('fill', '#64748b')
+      .text(d => `${d.price}萬`);
+
+    // --- 圖層 B：透鏡內層（僅在 clipCircle 範圍內可見）---
+    const lensLayer = svg.append('g').attr('clip-path', 'url(#magic-lens-clip)');
+
+    // 透鏡內部深色微科技感底板，明確區隔內外語意
+    lensLayer.append('rect').attr('width', W).attr('height', H).attr('fill', '#0f172a');
+
+    // 交通聯絡路網（僅在透鏡內現形）
+    lensLayer.selectAll('.lens-link')
+      .data(links)
+      .join('line')
+      .attr('x1', d => d.source.x).attr('y1', d => d.source.y)
+      .attr('x2', d => d.target.x).attr('y2', d => d.target.y)
+      .attr('stroke', '#38bdf8')
+      .attr('stroke-opacity', 0.45)
+      .attr('stroke-width', 1.5)
+      .attr('stroke-dasharray', '4 3');
+
+    // 綠地覆蓋率節點與詳細標註
+    lensLayer.selectAll('.lens-node')
+      .data(nodes)
+      .join('circle')
+      .attr('cx', d => d.x)
+      .attr('cy', d => d.y)
+      .attr('r', d => 10 + d.greenPct * 0.2)
+      .attr('fill', d => greenColor(d.greenPct))
+      .attr('stroke', '#ffffff')
+      .attr('stroke-width', 2);
+
+    lensLayer.selectAll('.lens-label')
+      .data(nodes)
+      .join('text')
+      .attr('x', d => d.x)
+      .attr('y', d => d.y + 32)
+      .attr('text-anchor', 'middle')
+      .style('fill', '#f8fafc')
+      .style('font-weight', '700')
+      .text(d => `綠地 ${d.greenPct}%`);
+
+    // 透鏡外框裝飾環
+    const lensRing = svg.append('circle')
+      .attr('cx', W / 2)
+      .attr('cy', H / 2)
+      .attr('r', lensRadius)
+      .attr('fill', 'none')
+      .attr('stroke', '#38bdf8')
+      .attr('stroke-width', 3)
+      .style('pointer-events', 'none');
+
+    // =========================================================
+    // 3. 滑鼠即時追蹤與點擊鎖定互動
+    // =========================================================
+    function moveLens(mx, my) {
+      clipCircle.attr('cx', mx).attr('cy', my);
+      lensRing.attr('cx', mx).attr('cy', my);
+    }
+
+    svg.on('mousemove', (event) => {
+      if (isLocked) return;
+      const [mx, my] = d3.pointer(event);
+      moveLens(mx, my);
+    });
+
+    svg.on('click', (event) => {
+      isLocked = !isLocked;
+      if (isLocked) {
+        const [mx, my] = d3.pointer(event);
+        moveLens(mx, my);
+        lensRing.attr('stroke', '#f97316');
+        d3.select('#lockStatus').text('（已鎖定，再次點擊解鎖）').style('color', '#f97316');
+      } else {
+        lensRing.attr('stroke', '#38bdf8');
+        d3.select('#lockStatus').text('（滑鼠跟隨中）').style('color', '#475569');
+      }
+    });
+
+    d3.select('#radiusSlider').on('input', function() {
+      lensRadius = +this.value;
+      d3.select('#radiusVal').text(`${lensRadius} px`);
+      clipCircle.attr('r', lensRadius);
+      lensRing.attr('r', lensRadius);
+    });
+  </script>
+</body>
+</html>

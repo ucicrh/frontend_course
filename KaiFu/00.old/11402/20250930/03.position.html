@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    .box {
+      background: lightblue;
+      /* width: 100%; */
+      position: absolute;
+      /* 寬、高填滿父元素 */
+      /* top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0; */
+      height: 100px;
+
+      /* 對齊下方且左右填滿父元素 */
+      /* bottom: 0;
+      left: 0;
+      right: 0; */
+
+      /* 對齊左下方且填滿 1/4 父元素 */
+      bottom: 0;
+      left: 0;
+      width: 50%;
+      height: 50%;
+    }
+  </style>
+</head>
+
+<body>
+  <!--
+    在使用 position absolute 或 fixed 時，
+    1. 若沒有設定寬度，會緊縮成內容的寬度
+    2. 會自動轉型為 block 元素
+    3. 會脫離原本的文件流，獨立出去上升至定位層級，可以使用 z-index 調整層級
+  -->
+  <div class="box">Lorem ipsum dolor sit amet.</div>
+</body>
+
+</html>

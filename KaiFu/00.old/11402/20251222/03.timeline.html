@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/css/bootstrap.css' />
+  <title>Document</title>
+  <style>
+    body {
+      padding-bottom: 300px;
+    }
+
+    .box1,
+    .box2,
+    .box3,
+    .box4,
+    .box5,
+    .box6,
+    .box7,
+    .box8,
+    .box9,
+    .box10,
+    .box11,
+    .box12,
+    .box13,
+    .box14,
+    .box15,
+    .box16,
+    .box17,
+    .box18,
+    .box19,
+    .box20,
+    .box21,
+    .box22,
+    .box23,
+    .box24,
+    .box25,
+    .box26,
+    .box27 {
+      width: 50px;
+      height: 50px;
+      margin: 5px;
+      background: #000;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>Timeline 時間軸</h2>
+    <ul>
+      <li>timeline 是一種用來組織動畫的容器，可以是 tween 或其他 timeline 的容器，用來管理動畫排序的工具。</li>
+      <li>timeline 也可以設定 vars 物件，且有些屬性與 tween 是相同的。</li>
+      <li>timeline 可以使用 tween 的方法(繼承自 tween)以及自己獨特的方法。</li>
+    </ul>
+
+    <hr>
+
+    <h3>tween 與 timeline 的差異</h3>
+    <h4>使用 tween 製作佇列動畫</h4>
+    <div class="box1"></div>
+    <div class="box2"></div>
+    <div class="box3"></div>
+
+    <h4>使用 timeline 製作佇列動畫</h4>
+    <div class="box4"></div>
+    <div class="box5"></div>
+    <div class="box6"></div>
+
+    <hr>
+
+    <h3>defaults 設定</h3>
+    <p>補間動畫屬性值相同時，會有重複不必要的程式碼。</p>
+    <div class="box7"></div>
+    <div class="box8"></div>
+    <div class="box9"></div>
+    <p>使用 defaults 讓程式碼更加簡潔</p>
+    <div class="box10"></div>
+    <div class="box11"></div>
+    <div class="box12"></div>
+
+    <hr>
+
+    <h3>timeline 的 vars 物件設定</h3>
+    <div class="box13"></div>
+    <div class="box14"></div>
+    <div class="box15"></div>
+
+    <hr>
+
+    <h3>timeline 的方法</h3>
+    <p>timeline 的方法繼承 tween，也有自己的方法</p>
+    <div class="box16"></div>
+    <div class="box17"></div>
+    <div class="box18"></div>
+
+    <button id="play">播放</button>
+    <button id="pause">暫停</button>
+    <button id="resume">恢復</button>
+
+    <hr>
+
+    <h3>timeline 的位置(position)</h3>
+    <div class="box19"></div>
+    <div class="box20"></div>
+    <div class="box21"></div>
+    <div class="box22"></div>
+    <div class="box23"></div>
+    <div class="box24"></div>
+
+    <button id="play2">播放</button>
+
+    <hr>
+
+    <h3>巢狀時間軸</h3>
+    <div class="box25"></div>
+    <div class="box26"></div>
+    <div class="box27"></div>
+    <button id="play3">播放</button>
+
+  </div>
+  <script src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.js'></script>
+  <script src="./gsap/gsap.js"></script>
+
+  <script>
+    // 侷限性：要更動 delay 來調整每一個動畫的時間點，只要更動一個，其他也要跟著更動
+    gsap.to('.box1', { x: 500, duration: 1 })
+    gsap.to('.box2', { x: 500, duration: 1, delay: 1 })
+    gsap.to('.box3', { x: 500, duration: 1, delay: 2 })
+
+    // 建立一個時間軸容器
+    // 可以解決動畫進出場的時機，輕鬆控制他們的排序
+    const tl1 = gsap.timeline()
+    // 再將動畫將入時間軸
+    tl1
+      .to('.box4', { x: 500, duration: 1 })
+      .to('.box5', { x: 500, duration: 1 })
+      .to('.box6', { x: 500, duration: 1 })
+
+    const tl2 = gsap.timeline()
+    tl2
+      .to('.box7', { x: 500, duration: 1, ease: 'back' })
+      .to('.box8', { x: 750, duration: 1, ease: 'back' })
+      .to('.box9', { x: 1000, duration: 1, ease: 'back' })
+
+    // 使用 defaults 讓程式碼更加簡潔，提取相同的屬性出來
+    const tl3 = gsap.timeline({
+      defaults: {
+        duration: 1,
+        ease: 'back'
+      }
+    })
+    tl3
+      .to('.box10', { x: 500 })
+      .to('.box11', { x: 750 })
+      .to('.box12', { x: 1000, duration: 5 }) // 可以覆蓋 defaults 的屬性
+
+    // vars 物件設定
+    const tl4 = gsap.timeline({
+      defaults: {
+        duration: 1,
+        ease: 'power1.inOut'
+      },
+      // 指整體時間軸的設定
+      repeat: 1,
+      repeatDelay: 0,
+      repeatRefresh: true,
+      yoyo: true,
+      delay: 0, // 初次播放的延遲時間
+      paused: false,
+
+      // 事件回呼函式
+      onStart(p1, p2) {
+        console.log(p1, p2)
+      },
+      onStartParams: ['時間軸開始播放', 'KaiFu'],
+      onComplete(p1, p2) {
+        console.log(p1, p2)
+      },
+      onStartParams: ['時間軸結束播放', 'KaiFu'],
+      onUpdate(p1, p2) {
+        console.log(p1, p2)
+      },
+      onUpdateParams: ['時間軸更新中', 'KaiFu'],
+    })
+
+    tl4
+      .to('.box13', { x: '+=100' })
+      .to('.box14', { x: '+=150' })
+      .to('.box15', { x: '+=200' })
+
+    const tl5 = gsap.timeline({
+      defaults: {
+        duration: 3
+      },
+      paused: true
+    })
+
+    tl5
+      .to('.box16', { x: 100 })
+      .to('.box17', { x: 200 })
+      .to('.box18', { x: 300 })
+
+    $('#play').on('click', () => {
+      tl5.play()
+    })
+    $('#pause').on('click', () => {
+      tl5.pause()
+    })
+    $('#resume').on('click', () => {
+      tl5.resume()
+    })
+
+    // 位置(position)的使用
+    const tl6 = gsap.timeline({
+      paused: true,
+    })
+
+    // 插入絕對位置
+    // tl6
+    //   .to('.box19', { x: 500, duration: 1 })
+    //   .to('.box20', { x: 500, duration: 1 })
+    //   .to('.box21', { x: 500, duration: 1 }, 6)
+    //   .to('.box22', { x: 500, duration: 1 }, 8)
+    //   .to('.box23', { x: 500, duration: 1 }, 5)
+    //   .to('.box24', { x: 500, duration: 1 }, 10)
+
+    // tl6
+    //   .to('.box19', { x: 500, duration: 1 })
+    //   .to('.box20', { x: 500, duration: 1 })
+    //   .to('.box21', { x: 500, duration: 1 }, '+=2')
+    //   .to('.box22', { x: 500, duration: 1 }, '+=3')
+    //   .to('.box23', { x: 500, duration: 1 }, '-=1')
+    //   .to('.box24', { x: 500, duration: 1 }, '-=2')
+
+    tl6
+      .to('.box19', { x: 500, duration: 1 })
+      .to('.box20', { x: 500, duration: 1 })
+      .to('.box21', { x: 500, duration: 1 }, '<2')
+      .to('.box22', { x: 500, duration: 1 }, '<-1')
+      .to('.box23', { x: 500, duration: 1 }, '>2')
+      .to('.box24', { x: 500, duration: 1 }, '>-1')
+
+    $('#play2').on('click', () => {
+      tl6.play()
+    })
+
+    // 建立 t1 子時間軸
+    function t1() {
+      const tl = gsap.timeline()
+      tl.to('.box25', {
+        x: 500
+      })
+      return tl
+    }
+
+    // 建立 t2 子時間軸
+    function t2() {
+      const tl = gsap.timeline()
+      tl.to('.box26', {
+        x: 750
+      })
+      return tl
+    }
+
+    // 建立 t3 子時間軸
+    function t3() {
+      const tl = gsap.timeline()
+      tl.to('.box27', {
+        x: 1000
+      })
+      return tl
+    }
+
+    const master = gsap.timeline({
+      paused: true
+    })
+
+    master
+      .add(t1())
+      .add(t2())
+      .add(t3())
+
+    $('#play3').on('click', () => {
+      master.play()
+    })
+  </script>
+</body>
+
+</html>

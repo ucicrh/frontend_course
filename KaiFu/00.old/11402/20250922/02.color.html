@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+
+<body>
+  <h1>使用顏色名稱</h1>
+  <p style="color:red;">Lorem ipsum dolor sit amet.</p>
+
+  <h1>使用 16 進位顏色</h1>
+  <!-- #ff0000(rgb 十六進位) => 255,0,0(rgb 十進位) -->
+  <!-- 0~9、a~f -->
+  <!-- 兩兩一組，有三組，分別為 red、green、blue，00 ~ ff -->
+  <!-- #ffffff 白色，#000000 黑色 -->
+  <p style="color:#ff0000;">Lorem ipsum dolor sit amet.</p>
+  <!-- 因為兩兩一組，如果兩個都相同，可以省略一個 -->
+  <p style="color:#f00;">Lorem ipsum dolor sit amet.</p>
+  <!-- 中性灰 #777777 => #777 -->
+  <!-- 深灰色 #333333 => #333 -->
+  <p style="color:#333;">Lorem ipsum dolor sit amet.</p>
+
+  <h1>使用函式 rgb() 或 rgba()</h1>
+  <!-- r,g,b 逗點分開 -->
+  <p style="color:rgb(255, 0, 0);">Lorem ipsum dolor sit amet.</p>
+  <!-- r,g,b,a 逗點分開，a 為 alpha 透明度 0 ~ 1 -->
+  <p style="color:rgba(255, 0, 0, 0.5);">Lorem ipsum dolor sit amet.</p>
+</body>
+
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    section {
+      /* vh、vw => viewport height(width)，瀏覽器可視範圍的比例 */
+      height: 100vh;
+
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      /* 設定定位，防止子元素跑出 section */
+      position: relative;
+    }
+
+    section:nth-child(odd) {
+      background: lightblue;
+    }
+
+    section:nth-child(even) {
+      background: lightgoldenrodyellow;
+    }
+
+    h1 {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+    /* 原來參考的位置及大小 */
+    .dashed {
+      display: inline-block;
+      border: 5px dashed black;
+      width: 200px;
+      height: 200px;
+      position: relative;
+    }
+
+    /* 待會兒要進行 transform 的角色 */
+    .box {
+      width: 200px;
+      height: 200px;
+      color: #fff;
+      background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    .translate {
+      /* 第一個值是水平（＋往右，－往左）、第二個值是垂直（＋往下，－往上） */
+      transform: translate(-50px, -50px);
+      /* 只移動水平方向 */
+      transform: translateX(50px);
+      /* 只移動垂直方向 */
+      transform: translateY(50px);
+      /* 使用 % 是以元素本身尺寸來計算 ex width 200px => 50% => 100px  */
+      transform: translate(50%, 50%);
+      /* translate 不能設定 transform-origin，scale、rotate、skew 可以 */
+    }
+
+    .scale {
+      /* 數值是以倍數，沒有單位，可以是負值（縮放會倒過來） */
+      transform: scale(2);
+      /* 水平縮放 */
+      transform: scaleX(5);
+      /* 垂直縮放 */
+      transform: scaleY(5);
+
+      transform: scale(2);
+      /* 改變原點（變形依據的位置） */
+      /* 預設值是中心點 center(50%) center(50%)，left、right、top、bottom，也可以是 px、百分比... */
+      transform-origin: left top;
+    }
+
+    .rotate {
+      transition: 3s;
+      transform-origin: center top;
+    }
+
+    .rotate:hover {
+      /* 記得加上單位 deg，正為順時針，負為逆時針 */
+      transform: rotate(360deg);
+    }
+
+    .skew {
+      transition: 1s;
+    }
+
+    .skew:hover {
+      /* 第一個是 X 軸傾斜，第二個是 Y 軸傾斜，加單位 deg */
+      transform: skew(-20deg, -20deg);
+      transform: skewX(40deg);
+      transform: skewY(40deg);
+    }
+
+    .more {
+      /* 多屬性的值之間不要逗點 */
+      /* 多屬性值順序是有差異，以下結果會不一樣 */
+      /* transform: translate(200px) rotate(45deg); */
+      transform: rotate(45deg) translate(200px);
+    }
+  </style>
+</head>
+
+<body>
+  <section>
+    <h1>translate（移動）</h1>
+    <div class="dashed">
+      <div class="box translate">translate（移動）</div>
+    </div>
+  </section>
+
+  <section>
+    <h1>scale（縮放）</h1>
+    <div class="dashed">
+      <div class="box scale">scale（縮放）</div>
+    </div>
+  </section>
+
+  <section>
+    <h1>rotate（旋轉）</h1>
+    <div class="dashed">
+      <div class="box rotate">rotate（旋轉）</div>
+    </div>
+  </section>
+
+  <section>
+    <h1>skew（傾斜）</h1>
+    <div class="dashed">
+      <div class="box skew">skew（傾斜）</div>
+    </div>
+  </section>
+
+  <section>
+    <h1>設定多屬性</h1>
+    <div class="dashed">
+      <div class="box more">設定多屬性</div>
+    </div>
+  </section>
+</body>
+
+</html>

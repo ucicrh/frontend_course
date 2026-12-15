@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Web Audio 電視台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Righteous&display=swap" rel="stylesheet">
+<style>
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --room: #c8ab5e;
+  --room-stripe: #bd9f52;
+  --ink: #2b2112;
+  --ink-dim: #5a4a2c;
+  --wood: #6b4226;
+  --wood-dark: #4a2c17;
+  --wood-light: #84552f;
+  --bezel: #1d1a16;
+  --panel: #2a241d;
+  --panel-text: #d8c9a8;
+  --panel-dim: #8f8064;
+  --metal: #b9b2a3;
+  --metal-dark: #6f695d;
+  --screen-black: #050806;
+  --phos: #ffb547;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --room: #1a2624;
+    --room-stripe: #1e2c29;
+    --ink: #e6dcc6;
+    --ink-dim: #a3977d;
+    --wood: #5a371f;
+    --wood-dark: #3a2311;
+    --wood-light: #6f4527;
+    --bezel: #14120f;
+    --panel: #221d17;
+    --panel-text: #d8c9a8;
+    --panel-dim: #857759;
+    --metal: #a39c8e;
+    --metal-dark: #5b564c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --room: #1a2624;
+  --room-stripe: #1e2c29;
+  --ink: #e6dcc6;
+  --ink-dim: #a3977d;
+  --wood: #5a371f;
+  --wood-dark: #3a2311;
+  --wood-light: #6f4527;
+  --bezel: #14120f;
+  --panel: #221d17;
+  --panel-text: #d8c9a8;
+  --panel-dim: #857759;
+  --metal: #a39c8e;
+  --metal-dark: #5b564c;
+  color-scheme: dark;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background-color: var(--room);
+  background-image: repeating-linear-gradient(90deg, var(--room) 0 34px, var(--room-stripe) 34px 38px);
+  color: var(--ink);
+  font-family: "VT323", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 16px 40px;
+}
+
+/* ---------- 標題 ---------- */
+.masthead { width: 100%; max-width: 1100px; margin-bottom: 18px; }
+.masthead h1 {
+  font-family: "Righteous", "Noto Sans TC", sans-serif;
+  font-weight: 400;
+  font-size: clamp(26px, 4vw, 38px);
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+.masthead p {
+  margin: 4px 0 0;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-size: 15px;
+  color: var(--ink-dim);
+  max-width: 60ch;
+  line-height: 1.6;
+}
+
+/* ---------- 電視機身 ---------- */
+.tv {
+  width: 100%;
+  max-width: 1100px;
+  display: grid;
+  grid-template-columns: 1fr 190px;
+  gap: 20px;
+  padding: 22px;
+  border-radius: 30px;
+  background:
+    repeating-linear-gradient(92deg, rgba(255,255,255,0.035) 0 3px, transparent 3px 11px),
+    repeating-linear-gradient(88deg, rgba(0,0,0,0.08) 0 2px, transparent 2px 17px),
+    linear-gradient(180deg, var(--wood-light), var(--wood) 40%, var(--wood-dark));
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,0.12),
+    inset 0 -3px 0 rgba(0,0,0,0.35),
+    0 24px 40px rgba(0,0,0,0.35);
+  position: relative;
+}
+.stand {
+  width: 100%;
+  max-width: 1100px;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 14%;
+  height: 34px;
+}
+.stand span {
+  width: 14px;
+  height: 100%;
+  background: linear-gradient(90deg, #2a1a0e, #4a2f1a);
+  border-radius: 0 0 4px 4px;
+}
+.stand span:first-child { transform: skewX(14deg); }
+.stand span:last-child { transform: skewX(-14deg); }
+
+.bezel {
+  background: var(--bezel);
+  border-radius: 26px;
+  padding: 18px;
+  box-shadow: inset 0 0 0 2px #000, inset 0 6px 14px rgba(0,0,0,0.8), 0 1px 0 rgba(255,255,255,0.08);
+}
+
+/* ---------- 螢幕 ---------- */
+.screen {
+  --glow: color-mix(in srgb, var(--phos) 55%, transparent);
+  --tint: color-mix(in srgb, var(--phos) 9%, var(--screen-black));
+  position: relative;
+  height: clamp(440px, 68vh, 720px);
+  border-radius: 34px / 42px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, var(--tint) 0%, var(--screen-black) 78%);
+  box-shadow: inset 0 0 70px rgba(0,0,0,0.95), inset 0 0 14px rgba(0,0,0,0.9);
+  color: var(--phos);
+}
+.screen::before { /* 掃描線 */
+  content: "";
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 2px, rgba(0,0,0,0.28) 2px 3px);
+  pointer-events: none;
+  z-index: 6;
+}
+.screen::after { /* 弧面反光與暗角 */
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 22% 12%, rgba(255,255,255,0.09), transparent 38%),
+    radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(0,0,0,0.65) 100%);
+  pointer-events: none;
+  z-index: 7;
+}
+.crt {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  padding: 22px 26px 16px;
+  text-shadow: 0 0 5px var(--glow), 0 0 1px var(--phos);
+  transform-origin: center;
+  opacity: 0;
+  animation: flicker 4s infinite steps(1);
+}
+.screen.on .crt { opacity: 1; animation: power-on 0.5s ease-out, flicker 5s 0.5s infinite steps(1); }
+.screen.off-anim .crt { animation: power-off 0.4s ease-in forwards; opacity: 1; }
+@keyframes power-on {
+  0% { transform: scale(1, 0.004); filter: brightness(4); opacity: 1; }
+  45% { transform: scale(1, 0.004); filter: brightness(4); }
+  100% { transform: scale(1, 1); filter: brightness(1); }
+}
+@keyframes power-off {
+  0% { transform: scale(1, 1); filter: brightness(1); }
+  60% { transform: scale(1, 0.004); filter: brightness(3); }
+  100% { transform: scale(0, 0.004); filter: brightness(5); opacity: 0; }
+}
+@keyframes flicker {
+  0%, 100% { filter: brightness(1); }
+  47% { filter: brightness(0.94); }
+  48% { filter: brightness(1.02); }
+}
+
+.standby {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px;
+  color: #4a5a4c;
+  font-size: 26px;
+  text-align: center;
+  z-index: 2;
+}
+.standby small { font-size: 19px; color: #3a463b; max-width: 26ch; line-height: 1.2; }
+.screen.on .standby { display: none; }
+
+.static {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  image-rendering: pixelated;
+  z-index: 5;
+  display: none;
+}
+
+/* 螢幕頂部資訊列 */
+.osd {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 26px;
+  line-height: 1;
+}
+.osd .ch { font-size: 40px; }
+.osd .bpm { opacity: 0.7; }
+.osd .air { margin-left: auto; font-size: 22px; animation: blink 1.4s infinite steps(1); }
+@keyframes blink { 50% { opacity: 0.25; } }
+
+.pills {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin: 12px 0 10px;
+}
+.pill {
+  font: inherit;
+  font-size: 18px;
+  color: var(--phos);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--phos) 45%, transparent);
+  padding: 1px 8px 2px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-shadow: inherit;
+  transition: background 0.5s, color 0.5s;
+}
+.pill.loop { border-style: dashed; }
+.pill.hot {
+  background: var(--phos);
+  color: var(--screen-black);
+  text-shadow: none;
+  transition: none;
+}
+.pill.live { animation: breathe 2.6s ease-in-out infinite; }
+@keyframes breathe { 50% { background: color-mix(in srgb, var(--phos) 22%, transparent); } }
+.pill:focus-visible { outline: 2px solid var(--phos); outline-offset: 2px; }
+
+/* 程式碼區 */
+.code {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  font-size: 20px;
+  line-height: 1.12;
+  scrollbar-color: color-mix(in srgb, var(--phos) 40%, transparent) transparent;
+  padding-right: 6px;
+}
+.section-title {
+  color: var(--phos);
+  opacity: 0.55;
+  margin: 18px 0 6px;
+  white-space: pre;
+}
+.section-title:first-child { margin-top: 2px; }
+.blk {
+  border-left: 3px solid color-mix(in srgb, var(--phos) 18%, transparent);
+  margin: 0 0 12px;
+  padding: 2px 0 4px;
+  transition: background 0.7s, border-color 0.7s;
+}
+.blk-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 8px 3px;
+  font-size: 17px;
+  opacity: 0.75;
+}
+.led {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: color-mix(in srgb, var(--phos) 25%, transparent);
+  flex-shrink: 0;
+  transition: background 0.6s, box-shadow 0.6s;
+}
+.blk.hot {
+  background: color-mix(in srgb, var(--phos) 10%, transparent);
+  border-color: var(--phos);
+  transition: none;
+}
+.blk.hot .led, .blk.live .led {
+  background: var(--phos);
+  box-shadow: 0 0 8px var(--phos);
+  transition: none;
+}
+.blk.live { border-color: color-mix(in srgb, var(--phos) 70%, transparent); animation: breathe-blk 2.6s ease-in-out infinite; }
+@keyframes breathe-blk { 50% { background: color-mix(in srgb, var(--phos) 6%, transparent); } }
+.ln {
+  display: flex;
+  white-space: pre;
+  transition: background 0.6s, color 0.6s;
+}
+.ln .no {
+  width: 3.2ch; flex-shrink: 0;
+  text-align: right;
+  padding-right: 1.4ch;
+  opacity: 0.35;
+  user-select: none;
+}
+.ln.hot {
+  background: color-mix(in srgb, var(--phos) 34%, transparent);
+  transition: none;
+}
+.t-kw { font-weight: bold; filter: brightness(1.25); }
+.t-fn { color: color-mix(in srgb, var(--phos) 35%, #ffffff); }
+.t-str { opacity: 0.8; }
+.t-num { color: color-mix(in srgb, var(--phos) 70%, #ffffff); }
+.t-com { opacity: 0.45; }
+
+.log {
+  border-top: 1px dashed color-mix(in srgb, var(--phos) 35%, transparent);
+  padding-top: 8px;
+  margin-top: 8px;
+  font-size: 19px;
+  line-height: 1.15;
+  min-height: calc(19px * 1.15 * 3 + 8px);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.log div:nth-child(1) { opacity: 0.35; }
+.log div:nth-child(2) { opacity: 0.6; }
+
+/* ---------- 控制面板 ---------- */
+.panel {
+  background: linear-gradient(180deg, #312a22, var(--panel));
+  border-radius: 18px;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  color: var(--panel-text);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05), inset 0 4px 10px rgba(0,0,0,0.5);
+}
+.plate {
+  font-family: "Righteous", sans-serif;
+  font-size: 15px;
+  color: var(--metal);
+  text-align: center;
+  line-height: 1.1;
+  padding: 6px 10px;
+  border: 1px solid var(--metal-dark);
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.06), transparent);
+}
+.plate small { display: block; font-family: "VT323", monospace; font-size: 14px; color: var(--panel-dim); }
+
+.ch-led {
+  background: #0d0504;
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 40px;
+  line-height: 1;
+  color: #ff4b2b;
+  text-shadow: 0 0 8px rgba(255, 75, 43, 0.8);
+  box-shadow: inset 0 2px 6px #000;
+  min-width: 86px;
+  text-align: center;
+}
+.ch-led.dim { color: #3a130c; text-shadow: none; }
+
+.ch-buttons {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.ch-btn {
+  font: inherit;
+  font-size: 19px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid #0c0a08;
+  color: var(--panel-text);
+  background: linear-gradient(180deg, #4a4136, #2f2922);
+  box-shadow: 0 3px 0 #0c0a08, inset 0 1px 0 rgba(255,255,255,0.12);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.ch-btn b { font-weight: 400; color: var(--panel-dim); width: 1ch; }
+.ch-btn .dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  margin-left: auto;
+  background: #2a1a12;
+}
+.ch-btn.active { transform: translateY(2px); box-shadow: 0 1px 0 #0c0a08, inset 0 1px 0 rgba(255,255,255,0.08); }
+.ch-btn.active .dot { background: var(--btn-phos, #ffb547); box-shadow: 0 0 6px var(--btn-phos, #ffb547); }
+.ch-btn:focus-visible, .power:focus-visible, .knob:focus-visible, .switch input:focus-visible + span {
+  outline: 2px solid #ffd27a;
+  outline-offset: 2px;
+}
+
+.knob-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 17px; color: var(--panel-dim); }
+.knob {
+  width: 74px; height: 74px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #5c5246, #221d17 70%);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.6), inset 0 -3px 6px rgba(0,0,0,0.6), inset 0 2px 2px rgba(255,255,255,0.15);
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+}
+.knob::before { /* 刻度 */
+  content: "";
+  position: absolute; inset: -7px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -135deg, var(--panel-dim) 0 2deg, transparent 2deg 27deg);
+  -webkit-mask: radial-gradient(circle, transparent 62%, #000 63%);
+  mask: radial-gradient(circle, transparent 62%, #000 63%);
+  clip-path: polygon(50% 50%, 0 100%, 0 0, 100% 0, 100% 100%);
+}
+.knob-cap {
+  position: absolute; inset: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #8d8273, #3a3229 75%);
+}
+.knob-mark {
+  position: absolute; left: 50%; top: 5px;
+  width: 3px; height: 14px; margin-left: -1.5px;
+  border-radius: 2px;
+  background: #f2e6cc;
+}
+
+.switch { display: flex; align-items: center; gap: 8px; font-size: 18px; color: var(--panel-text); cursor: pointer; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch span {
+  width: 38px; height: 20px; border-radius: 10px;
+  background: #120f0c; position: relative;
+  box-shadow: inset 0 2px 4px #000;
+}
+.switch span::after {
+  content: ""; position: absolute; top: 2px; left: 2px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--metal);
+  transition: transform 0.15s;
+}
+.switch input:checked + span::after { transform: translateX(18px); background: #ffd27a; }
+
+.grille {
+  width: 100%;
+  flex: 1;
+  min-height: 70px;
+  border-radius: 8px;
+  background: radial-gradient(circle, #0c0a08 1.6px, transparent 2px) 0 0 / 8px 8px, #2a241d;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+}
+.power {
+  font: inherit; font-size: 20px;
+  width: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #0c0a08;
+  background: linear-gradient(180deg, #8b2b1c, #5e1b10);
+  color: #f6dccb;
+  box-shadow: 0 3px 0 #200804, inset 0 1px 0 rgba(255,255,255,0.18);
+  cursor: pointer;
+}
+.power:active { transform: translateY(2px); box-shadow: 0 1px 0 #200804; }
+.power .pled { width: 8px; height: 8px; border-radius: 50%; background: #3a0d07; }
+.power.on .pled { background: #ff5a3c; box-shadow: 0 0 8px #ff5a3c; }
+
+.caption {
+  max-width: 1100px; width: 100%;
+  margin-top: 16px;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-size: 14px;
+  color: var(--ink-dim);
+  line-height: 1.7;
+}
+kbd {
+  font-family: "VT323", monospace;
+  font-size: 16px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0 4px;
+}
+
+/* ---------- 手機版 ---------- */
+@media (max-width: 760px) {
+  body { padding: 18px 10px 30px; }
+  .tv { grid-template-columns: 1fr; padding: 14px; border-radius: 22px; gap: 14px; }
+  .bezel { padding: 10px; border-radius: 18px; }
+  .screen { height: clamp(400px, 64vh, 600px); border-radius: 22px / 28px; }
+  .crt { padding: 16px 16px 12px; }
+  .code { font-size: 16px; }
+  .osd { font-size: 21px; gap: 12px; }
+  .osd .ch { font-size: 30px; }
+  .pill { font-size: 16px; }
+  .log { font-size: 16px; min-height: calc(16px * 1.15 * 3 + 8px); }
+  .panel {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "btns led" "btns knob" "follow power";
+    align-items: center;
+    gap: 12px;
+  }
+  .plate, .grille { display: none; }
+  .ch-led { grid-area: led; justify-self: center; }
+  .ch-buttons { grid-area: btns; grid-template-columns: 1fr 1fr; }
+  .knob-wrap { grid-area: knob; }
+  .switch { grid-area: follow; }
+  .power { grid-area: power; width: auto; padding: 8px 14px; }
+  .stand { padding: 0 18%; height: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt, .screen.on .crt { animation: none !important; }
+  .osd .air, .pill.live, .blk.live { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <h1>Web Audio 電視台</h1>
+  <p>每個頻道的聲音都是瀏覽器即時用程式合成的。螢幕上亮起的那一段程式碼，就是此刻正在發出聲音的那一段。</p>
+</header>
+
+<div class="tv">
+  <div class="bezel">
+    <div class="screen" id="screen" style="--phos:#ffb547">
+      <div class="standby" id="standby">
+        <div>— 無訊號 —</div>
+        <small>按下右邊的電源開機，選一個頻道開始聽</small>
+      </div>
+      <canvas class="static" id="static" width="160" height="120"></canvas>
+      <div class="crt" id="crt">
+        <div class="osd">
+          <span class="ch" id="osdCh">CH01</span>
+          <span id="osdName">深夜爵士酒吧</span>
+          <span class="bpm" id="osdBpm">96 BPM</span>
+          <span class="air">● 播送中</span>
+        </div>
+        <div class="pills" id="pills"></div>
+        <div class="code" id="code"></div>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <div class="plate">Sonic Vision<small>型號 WA-1977</small></div>
+    <div class="ch-led dim" id="chLed">01</div>
+    <div class="ch-buttons" id="chButtons"></div>
+    <div class="knob-wrap">
+      <div class="knob" id="knob" role="slider" tabindex="0" aria-label="音量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70">
+        <div class="knob-cap"><span class="knob-mark"></span></div>
+      </div>
+      <span>音量</span>
+    </div>
+    <label class="switch"><input type="checkbox" id="follow"><span></span>自動捲動</label>
+    <div class="grille" aria-hidden="true"></div>
+    <button class="power" id="power"><span class="pled"></span>電源</button>
+  </aside>
+</div>
+<div class="stand" aria-hidden="true"><span></span><span></span></div>
+
+<p class="caption">
+  鍵盤：<kbd>1</kbd>–<kbd>5</kbd> 換台，<kbd>P</kbd> 開關機。點螢幕上的樂器名稱，可以跳到它的程式碼。
+  「自動捲動」打開時，畫面會跟著正在發聲的樂器移動。
+</p>
+
+<script>
+// ============================================================
+// 以下這些函式，就是螢幕上顯示的程式碼。
+// 頁面直接用 Function.toString() 把它們印到螢幕上，
+// 所以你看到的程式碼，和實際在跑的程式碼是同一份。
+// ============================================================
+
+const E = { ctx: null, master: null, volume: null, bus: null, loops: [], white: null, brown: null, program: null, step: 0, nextTime: 0, timer: null };
+
+// ---------- 共用引擎 ----------
+
+function createEngine() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  E.ctx = ctx;
+  E.white = noiseBuffer(ctx, 3, 'white');
+  E.brown = noiseBuffer(ctx, 6, 'brown');
+  // 主線路：頻道 → 主幹 → (乾聲 + 殘響) → 壓縮器 → 音量 → 喇叭
+  E.master = ctx.createGain();
+  const reverb = ctx.createConvolver();
+  reverb.buffer = makeImpulse(ctx, 2.6, 3);
+  const wet = ctx.createGain();
+  wet.gain.value = 0.25;
+  const comp = ctx.createDynamicsCompressor();
+  E.volume = ctx.createGain();
+  E.master.connect(comp);
+  E.master.connect(reverb).connect(wet).connect(comp);
+  comp.connect(E.volume).connect(ctx.destination);
+}
+
+function makeImpulse(ctx, seconds, decay) {
+  // 殘響 = 一段越來越小聲的雜訊，讓聲音聽起來像在房間裡
+  const len = Math.floor(ctx.sampleRate * seconds);
+  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const data = buf.getChannelData(c);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+  }
+  return buf;
+}
+
+function noiseBuffer(ctx, seconds, color) {
+  const len = Math.floor(ctx.sampleRate * seconds);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) {
+    const white = Math.random() * 2 - 1;
+    if (color === 'brown') {
+      last = (last + 0.02 * white) / 1.02;   // 棕色噪音：記住上一個值，聲音更低沉
+      data[i] = last * 3.5;
+    } else {
+      data[i] = white;                       // 白噪音：完全隨機，聲音最「沙」
+    }
+  }
+  return buf;
+}
+
+function noiseSource(color) {
+  const src = E.ctx.createBufferSource();
+  src.buffer = color === 'brown' ? E.brown : E.white;
+  return src;
+}
+
+function freq(note) {
+  // 'A4' → 440Hz：每升高半音，頻率乘以 2 的 12 次方根
+  const names = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
+  const m = note.match(/^([A-G][#b]?)(\d)$/);
+  const midi = names[m[1]] + (Number(m[2]) + 1) * 12;
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function pick(list) {
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+function hit(name, time, ...args) {
+  INSTRUMENTS[name](time, ...args);   // 1. 真的發出聲音
+  lightUp(name, time, args);          // 2. 在聲音響起的同一刻，讓螢幕上的程式碼亮起來
+}
+
+function scheduler() {
+  // 每 25 毫秒檢查一次，把「接下來 0.12 秒內」要響的音先排好
+  const { ctx } = E;
+  if (E.nextTime < ctx.currentTime - 0.2) E.nextTime = ctx.currentTime + 0.05; // 分頁在背景時會落後，直接跳到現在
+  while (E.nextTime < ctx.currentTime + 0.12) {
+    const p = E.program;
+    const sd = 60 / p.bpm / 2;                             // 一個八分音符有幾秒
+    const swing = E.step % 2 === 1 ? sd * p.swing : 0;     // 反拍往後推一點 = 搖擺感
+    p.score(E.step, E.nextTime + swing, sd);
+    E.nextTime += sd;
+    E.step++;
+  }
+}
+
+function tuneChannel(p) {
+  // 換台：每個頻道有自己的音量線路與音色濾波器
+  const { ctx } = E;
+  const bus = ctx.createGain();
+  const tone = ctx.createBiquadFilter();
+  tone.type = 'lowpass';
+  tone.frequency.value = p.tone;
+  bus.gain.setValueAtTime(0, ctx.currentTime);
+  bus.gain.linearRampToValueAtTime(1, ctx.currentTime + 1.2);   // 淡入
+  bus.connect(tone).connect(E.master);
+  E.bus = bus;
+  E.loops = p.loops.flatMap(name => INSTRUMENTS[name]());       // 啟動持續的環境聲
+}
+
+// ---------- 樂器：音樂 ----------
+
+function playPiano(time, note, dur = 1.5, vel = 0.15) {
+  const { ctx } = E;
+  const f = freq(note);
+  const amp = ctx.createGain();
+  amp.gain.setValueAtTime(0.0001, time);
+  amp.gain.exponentialRampToValueAtTime(vel, time + 0.008);                         // 敲下琴鍵
+  amp.gain.exponentialRampToValueAtTime(vel * 0.35, time + Math.min(0.4, dur * 0.5)); // 很快衰減一些
+  amp.gain.exponentialRampToValueAtTime(0.0001, time + dur);                        // 再慢慢消失
+  const warm = ctx.createBiquadFilter();
+  warm.type = 'lowpass';
+  warm.frequency.value = 2400;
+  [[1, 'triangle', 1], [2, 'sine', 0.25], [3.01, 'sine', 0.08]].forEach(([mult, type, level]) => {
+    const osc = ctx.createOscillator();
+    const lvl = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = f * mult;   // 基音＋泛音，疊出溫暖的電鋼琴
+    lvl.gain.value = level;
+    osc.connect(lvl).connect(amp);
+    osc.start(time);
+    osc.stop(time + dur + 0.05);
+  });
+  amp.connect(warm).connect(E.bus);
+}
+
+function playChord(time, notes, dur = 2, vel = 0.1) {
+  // 每個音錯開 12 毫秒，像手指依序按下琴鍵
+  notes.forEach((note, i) => playPiano(time + i * 0.012, note, dur, vel));
+}
+
+function playBass(time, note, dur = 0.6) {
+  const { ctx } = E;
+  const amp = ctx.createGain();
+  const tone = ctx.createBiquadFilter();
+  tone.type = 'lowpass';
+  tone.frequency.value = 650;
+  amp.gain.setValueAtTime(0.0001, time);
+  amp.gain.exponentialRampToValueAtTime(0.3, time + 0.012);                      // 撥弦：快速起音
+  amp.gain.exponentialRampToValueAtTime(0.12, time + Math.min(0.2, dur * 0.5));
+  amp.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+  ['sine', 'triangle'].forEach(type => {
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.value = freq(note);
+    osc.connect(amp);
+    osc.start(time);
+    osc.stop(time + dur + 0.05);
+  });
+  amp.connect(tone).connect(E.bus);
+}
+
+function playRide(time, vel = 0.09) {
+  const { ctx } = E;
+  const src = noiseSource('white');
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 6500;
+  const ring = ctx.createBiquadFilter();   // 帶通濾波，做出金屬「叮」的共鳴
+  ring.type = 'bandpass';
+  ring.frequency.value = 9000;
+  ring.Q.value = 1.2;
+  const amp = ctx.createGain();
+  amp.gain.setValueAtTime(0.0001, time);
+  amp.gain.exponentialRampToValueAtTime(vel, time + 0.003);
+  amp.gain.exponentialRampToValueAtTime(0.0001, time + 0.45);
+  src.connect(hp).connect(ring).connect(amp).connect(E.bus);
+  src.start(time, Math.random() * 2);
+  src.stop(time + 0.5);
+}
+
+function playBrush(time, vel = 0.1) {
+  const { ctx } = E;
+  const src = noiseSource('white');
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 2200;
+  bp.Q.value = 0.6;
+  const amp = ctx.createGain();
+  amp.gain.setValueAtTime(0.0001, time);
+  amp.gain.exponentialRampToValueAtTime(vel, time + 0.04);    // 慢一點起音：鼓刷「唰」過去
+  amp.gain.exponentialRampToValueAtTime(0.0001, time + 0.3);
+  src.connect(bp).connect(amp).connect(E.bus);
+  src.start(time, Math.random() * 2);
+  src.stop(time + 0.35);
+}
+
+function playKick(time, vel = 0.7) {
+  const { ctx } = E;
+  const osc = ctx.createOscillator();
+  const amp = ctx.createGain();
+  osc.frequency.setValueAtTime(110, time);
+  osc.frequency.exponentialRampToValueAtTime(42, time + 0.12);   // 音高快速下滑 = 「咚」
+  amp.gain.setValueAtTime(vel, time);
+  amp.gain.exponentialRampToValueAtTime(0.0001, time + 0.35);
+  osc.connect(amp).connect(E.bus);
+  osc.start(time);
+  osc.stop(time + 0.4);
+}
+
+function playSnare(time, vel = 0.25) {
+  const { ctx } = E;
+  const src = noiseSource('white');
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 1800;
+  bp.Q.value = 0.7;
+  const amp = ctx.createGain();
+  amp.gain.setValueAtTime(vel, time);
+  amp.gain.exponentialRampToValueAtTime(0.0001, time + 0.18);
+  src.connect(bp).connect(amp).connect(E.bus);
+  src.start(time, Math.random() * 2);
+  src.stop(time + 0.2);
+  const body = ctx.createOscillator();      // 再加一點短促的音調，當作鼓皮的「身體」
+  const bodyAmp = ctx.createGain();
+  body.type = 'triangle';
+  body.frequency.value = 185;
+  bodyAmp.gain.setValueAtTime(vel * 0.6, time);
+  bodyAmp.gain.exponentialRampToValueAtTime(0.0001, time + 0.08);
+  body.connect(bodyAmp).connect(E.bus);
+  body.start(time);
+  body.stop(time + 0.1);
+}
+
+function playHat(time, vel = 0.05) {
+  const { ctx } = E;
+  const src = noiseSource('white');
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 8000;
+  const amp = ctx.createGain();
+  amp.gain.setValueAtTime(vel, time);
+  amp.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
+  src.connect(hp).connect(amp).connect(E.bus);
+  src.start(time, Math.random() * 2);
+  src.stop(time + 0.06);
+}
+
+function vinylCrackle() {
+  // 持續播放：4 秒的循環，大部分很安靜，偶爾一個「啪」
+  const { ctx } = E;
+  const len = ctx.sampleRate * 4;
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    data[i] = Math.random() < 0.0004 ? (Math.random() * 2 - 1) * 0.8 : (Math.random() * 2 - 1) * 0.006;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.loop = true;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 5000;
+  const amp = ctx.createGain();
+  amp.gain.value = 0.35;
+  src.connect(lp).connect(amp).connect(E.bus);
+  src.start();
+  return [src];
+}
+
+// ---------- 樂器：大自然 ----------
+
+function rainLoop() {
+  const { ctx } = E;
+  const src = noiseSource('white');
+  src.loop = true;
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 500;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 4500;
+  const amp = ctx.createGain();
+  amp.gain.value = 0.14;
+  const lfo = ctx.createOscillator();       // 很慢的 LFO：讓雨勢忽大忽小
+  const depth = ctx.createGain();
+  lfo.frequency.value = 0.07;
+  depth.gain.value = 0.05;
+  lfo.connect(depth).connect(amp.gain);
+  src.connect(hp).connect(lp).connect(amp).connect(E.bus);
+  const deep = noiseSource('brown');        // 再疊一層低沉的棕色噪音：遠方的雨
+  deep.loop = true;
+  const deepAmp = ctx.createGain();
+  deepAmp.gain.value = 0.35;
+  deep.connect(deepAmp).connect(E.bus);
+  [src, lfo, deep].forEach(node => node.start());
+  return [src, lfo, deep];
+}
+
+function playDrop(time, size = 1) {
+  const { ctx } = E;
+  const osc = ctx.createOscillator();
+  const amp = ctx.createGain();
+  const pan = ctx.createStereoPanner();
+  const f = 700 + Math.random() * 1500;
+  osc.frequency.setValueAtTime(f, time);
+  osc.frequency.exponentialRampToValueAtTime(f * 1.7, time + 0.035);   // 水滴「啵」：音高往上滑
+  amp.gain.setValueAtTime(0.0001, time);
+  amp.gain.exponentialRampToValueAtTime(0.035 * size, time + 0.004);
+  amp.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
+  pan.pan.value = Math.random() * 1.6 - 0.8;                            // 隨機左右位置
+  osc.connect(amp).connect(pan).connect(E.bus);
+  osc.start(time);
+  osc.stop(time + 0.06);
+}
+
+function playThunder(time) {
+  const { ctx } = E;
+  const src = noiseSource('brown');
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(900, time);
+  lp.frequency.exponentialRampToValueAtTime(110, time + 3);   // 雷聲越滾越悶
+  const amp = ctx.createGain();
+  amp.gain.setValueAtTime(0.0001, time);
+  amp.gain.exponentialRampToValueAtTime(1.1, time + 0.15);
+  amp.gain.exponentialRampToValueAtTime(0.0001, time + 5);
+  src.connect(lp).connect(amp).connect(E.bus);
+  src.start(time, Math.random());
+  src.stop(time + 5);
+}
+
+function windLoop() {
+  const { ctx } = E;
+  const src = noiseSource('white');
+  src.loop = true;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = 500;
+  bp.Q.value = 0.8;
+  const lfo = ctx.createOscillator();       // 約 20 秒一次的風勢起伏
+  const lfoAmt = ctx.createGain();
+  lfo.frequency.value = 0.05;
+  lfoAmt.gain.value = 300;
+  lfo.connect(lfoAmt).connect(bp.frequency);
+  const amp = ctx.createGain();
+  amp.gain.value = 0.07;
+  const gust = ctx.createOscillator();      // 另一個更慢的 LFO 控制音量 = 陣風
+  const gustAmt = ctx.createGain();
+  gust.frequency.value = 0.031;
+  gustAmt.gain.value = 0.04;
+  gust.connect(gustAmt).connect(amp.gain);
+  src.connect(bp).connect(amp).connect(E.bus);
+  [src, lfo, gust].forEach(node => node.start());
+  return [src, lfo, gust];
+}
+
+function playBird(time, pitch = 1) {
+  const { ctx } = E;
+  const osc = ctx.createOscillator();
+  const amp = ctx.createGain();
+  const pan = ctx.createStereoPanner();
+  amp.gain.setValueAtTime(0, time);
+  let t = time;
+  const chirps = 2 + Math.floor(Math.random() * 4);
+  for (let k = 0; k < chirps; k++) {
+    const base = (2600 + Math.random() * 1200) * pitch;
+    osc.frequency.setValueAtTime(base, t);
+    osc.frequency.exponentialRampToValueAtTime(base * 1.5, t + 0.06);   // 鳥鳴：極快的往上滑音
+    amp.gain.setValueAtTime(0, t);
+    amp.gain.linearRampToValueAtTime(0.06, t + 0.01);
+    amp.gain.linearRampToValueAtTime(0, t + 0.08);
+    t += 0.1 + Math.random() * 0.06;
+  }
+  pan.pan.value = Math.random() * 1.6 - 0.8;
+  osc.connect(amp).connect(pan).connect(E.bus);
+  osc.start(time);
+  osc.stop(t + 0.1);
+}
+
+function playRustle(time) {
+  const { ctx } = E;
+  const src = noiseSource('white');
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 2500;
+  const amp = ctx.createGain();
+  amp.gain.setValueAtTime(0.0001, time);
+  amp.gain.exponentialRampToValueAtTime(0.025, time + 0.25);   // 慢慢起音：樹葉沙沙
+  amp.gain.exponentialRampToValueAtTime(0.0001, time + 0.9);
+  src.connect(hp).connect(amp).connect(E.bus);
+  src.start(time, Math.random() * 2);
+  src.stop(time + 1);
+}
+
+function oceanBed() {
+  const { ctx } = E;
+  const src = noiseSource('brown');
+  src.loop = true;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 350;
+  const amp = ctx.createGain();
+  amp.gain.value = 0.5;
+  src.connect(lp).connect(amp).connect(E.bus);
+  src.start();
+  return [src];
+}
+
+function playWave(time) {
+  const { ctx } = E;
+  const src = noiseSource('white');
+  src.loop = true;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(250, time);
+  lp.frequency.exponentialRampToValueAtTime(2200, time + 2.8);   // 浪湧上來：聲音越來越亮
+  lp.frequency.exponentialRampToValueAtTime(400, time + 7.5);    // 浪退去：聲音變悶
+  const amp = ctx.createGain();
+  amp.gain.setValueAtTime(0.0001, time);
+  amp.gain.exponentialRampToValueAtTime(0.22, time + 2.8);
+  amp.gain.exponentialRampToValueAtTime(0.0001, time + 7.5);
+  const pan = ctx.createStereoPanner();
+  pan.pan.value = Math.random() - 0.5;
+  src.connect(lp).connect(amp).connect(pan).connect(E.bus);
+  src.start(time, Math.random() * 2);
+  src.stop(time + 7.6);
+}
+
+function playGull(time) {
+  const { ctx } = E;
+  const osc = ctx.createOscillator();
+  const amp = ctx.createGain();
+  osc.type = 'triangle';
+  amp.gain.setValueAtTime(0, time);
+  let t = time;
+  const cries = 2 + Math.floor(Math.random() * 2);
+  for (let k = 0; k < cries; k++) {
+    osc.frequency.setValueAtTime(1500, t);
+    osc.frequency.exponentialRampToValueAtTime(950, t + 0.32);   // 海鷗：音高往下滑
+    amp.gain.setValueAtTime(0, t);
+    amp.gain.linearRampToValueAtTime(0.025, t + 0.05);
+    amp.gain.linearRampToValueAtTime(0, t + 0.34);
+    t += 0.45;
+  }
+  osc.connect(amp).connect(E.bus);
+  osc.start(time);
+  osc.stop(t);
+}
+
+// ---------- 節目表：每個頻道決定「第幾拍要演奏什麼」 ----------
+
+function jazzScore(i, t, sd) {
+  const bar = Math.floor(i / 8) % 4;   // 第幾小節（4 小節循環）
+  const s = i % 8;                     // 小節裡的第幾個八分音符
+  // ii–V–I–VI 進行：Dm9 → G13 → Cmaj9 → A7(b9)
+  const chords = [['F3', 'A3', 'C4', 'E4'], ['F3', 'B3', 'E4', 'A4'], ['E3', 'G3', 'B3', 'D4'], ['G3', 'C#4', 'E4', 'Bb4']];
+  const walk = [['D2', 'F2', 'A2', 'Ab2'], ['G2', 'B2', 'D3', 'Db3'], ['C2', 'E2', 'G2', 'Bb2'], ['A2', 'C#3', 'E3', 'Eb3']];
+  if (s % 2 === 0) hit('playBass', t, walk[bar][s / 2], sd * 1.8);           // 每拍一個音：走路貝斯
+  if (s === 0 || (s === 3 && Math.random() < 0.6)) hit('playChord', t, chords[bar], sd * 3);
+  if ([0, 2, 3, 4, 6, 7].includes(s)) hit('playRide', t, s % 2 ? 0.05 : 0.09); // 叮、叮噠叮
+  if (s === 2 || s === 6) hit('playBrush', t);                              // 第 2、4 拍刷鼓
+  if (Math.random() < 0.16) hit('playPiano', t, pick(['C5', 'D5', 'E5', 'G5', 'A5', 'B4']), sd * 2, 0.07);
+}
+
+function lofiScore(i, t, sd) {
+  const bar = Math.floor(i / 8) % 4;
+  const s = i % 8;
+  // Fmaj9 → Em7 → Dm9 → Cmaj9，Lo-fi 最常見的下行和弦
+  const chords = [['F3', 'A3', 'C4', 'E4', 'G4'], ['E3', 'G3', 'B3', 'D4'], ['D3', 'F3', 'A3', 'C4', 'E4'], ['C3', 'E3', 'G3', 'B3', 'D4']];
+  const roots = ['F2', 'E2', 'D2', 'C2'];
+  if (s === 0) hit('playChord', t, chords[bar], sd * 7, 0.08);
+  if (s === 5 && Math.random() < 0.5) hit('playChord', t, chords[bar].slice(1), sd * 2, 0.05);
+  if (s === 0 || s === 3) hit('playBass', t, roots[bar], sd * 2.5);
+  if (s === 0 || s === 5 || (s === 3 && Math.random() < 0.3)) hit('playKick', t);   // 動…動
+  if (s === 2 || s === 6) hit('playSnare', t);                                       // 恰
+  hit('playHat', t, s % 2 ? 0.03 : 0.06);                                           // 每格都有腳踏鈸
+}
+
+function rainScore(i, t, sd) {
+  if (Math.random() < 0.7) hit('playDrop', t + Math.random() * sd, 0.6 + Math.random());
+  if (i === 24 || Math.random() < 0.004) hit('playThunder', t);   // 大約一分鐘打一次雷
+}
+
+function forestScore(i, t, sd) {
+  if (Math.random() < 0.06) hit('playBird', t, 1);
+  if (Math.random() < 0.02) hit('playBird', t, 0.55);   // 另一種音比較低的鳥
+  if (Math.random() < 0.03) hit('playRustle', t);
+}
+
+function oceanScore(i, t, sd) {
+  if (i % 16 === 0) hit('playWave', t + Math.random() * 2);   // 大約 8 秒一道浪
+  if (Math.random() < 0.012) hit('playGull', t);
+}
+
+// ============================================================
+// 以下是介面用的程式碼（不顯示在螢幕上）
+// ============================================================
+
+const INSTRUMENTS = {
+  playPiano, playChord, playBass, playRide, playBrush, playKick, playSnare, playHat, vinylCrackle,
+  rainLoop, playDrop, playThunder, windLoop, playBird, playRustle, oceanBed, playWave, playGull
+};
+const ENGINE = [createEngine, makeImpulse, noiseBuffer, noiseSource, freq, pick, hit, scheduler, tuneChannel];
+
+const PROGRAMS = [
+  { ch: '01', short: '爵士', name: '深夜爵士酒吧', bpm: 96, swing: 0.33, tone: 9000, phos: '#ffb547', score: jazzScore, loops: [], uses: ['playChord', 'playPiano', 'playBass', 'playRide', 'playBrush'] },
+  { ch: '02', short: 'Lo-fi', name: 'Lo-fi 讀書電台', bpm: 78, swing: 0.12, tone: 4200, phos: '#d6adff', score: lofiScore, loops: ['vinylCrackle'], uses: ['playChord', 'playPiano', 'playBass', 'playKick', 'playSnare', 'playHat'] },
+  { ch: '03', short: '雨聲', name: '雨天窗邊', bpm: 120, swing: 0, tone: 12000, phos: '#7fe7ff', score: rainScore, loops: ['rainLoop'], uses: ['playDrop', 'playThunder'], ambient: true },
+  { ch: '04', short: '森林', name: '清晨森林', bpm: 120, swing: 0, tone: 14000, phos: '#8dff9a', score: forestScore, loops: ['windLoop'], uses: ['playBird', 'playRustle'], ambient: true },
+  { ch: '05', short: '海浪', name: '海浪潮聲', bpm: 60, swing: 0, tone: 9000, phos: '#8bbcff', score: oceanScore, loops: ['oceanBed'], uses: ['playWave', 'playGull'], ambient: true },
+];
+
+const DESC = {
+  playPiano: '電鋼琴：三個振盪器疊出泛音', playChord: '和弦：一次按好幾個鍵', playBass: '貝斯：正弦波＋三角波',
+  playRide: '爵士鈸：濾波後的雜訊', playBrush: '鼓刷：柔和的「唰」', playKick: '大鼓：音高快速下滑',
+  playSnare: '小鼓：雜訊＋短音調', playHat: '腳踏鈸：高頻雜訊', vinylCrackle: '黑膠底噪（持續播放）',
+  rainLoop: '雨聲（持續播放）', playDrop: '雨滴', playThunder: '遠方雷聲',
+  windLoop: '風聲（持續播放）', playBird: '鳥鳴：快速滑音', playRustle: '樹葉沙沙',
+  oceanBed: '海的低鳴（持續播放）', playWave: '一道浪：濾波器掃頻', playGull: '海鷗',
+  jazzScore: '節目表：每一拍要演奏什麼', lofiScore: '節目表：每一拍要演奏什麼', rainScore: '節目表：何時落下雨滴、打雷',
+  forestScore: '節目表：何時有鳥叫', oceanScore: '節目表：何時湧來一道浪',
+  createEngine: '建立音訊環境與主線路', makeImpulse: '用雜訊做出殘響', noiseBuffer: '產生白／棕噪音',
+  noiseSource: '取用噪音素材', freq: '音名轉成頻率', pick: '隨機挑一個', hit: '發聲＋亮燈',
+  scheduler: '排程器：提前排好要響的音', tuneChannel: '換台：建立頻道線路'
+};
+const ALSO = { playChord: ['playPiano'] };   // 和弦會呼叫鋼琴，一起亮
+
+const state = { on: false, ch: 0, vol: 70, follow: false, lastFollow: 0 };
+const ui = { blocks: {}, pills: {}, lines: {} };
+const $ = id => document.getElementById(id);
+const screenEl = $('screen'), codeEl = $('code'), pillsEl = $('pills'), logEl = $('log');
+
+try {
+  const saved = JSON.parse(localStorage.getItem('wa-tv') || '{}');
+  if (Number.isInteger(saved.ch) && PROGRAMS[saved.ch]) state.ch = saved.ch;
+  if (typeof saved.vol === 'number') state.vol = Math.max(0, Math.min(100, saved.vol));
+} catch (e) { /* 沒有儲存資料就用預設值 */ }
+function save() {
+  try { localStorage.setItem('wa-tv', JSON.stringify({ ch: state.ch, vol: state.vol })); } catch (e) {}
+}
+
+// ---------- 程式碼上色 ----------
+const KEYWORDS = new Set(['function', 'const', 'let', 'return', 'for', 'if', 'else', 'new', 'true', 'false', 'window']);
+const FN_NAMES = new Set([...Object.keys(INSTRUMENTS), ...ENGINE.map(f => f.name), ...PROGRAMS.map(p => p.score.name), 'lightUp']);
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function colorize(line) {
+  const re = /(\/\/.*$)|('(?:[^'\\]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(line))) {
+    out += esc(line.slice(last, m.index));
+    if (m[1]) out += '<span class="t-com">' + esc(m[1]) + '</span>';
+    else if (m[2]) out += '<span class="t-str">' + esc(m[2]) + '</span>';
+    else if (m[3]) out += '<span class="t-num">' + m[3] + '</span>';
+    else {
+      const w = m[4];
+      const cls = KEYWORDS.has(w) ? 't-kw' : FN_NAMES.has(w) ? 't-fn' : '';
+      out += cls ? '<span class="' + cls + '">' + w + '</span>' : w;
+    }
+    last = re.lastIndex;
+  }
+  return out + esc(line.slice(last));
+}
+
+// ---------- 把函式印到螢幕上 ----------
+function renderCode(p) {
+  ui.blocks = {}; ui.pills = {}; ui.lines = {};
+  codeEl.innerHTML = '';
+  pillsEl.innerHTML = '';
+  let lineNo = 1;
+  const watch = [...p.loops, ...p.uses];
+  const sections = [
+    ['// ===== 節目表 =====', [p.score]],
+    ['// ===== 樂器與環境聲 =====', [...p.loops, ...p.uses].map(n => INSTRUMENTS[n])],
+    ['// ===== 共用引擎 =====', ENGINE],
+  ];
+  sections.forEach(([title, fns]) => {
+    const h = document.createElement('div');
+    h.className = 'section-title';
+    h.textContent = title;
+    codeEl.appendChild(h);
+    fns.forEach(fn => {
+      const blk = document.createElement('section');
+      blk.className = 'blk';
+      blk.dataset.fn = fn.name;
+      blk.innerHTML = '<div class="blk-head"><span class="led"></span><span>' + fn.name + '</span><span>' + (DESC[fn.name] || '') + '</span></div>';
+      fn.toString().split('\n').forEach(text => {
+        const ln = document.createElement('div');
+        ln.className = 'ln';
+        ln.innerHTML = '<span class="no">' + lineNo++ + '</span><span>' + (colorize(text) || ' ') + '</span>';
+        blk.appendChild(ln);
+        if (fn === p.score) {
+          watch.forEach(name => {
+            if (text.includes("'" + name + "'")) (ui.lines[name] = ui.lines[name] || []).push(ln);
+          });
+        }
+      });
+      codeEl.appendChild(blk);
+      ui.blocks[fn.name] = blk;
+    });
+  });
+  watch.forEach(name => {
+    const b = document.createElement('button');
+    b.className = 'pill' + (p.loops.includes(name) ? ' loop' : '');
+    b.textContent = name;
+    b.title = DESC[name] || '';
+    b.addEventListener('click', () => scrollToBlock(name, true));
+    pillsEl.appendChild(b);
+    ui.pills[name] = b;
+  });
+  codeEl.scrollTop = 0;
+  logEl.innerHTML = '';
+}
+
+function scrollToBlock(name, smooth) {
+  const blk = ui.blocks[name];
+  if (!blk) return;
+  codeEl.scrollTo({ top: blk.offsetTop - 8, behavior: smooth ? 'smooth' : 'auto' });
+}
+
+function markLive(p, on) {
+  p.loops.forEach(name => {
+    if (ui.blocks[name]) ui.blocks[name].classList.toggle('live', on);
+    if (ui.pills[name]) ui.pills[name].classList.toggle('live', on);
+  });
+  if (ui.blocks[p.score.name]) ui.blocks[p.score.name].classList.toggle('live', on);
+}
+
+// ---------- 亮燈 ----------
+function flash(el, ms) {
+  if (!el) return;
+  el.classList.add('hot');
+  clearTimeout(el._hot);
+  el._hot = setTimeout(() => el.classList.remove('hot'), ms || 150);
+}
+
+function fmtArg(a) {
+  if (Array.isArray(a)) return '[' + a.map(fmtArg).join(', ') + ']';
+  if (typeof a === 'string') return "'" + a + "'";
+  if (typeof a === 'number') return String(Math.round(a * 100) / 100);
+  return String(a);
+}
+
+function lightUp(name, time, args) {
+  const delay = Math.max(0, (time - E.ctx.currentTime) * 1000);
+  const program = E.program;
+  setTimeout(() => {
+    if (!state.on || E.program !== program) return;
+    [name, ...(ALSO[name] || [])].forEach(n => {
+      flash(ui.blocks[n]);
+      flash(ui.pills[n]);
+    });
+    (ui.lines[name] || []).forEach(ln => flash(ln, 200));
+    const row = document.createElement('div');
+    row.textContent = '> ' + E.ctx.currentTime.toFixed(2) + 's  hit(\'' + name + '\'' + (args.length ? ', ' + args.map(fmtArg).join(', ') : '') + ')';
+    logEl.appendChild(row);
+    while (logEl.children.length > 3) logEl.removeChild(logEl.firstChild);
+    if (state.follow && performance.now() - state.lastFollow > 2500 && !ALSO[name]) {
+      state.lastFollow = performance.now();
+      scrollToBlock(name, true);
+    }
+  }, delay);
+}
+
+// ---------- 換台雜訊畫面 ----------
+const staticCanvas = $('static');
+const sctx = staticCanvas.getContext('2d');
+function staticFx(ms) {
+  staticCanvas.style.display = 'block';
+  const img = sctx.createImageData(160, 120);
+  const end = performance.now() + ms;
+  (function frame() {
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = Math.random() * 255;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+      img.data[i + 3] = 255;
+    }
+    sctx.putImageData(img, 0, 0);
+    if (performance.now() < end) requestAnimationFrame(frame);
+    else staticCanvas.style.display = 'none';
+  })();
+  if (E.ctx && state.on) {
+    const src = noiseSource('white');
+    const bp = E.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 3000;
+    const g = E.ctx.createGain();
+    const now = E.ctx.currentTime;
+    g.gain.setValueAtTime(0.12, now);
+    g.gain.linearRampToValueAtTime(0, now + ms / 1000);
+    src.connect(bp).connect(g).connect(E.volume);
+    src.start(now, Math.random() * 2);
+    src.stop(now + ms / 1000 + 0.05);
+  }
+}
+
+// ---------- 頻道 ----------
+function retireChannel() {
+  if (!E.bus) return;
+  const old = E.bus, oldLoops = E.loops, now = E.ctx.currentTime;
+  if (E.program) markLive(E.program, false);
+  old.gain.cancelScheduledValues(now);
+  old.gain.setValueAtTime(old.gain.value, now);
+  old.gain.linearRampToValueAtTime(0, now + 0.25);
+  setTimeout(() => {
+    oldLoops.forEach(n => { try { n.stop(); } catch (e) {} });
+    old.disconnect();
+  }, 450);
+  E.bus = null;
+  E.loops = [];
+}
+
+function updatePanel() {
+  const p = PROGRAMS[state.ch];
+  screenEl.style.setProperty('--phos', p.phos);
+  $('osdCh').textContent = 'CH' + p.ch;
+  $('osdName').textContent = p.name;
+  $('osdBpm').textContent = p.ambient ? '環境音' : p.bpm + ' BPM';
+  $('chLed').textContent = p.ch;
+  $('chLed').classList.toggle('dim', !state.on);
+  document.querySelectorAll('.ch-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === state.ch);
+    b.setAttribute('aria-pressed', i === state.ch);
+  });
+}
+
+function switchChannel(idx) {
+  state.ch = idx;
+  save();
+  updatePanel();
+  const p = PROGRAMS[idx];
+  if (!state.on) { renderCode(p); return; }
+  retireChannel();
+  staticFx(420);
+  renderCode(p);
+  E.program = p;
+  E.step = 0;
+  E.nextTime = E.ctx.currentTime + 0.4;
+  tuneChannel(p);
+  markLive(p, true);
+}
+
+// ---------- 電源 ----------
+function powerOn() {
+  if (!E.ctx) createEngine();
+  E.ctx.resume();
+  state.on = true;
+  E.volume.gain.setTargetAtTime(state.vol / 100, E.ctx.currentTime, 0.05);
+  screenEl.classList.remove('off-anim');
+  screenEl.classList.add('on');
+  $('power').classList.add('on');
+  switchChannel(state.ch);
+  clearInterval(E.timer);
+  E.timer = setInterval(scheduler, 25);
+}
+
+function powerOff() {
+  state.on = false;
+  clearInterval(E.timer);
+  retireChannel();
+  E.program = null;
+  E.volume.gain.setTargetAtTime(0, E.ctx.currentTime, 0.05);
+  screenEl.classList.remove('on');
+  screenEl.classList.add('off-anim');
+  $('power').classList.remove('on');
+  updatePanel();
+  setTimeout(() => {
+    screenEl.classList.remove('off-anim');
+    if (!state.on) E.ctx.suspend();
+  }, 500);
+}
+
+$('power').addEventListener('click', () => (state.on ? powerOff() : powerOn()));
+
+// 頻道按鈕
+PROGRAMS.forEach((p, i) => {
+  const b = document.createElement('button');
+  b.className = 'ch-btn';
+  b.style.setProperty('--btn-phos', p.phos);
+  b.innerHTML = '<b>' + (i + 1) + '</b>' + p.short + '<span class="dot"></span>';
+  b.title = p.name;
+  b.addEventListener('click', () => switchChannel(i));
+  $('chButtons').appendChild(b);
+});
+
+// ---------- 音量旋鈕 ----------
+const knob = $('knob');
+function setVol(v) {
+  state.vol = Math.max(0, Math.min(100, Math.round(v)));
+  knob.querySelector('.knob-cap').style.transform = 'rotate(' + (-135 + state.vol * 2.7) + 'deg)';
+  knob.setAttribute('aria-valuenow', state.vol);
+  if (E.volume && state.on) E.volume.gain.setTargetAtTime(state.vol / 100, E.ctx.currentTime, 0.03);
+  save();
+}
+let drag = null;
+knob.addEventListener('pointerdown', e => {
+  drag = { y: e.clientY, x: e.clientX, v: state.vol };
+  knob.setPointerCapture(e.pointerId);
+});
+knob.addEventListener('pointermove', e => {
+  if (!drag) return;
+  setVol(drag.v + (drag.y - e.clientY) * 0.6 + (e.clientX - drag.x) * 0.6);
+});
+knob.addEventListener('pointerup', () => { drag = null; });
+knob.addEventListener('pointercancel', () => { drag = null; });
+knob.addEventListener('wheel', e => { e.preventDefault(); setVol(state.vol - e.deltaY * 0.05); }, { passive: false });
+knob.addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { setVol(state.vol + 5); e.preventDefault(); }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { setVol(state.vol - 5); e.preventDefault(); }
+});
+
+$('follow').addEventListener('change', e => { state.follow = e.target.checked; });
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key >= '1' && e.key <= String(PROGRAMS.length)) switchChannel(Number(e.key) - 1);
+  if (e.key === 'p' || e.key === 'P') (state.on ? powerOff() : powerOn());
+});
+
+setVol(state.vol);
+updatePanel();
+renderCode(PROGRAMS[state.ch]);
+</script>
+</body>
+</html>

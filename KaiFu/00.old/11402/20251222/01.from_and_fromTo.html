@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/css/bootstrap.css' />
+
+  <title>Document</title>
+  <style>
+    .box1,
+    .box2 {
+      width: 50px;
+      height: 50px;
+      margin: 5px;
+      background: #000;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>from 與 fromTo</h1>
+    <p>gsap 除了提供 gsap.to()，還有 gsap.from()、gsap.fromTo() 這兩個製作補間動畫(tween)的方法</p>
+    <h2>from</h2>
+    <p>指定元素補間動畫從 設定狀態 到 目前狀態，很適合使用在進場動畫</p>
+    <div class="box1"></div>
+    <h2>fromTo</h2>
+    <p>指定元素補間動畫從 from 設定狀態1 到 to 設定狀態2 </p>
+    <div class="box2"></div>
+  </div>
+  <script src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.js'></script>
+  <script src="./gsap/gsap.js"></script>
+  <script>
+    gsap.from('.box1', {
+      x: -500, // -500 (設定狀態)飛進來到 0(目前狀態)
+      duration: 1
+    })
+
+    gsap.fromTo('.box2', {
+      x: 1000,
+    }, {
+      x: -100,
+      delay: 1,
+      duration: 3, // 動畫屬性寫在第二組，第一組沒有效果
+    })
+  </script>
+</body>
+
+</html>

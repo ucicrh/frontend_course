@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/css/bootstrap.css' />
+
+  <title>GSAP3 - tween</title>
+  <style>
+    body {
+      overflow: hidden;
+      background: #000;
+    }
+
+    .box {
+      width: 100px;
+      height: 100px;
+      background: white;
+      position: absolute;
+    }
+
+    .shadow {
+      width: 100px;
+      height: 100px;
+      background: rgba(255, 255, 255, 0.5);
+      position: absolute;
+      z-index: -1;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="box"></div>
+
+  <script src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.js'></script>
+  <script src='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/js/bootstrap.bundle.min.js'></script>
+  <script src="./gsap/gsap.js"></script>
+
+  <script>
+    // 01.複製 shadow
+    for (let i = 0; i < 20; i++) {
+      document.querySelector('.box').insertAdjacentHTML('afterend', '<div class="shadow"></div>')
+    }
+
+    // 02.設定 box 動作，可以無限旋轉
+    gsap.to('.box', {
+      rotation: '+=360',
+      duration: 2,
+      repeat: -1,
+      ease: "none"
+    })
+
+    // 03.滑鼠跟隨的動作
+    window.addEventListener('mousemove', function (e) {
+      // event object
+      // console.log(e)
+      gsap.to('.box', {
+        x: e.pageX - $('.box').width() / 2,
+        y: e.pageY - $('.box').height() / 2,
+        duration: 2,
+        delay: 0.1,
+        ease: 'power3.out'
+      })
+
+      gsap.to('.shadow', {
+        x: e.pageX - $('.box').width() / 2,
+        y: e.pageY - $('.box').height() / 2,
+        duration: 2,
+        opacity: function (index) {
+          return 1 - (index + 1) * 0.1
+        },
+        delay: function (index, taget, targets) {
+          // case1: 0.1 * (0 + 1) + 0.1 = 0.2
+          // case2: 0.1 * (1 + 1) + 0.1 = 0.3
+          return 0.1 * (index + 1) + 0.1
+        },
+        scale: function (index) {
+          return 1 - (index * 0.05)
+        },
+        ease: 'power3.out'
+      })
+    })
+  </script>
+</body>
+
+</html>

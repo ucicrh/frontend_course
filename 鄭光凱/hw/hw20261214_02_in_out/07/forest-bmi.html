@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>森林 BMI 健康檢測</title>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    /* ===== 整體背景：森林色系 ===== */
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: linear-gradient(180deg, #e8f5e9 0%, #c5e1a5 45%, #8bc34a 80%, #558b2f 100%);
+      font-family: "Microsoft JhengHei", sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    h1 {
+      color: #1b5e20;
+      font-weight: bold;
+      text-shadow: 2px 2px 0 #f1f8e9;
+    }
+
+    /* ===== 兩個區塊共用樣式（木頭告示牌） ===== */
+    .container-input,
+    .container-output {
+      background: rgba(255, 253, 231, 0.88);
+      border: 4px solid #6d4c41;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(51, 105, 30, 0.3), inset 0 0 0 4px #a1887f;
+      padding: 30px;
+      margin-bottom: 30px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .container-input label {
+      color: #33691e;
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+
+    .container-input .form-control,
+    .container-input .form-select {
+      border: 2px solid #9ccc65;
+      border-radius: 12px;
+      background-color: #fafff5;
+    }
+
+    .container-input .form-control:focus,
+    .container-input .form-select:focus {
+      border-color: #388e3c;
+      box-shadow: 0 0 0 0.2rem rgba(56, 142, 60, 0.25);
+    }
+
+    /* ===== 圓形 submit 按鈕 ===== */
+    .btn-round {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      border: 4px solid #6d4c41;
+      background: radial-gradient(circle at 30% 30%, #c5e1a5, #66bb6a 45%, #2e7d32);
+      color: #fff;
+      font-size: 1.3rem;
+      font-weight: bold;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 6px 15px rgba(27, 94, 32, 0.4);
+      transition: transform 0.2s;
+      animation: sway 3s ease-in-out infinite;
+    }
+
+    .btn-round:hover { transform: scale(1.1); }
+    .btn-round:active { transform: scale(0.95); }
+
+    /* ===== 結果區 ===== */
+    .container-output {
+      min-height: 200px;
+      text-align: center;
+    }
+
+    #result .bmi-number {
+      font-size: 3rem;
+      font-weight: bold;
+    }
+
+    #result .bmi-status {
+      font-size: 1.6rem;
+      font-weight: bold;
+      display: inline-block;
+      padding: 6px 20px;
+      border-radius: 30px;
+      color: #fff;
+      margin: 10px 0;
+    }
+
+    #result .bmi-detail {
+      color: #4e342e;
+      font-size: 1.1rem;
+    }
+
+    #result.show {
+      animation: grow 0.5s ease;
+    }
+
+    .placeholder-text {
+      color: #558b2f;
+      font-size: 1.6rem;
+      font-weight: bold;
+      padding-top: 50px;
+    }
+
+    .error-text {
+      color: #bf360c;
+      font-size: 1.5rem;
+      font-weight: bold;
+      padding-top: 50px;
+    }
+
+    /* ===== BMI 色條 ===== */
+    .bmi-bar {
+      position: relative;
+      display: flex;
+      height: 22px;
+      border-radius: 12px;
+      overflow: visible;
+      margin: 35px auto 8px;
+      max-width: 600px;
+    }
+
+    .bmi-bar div:first-child { border-radius: 12px 0 0 12px; }
+    .bmi-bar div:last-child { border-radius: 0 12px 12px 0; }
+
+    .bmi-labels {
+      display: flex;
+      max-width: 600px;
+      margin: 0 auto;
+      font-size: 0.85rem;
+      color: #4e342e;
+    }
+
+    .bmi-labels span { text-align: center; }
+
+    .marker {
+      position: absolute;
+      top: -32px;
+      font-size: 1.6rem;
+      transform: translateX(-50%);
+      transition: left 0.8s ease;
+    }
+
+    /* ===== 落葉、樹木裝飾 ===== */
+    .leaf {
+      position: fixed;
+      top: -50px;
+      animation: fall linear forwards;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .trees {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      font-size: 4rem;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      z-index: 0;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    /* ===== 動畫 ===== */
+    @keyframes sway {
+      0%, 100% { rotate: -4deg; }
+      50% { rotate: 4deg; }
+    }
+
+    @keyframes grow {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.05); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes fall {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      50% { transform: translate(60px, 55vh) rotate(180deg); }
+      100% { transform: translate(-40px, 110vh) rotate(360deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="trees">🌲🌳🌲🍄🌲🌳🌲🌲🦌🌳🌲🌲🍄🌳🌲🌲🌳🌲🐿️🌲🌳🌲🌲🌳</div>
+
+  <div class="container py-5">
+    <h1 class="text-center mb-4">🌲 森林 BMI 健康檢測 🦉</h1>
+
+    <!-- 1. 輸入區 -->
+    <div class="container-input">
+      <form id="bmiForm">
+        <div class="row align-items-center">
+          <div class="col-md-7">
+            <div class="row mb-3 align-items-center">
+              <label for="num1" class="col-4 col-form-label">身高</label>
+              <div class="col-8">
+                <input type="number" id="num1" class="form-control" placeholder="例如 170" step="any" min="0.1" required>
+              </div>
+            </div>
+            <div class="row mb-3 align-items-center">
+              <label for="unit" class="col-4 col-form-label">身高單位</label>
+              <div class="col-8">
+                <select id="unit" class="form-select">
+                  <option value="cm">公分 (cm)</option>
+                  <option value="m">公尺 (m)</option>
+                </select>
+              </div>
+            </div>
+            <div class="row align-items-center">
+              <label for="num2" class="col-4 col-form-label">體重 (kg)</label>
+              <div class="col-8">
+                <input type="number" id="num2" class="form-control" placeholder="例如 65" step="any" min="0.1" required>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-5 text-center mt-4 mt-md-0">
+            <button type="submit" class="btn btn-round">計算<br>BMI</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- 2. 輸出區 -->
+    <div class="container-output">
+      <div id="result">
+        <div class="placeholder-text">🌱 輸入身高體重，看看健不健康！</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== 取得元素 =====
+    const form = document.getElementById("bmiForm");
+    const num1Input = document.getElementById("num1"); // 身高
+    const num2Input = document.getElementById("num2"); // 體重
+    const unitSelect = document.getElementById("unit");
+    const result = document.getElementById("result");
+
+    // ===== BMI 分級（衛福部國民健康署成人標準） =====
+    const levels = [
+      { max: 18.5,     name: "體重過輕", color: "#4fc3f7", icon: "🍃", tip: "多吃點營養的食物，讓自己更有能量！" },
+      { max: 24,       name: "健康體位", color: "#43a047", icon: "🌳", tip: "太棒了！繼續保持均衡飲食與運動！" },
+      { max: 27,       name: "過重",     color: "#fbc02d", icon: "🍂", tip: "可以多運動、注意飲食份量喔！" },
+      { max: 30,       name: "輕度肥胖", color: "#fb8c00", icon: "🍁", tip: "建議調整飲食並規律運動。" },
+      { max: 35,       name: "中度肥胖", color: "#e53935", icon: "🔥", tip: "建議諮詢醫師或營養師的意見。" },
+      { max: Infinity, name: "重度肥胖", color: "#8e24aa", icon: "⚠️", tip: "建議盡快諮詢醫師，守護健康。" }
+    ];
+
+    // ===== 按下 submit 時計算 =====
+    form.addEventListener("submit", function (e) {
+      e.preventDefault(); // 阻止表單重新整理頁面
+
+      let height = Number(num1Input.value);
+      const weight = Number(num2Input.value);
+
+      // 統一換成公尺
+      const heightM = unitSelect.value === "cm" ? height / 100 : height;
+
+      if (heightM <= 0 || weight <= 0) {
+        showError("🐻 身高和體重要大於 0 喔！");
+        return;
+      }
+
+      // BMI = 體重(kg) / 身高(m)²
+      const bmi = weight / (heightM * heightM);
+      const bmiText = bmi.toFixed(1);
+
+      // 找出所屬等級
+      const level = levels.find(l => bmi < l.max);
+      const isHealthy = level.name === "健康體位";
+
+      // 健康體重範圍 (BMI 18.5 ~ 24)
+      const minW = (18.5 * heightM * heightM).toFixed(1);
+      const maxW = (24 * heightM * heightM).toFixed(1);
+
+      // 指標在色條上的位置（BMI 15 ~ 40 對應 0% ~ 100%）
+      const percent = Math.min(Math.max((bmi - 15) / 25 * 100, 0), 100);
+
+      result.innerHTML = `
+        <div class="bmi-detail">
+          身高 ${height} ${unitSelect.value}、體重 ${weight} kg<br>
+          ${weight} ÷ (${heightM.toFixed(2)} × ${heightM.toFixed(2)}) =
+        </div>
+        <div class="bmi-number" style="color:${level.color}">BMI ${bmiText}</div>
+        <div class="bmi-status" style="background:${level.color}">
+          ${level.icon} ${level.name} ${isHealthy ? "✅ 健康" : "❗ 不在健康範圍"}
+        </div>
+        <div class="bmi-detail">${level.tip}</div>
+        <div class="bmi-detail mt-1">你的健康體重範圍：<b>${minW} ~ ${maxW} kg</b></div>
+
+        <div class="bmi-bar">
+          ${makeBarSegments()}
+          <div class="marker" style="left:0%">🐿️</div>
+        </div>
+        <div class="bmi-labels">${makeBarLabels()}</div>
+      `;
+
+      // 重新觸發動畫
+      result.classList.remove("show");
+      void result.offsetWidth;
+      result.classList.add("show");
+
+      // 讓松鼠跑到 BMI 的位置
+      setTimeout(() => {
+        result.querySelector(".marker").style.left = percent + "%";
+      }, 50);
+
+      makeLeaves(isHealthy ? 15 : 6);
+    });
+
+    // ===== 產生色條 =====
+    function segmentWidths() {
+      const edges = [15, 18.5, 24, 27, 30, 35, 40];
+      return levels.map((l, i) => (edges[i + 1] - edges[i]) / 25 * 100);
+    }
+
+    function makeBarSegments() {
+      const widths = segmentWidths();
+      return levels.map((l, i) =>
+        `<div style="width:${widths[i]}%; background:${l.color}"></div>`
+      ).join("");
+    }
+
+    function makeBarLabels() {
+      const widths = segmentWidths();
+      return levels.map((l, i) =>
+        `<span style="width:${widths[i]}%">${l.name}</span>`
+      ).join("");
+    }
+
+    // ===== 錯誤訊息 =====
+    function showError(text) {
+      result.innerHTML = `<div class="error-text">${text}</div>`;
+    }
+
+    // ===== 產生落葉 =====
+    const leafTypes = ["🍃", "🍂", "🍁", "🌿"];
+
+    function makeLeaves(count) {
+      for (let i = 0; i < count; i++) {
+        const leaf = document.createElement("div");
+        leaf.className = "leaf";
+        leaf.textContent = leafTypes[Math.floor(Math.random() * leafTypes.length)];
+        leaf.style.left = Math.random() * 100 + "vw";
+        leaf.style.fontSize = Math.random() * 1.2 + 1 + "rem";
+        leaf.style.animationDuration = Math.random() * 4 + 5 + "s";
+        document.body.appendChild(leaf);
+        leaf.addEventListener("animationend", () => leaf.remove());
+      }
+    }
+
+    // 背景一直有葉子慢慢飄下來
+    setInterval(() => makeLeaves(1), 1200);
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

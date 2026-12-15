@@ -1,0 +1,846 @@
+/* =========================================================
+   又揚音響｜style.css（全站暗色版）
+   風格：深炭灰、細線、大量留白、香檳金點綴
+   寫法：Mobile First → 768px 平板 → 1024px 電腦
+   ========================================================= */
+
+/* ---------- 變數 ---------- */
+:root {
+  /* 背景：由深到淺，用來區分區塊 */
+  --ink-0: #0e0e10;      /* 頁尾 */
+  --ink-1: #121214;      /* 主背景 */
+  --ink-2: #17181a;      /* 區塊交替 */
+  --ink-3: #1e1f22;      /* 卡片、輸入框 */
+
+  /* 文字 */
+  --text: #ece9e3;
+  --text-2: rgba(236, 233, 227, .68);   /* 內文 */
+  --text-3: rgba(236, 233, 227, .45);   /* 次要說明 */
+
+  /* 線條與點綴 */
+  --line: rgba(236, 233, 227, .12);
+  --line-strong: rgba(236, 233, 227, .28);
+  --champagne: #d6c19a;
+
+  --header-h: 64px;
+  --en: "Jost", sans-serif;
+  --zh: "Noto Sans TC", sans-serif;
+  --ease: cubic-bezier(.4, 0, .2, 1);
+}
+
+/* ---------- 重置 ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--header-h); }
+body {
+  font-family: var(--en), var(--zh);
+  font-weight: 300;
+  color: var(--text);
+  background: var(--ink-1);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+img { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.3; }
+::selection { background: var(--champagne); color: var(--ink-1); }
+
+body.no-scroll { overflow: hidden; }
+
+/* 鍵盤操作時看得到焦點 */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--champagne);
+  outline-offset: 3px;
+}
+
+/* ---------- 共用：區塊容器、標題 ---------- */
+.section-inner { max-width: 1280px; margin: 0 auto; }
+.section-title {
+  font-family: var(--zh);
+  font-weight: 300;
+  font-size: clamp(26px, 5vw, 40px);
+  line-height: 1.4;
+  letter-spacing: .08em;
+}
+.section-lead {
+  margin-top: 14px;
+  max-width: 28em;
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--text-2);
+}
+
+/* ---------- 共用：按鈕 ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 13px 26px;
+  font-size: 14px;
+  letter-spacing: .18em;
+  border: 1px solid transparent;
+  transition: background .25s, color .25s, border-color .25s;
+}
+.btn-light { background: var(--text); color: var(--ink-1); }
+.btn-light:hover { background: var(--champagne); }
+.btn-line { border-color: var(--line-strong); color: var(--text); }
+.btn-line:hover { border-color: var(--text); }
+.btn .arrow { transition: transform .3s var(--ease); }
+.btn:hover .arrow { transform: translateX(4px); }
+
+/* 圓形箭頭按鈕 */
+.circle-btn {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: border-color .25s, background .25s, color .25s;
+}
+.circle-btn svg { width: 18px; height: 18px; }
+.circle-btn:hover { border-color: var(--text); }
+.circle-btn:disabled { opacity: .3; cursor: default; }
+
+/* 文字連結：香檳金底線 */
+.text-link {
+  display: inline-block;
+  margin-top: 32px;
+  font-size: 14px;
+  letter-spacing: .15em;
+  padding-bottom: 6px;
+  background: linear-gradient(var(--champagne), var(--champagne)) left bottom / 100% 1px no-repeat;
+  transition: background-size .35s var(--ease);
+}
+.text-link:hover { background-size: 0 1px; }
+
+/* 共用：資訊清單（店面、預約都用） */
+.store-facts { margin-top: 32px; border-top: 1px solid var(--line); }
+.store-facts > div {
+  display: grid;
+  grid-template-columns: 6em 1fr;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.store-facts dt { color: var(--text-3); }
+.store-facts dd a { border-bottom: 1px solid var(--line-strong); transition: border-color .2s; }
+.store-facts dd a:hover { border-color: var(--champagne); }
+
+
+/* =========================================================
+   開場（全站最上層）
+   全黑 → 中間畫出細直線 → 左右兩半往外拉開，露出網站
+   只有在有 JavaScript 時顯示（html 有 .js）
+   ========================================================= */
+.intro { display: none; }
+.js .intro {
+  display: block;
+  position: fixed; inset: 0; z-index: 200;
+  pointer-events: none;
+}
+.intro-half {
+  position: absolute; top: 0; bottom: 0; width: 50.5%;
+  background: #0b0b0c;
+  transition: transform 1.3s cubic-bezier(.77, 0, .18, 1);
+}
+.intro-left  { left: 0; }
+.intro-right { right: 0; }
+.intro-line {
+  position: absolute; left: 50%; top: 0;
+  width: 1px; height: 100%;
+  background: linear-gradient(to bottom, transparent, rgba(236, 233, 227, .55) 25%, rgba(236, 233, 227, .55) 75%, transparent);
+  transform-origin: top;
+  transform: scaleY(0);
+  animation: introLine 1.1s cubic-bezier(.65, 0, .35, 1) .3s forwards;
+  transition: opacity .8s ease;
+}
+@keyframes introLine { to { transform: scaleY(1); } }
+/* JS 加上 .open：兩半拉開、細線淡出 */
+.intro.open .intro-left  { transform: translateX(-100%); }
+.intro.open .intro-right { transform: translateX(100%); }
+.intro.open .intro-line  { opacity: 0; }
+/* 開場期間不能捲動 */
+.js body.intro-lock { overflow: hidden; }
+
+
+/* =========================================================
+   導覽列
+   ========================================================= */
+.header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  height: var(--header-h);
+  color: var(--text);
+  transition: background .35s var(--ease), box-shadow .35s;
+}
+/* 往下捲：深色半透明＋毛玻璃 */
+.header.scrolled {
+  background: rgba(18, 18, 20, .82);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 0 var(--line);
+}
+.header-inner {
+  height: 100%;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.menu-toggle { display: flex; align-items: center; gap: 14px; justify-self: start; padding: 8px 0; }
+.burger { width: 28px; height: 9px; position: relative; }
+.burger i { position: absolute; left: 0; width: 100%; height: 1px; background: currentColor; transition: width .3s var(--ease); }
+.burger i:nth-child(1) { top: 0; }
+.burger i:nth-child(2) { bottom: 0; width: 70%; }
+.menu-toggle:hover .burger i:nth-child(2) { width: 100%; }
+.menu-text { display: none; font-size: 13px; letter-spacing: .2em; }
+
+.logo { text-align: center; line-height: 1.2; }
+.logo-en { display: block; font-family: var(--en); font-weight: 400; font-size: 15px; letter-spacing: .32em; }
+.logo-sub { display: block; margin-top: 4px; font-family: var(--en); font-size: 9px; letter-spacing: .22em; color: var(--text-3); }
+
+.header-tools { display: flex; justify-content: flex-end; align-items: center; gap: 18px; }
+.header-tools a { display: flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: .12em; }
+.header-tools svg { width: 18px; height: 18px; }
+.header-tools span { display: none; }
+.tool-hide-sm { display: none; }
+.tool-divider { width: 1px; height: 32px; background: var(--line-strong); }
+
+
+/* =========================================================
+   抽屜選單（暗色）
+   ========================================================= */
+.overlay {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(0, 0, 0, .55);
+  opacity: 0; visibility: hidden;
+  transition: opacity .3s var(--ease), visibility .3s;
+}
+.overlay.show { opacity: 1; visibility: visible; }
+
+.drawer {
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 70;
+  width: 100%;
+  background: var(--ink-2);
+  border-right: 1px solid var(--line);
+  padding: 20px 24px 32px;
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+  transform: translateX(-100%);
+  transition: transform .45s var(--ease);
+}
+.drawer.open { transform: translateX(0); }
+
+.drawer-close { display: flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: .15em; margin-bottom: 40px; color: var(--text-2); }
+.drawer-close svg { width: 18px; height: 18px; }
+
+.drawer-main > li { border-bottom: 1px solid var(--line); }
+.drawer-main a, .has-sub {
+  display: flex; justify-content: space-between; align-items: center;
+  width: 100%; padding: 18px 0;
+  font-size: 18px; font-weight: 300; letter-spacing: .1em; text-align: left;
+  transition: color .2s, padding-left .3s var(--ease);
+}
+.drawer-main a:hover, .has-sub:hover { color: var(--champagne); padding-left: 6px; }
+
+.plus { width: 12px; height: 12px; position: relative; }
+.plus::before, .plus::after { content: ""; position: absolute; background: currentColor; transition: transform .3s var(--ease); }
+.plus::before { top: 50%; left: 0; width: 100%; height: 1px; }
+.plus::after  { left: 50%; top: 0; height: 100%; width: 1px; }
+.has-sub[aria-expanded="true"] .plus::after { transform: rotate(90deg); }
+
+.sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--ease); }
+.sub > ul { overflow: hidden; min-height: 0; }
+.has-sub[aria-expanded="true"] + .sub { grid-template-rows: 1fr; }
+.sub li a { padding: 10px 0 10px 16px; font-size: 15px; color: var(--text-2); }
+.sub li:last-child a { padding-bottom: 20px; }
+
+.drawer-minor { margin-top: 32px; }
+.drawer-minor a { display: block; padding: 8px 0; font-size: 13px; color: var(--text-3); letter-spacing: .08em; }
+.drawer-minor a:hover { color: var(--text); }
+
+.drawer-foot { margin-top: auto; padding-top: 32px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-3); }
+.drawer-foot a { color: var(--text); font-size: 16px; letter-spacing: .1em; }
+
+
+/* =========================================================
+   主視覺 Hero
+   ========================================================= */
+.hero {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  /* 深炭灰底，右下角帶一點光 */
+  background:
+    radial-gradient(ellipse 60% 50% at 95% 100%, rgba(255, 255, 255, .07), transparent 70%),
+    radial-gradient(ellipse 80% 60% at 30% 45%, rgba(255, 255, 255, .025), transparent 70%),
+    #141416;
+}
+.hero-waves { position: absolute; inset: 0; width: 100%; height: 100%; display: block; stroke: none; }  /* 不繼承全站 svg 的描邊設定 */
+
+/* --- 標語（三則疊在同一位置，用透明度切換） --- */
+.hero-slides {
+  position: absolute; left: 20px; right: 20px; bottom: 150px;
+  display: grid;
+  pointer-events: none;           /* 滑鼠事件穿過去給聲波 */
+  will-change: transform;
+}
+.hero-slide {
+  grid-area: 1 / 1;               /* 三則疊在同一格 */
+  opacity: 0;
+  visibility: hidden;
+}
+/* 左右輪流：data-side="right" 的標語靠右對齊 */
+.hero-slide[data-side="right"] { justify-self: end; text-align: right; }
+.hero-slide[data-side="right"] .hero-actions { justify-content: flex-end; }
+.hero-slide[data-side="right"] .hero-lead::before { left: auto; right: 0; }
+/* 靠右時，字從右邊進來 */
+.hero-slide[data-side="right"] .ch { --from: 18px; }
+.hero-slide[data-side="left"]  .ch { --from: -18px; }
+.hero-slide.is-active { opacity: 1; visibility: visible; }
+.hero-slide.is-active a { pointer-events: auto; }
+
+.hero-title {
+  font-family: var(--zh);
+  font-weight: 300;
+  font-size: clamp(30px, 8vw, 66px);
+  line-height: 1.45;
+  letter-spacing: .1em;
+}
+.hero-title span { display: block; white-space: nowrap; }
+.hero-en {
+  margin-top: 18px;
+  font-family: var(--en);
+  font-size: 13px;
+  letter-spacing: .5em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.hero-lead {
+  margin-top: 28px;
+  padding-top: 24px;
+  position: relative;
+  font-size: 14px;
+  letter-spacing: .25em;
+  color: var(--text-2);
+}
+/* 標語上方的短線 */
+.hero-lead::before {
+  content: ""; position: absolute; left: 0; top: 0;
+  width: 56px; height: 1px; background: var(--line-strong);
+}
+.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
+
+
+
+.hero-waves { opacity: 0; transition: opacity 2s var(--ease) .6s; }
+.hero.is-ready .hero-waves { opacity: 1; }
+/* --- 標語和聲波連動 ---
+   JS 會把標題拆成一個一個字（.ch），每個字有自己的順序 --i。
+   .is-entering：字由左往右，從模糊變清楚（像被聲波帶出來）
+   .is-leaving ：字由右往左散開消失
+   --delay 由 JS 設定：等聲波上的光跑到文字位置才開始 */
+.hero-slide { --delay: 0s; }
+.hero-title .ch { display: inline-block; white-space: pre; }
+.hero-slide.is-entering .ch {
+  animation: chIn 1s var(--ease) both;
+  animation-delay: calc(var(--delay) + var(--i) * 55ms);
+}
+.hero-slide.is-entering .hero-en,
+.hero-slide.is-entering .hero-lead,
+.hero-slide.is-entering .hero-actions { animation: riseIn 1s var(--ease) both; }
+.hero-slide.is-entering .hero-en      { animation-delay: calc(var(--delay) + .55s); }
+.hero-slide.is-entering .hero-lead    { animation-delay: calc(var(--delay) + .7s); }
+.hero-slide.is-entering .hero-actions { animation-delay: calc(var(--delay) + .85s); }
+
+.hero-slide.is-leaving { opacity: 1; visibility: visible; }
+.hero-slide.is-leaving .ch {
+  animation: chOut .7s var(--ease) both;
+  animation-delay: calc((var(--n) - var(--i)) * 25ms);    /* 從最後一個字開始散 */
+}
+.hero-slide.is-leaving .hero-en,
+.hero-slide.is-leaving .hero-lead,
+.hero-slide.is-leaving .hero-actions { animation: fadeOut .5s var(--ease) both; }
+
+@keyframes chIn {
+  from { opacity: 0; filter: blur(10px); transform: translateX(var(--from, -18px)); }
+  60%  { opacity: 1; }
+  to   { opacity: 1; filter: blur(0); transform: none; }
+}
+@keyframes chOut { to { opacity: 0; filter: blur(8px); transform: translateX(calc(var(--from, -18px) * -0.8)); } }
+@keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fadeOut { to { opacity: 0; } }
+
+/* --- 左下：往下捲提示 --- */
+.scroll-hint { position: absolute; left: 20px; bottom: 28px; display: none; align-items: flex-end; gap: 22px; transition: opacity .4s; }
+.scroll-line { position: relative; width: 1px; height: 72px; background: var(--line-strong); }
+.scroll-line i {
+  position: absolute; left: -2px; top: 0;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--text);
+  animation: scrollDot 2.4s var(--ease) infinite;
+}
+@keyframes scrollDot {
+  0%   { top: 0; opacity: 0; }
+  20%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+.scroll-text { font-family: var(--en); font-size: 11px; letter-spacing: .35em; text-transform: uppercase; color: var(--text-2); padding-bottom: 6px; }
+
+/* --- 右下：頁數與箭頭 --- */
+.hero-pager {
+  position: absolute; right: 20px; bottom: 40px; left: 20px;
+  display: flex; align-items: center; gap: 14px;
+  font-family: var(--en); font-size: 14px; letter-spacing: .1em;
+}
+.pager-now { color: var(--text); }
+.pager-total { color: var(--text-3); }
+.pager-bar { flex: 1; max-width: 80px; height: 1px; background: var(--line); position: relative; }
+.pager-bar i { position: absolute; left: 0; top: 0; height: 100%; width: 0; background: var(--text-2); }
+.pager-bar i.run { animation: pagerFill linear forwards; }
+@keyframes pagerFill { from { width: 0; } to { width: 100%; } }
+
+
+/* =========================================================
+   店面介紹
+   ========================================================= */
+.store { padding: 80px 20px; }
+.store-inner { max-width: 1280px; margin: 0 auto; display: grid; gap: 40px; }
+.store-figure { margin: 0; }
+.store-photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: saturate(.75) brightness(.92); }
+.store-figure figcaption { margin-top: 12px; font-size: 12px; color: var(--text-3); letter-spacing: .08em; }
+.store-title {
+  font-family: var(--zh);
+  font-weight: 300;
+  font-size: clamp(28px, 6vw, 44px);
+  line-height: 1.45;
+  letter-spacing: .1em;
+}
+.store-lead { margin-top: 24px; max-width: 26em; font-size: 15px; line-height: 2; color: var(--text-2); }
+
+
+/* =========================================================
+   下拉浮動區（參考 Fuoripista）
+   外層很高 → 內層 sticky 固定在畫面上 → JS 依捲動進度移動圖片
+   ========================================================= */
+.float { position: relative; height: 560vh; background: var(--ink-1); }   /* 越高，每張圖停留越久 */
+.float-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+
+.float-scenes { position: absolute; inset: 0; }
+.float-scene {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 28px;
+  margin: 0;
+  pointer-events: none;
+  /* 以下四個值由 float.js 依捲動進度更新 */
+  --y: 0px; --scale: 1; --reveal: 130%; --fade: 1;
+}
+.float-media {
+  width: 84vw;
+  aspect-ratio: 4 / 5;
+  max-height: 62vh;
+  overflow: hidden;
+  transform: translateY(var(--y)) scale(var(--scale));
+  /* 漸層遮罩：由下往上「暈開」露出（--reveal 0% → 100%） */
+  -webkit-mask-image: linear-gradient(to top, #000 calc(var(--reveal, 100%) - 30%), transparent var(--reveal, 100%));
+  mask-image: linear-gradient(to top, #000 calc(var(--reveal, 100%) - 30%), transparent var(--reveal, 100%));
+  opacity: var(--fade);
+  will-change: transform, opacity;
+}
+.float-media img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(.3) brightness(.85); transform: scale(1.12) translateY(var(--imgY, 0)); }
+
+.float-scene figcaption {
+  width: 84vw;
+  opacity: var(--capFade, 1);
+  transform: translateY(var(--capY, 0));
+}
+.float-en { display: block; font-family: var(--en); font-size: 12px; letter-spacing: .45em; text-transform: uppercase; color: var(--champagne); }
+.float-title { display: block; margin-top: 12px; font-family: var(--zh); font-weight: 300; font-size: clamp(20px, 5.4vw, 40px); line-height: 1.5; letter-spacing: .1em; }
+
+/* 漂浮小圖 */
+.float-bits { position: absolute; inset: 0; pointer-events: none; }
+.float-bit {
+  position: absolute;
+  object-fit: cover;
+  filter: grayscale(.7) brightness(.55);
+  opacity: .55;
+  will-change: transform;
+}
+.float-bit:nth-child(1) { width: 22vw; aspect-ratio: 4 / 5; left: 4vw;  top: 62vh; }
+.float-bit:nth-child(2) { width: 18vw; aspect-ratio: 1;     right: 5vw; top: 14vh; }
+.float-bit:nth-child(3) { width: 14vw; aspect-ratio: 4 / 5; right: 16vw; top: 78vh; }
+
+/* 左下圓點 */
+.float-dots { position: absolute; left: 20px; bottom: 28px; display: flex; gap: 10px; list-style: none; }
+.float-dots li { width: 5px; height: 5px; border-radius: 50%; background: var(--line-strong); transition: background .4s, transform .4s; }
+.float-dots li.on { background: var(--champagne); transform: scale(1.4); }
+
+/* =========================================================
+   氛圍區（服務項目 → 預約）
+   1. 幾個很大的柔光，非常緩慢地漂移
+   2. 一層細顆粒雜訊（像底片的顆粒），輕微抖動
+   區塊本身背景透明，才看得到底下的光
+   ========================================================= */
+.ambient { position: relative; background: var(--ink-1); overflow: hidden; isolation: isolate; }
+.ambient > section { position: relative; z-index: 1; }
+.ambient > section + section { border-top: 1px solid rgba(236, 233, 227, .05); }
+
+.ambient-lights { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.ambient-lights i {
+  position: absolute;
+  width: 70vmax; height: 70vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c, rgba(214, 193, 154, .09)) 0%, transparent 62%);
+  animation: drift var(--t, 26s) ease-in-out infinite alternate;
+}
+/* 每個光源的位置、顏色、速度都不同（top 用 % 分散在整段） */
+.ambient-lights i:nth-child(1) { top: -8%;  left: -25%; --t: 28s; }
+.ambient-lights i:nth-child(2) { top: 12%;  right: -30%; --c: rgba(236, 233, 227, .06); --t: 34s; }
+.ambient-lights i:nth-child(3) { top: 32%;  left: 10%;  --c: rgba(214, 193, 154, .07); --t: 30s; }
+.ambient-lights i:nth-child(4) { top: 50%;  right: -20%; --t: 38s; }
+.ambient-lights i:nth-child(5) { top: 68%;  left: -30%; --c: rgba(236, 233, 227, .05); --t: 32s; }
+.ambient-lights i:nth-child(6) { top: 84%;  right: 0;   --c: rgba(214, 193, 154, .08); --t: 27s; }
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(6vw, -4vh, 0) scale(1.15); }
+}
+
+/* 顆粒雜訊：SVG 雜訊圖，平鋪後輕微跳動 */
+.ambient::after,
+.footer::after {
+  content: "";
+  position: absolute; inset: -50%;
+  z-index: 2;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: .07;
+  animation: grain 1.2s steps(6) infinite;
+}
+.footer { position: relative; overflow: hidden; }
+@keyframes grain {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-3%, 2%); }
+  40%  { transform: translate(2%, -3%); }
+  60%  { transform: translate(-2%, -1%); }
+  80%  { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+
+/* =========================================================
+   服務項目：輪播
+   ========================================================= */
+.services { padding: 80px 20px; }
+.section-head { margin-bottom: 32px; }
+
+/* 服務名稱分頁 */
+.svc-tabs {
+  display: flex; gap: 24px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 28px;
+}
+.svc-tabs::-webkit-scrollbar { display: none; }
+.svc-tab {
+  flex: none;
+  padding: 0 0 14px;
+  font-size: 14px; letter-spacing: .1em;
+  color: var(--text-3);
+  border-bottom: 1px solid transparent;
+  margin-bottom: -1px;
+  transition: color .25s, border-color .25s;
+}
+.svc-tab:hover { color: var(--text-2); }
+.svc-tab[aria-selected="true"] { color: var(--text); border-color: var(--champagne); }
+
+/* 輪播：track 往左移動 100% × 第幾張 */
+.svc-carousel { position: relative; overflow: hidden; touch-action: pan-y; }
+.svc-track { display: flex; transition: transform .8s var(--ease); }
+.svc-slide { flex: 0 0 100%; min-width: 0; }
+.svc-media { overflow: hidden; aspect-ratio: 4 / 3; background: var(--ink-3); }
+.svc-media img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: grayscale(.35) brightness(.82);
+  transform: scale(1.06);
+  transition: transform 1.6s var(--ease), filter .8s;
+  user-select: none; -webkit-user-drag: none;
+}
+.svc-slide.is-active .svc-media img { transform: scale(1); }
+.svc-body { padding-top: 28px; max-width: 40em; }
+.svc-body h3 { font-family: var(--zh); font-weight: 300; font-size: 22px; letter-spacing: .1em; }
+.svc-body p { margin-top: 12px; font-size: 15px; line-height: 1.9; color: var(--text-2); }
+.svc-items { display: block; margin-top: 14px; font-size: 12px; letter-spacing: .12em; color: var(--text-3); }
+
+.carousel-nav { display: flex; align-items: center; gap: 12px; }
+.svc-carousel .carousel-nav { margin-top: 28px; }
+.carousel-count { margin-right: auto; font-family: var(--en); font-size: 13px; letter-spacing: .12em; color: var(--text-3); }
+.carousel-count b { font-weight: 400; color: var(--text); }
+
+
+/* =========================================================
+   商品分類：一整排可滑動卡片
+   ========================================================= */
+.products { padding: 80px 0; }
+.products > .section-inner { padding: 0 20px; max-width: 1320px; }   /* 1280 ＋ 左右內距 */
+.section-head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+.section-head-row .carousel-nav { display: none; }   /* 手機用手指滑，不顯示箭頭 */
+
+.cat-track {
+  display: flex; gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 20px;
+  padding: 0 20px 8px;
+  scrollbar-width: none;
+  cursor: grab;
+}
+.cat-track::-webkit-scrollbar { display: none; }
+.cat-track.dragging { cursor: grabbing; scroll-snap-type: none; }
+.cat-track.dragging .cat-card { pointer-events: none; }
+.cat-track > li { flex: 0 0 76%; scroll-snap-align: start; }
+
+.cat-card {
+  display: flex; flex-direction: column;
+  width: 100%; height: 100%;
+  text-align: left;
+  padding: 0 0 22px;
+  border-bottom: 1px solid var(--line);
+  transition: border-color .3s;
+}
+.cat-media { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 5; background: var(--ink-3); }
+.cat-media img {
+  width: 100%; height: 100%; object-fit: cover;
+  filter: grayscale(.6) brightness(.7);
+  transition: filter .6s var(--ease), transform .8s var(--ease);
+  user-select: none; -webkit-user-drag: none;
+}
+/* 選中時：右上角出現香檳金圓點 */
+.cat-media::after {
+  content: ""; position: absolute; top: 16px; right: 16px;
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 1px solid var(--text-2);
+  transition: background .3s, border-color .3s;
+}
+.cat-name { margin-top: 20px; font-family: var(--zh); font-size: 18px; letter-spacing: .1em; }
+.cat-desc { margin-top: 6px; font-size: 13px; line-height: 1.8; color: var(--text-2); }
+.cat-brands { margin-top: 14px; font-family: var(--en); font-size: 12px; letter-spacing: .08em; color: var(--text-3); }
+
+.cat-card:hover .cat-media img { filter: grayscale(.2) brightness(.85); transform: scale(1.03); }
+.cat-card[aria-pressed="true"] { border-color: var(--champagne); }
+.cat-card[aria-pressed="true"] .cat-media img { filter: grayscale(0) brightness(.9); }
+.cat-card[aria-pressed="true"] .cat-media::after { background: var(--champagne); border-color: var(--champagne); }
+.cat-card[aria-pressed="true"] .cat-name { color: var(--champagne); }
+
+.cat-progress { margin-top: 32px; height: 1px; background: var(--line); position: relative; }
+.cat-progress i { position: absolute; left: 0; top: 0; height: 100%; width: 20%; background: var(--text-2); transition: width .2s, left .2s; }
+
+.cat-picked { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; }
+.picked-label { font-size: 12px; letter-spacing: .2em; color: var(--text-3); }
+.picked-name { font-size: 16px; letter-spacing: .08em; color: var(--text-2); }
+.cat-picked.has-pick .picked-name { color: var(--champagne); }
+.cat-picked .text-link { margin-top: 0; }
+
+
+/* =========================================================
+   品牌
+   ========================================================= */
+.brands { padding: 80px 20px; }
+.brands-inner { max-width: 1280px; margin: 0 auto; }
+/* 品牌 Logo 牆（無外框）：手機 2 欄、平板以上 5 欄 */
+.logo-wall {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+.logo-wall li {
+  display: flex; align-items: center; justify-content: center;
+  aspect-ratio: 16 / 9;
+  padding: 0 18%;
+  transition: background .4s var(--ease);
+}
+.logo-wall img {
+  height: 30px; width: auto; max-width: 100%;   /* 統一高度，寬度依比例 */
+  object-fit: contain;
+  filter: brightness(0) invert(1);      /* 不管原本什麼顏色，一律變白色 */
+  opacity: .6;
+  transition: opacity .4s var(--ease);
+}
+.logo-wall li:last-child { grid-column: span 2; aspect-ratio: auto; height: 100%; min-height: 96px; }   /* 手機 2 欄時，第 5 個佔滿一列 */
+.logo-wall li:hover img { opacity: 1; }
+.dealers-note { margin-top: 20px; font-size: 13px; color: var(--text-3); }
+
+
+/* =========================================================
+   預約試聽 & 諮詢
+   ========================================================= */
+.booking { padding: 80px 20px; }
+.booking-inner { max-width: 1280px; margin: 0 auto; display: grid; gap: 48px; }
+
+.booking-form { display: grid; gap: 20px; }
+.field-row { display: grid; gap: 20px; }
+.field { display: grid; gap: 8px; }
+.field > span, .field-type legend { font-size: 13px; letter-spacing: .1em; color: var(--text-3); }
+.field input, .field select, .field textarea {
+  font: inherit; font-size: 15px; font-weight: 300;
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--ink-3);
+  color: var(--text);
+  color-scheme: dark;              /* 日期選擇器、下拉選單用暗色 */
+  transition: border-color .2s;
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--text-3); }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--champagne); }
+.field textarea { resize: vertical; }
+
+.error { display: none; font-size: 12px; color: #e0897c; }
+.field.invalid input { border-color: #e0897c; }
+.field.invalid .error { display: block; }
+
+.field-type { border: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.field-type legend { margin-bottom: 8px; width: 100%; }
+.field-type input { position: absolute; opacity: 0; pointer-events: none; }
+.field-type span {
+  display: inline-block;
+  padding: 10px 20px;
+  border: 1px solid var(--line-strong);
+  font-size: 14px; letter-spacing: .1em;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.field-type input:checked + span { background: var(--text); color: var(--ink-1); border-color: var(--text); }
+.field-type input:focus-visible + span { outline: 2px solid var(--champagne); outline-offset: 2px; }
+
+.booking-form .btn { justify-self: start; }
+.form-done { font-size: 14px; line-height: 1.8; color: var(--champagne); padding: 14px 16px; border: 1px solid rgba(214, 193, 154, .35); }
+
+
+/* =========================================================
+   頁尾
+   ========================================================= */
+.footer { padding: 56px 20px 40px; background: var(--ink-0); color: var(--text-3); font-size: 13px; border-top: 1px solid var(--line); }
+.footer-inner { max-width: 1280px; margin: 0 auto; display: grid; gap: 32px; }
+.footer-brand { color: var(--text); line-height: 1.3; }
+.footer-nav, .footer-social { display: flex; flex-wrap: wrap; gap: 12px 24px; letter-spacing: .08em; }
+.footer a:hover { color: var(--text); }
+.footer-note { padding-top: 24px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.8; }
+
+
+/* =========================================================
+   平板 768px 以上
+   ========================================================= */
+@media (min-width: 768px) {
+  :root { --header-h: 80px; }
+  .header-inner { padding: 0 32px; }
+  .menu-text { display: inline; }
+  .logo-en { font-size: 18px; }
+  .logo-sub { font-size: 10px; }
+  .tool-hide-sm { display: block; }
+  .header-tools { gap: 22px; }
+  .drawer { width: 420px; padding: 24px 40px 40px; }
+
+  .hero-slides { left: 40px; right: 40px; bottom: 170px; }
+  .scroll-hint { display: flex; left: 40px; bottom: 40px; }
+  .hero-pager { left: auto; right: 40px; bottom: 48px; }
+  .pager-bar { width: 80px; }
+
+  .store, .services, .brands, .booking { padding: 112px 40px; }
+  .products { padding: 112px 0; }
+  .products > .section-inner { padding: 0 40px; max-width: 1360px; }
+  .store-text { padding-left: 16%; }
+
+  .svc-media { aspect-ratio: 16 / 9; }
+
+  .float-media { width: 70vw; aspect-ratio: 16 / 10; max-height: 60vh; }
+  .float-scene figcaption { width: 70vw; }
+  .float-dots { left: 40px; bottom: 40px; }
+
+  .section-head-row .carousel-nav { display: flex; }
+  .cat-track { gap: 24px; padding: 0 40px 8px; scroll-padding: 0 40px; }
+  .cat-track > li { flex-basis: 38%; }
+
+  .logo-wall { grid-template-columns: repeat(5, 1fr); }
+  .logo-wall li { padding: 0 14%; }
+  .logo-wall li:last-child { grid-column: auto; aspect-ratio: 16 / 9; min-height: 0; }
+  .logo-wall img { height: 24px; }
+  .field-row { grid-template-columns: 1fr 1fr; }
+  .footer { padding: 64px 40px 40px; }
+  .footer-inner { grid-template-columns: 1fr auto; align-items: start; }
+  .footer-note { grid-column: 1 / -1; }
+}
+
+
+/* =========================================================
+   電腦 1024px 以上
+   ========================================================= */
+@media (min-width: 1024px) {
+  :root { --header-h: 100px; }
+  .header-inner { padding: 0 48px; }
+  .logo-en { font-size: 20px; }
+  .header-tools span { display: inline; }
+  .tool-book { border: 1px solid var(--line-strong); padding: 10px 20px; transition: border-color .25s, background .25s, color .25s; }
+  .tool-book:hover { border-color: var(--text); }
+  .header.scrolled { height: 72px; }
+  .drawer-main a, .has-sub { font-size: 20px; }
+
+  /* 主視覺：文字在右半邊 */
+  .hero-slides { left: 7vw; right: 7vw; bottom: auto; top: 50%; margin-top: -150px; }
+  .hero-slide { width: min(560px, 40vw); }
+  .hero-slide[data-side="left"] { justify-self: start; }
+  .hero-title { font-size: clamp(44px, 3.9vw, 62px); }
+  .scroll-hint { left: 60px; bottom: 56px; }
+  .hero-pager { right: 50px; bottom: 60px; }
+
+  .store, .services, .brands, .booking { padding: 144px 48px; }
+  .products { padding: 144px 0; }
+  .products > .section-inner { padding: 0 48px; max-width: 1376px; }
+
+  .store-inner { grid-template-columns: repeat(12, 1fr); gap: 0 24px; align-items: start; }
+  .store-figure { grid-column: 1 / 7; }
+  .store-text { grid-column: 8 / 13; padding-left: 0; margin-top: 96px; }
+
+  /* 服務輪播：圖片寬、描述在下方左右分欄 */
+  .svc-media { aspect-ratio: 21 / 9; }
+
+  /* 浮動區：大圖置中，文字壓在圖片左下角外側 */
+  .float-scene { display: block; }
+  .float-media { position: absolute; left: 60%; top: 50%; width: min(54vw, 940px); max-height: 74vh; margin: 0; translate: -50% -50%; }
+  .float-scene figcaption { position: absolute; left: 7vw; bottom: 14vh; width: auto; max-width: 32vw; text-shadow: 0 2px 24px rgba(0,0,0,.6); }
+  .float-title { font-size: clamp(28px, 2.6vw, 40px); }
+  .float-dots { left: 60px; bottom: 56px; }
+  .svc-body { max-width: none; display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px 48px; padding-top: 36px; }
+  .svc-body h3 { grid-row: span 2; font-size: 26px; }
+  .svc-body p { margin-top: 0; }
+
+  /* 商品卡片：左邊對齊內容區，右邊延伸到畫面外 */
+  .cat-track {
+    gap: 28px;
+    padding: 0 48px 8px max(48px, calc((100vw - 1280px) / 2));
+    scroll-padding: 0 max(48px, calc((100vw - 1280px) / 2));
+  }
+  .cat-track > li { flex-basis: 300px; }
+
+  .logo-wall { margin-top: 56px; }
+  .logo-wall li { padding: 0 20%; }
+  .logo-wall img { height: 30px; }
+
+  .booking-inner { grid-template-columns: repeat(12, 1fr); gap: 0 24px; }
+  .booking-info { grid-column: 1 / 5; }
+  .booking-form { grid-column: 6 / 13; }
+
+  .footer { padding: 72px 48px 40px; }
+  .footer-inner { grid-template-columns: 1.5fr 1fr 1fr; }
+}
+
+/* 使用者設定「減少動態效果」時，關掉 CSS 動畫 */
+@media (prefers-reduced-motion: reduce) {
+  .hero-slide *, .hero-slide .ch { animation: none !important; }
+  .js .intro { display: none; }
+  .ambient-lights i, .ambient::after, .footer::after { animation: none; }
+    .scroll-line i { animation: none; top: 50%; }
+  .svc-track, .hero-slide, .svc-media img { transition: none; }
+}

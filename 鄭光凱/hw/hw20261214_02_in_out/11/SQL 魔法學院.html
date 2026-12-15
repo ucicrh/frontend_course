@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL 魔法學院</title>
+<meta name="claude:search" content="一個魔法學院風格的 SQL 學習網站：夜空下的羊皮紙地圖上有 12 座高塔，每座塔是一堂魔法課。先讀魔法課本：白話解說、範例咒語（SQL）與執行結果表，讀完才解鎖拼咒語積木試煉與魔藥小考，累積魔力值和金色徽章。像奇幻闖關地圖或魔法書風格的程式教學頁。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700&family=Noto+Serif+TC:wght@400;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* 一套魔法夜色＋羊皮紙配色，亮暗模式共用 */
+:root{color-scheme:dark;--bg:#16102a;--ink:#f3e9d2;--mut:#c9b88f;--sea:#1f1638;--sea2:#2b1f4d;--deep:#8b2232;--sand:#c9a227;--coral:#c9a227;--card:#2a1f45;--line:#4a3a6e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Serif TC",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cinzel","Noto Serif TC",serif;line-height:1.2;margin:0}
+.card,.lnav button,.row{--bg:#fbf3dc;--ink:#2a1d12;--mut:#6b5639;--line:#d6bf8f;--card:#f1e3c2;--deep:#8b2232;color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:0}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#120c22;color:var(--ink);position:sticky;top:0;z-index:5;border-bottom:2px solid var(--sand)}
+.top .wrap{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding-block:10px}
+.top h1{font:700 26px "Cinzel Decorative","Noto Serif TC",serif;color:var(--sand);flex:1 1 auto}
+.xp{display:flex;align-items:center;gap:10px;flex:1 1 260px}
+.bar{flex:1;height:14px;background:#2b1f4d;border:1px solid var(--sand);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b2232,#c9a227);transition:width .6s}
+.lv{font-weight:900;white-space:nowrap;color:var(--sand)}
+</style>
+<header class="top"><div class="wrap">
+  <h1>SQL 魔法學院</h1>
+  <div class="xp"><span class="lv" id="lv">一年級學徒</span><div class="bar"><i id="xpbar"></i></div><span id="xpn">0 魔力</span></div>
+</div></header>
+
+<style>
+.hero{background:radial-gradient(1.5px 1.5px at 12% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 15%,#fff,transparent),radial-gradient(1px 1px at 78% 6%,#fff,transparent),radial-gradient(1.5px 1.5px at 92% 22%,#fff,transparent),linear-gradient(#120c22,#2b1f4d);padding:14px 0 30px}
+.hero p{color:var(--ink);margin:4px 0 14px;font-size:17px;max-width:70ch}
+#map{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 30px rgba(0,0,0,.5))}
+.isl{cursor:pointer}
+.isl:focus{outline:none}.isl:focus-visible .ring{stroke:var(--coral);stroke-width:6}
+.isl .ring{fill:none;stroke:transparent;stroke-width:5}
+.isl.on .ring{stroke:#8b2232;stroke-dasharray:6 6;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{stroke-width:12;opacity:.5}}
+.isl:hover .win{fill:#fff2b8}
+.win{fill:#ffd36b;animation:flick 3s infinite}
+@keyframes flick{50%{fill:#ffb347}}
+.lbl{font:700 21px "Noto Serif TC",serif;fill:#3a2614}
+.num{font:800 26px "Cinzel",serif;fill:#fff3d0}
+.star{fill:#e8c547;stroke:#7a5a10;stroke-width:2;transform-box:fill-box;transform-origin:center}
+.star.pop{animation:pop .6s}
+@keyframes pop{0%{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.6)}100%{transform:scale(1)}}
+.ink{fill:none;stroke:#7a5634;stroke-width:2.5;stroke-linecap:round;opacity:.7}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--ink);font-size:14px;margin-top:12px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px;background:var(--c)}
+@media(max-width:700px){.lbl{display:none}.num{font-size:38px}}
+</style>
+<section class="hero"><div class="wrap">
+  <p>歡迎入學！學院裡有 12 座高塔，每座塔是一堂魔法課，總共 30 小時。先讀完魔法課本，才能挑戰咒語試煉；拼對咒語、通過小考就能拿到金色徽章，最後打開學院秘寶。</p>
+  <svg id="map" viewBox="0 0 1000 740" role="img" aria-label="12 座魔法高塔的學院地圖">
+    <defs>
+      <radialGradient id="pg" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#f8ebc8"/><stop offset=".75" stop-color="#e6cf9c"/><stop offset="1" stop-color="#b98f55"/></radialGradient>
+      <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="16"/></filter>
+    </defs>
+    <rect x="14" y="14" width="972" height="712" rx="12" fill="url(#pg)" filter="url(#rough)"/>
+    <rect x="34" y="34" width="932" height="672" rx="6" fill="none" stroke="#7a5634" stroke-width="2" stroke-dasharray="2 6" opacity=".6"/>
+    <g>
+      <path class="ink" d="M560 250c20-18 40 18 60 0"/><path class="ink" d="M300 520c20-18 40 18 60 0"/><path class="ink" d="M60 260c20-18 40 18 60 0"/>
+      <g transform="translate(560 525)" fill="#7a5634" opacity=".75"><path d="M0-26c-14 0-26 12-26 26s12 26 26 26c-9-6-14-15-14-26s5-20 14-26z"/><path d="M30-20l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>
+      <g transform="translate(905 660)"><circle r="40" fill="none" stroke="#7a5634" stroke-width="2"/><path d="M0-36L8 0L0 36L-8 0Z" fill="#3a2614"/><path d="M0-36L8 0L-8 0Z" fill="#8b2232"/><path d="M-36 0L0-6L36 0L0 6Z" fill="#7a5634" opacity=".6"/><text y="-44" text-anchor="middle" class="num" style="font-size:20px;fill:#3a2614">N</text></g>
+    </g>
+    <path id="route" fill="none" stroke="#7a5634" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+    <g id="isles"></g>
+  </svg>
+  <div class="legend"><span style="--c:#8b2232">還沒上課</span><span style="--c:#2f5d8a">課本已讀完</span><span style="--c:#c9a227">兩枚徽章到手</span></div>
+</div></section>
+
+<style>
+.unit{padding:32px 0;background:var(--bg)}
+.uhead{display:flex;flex-wrap:wrap;align-items:end;gap:12px 20px;margin-bottom:16px}
+.uhead h2{font-size:clamp(28px,5vw,44px);color:var(--sand)}
+.tag{background:var(--deep);color:#fff3d0;border:1px solid var(--sand);font-weight:900;border-radius:99px;padding:4px 14px;font-size:15px}
+.nav{margin-inline-start:auto;display:flex;gap:8px}
+.nav button{background:var(--card);color:var(--ink);padding:0 16px;border:2px solid var(--line)}
+.tabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:3px solid var(--line)}
+.tabs button{background:transparent;color:var(--mut);font-weight:900;font-size:17px;padding:0 18px;border-radius:12px 12px 0 0;margin-bottom:-3px;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--sand);border-bottom-color:var(--sand);background:var(--card)}
+.tabs small{font-weight:400;font-size:13px}
+</style>
+<section class="unit" id="unit"><div class="wrap">
+  <div class="uhead">
+    <h2 id="ut">單元 1</h2><span class="tag" id="uh">2 小時</span>
+    <div class="nav"><button id="prev">← 上一站</button><button id="next">下一站 →</button></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button id="tabL" role="tab" aria-selected="true">① 魔法課本</button>
+    <button id="tabC" role="tab" aria-selected="false">② 咒語試煉 <small id="lock">（讀完課本解鎖）</small></button>
+  </div>
+
+<style>
+.lesson{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px}
+.lnav{display:flex;flex-direction:column;gap:6px}
+.lnav button{background:var(--card);color:var(--ink);text-align:start;padding:8px 12px;line-height:1.35;border:2px solid transparent;display:flex;gap:8px;align-items:center}
+.lnav button b{font-family:"Cinzel";color:var(--deep);min-width:1.4em}
+.lnav button.cur{border-color:var(--coral)}
+.lnav button.seen b::after{content:" ✓";color:#1f9d55}
+@media(max-width:860px){.lesson{grid-template-columns:minmax(0,1fr)}.lnav{flex-direction:row;overflow-x:auto;padding-bottom:6px}.lnav button{flex:none;max-width:200px}}
+.card{background:linear-gradient(#f6e9c8,#ecd9ab);border-radius:6px;padding:22px;border:1px solid #b98f55;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.card h3{font-size:24px;margin-bottom:10px;color:#5a1620}
+.step{color:var(--deep);font-weight:700;font-size:14px;margin:0 0 4px}
+.lart p{margin:0 0 12px;max-width:72ch}
+.lart p code,.lart li code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font:14px "JetBrains Mono",monospace}
+.code{position:relative;margin:16px 0}
+.code pre{background:#0f1f2b;color:#e6f1f8;border-radius:14px;padding:16px;margin:0;font:14px/1.6 "JetBrains Mono",monospace}
+.kw{color:#ffb86b}.str{color:#9be38b}.cm{color:#7f97a8}
+.copy{position:absolute;top:8px;right:8px;background:#ffffff22;color:#fff;min-height:36px;padding:0 12px;font-size:14px}
+.res{margin:4px 0 16px}
+.res p{font-weight:700;font-size:14px;color:var(--mut);margin:0 0 6px}
+.res table{border-collapse:collapse;background:var(--bg);border-radius:10px;overflow:hidden;font-size:15px}
+.res th{background:var(--deep);color:#fff;font-weight:700;padding:6px 14px;text-align:start;white-space:nowrap}
+.res td{padding:6px 14px;border-top:1px solid var(--line);white-space:nowrap}
+.tip{background:var(--sand);color:#14212b;border-radius:14px;padding:12px 16px;margin:0 0 16px;max-width:72ch}
+.tip b{margin-inline-end:6px}
+.lbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:8px}
+.lbtns button{padding:0 18px;font-weight:700}
+.go{background:var(--ink);color:var(--bg)}
+.alt{background:transparent;color:var(--ink);border:2px solid var(--line)!important}
+.big{background:#c9a227;color:#2a1d12}
+</style>
+  <div class="lesson" id="paneL">
+    <nav class="lnav" id="lnav" aria-label="本單元課程"></nav>
+    <article class="card lart" id="lart"></article>
+  </div>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.task{font-weight:700;font-size:18px;margin:0 0 12px}
+.slot{min-height:64px;border:2px dashed #b98f55;border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg)}
+.slot:empty::before{content:"點下方的咒語碎片，依序拼出 SQL";color:var(--mut);padding-inline:6px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tk{font:500 15px "JetBrains Mono",monospace;padding:0 14px;background:#8b2232;color:#fff3d0;box-shadow:0 4px 0 #4f1019;transition:transform .1s}
+.tk:active{transform:translateY(3px);box-shadow:0 1px 0 #4f1019}
+.slot .tk{background:#2f5d8a;box-shadow:0 4px 0 #1b3956}
+.card.glow{animation:glow 1.2s}
+@keyframes glow{40%{box-shadow:0 0 0 4px #c9a227,0 0 40px 10px rgba(232,197,71,.7)}}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts button{padding:0 18px;font-weight:700}
+.msg{min-height:28px;margin:10px 0 0;font-weight:700}
+.ok{color:#1f9d55}.bad{color:var(--coral)}
+.slot.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.opts{display:grid;gap:8px}
+.opts button{background:var(--bg);color:var(--ink);border:2px solid var(--line);text-align:start;padding:8px 14px}
+.opts button.right{background:#1f9d55;color:#fff;border-color:#1f9d55}
+.opts button.wrong{background:var(--coral);color:#fff;border-color:var(--coral)}
+.back{margin-top:16px}
+</style>
+  <div id="paneC" hidden>
+    <div class="grid">
+      <div class="card">
+        <h3>試煉一：拼出咒語 <span id="pbadge"></span></h3>
+        <p class="task" id="task"></p>
+        <div class="slot" id="slot"></div>
+        <div class="pool" id="pool"></div>
+        <div class="acts"><button class="go" id="check">檢查答案</button><button class="alt" id="hint">提示</button><button class="alt" id="reset">重來</button></div>
+        <p class="msg" id="pmsg"></p>
+      </div>
+      <div class="card">
+        <h3>試煉二：魔藥小考 <span id="qbadge"></span></h3>
+        <p class="task" id="qq"></p>
+        <div class="opts" id="opts"></div>
+        <p class="msg" id="qmsg"></p>
+      </div>
+    </div>
+    <button class="alt back" id="review">← 回去翻魔法課本</button>
+  </div>
+</div></section>
+
+<style>
+.prog{background:#120c22;padding:36px 0 48px}
+.prog h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+.prog .sub{color:var(--mut);margin:0 0 18px}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:2.2em minmax(0,1fr) 4.5em 3.6em;gap:10px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 12px;color:var(--ink);text-align:start;width:100%}
+.row b{font-family:"Cinzel";font-size:22px;color:var(--deep)}
+.hrs{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.hrs i{display:block;height:100%;background:var(--deep)}
+.st{font-size:20px;letter-spacing:2px;color:#e0a800;text-align:end}
+.row .h{font-size:14px;color:var(--mut)}
+.chest{margin-top:22px;padding:18px;border-radius:16px;background:var(--sand);color:#14212b;font-weight:700;display:none}
+.chest.show{display:block}
+footer{background:#0d0819;color:var(--mut);border-top:2px solid var(--sand);padding:18px 0;font-size:14px}
+footer button{background:#ffffff22;color:#fff;padding:0 14px;margin-inline-start:10px}
+</style>
+<section class="prog"><div class="wrap">
+  <h2>學籍成績單</h2>
+  <p class="sub" id="sum">0 / 24 枚徽章 · 已修 0 / 30 小時</p>
+  <div class="rows" id="rows"></div>
+  <div class="chest" id="chest">學院秘寶開啟！你已修完 30 小時 SQL 魔法課，正式成為 SQL 大魔法師。下一步：把期末專題放上 GitHub，寫好 README，加進作品集吧！</div>
+</div></section>
+
+<footer><div class="wrap">範例資料為教學用的虛構服飾電商。每座塔 2 枚徽章：拼對咒語 +50 魔力、通過小考 +20 魔力。進度只存在這台裝置的瀏覽器。<button id="wipe">清除進度</button></div></footer>
+
+<script>
+{
+const PR=[["id","name","category_id","price","color"],[1,"羊毛大衣",1,3980,"黑"],[2,"防風外套",1,2480,"綠"],[3,"牛仔外套",1,1880,"藍"],[4,"純棉T恤",2,490,"白"],[5,"條紋襯衫",2,990,"藍"],[6,"針織毛衣",2,1580,"米"],[7,"寬褲",3,1290,"黑"],[8,"牛仔褲",3,1480,"藍"]];
+const U=[
+{t:"資料庫概念與環境",s:"概念",h:2,L:[
+ {h:"什麼是資料庫？",p:["資料庫就是「有組織地存放資料的地方」。關聯式資料庫把資料放在一張張「資料表」裡，長得很像 Excel：","每一個「欄」（column）是一種屬性，例如名稱、價格；每一個「列」（row）是一筆資料，例如一件商品。","SQL（Structured Query Language，結構化查詢語言）就是跟資料庫溝通的語言：你用 SQL 問問題，資料庫把答案整理成一張表回給你。"],r:PR,rt:"整個課程都會用這張 products（商品）表來練習",tip:"categories 分類表：1 = 外套、2 = 上衣、3 = 褲子。"},
+ {h:"SQL 和 NoSQL 有什麼不同？",p:["關聯式（SQL）資料庫：欄位事先定好，表與表之間用 id 互相連結。適合訂單、會員、金流這種結構清楚、一定要正確的資料。常見的有 MySQL、PostgreSQL、SQLite。","NoSQL 資料庫（例如課程會學的 MongoDB）把資料存成像 JSON 的「文件」，欄位很彈性，適合結構常常變動的內容。","兩者不是誰取代誰，很多專案會一起用：會員和訂單放 SQL，留言或活動紀錄放 NoSQL。"],c:"-- SQL：資料表裡的一列\n(1, '羊毛大衣', 1, 3980, '黑')\n\n// MongoDB：一份文件\n{ _id: 1, name: '羊毛大衣', price: 3980, color: '黑' }"},
+ {h:"準備練習環境",p:["入門推薦 SQLite：整個資料庫就是一個 .db 檔案，不用架伺服器，也不用帳號密碼。","步驟：1. 下載免費的 DB Browser for SQLite。2. 點「New Database」，存成 shop.db。3. 切到「Execute SQL」分頁，貼上下面的語法，按執行（▶）。4. 切到「Browse Data」就能看到資料。"],c:"CREATE TABLE products (\n  id INTEGER PRIMARY KEY,\n  name TEXT,\n  category_id INTEGER,\n  price INTEGER,\n  color TEXT\n);\n\nINSERT INTO products (name, category_id, price, color) VALUES\n('羊毛大衣', 1, 3980, '黑'),\n('防風外套', 1, 2480, '綠'),\n('牛仔外套', 1, 1880, '藍');",tip:"這裡看不懂沒關係，建表會在單元 7 詳細教，現在先照貼就好。"},
+ {h:"你的第一個查詢",p:["`SELECT * FROM products;` 可以讀成：「從 products 表，選出全部（*）的欄位」。","SQL 關鍵字大小寫都可以，但習慣寫成大寫，讓人一眼分清楚哪些是關鍵字、哪些是欄位名稱。結尾的分號 `;` 代表這句話說完了。"],c:"SELECT * FROM products;",r:PR.slice(0,4),rt:"執行結果（前 3 筆）"}],
+ task:"查出 products 表的全部資料",a:["SELECT","*","FROM","products",";"],d:["WHERE","orders"],q:"MongoDB 屬於哪一類資料庫？",o:["關聯式資料庫","NoSQL 文件資料庫","試算表軟體"],k:1},
+
+{t:"SELECT 基礎查詢",s:"SELECT",h:3,L:[
+ {h:"只選需要的欄位",p:["`*` 會把所有欄位都拿回來，但實務上通常只拿需要的欄位：資料量小、跑得快，結果也比較好讀。","欄位之間用逗號分開，順序就是結果表的欄位順序。"],c:"SELECT name, price\nFROM products;",r:[["name","price"],["羊毛大衣",3980],["防風外套",2480],["牛仔外套",1880],["純棉T恤",490]],rt:"執行結果（前 4 筆）"},
+ {h:"AS 取別名、做計算",p:["`AS` 可以幫欄位取一個好讀的名字，報表上常用。","SELECT 裡也能直接做運算，例如打 8 折：`price * 0.8`。"],c:"SELECT name AS 商品,\n       price AS 原價,\n       price * 0.8 AS 折扣價\nFROM products;",r:[["商品","原價","折扣價"],["羊毛大衣",3980,3184],["防風外套",2480,1984],["牛仔外套",1880,1504]],rt:"執行結果（前 3 筆）"},
+ {h:"WHERE：篩選資料",p:["`WHERE` 後面寫條件，只有符合條件的列會留下來。","常用比較符號：`=` 等於、`>` 大於、`<` 小於、`>=`、`<=`、`<>` 不等於。","文字要用單引號包起來，例如 `WHERE color = '藍'`；數字不用。"],c:"SELECT name, price\nFROM products\nWHERE price > 1500;",r:[["name","price"],["羊毛大衣",3980],["防風外套",2480],["牛仔外套",1880],["針織毛衣",1580]],rt:"執行結果"},
+ {h:"ORDER BY：排序",p:["`ORDER BY 欄位` 預設由小到大（`ASC`），加上 `DESC` 就是由大到小。","可以同時排好幾欄：`ORDER BY category_id, price DESC` 代表先按分類排，同分類裡再按價格由高到低。"],c:"SELECT name, price\nFROM products\nORDER BY price DESC;",r:[["name","price"],["羊毛大衣",3980],["防風外套",2480],["牛仔外套",1880],["針織毛衣",1580]],rt:"執行結果（前 4 筆）"},
+ {h:"LIMIT 和 OFFSET：取前幾筆、分頁",p:["`LIMIT 3` 只取 3 筆；`OFFSET 3` 先跳過 3 筆再開始取。","網站的分頁就是這樣做的：每頁 10 筆時，第 n 頁就是 `LIMIT 10 OFFSET (n-1)*10`。","LIMIT 通常會搭配 ORDER BY，不然資料庫回傳的順序不一定固定。"],c:"-- 第 2 頁，每頁 3 筆\nSELECT name, price\nFROM products\nORDER BY price DESC\nLIMIT 3 OFFSET 3;",r:[["name","price"],["針織毛衣",1580],["牛仔褲",1480],["寬褲",1290]],rt:"執行結果"},
+ {h:"DISTINCT：去除重複",p:["想知道「有哪些顏色」，而不是每件商品的顏色，就用 `DISTINCT`，重複的值只會出現一次。"],c:"SELECT DISTINCT color\nFROM products;",r:[["color"],["黑"],["綠"],["藍"],["白"],["米"]],rt:"執行結果"}],
+ task:"找出價格最高的 5 件商品名稱",a:["SELECT name","FROM products","ORDER BY price","DESC","LIMIT 5",";"],d:["ASC","WHERE"],q:"LIMIT 5 OFFSET 10 會拿到第幾筆？",o:["第 1–5 筆","第 11–15 筆","第 10–15 筆"],k:1},
+
+{t:"條件、運算子與函式",s:"條件",h:3,L:[
+ {h:"AND、OR、NOT：組合條件",p:["`AND`：條件全部成立才留下。`OR`：至少一個成立就留下。`NOT`：反過來。","AND 和 OR 混用時，一定要加括號，免得意思跑掉。"],c:"SELECT name, price\nFROM products\nWHERE category_id = 1 AND price < 3000;",r:[["name","price"],["防風外套",2480],["牛仔外套",1880]],rt:"執行結果：外套類、而且低於 3000",tip:"WHERE (color = '黑' OR color = '白') AND price < 1500 → 括號先算。"},
+ {h:"IN 和 BETWEEN",p:["`IN (...)`：值在清單裡面就算符合，比寫一串 OR 簡潔很多。","`BETWEEN A AND B`：介於 A 到 B 之間，兩端都算在內。"],c:"SELECT name, color, price\nFROM products\nWHERE color IN ('黑', '白')\n  AND price BETWEEN 400 AND 2000;",r:[["name","color","price"],["純棉T恤","白",490],["寬褲","黑",1290]],rt:"執行結果"},
+ {h:"LIKE：模糊搜尋",p:["網站的搜尋框背後常常就是 LIKE。`%` 代表「任意長度的任何字」，`_` 代表「剛好一個字」。","`'%外套'` 是結尾為外套；`'牛仔%'` 是開頭為牛仔；`'%毛%'` 是任何位置有「毛」字。"],c:"SELECT name\nFROM products\nWHERE name LIKE '%外套%';",r:[["name"],["防風外套"],["牛仔外套"]],rt:"執行結果"},
+ {h:"NULL：沒有值",p:["NULL 代表「未知、沒有填」，它不是 0，也不是空字串。","重點：任何東西跟 NULL 比較都不會成立，連 `= NULL` 也不行！要用 `IS NULL` 或 `IS NOT NULL`。","`COALESCE(欄位, 預設值)`：如果是 NULL，就換成預設值，報表很常用。"],c:"-- 找出沒填電話的顧客\nSELECT name FROM customers\nWHERE phone IS NULL;\n\n-- 沒填的顯示「未填」\nSELECT name, COALESCE(phone, '未填') AS 電話\nFROM customers;"},
+ {h:"常用的文字和日期函式",p:["函式就像小工具，把值丟進去，會吐出處理後的結果。","文字：`LENGTH()` 長度、`UPPER()` 轉大寫、`SUBSTR(文字, 起點, 長度)` 擷取、`||` 把文字接起來。","日期（SQLite）：`date('now')` 今天、`strftime('%Y-%m', 日期)` 取出年月。"],c:"SELECT name || '（' || color || '）' AS 品名,\n       LENGTH(name) AS 字數\nFROM products\nLIMIT 2;",r:[["品名","字數"],["羊毛大衣（黑）",4],["防風外套（綠）",4]],rt:"執行結果"},
+ {h:"CASE WHEN：SQL 的 if / else",p:["想依條件給不同結果時用 CASE。由上往下判斷，碰到第一個成立的就停，都不成立就走 ELSE，最後用 END 結尾。"],c:"SELECT name, price,\n  CASE WHEN price < 1000 THEN '平價'\n       WHEN price < 2000 THEN '中價'\n       ELSE '高價' END AS 價位\nFROM products;",r:[["name","price","價位"],["羊毛大衣",3980,"高價"],["牛仔外套",1880,"中價"],["純棉T恤",490,"平價"]],rt:"執行結果（節錄）"}],
+ task:"找出名稱含「外套」的商品",a:["SELECT name","FROM products","WHERE name","LIKE","'%外套%'",";"],d:["=","IN"],q:"判斷欄位是不是空值，要寫？",o:["= NULL","IS NULL","== NULL"],k:1},
+
+{t:"聚合與分組",s:"GROUP BY",h:3,L:[
+ {h:"聚合函式：把很多列變成一個數字",p:["`COUNT(*)` 算筆數、`SUM()` 加總、`AVG()` 平均、`MIN()` 最小、`MAX()` 最大。","它們會把很多列「壓」成一個答案，例如「總共有幾件商品？平均多少錢？」"],c:"SELECT COUNT(*) AS 件數,\n       AVG(price) AS 均價,\n       MAX(price) AS 最高價\nFROM products;",r:[["件數","均價","最高價"],[8,1771.25,3980]],rt:"執行結果"},
+ {h:"GROUP BY：先分堆，再各自計算",p:["想知道「每個分類」各有幾件、平均多少，就要先按分類分成幾堆，每堆各算一次。","規則：SELECT 裡沒有被聚合函式包住的欄位，一定要寫在 GROUP BY 裡。"],c:"SELECT category_id,\n       COUNT(*) AS 件數,\n       AVG(price) AS 均價\nFROM products\nGROUP BY category_id;",r:[["category_id","件數","均價"],[1,3,2780],[2,3,1020],[3,2,1385]],rt:"執行結果"},
+ {h:"HAVING：篩選分組後的結果",p:["`WHERE` 是分組「之前」篩選一列一列的資料；`HAVING` 是分組「之後」篩選一組一組的結果。","所以有聚合函式的條件（例如「平均大於 1200」）要寫在 HAVING。"],c:"SELECT category_id, AVG(price) AS 均價\nFROM products\nGROUP BY category_id\nHAVING AVG(price) > 1200;",r:[["category_id","均價"],[1,2780],[3,1385]],rt:"執行結果"},
+ {h:"SQL 真正的執行順序",p:["我們寫的順序是 SELECT 開頭，但資料庫是照這個順序執行的：","FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT","懂了這個順序，就知道為什麼 WHERE 裡不能用聚合函式：WHERE 執行的時候，還沒分組呢！"],c:"SELECT category_id, COUNT(*) AS 件數  -- ⑤\nFROM products                         -- ①\nWHERE price > 1000                    -- ②\nGROUP BY category_id                  -- ③\nHAVING COUNT(*) >= 2                  -- ④\nORDER BY 件數 DESC;                    -- ⑥",tip:"背口訣：「從哪裡 → 篩列 → 分組 → 篩組 → 選欄 → 排序 → 取幾筆」。"}],
+ task:"算出每個分類有幾件商品",a:["SELECT category_id,","COUNT(*)","FROM products","GROUP BY category_id",";"],d:["HAVING","SUM(*)"],q:"要篩選「分組之後」的結果，用哪個？",o:["WHERE","HAVING","LIMIT"],k:1},
+
+{t:"JOIN 多表查詢",s:"JOIN",h:4,L:[
+ {h:"為什麼要把資料拆成好幾張表？",p:["如果每筆訂單都直接寫顧客的姓名、電話、地址，顧客一搬家就得改好多列，還很容易打錯。","所以我們把顧客放在 customers 表，訂單表只記 `customer_id`。這個欄位叫「外鍵」，它指向 customers 表的 `id`（主鍵）。","要把它們接回來看，就要用 JOIN。"],r:[["orders.id","customer_id","total","created_at"],[1,1,3980,"2026-10-03"],[2,3,1470,"2026-10-15"],[3,1,990,"2026-11-02"],[4,2,2480,"2026-11-20"]],rt:"orders 訂單表",tip:"customers 顧客表：1 小林、2 阿美、3 大雄、4 靜香（靜香還沒下過單）。"},
+ {h:"INNER JOIN：兩邊都對得上才留下",p:["`JOIN ... ON 條件` 告訴資料庫兩張表怎麼配對。只寫 JOIN 就是 INNER JOIN。","`orders o` 的 o 是表的別名，之後寫 `o.id` 就不用每次打完整表名，也能分清楚是哪張表的 id。"],c:"SELECT o.id, c.name, o.total\nFROM orders o\nJOIN customers c ON o.customer_id = c.id;",r:[["id","name","total"],[1,"小林",3980],[2,"大雄",1470],[3,"小林",990],[4,"阿美",2480]],rt:"執行結果（靜香沒有訂單，所以沒出現）"},
+ {h:"LEFT JOIN：左邊全部留下",p:["LEFT JOIN 會保留左邊表的每一列；右邊配不到的地方填 NULL。","超實用技巧：LEFT JOIN 之後加 `WHERE 右表.id IS NULL`，就能找出「沒有配對的資料」，例如從沒下過單的顧客。"],c:"SELECT c.name, o.id AS 訂單\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id;",r:[["name","訂單"],["小林",1],["小林",3],["阿美",4],["大雄",2],["靜香","NULL"]],rt:"執行結果"},
+ {h:"JOIN 多張表，以及常見陷阱",p:["JOIN 可以一直接下去：訂單 → 顧客、商品 → 分類……","陷阱一：忘了寫 ON，每一列會配上另一張表的每一列（8 件商品 × 3 個分類 = 24 列）。","陷阱二：一對多的 JOIN 之後再 SUM，同一個數字可能被重複加好幾次，要先想清楚每一列代表什麼。","RIGHT JOIN 就是反過來的 LEFT JOIN；FULL JOIN 則是兩邊都留下。"],c:"SELECT p.name, cat.name AS 分類\nFROM products p\nJOIN categories cat ON p.category_id = cat.id\nWHERE cat.name = '褲子';",r:[["name","分類"],["寬褲","褲子"],["牛仔褲","褲子"]],rt:"執行結果"}],
+ task:"把每筆訂單配上顧客姓名",a:["SELECT o.id, c.name","FROM orders o","JOIN customers c","ON o.customer_id = c.id",";"],d:["WHERE","GROUP BY"],q:"想找「從沒下過單的顧客」，最適合？",o:["INNER JOIN","LEFT JOIN + IS NULL","GROUP BY"],k:1},
+
+{t:"子查詢與 CTE",s:"CTE",h:3,L:[
+ {h:"子查詢：查詢裡面再放一個查詢",p:["括號裡的查詢會先算，再把答案交給外面的查詢用。","例如「比平均貴的商品」：先算出平均（1771.25），再拿來比。"],c:"SELECT name, price\nFROM products\nWHERE price > (SELECT AVG(price) FROM products);",r:[["name","price"],["羊毛大衣",3980],["防風外套",2480],["牛仔外套",1880]],rt:"執行結果"},
+ {h:"IN 和 EXISTS 子查詢",p:["子查詢也可以回傳一整串值，搭配 `IN` 使用。","`EXISTS` 只關心「有沒有」符合的資料，有就成立。資料量大的時候，EXISTS 常常比較快。"],c:"-- 下過單的顧客\nSELECT name FROM customers\nWHERE id IN (SELECT customer_id FROM orders);",r:[["name"],["小林"],["阿美"],["大雄"]],rt:"執行結果"},
+ {h:"FROM 裡的子查詢",p:["子查詢的結果本身就是一張表，所以可以放在 FROM 後面，當成一張暫時的表再查一次。","例如：先算出每位顧客的消費總額，再算這些總額的平均。"],c:"SELECT AVG(s) AS 平均消費\nFROM (\n  SELECT customer_id, SUM(total) AS s\n  FROM orders\n  GROUP BY customer_id\n);",r:[["平均消費"],[2973.33]],rt:"執行結果（4970、1470、2480 的平均）"},
+ {h:"CTE（WITH）：幫查詢取名字",p:["子查詢一層包一層會很難讀。CTE 讓你先用 `WITH 名字 AS (...)` 定義好，後面就能像一張表一樣使用。","一次可以定義好幾個，用逗號分開。寫複雜報表時非常好用。"],c:"WITH spend AS (\n  SELECT customer_id, SUM(total) AS s\n  FROM orders\n  GROUP BY customer_id\n)\nSELECT c.name, spend.s\nFROM spend\nJOIN customers c ON c.id = spend.customer_id\nWHERE spend.s > (SELECT AVG(s) FROM spend);",r:[["name","s"],["小林",4970]],rt:"執行結果：消費高於平均的顧客"}],
+ task:"找出價格高於平均的商品",a:["SELECT name","FROM products","WHERE price >","(SELECT AVG(price)","FROM products)",";"],d:["HAVING","WHERE price <"],q:"CTE 是用哪個關鍵字開頭？",o:["WITH","AS","CTE"],k:0},
+
+{t:"資料表設計與正規化",s:"設計",h:3,L:[
+ {h:"CREATE TABLE 與資料型別",p:["建表時要決定每個欄位叫什麼、存什麼型別。","SQLite 常用：`INTEGER` 整數、`REAL` 小數、`TEXT` 文字。日期通常用 TEXT 存成 `'2026-12-12'` 這種格式，才能正確排序。"],c:"CREATE TABLE customers (\n  id INTEGER PRIMARY KEY,\n  name TEXT,\n  email TEXT,\n  city TEXT,\n  created_at TEXT\n);"},
+ {h:"約束：替資料把關",p:["約束是規則，不合規則的資料會被資料庫擋下來：","`PRIMARY KEY` 主鍵，唯一識別每一列；`NOT NULL` 必填；`UNIQUE` 不能重複（例如 email）；`DEFAULT` 預設值；`CHECK` 自訂檢查；`FOREIGN KEY` 外鍵，確保指向的資料真的存在。"],c:"PRAGMA foreign_keys = ON;  -- SQLite 要先打開外鍵檢查\n\nCREATE TABLE orders (\n  id INTEGER PRIMARY KEY,\n  customer_id INTEGER NOT NULL,\n  total INTEGER CHECK (total >= 0),\n  status TEXT DEFAULT '處理中',\n  FOREIGN KEY (customer_id) REFERENCES customers(id)\n);"},
+ {h:"一對多、多對多",p:["一對多：一位顧客可以有很多張訂單 → 外鍵放在「多」的那邊（orders.customer_id）。","多對多：一張訂單有很多件商品，一件商品也會出現在很多張訂單裡 → 需要一張「中間表」，記錄誰配誰。"],c:"CREATE TABLE order_items (\n  order_id INTEGER,\n  product_id INTEGER,\n  qty INTEGER DEFAULT 1,\n  PRIMARY KEY (order_id, product_id),\n  FOREIGN KEY (order_id) REFERENCES orders(id),\n  FOREIGN KEY (product_id) REFERENCES products(id)\n);"},
+ {h:"正規化：白話版",p:["正規化是為了讓資料「不重複、不矛盾」。","1NF：每一格只放一個值。不要在 color 欄寫「黑,白,藍」，要拆成多列。","2NF：非主鍵的欄位，要依賴「整個」主鍵。例如 order_items 裡不該放商品名稱，因為商品名稱只跟 product_id 有關。","3NF：欄位不能依賴其他非主鍵欄位。例如訂單表不要存顧客的城市，城市屬於顧客。"],tip:"口訣：一格一值、一表一主題、同樣的資料只存一份。設計完可以用 dbdiagram.io 畫出 ERD（實體關係圖）。"}],
+ task:"建立一張分類表 categories",a:["CREATE TABLE categories (","id INTEGER PRIMARY KEY,","name TEXT NOT NULL",");"],d:["DROP TABLE","FOREIGN KEY"],q:"「多對多」關係通常怎麼處理？",o:["建立中間表","全部塞進同一欄","一張表放兩個主鍵"],k:0},
+
+{t:"新增、修改、刪除與交易",s:"CRUD",h:2,L:[
+ {h:"INSERT：新增資料",p:["`INSERT INTO 表 (欄位們) VALUES (值們)`，欄位和值要一一對應。","一次新增多筆，就用逗號把好幾組括號接起來。id 是 INTEGER PRIMARY KEY 的話，不寫會自動編號。"],c:"INSERT INTO products (name, category_id, price, color)\nVALUES ('羽絨背心', 1, 1680, '黑'),\n       ('亞麻襯衫', 2, 1180, '白');"},
+ {h:"UPDATE：修改資料",p:["`UPDATE 表 SET 欄位 = 新值 WHERE 條件`。一次可以改好幾個欄位，也能用原本的值計算。","最重要的一句話：忘了寫 WHERE，整張表都會被改掉！"],c:"UPDATE products\nSET price = 990, stock = stock - 1\nWHERE id = 7;",tip:"好習慣：先用同樣的 WHERE 跑一次 SELECT，確認撈到的是對的那幾筆，再改成 UPDATE。"},
+ {h:"DELETE、ALTER、DROP",p:["`DELETE FROM 表 WHERE 條件` 刪除資料列，同樣記得要寫 WHERE。","`ALTER TABLE` 修改表的結構，例如新增欄位；`DROP TABLE` 會把整張表連同資料一起刪掉。","實務上很多公司不真的刪資料，而是加一個 `is_deleted` 欄位標記，這叫「軟刪除」。"],c:"DELETE FROM products WHERE id = 9;\n\nALTER TABLE products ADD COLUMN size TEXT;\n\nDROP TABLE old_logs;"},
+ {h:"交易（Transaction）：全部成功，或全部取消",p:["有些動作必須綁在一起，例如下單：新增訂單＋扣庫存。如果訂單建好了但扣庫存失敗，資料就亂了。","交易把好幾個動作包成一組：`BEGIN` 開始，全部成功就 `COMMIT` 存檔，中途出錯就 `ROLLBACK` 回到開始前的樣子。"],c:"BEGIN;\nINSERT INTO orders (customer_id, total) VALUES (3, 1290);\nUPDATE products SET stock = stock - 1 WHERE id = 7;\nCOMMIT;\n-- 如果中間出錯：ROLLBACK;"}],
+ task:"把商品 7 的價格改成 990",a:["UPDATE products","SET price = 990","WHERE id = 7",";"],d:["INSERT INTO","DELETE"],q:"交易中途出錯，要整筆復原用？",o:["COMMIT","ROLLBACK","BEGIN"],k:1},
+
+{t:"視窗函式",s:"視窗",h:2,L:[
+ {h:"OVER()：保留每一列，又能看整體",p:["GROUP BY 會把很多列壓成一列；視窗函式不會壓縮，每一列都留著，同時多一欄「整體」的資訊。","在聚合函式後面加上 `OVER ()`，它就變成視窗函式。"],c:"SELECT name, price,\n       AVG(price) OVER () AS 全體均價\nFROM products;",r:[["name","price","全體均價"],["羊毛大衣",3980,1771.25],["防風外套",2480,1771.25],["純棉T恤",490,1771.25]],rt:"執行結果（節錄）"},
+ {h:"PARTITION BY：分組但不壓縮",p:["`OVER (PARTITION BY 欄位)` 會在每個分組裡各自計算，但每一列都還在。","很適合拿每件商品跟「自己分類的平均」比較。"],c:"SELECT name, category_id, price,\n  AVG(price) OVER (PARTITION BY category_id) AS 分類均價\nFROM products;",r:[["name","category_id","price","分類均價"],["羊毛大衣",1,3980,2780],["純棉T恤",2,490,1020],["寬褲",3,1290,1385]],rt:"執行結果（節錄）"},
+ {h:"排名：ROW_NUMBER、RANK、DENSE_RANK",p:["三個排名函式的差別在「同分」的時候：","`ROW_NUMBER` 不管同分，一定是 1、2、3、4；`RANK` 同分同名次、下一名跳號：1、2、2、4；`DENSE_RANK` 同分同名次、不跳號：1、2、2、3。","想取「各分類前 2 名」，要先排名再篩選，因為 WHERE 比 SELECT 先執行，所以要包一層 CTE。"],c:"WITH r AS (\n  SELECT name, category_id, price,\n    ROW_NUMBER() OVER (\n      PARTITION BY category_id ORDER BY price DESC\n    ) AS rn\n  FROM products\n)\nSELECT * FROM r WHERE rn <= 2;",r:[["name","category_id","price","rn"],["羊毛大衣",1,3980,1],["防風外套",1,2480,2],["針織毛衣",2,1580,1],["條紋襯衫",2,990,2],["牛仔褲",3,1480,1],["寬褲",3,1290,2]],rt:"執行結果"},
+ {h:"累計加總與 LAG",p:["`SUM(...) OVER (ORDER BY 日期)` 會一路累加，做出「到目前為止的總額」。","`LAG(欄位)` 拿到上一列的值、`LEAD` 拿下一列，很適合算「跟上個月比」。"],c:"SELECT created_at, total,\n  SUM(total) OVER (ORDER BY created_at) AS 累計,\n  LAG(total) OVER (ORDER BY created_at) AS 上一筆\nFROM orders;",r:[["created_at","total","累計","上一筆"],["2026-10-03",3980,3980,"NULL"],["2026-10-15",1470,5450,3980],["2026-11-02",990,6440,1470],["2026-11-20",2480,8920,990]],rt:"執行結果"}],
+ task:"在各分類內依價格排名",a:["SELECT name,","RANK() OVER (","PARTITION BY category_id","ORDER BY price DESC)","FROM products",";"],d:["GROUP BY category_id"],q:"同分時名次會「跳號」的是？",o:["ROW_NUMBER","RANK","DENSE_RANK"],k:1},
+
+{t:"索引、View 與效能",s:"索引",h:1,L:[
+ {h:"索引：資料庫的目錄",p:["沒有索引時，資料庫要一列一列翻過去找（全表掃描）。索引就像書後面的目錄，可以直接跳到要找的位置。","適合加索引的欄位：常出現在 WHERE、JOIN、ORDER BY 裡的。主鍵會自動有索引。","代價：索引會佔空間，而且新增、修改資料時要順便更新索引，寫入會變慢。所以不是越多越好。"],c:"CREATE INDEX idx_orders_customer\nON orders (customer_id);"},
+ {h:"EXPLAIN：看資料庫打算怎麼查",p:["在查詢前面加上 `EXPLAIN QUERY PLAN`（SQLite 的寫法），資料庫會告訴你它打算怎麼找資料。","看到 `SCAN` 代表全表掃描；看到 `SEARCH ... USING INDEX` 代表有用到索引。"],c:"EXPLAIN QUERY PLAN\nSELECT * FROM orders WHERE customer_id = 3;\n\n-- 加索引前：SCAN orders\n-- 加索引後：SEARCH orders USING INDEX idx_orders_customer"},
+ {h:"VIEW：把常用查詢存起來",p:["VIEW（檢視表）是一個存起來的查詢，用起來就像一張表。","它本身不存資料，每次查都會即時重新計算，所以資料永遠是最新的。適合把複雜的 JOIN 包起來，讓大家都好用。"],c:"CREATE VIEW order_detail AS\nSELECT o.id, c.name, o.total, o.created_at\nFROM orders o\nJOIN customers c ON c.id = o.customer_id;\n\nSELECT * FROM order_detail WHERE total > 2000;"}],
+ task:"幫 orders.customer_id 建索引",a:["CREATE INDEX idx_cust","ON orders","(customer_id)",";"],d:["CREATE VIEW"],q:"想看資料庫打算怎麼執行查詢，用？",o:["EXPLAIN","SHOW","PRINT"],k:0},
+
+{t:"Node.js 串接 SQL",s:"Node",h:2,L:[
+ {h:"在 Node.js 裡連上資料庫",p:["用 better-sqlite3 套件，就能在 Node.js 裡直接操作 SQLite 檔案。","三個常用方法：`.all()` 取多筆（回傳陣列）、`.get()` 取一筆（回傳物件）、`.run()` 執行新增、修改、刪除。"],c:"// 終端機：npm install better-sqlite3 express\nconst Database = require('better-sqlite3');\nconst db = new Database('shop.db');\n\nconst rows = db.prepare('SELECT name, price FROM products').all();\nconsole.log(rows); // [{ name: '羊毛大衣', price: 3980 }, ...]"},
+ {h:"做一支 API",p:["前端用 fetch 打 API，後端用 SQL 查資料、轉成 JSON 回傳，這就是前後端串接的核心。","下面這支 API：網址 `/products?color=藍` 會回傳所有藍色商品。"],c:"const express = require('express');\nconst app = express();\n\napp.get('/products', (req, res) => {\n  const rows = db\n    .prepare('SELECT * FROM products WHERE color = ?')\n    .all(req.query.color);\n  res.json(rows);\n});\n\napp.listen(3000);"},
+ {h:"SQL Injection：最常見的資安漏洞",p:["如果把使用者輸入直接接進 SQL 字串，壞人可以輸入一段 SQL 改掉你的查詢。","例如輸入 `' OR '1'='1`，條件會永遠成立，整張表都被撈出來；更糟的還能刪表。","解法：永遠用 `?` 佔位符（參數化查詢）。資料庫會把值當成單純的資料，不會當成指令執行。"],c:"// ✗ 危險：字串串接\ndb.prepare(\"SELECT * FROM users WHERE name = '\" + input + \"'\");\n\n// ✓ 安全：參數化查詢\ndb.prepare('SELECT * FROM users WHERE name = ?').get(input);"},
+ {h:"ORM：用 JavaScript 寫查詢",p:["ORM（例如 Prisma）讓你用 JS 物件寫查詢，有自動完成、型別提示，還會幫你管理資料表的版本變更（migration）。","建議先學會 SQL 再用 ORM：這樣才看得懂它背後產生了什麼 SQL，出錯時也知道怎麼除錯。"],c:"// Prisma：找出價格大於 1500 的商品\nconst list = await prisma.product.findMany({\n  where: { price: { gt: 1500 } },\n  orderBy: { price: 'desc' }\n});"}],
+ task:"寫出安全的參數化查詢",a:["db.prepare(","'SELECT * FROM products","WHERE color = ?'",").all(color)"],d:["+ color +"],q:"哪種寫法能防 SQL Injection？",o:["用 + 串接字串","用 ? 參數化查詢","先轉成大寫"],k:1},
+
+{t:"期末專題",s:"寶藏",h:2,L:[
+ {h:"選題：先想你要回答什麼問題",p:["二選一：服飾電商後台報表，或跑步紀錄資料庫。","不要急著建表，先寫下「我想從資料得到哪些答案」。例如：哪件商品最熱銷？哪些顧客會回購？每個月營收多少？我的配速有沒有進步？","問題決定了你需要哪些表、哪些欄位。"],tip:"至少列 5 個想回答的問題，之後每個問題對應一條 SQL。"},
+ {h:"設計流程五步驟",p:["1. 列出名詞 → 變成資料表（顧客、商品、訂單）。2. 列出每個名詞的屬性 → 變成欄位。3. 找出關係 → 決定外鍵或中間表。4. 畫出 ERD。5. 寫 CREATE TABLE 和 INSERT 假資料，至少 20～30 筆才看得出趨勢。"],c:"-- 跑步版範例\nCREATE TABLE runs (\n  id INTEGER PRIMARY KEY,\n  run_date TEXT NOT NULL,\n  km REAL NOT NULL,\n  minutes REAL NOT NULL\n);\n\n-- 每次的配速（分鐘/公里）\nSELECT run_date, ROUND(minutes / km, 2) AS 配速\nFROM runs ORDER BY run_date;"},
+ {h:"報表查詢範例",p:["把前面學的全部組合起來：JOIN 接表、GROUP BY 統計、ORDER BY + LIMIT 取排行、HAVING 篩組、視窗函式比較前後期。"],c:"-- 熱銷商品 TOP 5\nSELECT p.name, SUM(oi.qty) AS 銷量\nFROM order_items oi\nJOIN products p ON p.id = oi.product_id\nGROUP BY p.id\nORDER BY 銷量 DESC\nLIMIT 5;\n\n-- 回購顧客（下單 2 次以上）\nSELECT customer_id, COUNT(*) AS 次數\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;"},
+ {h:"交付與放進作品集",p:["交付四樣東西：ERD 圖、schema.sql（建表）＋ seed.sql（假資料）、queries.sql（每條查詢上面加註解，說明它回答什麼問題）、README（專題目的、怎麼執行、結果截圖）。","放上 GitHub，再從作品集網站連過去。面試官最想看到的是：你知道「為什麼這樣設計」。"],tip:"加分：用單元 11 學的 Express 做幾支 API，再做一個簡單的前端頁面把報表畫出來。"}],
+ task:"寫出月營收報表",a:["SELECT strftime('%Y-%m', created_at) AS m,","SUM(total)","FROM orders","GROUP BY m","ORDER BY m;"],d:["HAVING"],q:"期末專題的交付內容，哪一組最完整？",o:["ERD、SQL 檔、README","只要 SQL 檔","截圖就好"],k:0}
+];
+const P=[[110,160],[290,135],[470,175],[650,140],[865,180],[830,400],[630,380],[420,410],[205,390],[150,625],[410,640],[700,615]];
+const LV=["一年級學徒","二年級學徒","咒語研習生","高階魔法生","魔法導師","SQL 大魔法師"];
+let S={};try{S=JSON.parse(localStorage.getItem("sqlIsle")||"{}")}catch(e){}
+let cur=S.cur??0,li=0,picked=[],pool=[];
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem("sqlIsle",JSON.stringify(S))}catch(e){}};
+const st=i=>(S["u"+i]||={p:0,q:0});
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const inl=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
+const KW=/\b(SELECT|FROM|WHERE|ORDER BY|GROUP BY|HAVING|LIMIT|OFFSET|DESC|ASC|AS|AND|OR|NOT|IN|BETWEEN|LIKE|DISTINCT|CASE|WHEN|THEN|ELSE|END|LEFT JOIN|JOIN|ON|IS NULL|IS NOT NULL|WITH|EXISTS|CREATE TABLE|CREATE INDEX|CREATE VIEW|ALTER TABLE|ADD COLUMN|DROP TABLE|INTEGER|REAL|TEXT|PRIMARY KEY|NOT NULL|UNIQUE|DEFAULT|CHECK|FOREIGN KEY|REFERENCES|PRAGMA|BEGIN|INSERT INTO|VALUES|UPDATE|SET|DELETE|COMMIT|ROLLBACK|OVER|PARTITION BY|ROW_NUMBER|RANK|DENSE_RANK|LAG|LEAD|COUNT|SUM|AVG|MIN|MAX|ROUND|COALESCE|LENGTH|EXPLAIN QUERY PLAN|const|require|await|new)\b/g;
+const hl=s=>esc(s).split("\n").map(l=>{let c="";const m=l.search(/--|\/\//);if(m>-1&&!/'[^']*(--|\/\/)/.test(l.slice(0,m+2))){c='<span class="cm">'+l.slice(m)+"</span>";l=l.slice(0,m)}return l.replace(KW,'<span class="kw">$1</span>').replace(/('[^']*')/g,'<span class="str">$1</span>')+c}).join("\n");
+const star=(x,y,c)=>`<path class="star${c||""}" transform="translate(${x} ${y})" d="M0-16l4.7 9.5 10.5 1.5-7.6 7.4 1.8 10.4L0 7.9l-9.4 4.9 1.8-10.4-7.6-7.4 10.5-1.5z"/>`;
+const read=i=>{const s=st(i);return s.r||s.p||s.q};
+
+function drawMap(popI){
+  $("route").setAttribute("d","M"+P.map(p=>p.join(" ")).join(" L"));
+  $("isles").innerHTML=U.map((u,i)=>{const[x,y]=P[i],s=st(i),last=i==11,col=s.p&&s.q?"#c9a227":read(i)?"#2f5d8a":"#8b2232";
+    return `<g class="isl${i==cur?" on":""}" data-i="${i}" tabindex="0" role="button" aria-label="第 ${i+1} 堂 ${esc(u.t)}">
+      <ellipse class="ring" cx="${x}" cy="${y+10}" rx="70" ry="70"/>
+      <ellipse cx="${x}" cy="${y+34}" rx="46" ry="10" fill="rgba(58,38,20,.25)"/>
+      <rect x="${x-24}" y="${y-28}" width="48" height="62" fill="#c8b48c" stroke="#3a2614" stroke-width="2.5"/>
+      <path d="M${x-24} ${y-28}h48v-8h-6v-6h-8v6h-6v-6h-8v6h-6v-6h-8v6h-6z" fill="#c8b48c" stroke="#3a2614" stroke-width="2.5"/>
+      <path d="M${x-30} ${y-42}L${x} ${y-96}L${x+30} ${y-42}Z" fill="${col}" stroke="#3a2614" stroke-width="2.5"/>
+      <path d="M${x} ${y-96}v-18" stroke="#3a2614" stroke-width="2"/><path d="M${x} ${y-114}l18 5-18 5z" fill="${col}"/>
+      <path class="win" d="M${x-8} ${y-4}v-10a8 8 0 0 1 16 0v10z" stroke="#3a2614" stroke-width="1.5"/>
+      ${last?`<g transform="translate(${x+40} ${y+10})"><rect x="0" y="0" width="34" height="24" rx="4" fill="#7a4a22" stroke="#3a2614" stroke-width="2"/><rect x="0" y="0" width="34" height="8" fill="#c9a227"/><circle cx="17" cy="14" r="3" fill="#c9a227"/></g>`:""}
+      <circle cx="${x}" cy="${y+30}" r="21" fill="${col}" stroke="#3a2614" stroke-width="2.5"/>
+      <text class="num" x="${x}" y="${y+39}" text-anchor="middle">${i+1}</text>
+      <text class="lbl" x="${x}" y="${y+78}" text-anchor="middle">${esc(u.s)}</text>
+      ${s.p?star(x-40,y-70,popI===i+"p"?" pop":""):""}${s.q?star(x+40,y-70,popI===i+"q"?" pop":""):""}
+    </g>`}).join("");
+}
+function stats(){
+  let xp=0,stars=0,hrs=0;U.forEach((u,i)=>{const s=st(i);xp+=s.p*50+s.q*20;stars+=s.p+s.q;if(s.p&&s.q)hrs+=u.h});
+  const lv=Math.min(5,Math.floor(xp/150));
+  $("lv").textContent=LV[lv];$("xpn").textContent=xp+" 魔力";
+  $("xpbar").style.width=(xp/840*100)+"%";
+  $("sum").textContent=`${stars} / 24 枚徽章 · 已修 ${hrs} / 30 小時`;
+  $("rows").innerHTML=U.map((u,i)=>{const s=st(i);return `<button class="row" data-i="${i}"><b>${i+1}</b><span>${esc(u.t)}<br><span class="h">${u.h} 小時 · ${u.L.length} 堂課${read(i)?" · 課本已讀":""}</span></span><span class="hrs"><i style="width:${u.h/4*100}%"></i></span><span class="st">${s.p?"★":"☆"}${s.q?"★":"☆"}</span></button>`}).join("");
+  $("chest").classList.toggle("show",stars==24);
+}
+function tab(c){
+  if(c&&!read(cur)){c=false;$("lock").textContent="（先把課本讀完喔）"}
+  $("paneL").hidden=c;$("paneC").hidden=!c;
+  $("tabL").setAttribute("aria-selected",!c);$("tabC").setAttribute("aria-selected",c);
+}
+function lesson(n){
+  li=n;const u=U[cur],L=u.L[n],s=st(cur),N=u.L.length;
+  (s.seen||=[])[n]=1;save();
+  $("lnav").innerHTML=u.L.map((x,j)=>`<button data-l="${j}" class="${j==n?"cur ":""}${s.seen[j]?"seen":""}"><b>${j+1}</b><span>${esc(x.h)}</span></button>`).join("");
+  const tb=L.r?`<div class="res"><p>${esc(L.rt||"執行結果")}</p><div class="scroll"><table><thead><tr>${L.r[0].map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${L.r.slice(1).map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`:"";
+  $("lart").innerHTML=`<p class="step">第 ${n+1} / ${N} 課</p><h3>${esc(L.h)}</h3>${L.p.map(p=>`<p>${inl(p)}</p>`).join("")}
+    ${L.c?`<div class="code"><button class="copy" id="copy">複製</button><pre><code>${hl(L.c)}</code></pre></div>`:""}${tb}
+    ${L.tip?`<p class="tip"><b>小提醒</b>${inl(L.tip)}</p>`:""}
+    <div class="lbtns"><button class="alt" id="lp" ${n?"":"disabled"}>← 上一課</button>${n<N-1?`<button class="go" id="ln">下一課 →</button>`:`<button class="big" id="lgo">讀完了，前往咒語試煉 →</button>`}</div>`;
+  $("lp").onclick=()=>{lesson(li-1);top()};
+  if($("ln"))$("ln").onclick=()=>{lesson(li+1);top()};
+  if($("lgo"))$("lgo").onclick=()=>{s.r=1;save();$("lock").textContent="";drawMap();stats();tab(true);top()};
+  if($("copy"))$("copy").onclick=()=>{navigator.clipboard.writeText(L.c).then(()=>{$("copy").textContent="已複製"},()=>{$("copy").textContent="無法複製"});setTimeout(()=>{if($("copy"))$("copy").textContent="複製"},1500)};
+}
+const top=()=>$("unit").scrollIntoView({behavior:"smooth"});
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function renderPuzzle(){
+  $("slot").innerHTML=picked.map((t,i)=>`<button class="tk" data-s="${i}">${esc(t)}</button>`).join("");
+  $("pool").innerHTML=pool.map((t,i)=>`<button class="tk" data-p="${i}">${esc(t)}</button>`).join("");
+}
+function load(i,scroll){
+  cur=i;S.cur=i;save();const u=U[i],s=st(i);
+  $("ut").textContent=`第 ${i+1} 堂魔法課｜${u.t}`;$("uh").textContent=`${u.h} 小時 · ${u.L.length} 堂課`;
+  $("lock").textContent=read(i)?"":"（讀完課本解鎖）";
+  $("task").textContent="任務："+u.task;
+  picked=[];pool=shuffle(u.a.concat(u.d));renderPuzzle();
+  $("pmsg").textContent=s.p?"已通過試煉 ★ 可以再練一次":"";$("pmsg").className="msg ok";
+  $("pbadge").textContent=s.p?"★":"";$("qbadge").textContent=s.q?"★":"";
+  $("qq").textContent=u.q;$("qmsg").textContent="";
+  $("opts").innerHTML=u.o.map((o,j)=>`<button data-o="${j}">${esc(o)}</button>`).join("");
+  $("prev").disabled=i==0;$("next").disabled=i==11;
+  lesson(0);tab(false);drawMap();
+  if(scroll)top();
+}
+$("lnav").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(b)lesson(+b.dataset.l)});
+$("tabL").onclick=()=>tab(false);$("tabC").onclick=()=>tab(true);$("review").onclick=()=>{tab(false);top()};
+$("pool").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;picked.push(pool.splice(+b.dataset.p,1)[0]);renderPuzzle()});
+$("slot").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;pool.push(picked.splice(+b.dataset.s,1)[0]);renderPuzzle()});
+$("reset").onclick=()=>{pool=shuffle(pool.concat(picked));picked=[];renderPuzzle();$("pmsg").textContent=""};
+$("hint").onclick=()=>{const a=U[cur].a;let n=0;while(n<picked.length&&picked[n]===a[n])n++;
+  pool=pool.concat(picked.splice(n));const k=pool.indexOf(a[n]);if(k>-1)picked.push(pool.splice(k,1)[0]);renderPuzzle();
+  $("pmsg").className="msg";$("pmsg").textContent="教授幫你放好了下一段咒語";};
+$("check").onclick=()=>{const a=U[cur].a,m=$("pmsg");
+  if(picked.join(" ")===a.join(" ")){const s=st(cur),first=!s.p;s.p=1;save();m.className="msg ok";m.textContent=first?"咒語成功！+50 魔力 ★":"咒語成功！";$("slot").closest(".card").classList.remove("glow");void $("slot").offsetWidth;$("slot").closest(".card").classList.add("glow");$("pbadge").textContent="★";drawMap(first?cur+"p":null);stats()}
+  else{m.className="msg bad";m.textContent=picked.length<a.length?"咒語還沒唸完，下一段是什麼？":"咒語念錯了，按「提示」請教授幫忙";const sl=$("slot");sl.classList.remove("shake");void sl.offsetWidth;sl.classList.add("shake")}};
+$("opts").addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(!b)return;const u=U[cur],j=+b.dataset.o,m=$("qmsg");
+  if(j===u.k){b.className="right";const s=st(cur),first=!s.q;s.q=1;save();m.className="msg ok";m.textContent=first?"魔藥調製成功！+20 魔力 ★":"答對了！";$("opts").closest(".card").classList.remove("glow");void $("opts").offsetWidth;$("opts").closest(".card").classList.add("glow");$("qbadge").textContent="★";drawMap(first?cur+"q":null);stats()}
+  else{b.className="wrong";m.className="msg bad";m.textContent="魔藥冒黑煙了……回去翻翻課本再選一次"}});
+$("isles").addEventListener("click",e=>{const g=e.target.closest(".isl");if(g)load(+g.dataset.i,true)});
+$("isles").addEventListener("keydown",e=>{const g=e.target.closest(".isl");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();load(+g.dataset.i,true)}});
+$("rows").addEventListener("click",e=>{const b=e.target.closest(".row");if(b)load(+b.dataset.i,true)});
+$("prev").onclick=()=>cur>0&&load(cur-1);$("next").onclick=()=>cur<11&&load(cur+1);
+let armed=0;$("wipe").onclick=()=>{if(!armed){armed=1;$("wipe").textContent="再按一次確認";setTimeout(()=>{armed=0;$("wipe").textContent="清除進度"},3000);return}S={};save();armed=0;$("wipe").textContent="清除進度";load(0);stats()};
+load(cur);stats();
+}
+</script>
+</body>
+</html>

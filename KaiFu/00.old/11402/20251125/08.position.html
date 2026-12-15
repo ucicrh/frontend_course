@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <!-- 1.引入bootstrap 樣式需要的檔案-->
+    <link rel="stylesheet" href="./css/bootstrap.css">
+    <style>
+        .box {
+            width: 800px;
+            height: 600px;
+            border: 5px solid #333;
+            margin: 100px 0;
+        }
+
+        .box1,
+        .box2,
+        .box3,
+        .box4,
+        .box5,
+        .box6 {
+            width: 50px;
+            height: 50px;
+        }
+
+        .box1 {
+            background-color: red;
+        }
+
+        .box2 {
+            background-color: green;
+        }
+
+        .box3 {
+            background-color: blue;
+        }
+
+        .box4 {
+            background-color: yellow;
+        }
+
+        .box5 {
+            background-color: purple;
+        }
+
+        .box6 {
+            background-color: orange;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>位置 position</h1>
+        <div class="box position-relative mx-auto">
+            <!-- 左、上位置各個對應組合 -->
+            <div class="box1 position-absolute top-0 start-0"></div>
+            <div class="box1 position-absolute top-0 start-50"></div>
+            <div class="box1 position-absolute top-0 start-100"></div>
+            <div class="box1 position-absolute top-50 start-0"></div>
+            <div class="box1 position-absolute top-50 start-50 translate-middle" style="z-index:1;"></div>
+            <div class="box1 position-absolute top-50 start-100"></div>
+            <div class="box1 position-absolute top-100 start-0"></div>
+            <div class="box1 position-absolute top-100 start-50"></div>
+            <div class="box1 position-absolute top-100 start-100"></div>
+            <!-- 右、上位置各個對應組合 -->
+            <div class="box2 position-absolute top-0 end-0"></div>
+            <div class="box2 position-absolute top-0 end-50"></div>
+            <div class="box2 position-absolute top-0 end-100"></div>
+            <div class="box2 position-absolute top-50 end-0"></div>
+            <div class="box2 position-absolute top-50 end-50"></div>
+            <div class="box2 position-absolute top-50 end-100"></div>
+            <div class="box2 position-absolute top-100 end-0"></div>
+            <div class="box2 position-absolute top-100 end-50"></div>
+            <div class="box2 position-absolute top-100 end-100"></div>
+            <!-- 左、下位置各個對應組合 -->
+            <div class="box3 position-absolute bottom-0 start-0"></div>
+            <div class="box3 position-absolute bottom-0 start-50"></div>
+            <div class="box3 position-absolute bottom-0 start-100"></div>
+            <div class="box3 position-absolute bottom-50 start-0"></div>
+            <div class="box3 position-absolute bottom-50 start-50"></div>
+            <div class="box3 position-absolute bottom-50 start-100"></div>
+            <div class="box3 position-absolute bottom-100 start-0"></div>
+            <div class="box3 position-absolute bottom-100 start-50"></div>
+            <div class="box3 position-absolute bottom-100 start-100"></div>
+            <!-- 右、下位置各個對應組合 -->
+            <div class="box4 position-absolute bottom-0 end-0"></div>
+            <div class="box4 position-absolute bottom-0 end-50"></div>
+            <div class="box4 position-absolute bottom-0 end-100"></div>
+            <div class="box4 position-absolute bottom-50 end-0"></div>
+            <div class="box4 position-absolute bottom-50 end-50"></div>
+            <div class="box4 position-absolute bottom-50 end-100"></div>
+            <div class="box4 position-absolute bottom-100 end-0"></div>
+            <div class="box4 position-absolute bottom-100 end-50"></div>
+            <div class="box4 position-absolute bottom-100 end-100"></div>
+        </div>
+    </div>
+
+    <div class="container overflow-hidden bg-dark">
+        <div class="position-relative m-4">
+            <div class="progress" style="height: 1px;">
+                <div class="progress-bar" style="width: 50%;"></div>
+            </div>
+            <button type="button"
+                class="position-absolute top-0 start-0 translate-middle btn btn-sm btn-primary rounded-pill"
+                style="width: 2rem; height:2rem;">1</button>
+            <button type="button"
+                class="position-absolute top-0 start-50 translate-middle btn btn-sm btn-primary rounded-pill"
+                style="width: 2rem; height:2rem;">2</button>
+            <button type="button"
+                class="position-absolute top-0 start-100 translate-middle btn btn-sm btn-secondary rounded-pill"
+                style="width: 2rem; height:2rem;">3</button>
+        </div>
+    </div>
+    <!-- 2.引入bootstrap.js 元件主程式使用需要的檔案 -->
+    <script src="./js/bootstrap.js"></script>
+</body>
+
+</html>

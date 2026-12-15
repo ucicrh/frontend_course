@@ -1,17 +1,23 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-TW">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>書曼的旅遊相簿</title>
+  <link rel="preload" as="image" href="./images/0501r.gif" />
+  <link rel="preload" as="image" href="./images/0502r.gif" />
+  <link rel="preload" as="image" href="./images/0503r.gif" />
+  <link rel="preload" as="image" href="./images/0504r.gif" />
+  <link rel="preload" as="image" href="./images/0505r.gif" />
+  <link rel="preload" as="image" href="./images/0506r.gif" />
   <style>
     body {
       background: #333333;
     }
 
     #main {
-      background: #FFFFCC;
+      background: #ffffcc;
       width: 1024px;
       height: 768px;
       margin: auto;
@@ -50,7 +56,7 @@
       width: calc(1024px - 150px);
       height: 50px;
       font-size: 24px;
-      font-family: "標楷體";
+      font-family: '標楷體';
       font-weight: bolder;
       color: #f00;
       text-align: center;
@@ -67,7 +73,7 @@
     .info {
       font-size: 12px;
       font-weight: bold;
-      font-family: "新細明體";
+      font-family: '新細明體';
       color: red;
     }
 
@@ -75,6 +81,30 @@
     /* #left .img:hover {
       filter: hue-rotate(120deg);
     } */
+
+    .img1:hover {
+      content: url('./images/0501r.gif');
+    }
+
+    .img2:hover {
+      content: url('./images/0502r.gif');
+    }
+
+    .img3:hover {
+      content: url('./images/0503r.gif');
+    }
+
+    .img4:hover {
+      content: url('./images/0504r.gif');
+    }
+
+    .img5:hover {
+      content: url('./images/0505r.gif');
+    }
+
+    .img6:hover {
+      content: url('./images/0506r.gif');
+    }
   </style>
 </head>
 
@@ -86,50 +116,52 @@
       <!-- table>tr*12>td -->
       <table>
         <tr>
-          <td><img src="./images/0508.gif" alt="書曼的旅遊相簿" title="書曼的旅遊相簿"></td>
+          <td><img src="./images/0508.gif" alt="書曼的旅遊相簿" title="書曼的旅遊相簿" /></td>
         </tr>
         <tr>
-          <td><img src="./images/0507.jpg" alt="書曼" title="書曼" width="120" height="120"></td>
+          <td><img src="./images/0507.jpg" alt="書曼" title="書曼" width="120" height="120" /></td>
         </tr>
         <!-- 第三列空格 -->
         <tr>
-          <td><br></td>
+          <td><br /></td>
         </tr>
         <tr>
-          <td><img class="img" src="./images/0501b.gif" alt="金門逍遙遊" title="金門逍遙遊"></td>
+          <td><img class="img1" src="./images/0501b.gif" alt="金門逍遙遊" title="金門逍遙遊" /></td>
         </tr>
         <tr>
-          <td><img class="img" src="./images/0502b.gif" alt="卡蹓到馬祖" title="卡蹓到馬祖"></td>
+          <td><img class="img2" src="./images/0502b.gif" alt="卡蹓到馬祖" title="卡蹓到馬祖" /></td>
         </tr>
         <tr>
-          <td><img class="img" src="./images/0503b.gif" alt="踏浪澎湖行" title="踏浪澎湖行"></td>
+          <td><img class="img3" src="./images/0503b.gif" alt="踏浪澎湖行" title="踏浪澎湖行" /></td>
         </tr>
         <tr>
-          <td><img class="img" src="./images/0504b.gif" alt="綠島唱夜曲" title="綠島唱夜曲"></td>
+          <td><img class="img4" src="./images/0504b.gif" alt="綠島唱夜曲" title="綠島唱夜曲" /></td>
         </tr>
         <tr>
           <td>
             <a href="./album5/album5.html" target="iframe">
-              <img class="img" src="./images/0505b.gif" alt="蘭嶼賞魚去" title="蘭嶼賞魚去">
+              <img class="img5" src="./images/0505b.gif" alt="蘭嶼賞魚去" title="蘭嶼賞魚去" />
             </a>
           </td>
         </tr>
         <!-- 第九列空格 -->
         <tr>
-          <td><br></td>
+          <td><br /></td>
         </tr>
         <tr>
           <td class="info">
-            日期：2026/11/27 <br>
+            日期：2026/11/27 <br />
             維護：00張凱富
           </td>
         </tr>
         <!-- 第十一列空格 -->
         <tr>
-          <td><br></td>
+          <td><br /></td>
         </tr>
         <tr>
-          <td><a href="./index.html"><img class="img" src="./images/0506b.gif" alt="回首頁" title="回首頁"></a></td>
+          <td>
+            <a href="./index.html"><img class="img6" src="./images/0506b.gif" alt="回首頁" title="回首頁" /></a>
+          </td>
         </tr>
       </table>
     </div>
@@ -140,18 +172,26 @@
       </div>
     </div>
   </div>
-  <script src="./jquery-2.1.4.min.js"></script>
+  <!-- <script src="./jquery-2.1.4.min.js"></script> -->
   <script>
     // 選擇有 class="img" 的 img 元素，並使用 each 方法對每個元素執行函式，參數為 index（索引）和 img（當前元素）
-    $('.img').each(function (index, img) {
-      // 使用 hover 方法為每個 img 元素添加滑鼠"進入"和"離開"事件的處理函式
-      // img 沒有引號，如果有引號表示再選擇文件所有 img 元素，也可以用 this 代表當前元素
-      $(img).hover(function () {
-        $(img).attr('src', `./images/050${index + 1}r.gif`)
-      }, function () {
-        $(img).attr('src', `./images/050${index + 1}b.gif`)
-      })
-    })
+    // $('.img').each(function (index, img) {
+    //   // 使用 hover 方法為每個 img 元素添加滑鼠"進入"和"離開"事件的處理函式
+    //   // img 沒有引號，如果有引號表示再選擇文件所有 img 元素，也可以用 this 代表當前元素
+    //   $(img).hover(function () {
+    //     $(img).attr('src', `./images/050${index + 1}r.gif`)
+    //   }, function () {
+    //     $(img).attr('src', `./images/050${index + 1}b.gif`)
+    //   })
+    // })
+    $('#left img').hover(
+      function () {
+        this.src = this.src.replace('b', 'r')
+      },
+      function () {
+        this.src = this.src.replace('r', 'b')
+      },
+    )
 
     // 原生 JavaScript 寫法
     // const imgs = document.querySelectorAll('.img')

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    #a1 {
+      font-size: 0;
+    }
+
+    #a1 img {
+      vertical-align: middle;
+    }
+
+    #a2 img {
+      vertical-align: middle;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>vertical-align 會影響以下類型</h1>
+  <p>inline、inline-block</p>
+  <p>replacemnt element：img、iframe...</p>
+
+  <div id="a1" style="background:lightblue;">
+    <img src="https://picsum.photos/300/200/?random=10">
+    <img src="https://picsum.photos/300/200/?random=10">
+    <img src="https://picsum.photos/300/200/?random=10">
+  </div>
+
+  <br>
+
+  <div id="a2" style="background:lightblue;">
+    <img src="https://picsum.photos/300/200/?random=10">
+    <img src="https://picsum.photos/300/100/?random=10">
+    <img src="https://picsum.photos/300/50/?random=10">
+  </div>
+
+  <hr>
+
+  X<sup>2</sup>
+
+  X<span style="vertical-align: 8px;font-size:12px;">2</span>
+
+  <hr>
+
+  <h1>圖片可以轉型 block，搭配 margin:auto 水平居中</h1>
+  <img src="https://picsum.photos/300/200/?random=10" style="display:block; margin: auto;">
+
+  <h1>圖片因為是 inline，也可以在父元素做 text-align:center</h1>
+  <div style="text-align: center;">
+    <img src="https://picsum.photos/300/200/?random=10">
+  </div>
+
+</body>
+
+</html>

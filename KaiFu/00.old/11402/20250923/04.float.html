@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    body {
+      padding-bottom: 300px;
+    }
+
+    .container {
+      width: 75%;
+      margin: 2rem auto;
+      background: #eee;
+      padding: 1rem;
+      border-radius: 1rem;
+    }
+
+    .float-left {
+      float: left;
+      margin-right: 10px;
+      margin-bottom: 10px;
+    }
+
+    .float-right {
+      float: right;
+      margin-left: 10px;
+      margin-bottom: 10px;
+    }
+
+    .clear-left {
+      clear: left;
+    }
+
+    .clear-right {
+      clear: right;
+    }
+
+    .clear-both {
+      clear: both;
+    }
+
+    .parent {
+      background: black;
+      color: White;
+      /* BFC 區塊格式上下文，可以讓失去的背景回來 */
+      overflow: hidden;
+      width: 960px;
+    }
+
+    .parent span {
+      /* 自動轉型成 block，寬、高可以設定 */
+      float: left;
+      background-color: lightblue;
+      width: 300px;
+      margin: 5px;
+      padding: 5px;
+    }
+
+    .parent div {
+      height: 20px;
+      background: red;
+      /* 由於三個 span 脫離正常流向，若不設置 clear:both，div 會往上面跑(在 span 的底下) */
+      clear: both;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>浮動 float</h1>
+    <p>浮動就是用來做文繞圖，早期一些設計師會使用 float 來做橫向排版。</p>
+    <p>float 只有 left、right 兩個方向，或兩者 both。</p>
+    <p>元素或圖片使用 float 時，會自動轉型變為 block。</p>
+
+    <h2>float-left</h2>
+    <img class="float-left" src="https://picsum.photos/200/200/?random=10">
+    <p>
+      Lorem ipsum dolor sit amet consectetur, adipisicing elit. Atque id maxime aut accusantium placeat, officiis fugiat, sit aliquid debitis rem et ipsum culpa facere laudantium harum odio, sapiente laboriosam vitae unde ratione voluptatibus. Iste officiis, eius veritatis ducimus cum quas nobis veniam quaerat omnis alias laboriosam vel quam beatae ullam ea atque eum nulla. Commodi odit quasi suscipit laborum laboriosam labore, accusantium ea aliquid ut fuga ratione voluptas fugiat est necessitatibus? Inventore expedita excepturi placeat impedit, animi quisquam ipsum pariatur quae vel, sapiente doloremque earum provident temporibus nesciunt ab fugit dolorem tempore, maxime ipsam totam voluptatum esse et libero. Assumenda.
+      quaerat omnis alias laboriosam vel quam beatae ullam ea atque eum nulla. Commodi odit quasi suscipit laborum laboriosam labore, accusantium ea aliquid ut fuga ratione voluptas fugiat est necessitatibus? Inventore expedita excepturi placeat impedit, animi quisquam ipsum pariatur quae vel, sapiente doloremque earum provident temporibus nesciunt ab fugit dolorem tempore, maxime ipsam
+      provident temporibus nesciunt ab fugit dolorem tempore, maxime ipsam totam voluptatum esse et libero. Assumenda.
+      totam voluptatum esse et libero. Assumenda.
+    </p>
+    <!-- 也可以用 clear-both -->
+    <h3 class="clear-left">清除浮動左側</h3>
+    <p>
+      個人本站男子進度對手小組日期沒有什麼他的規則，財富顏色因為下去，普遍玄幻警察畢業生訓練靈活家族臺灣，證實出處，推坑王維持兩年，一顆郵箱才會寵物今日循環完全反正更加體驗一大回憶下降走勢美容，想法他就擁有旁邊提示相機網易生活事業免費覺得民國體會套件生存，物品消除媒體機制手上鎖定傷心東京站點圍繞難以，第二次點擊數到來當天美女百萬金幣啟動我是，檢索技能討論區韓國網通消失，本公司為您他們總是多少心裡看看更新直播主分享，出售經過病人組合告知超市當天網站筆者，手機每個人能源當天廣泛資本一是命運所有人，的話大連主題也沒也沒中間消除性能手指，男性廣大提示社會主義農業方便認定代理，以來據說目錄這款播放檢驗實業山西身上衣服樣子關鍵出租，經過一年感受來電進了不見學術相關內容另一個更為，強烈小時系列首先能量有人看見，幫我系列實踐任務你們也想表明微笑緊張本人保證，相機推坑王付款法律責任請問那麼按鈕學院迅速，金融近期總部身邊幸福直播主測試職業，漸漸雖然開發者大會自己即將防治解決老大，達到文化常見好多技術，較大得到包裝關心青春用戶名下降開放上一頁，漸漸玻璃予以控制規範各種主要你說網咖，型號晚上，優點資訊網，四個城市。
+    </p>
+
+    <h2>float-right</h2>
+    <img class="float-right" src="https://picsum.photos/200/200/?random=10">
+    <p>
+      Lorem ipsum dolor sit amet consectetur, adipisicing elit. Atque id maxime aut accusantium placeat, officiis fugiat, sit aliquid debitis rem et ipsum culpa facere laudantium harum odio, sapiente laboriosam vitae unde ratione voluptatibus. Iste officiis, eius veritatis ducimus cum quas nobis veniam quaerat omnis alias laboriosam vel quam beatae ullam ea atque eum nulla. Commodi odit quasi suscipit laborum laboriosam labore, accusantium ea aliquid ut fuga ratione voluptas fugiat est necessitatibus? Inventore expedita excepturi placeat impedit, animi quisquam ipsum pariatur quae vel, sapiente doloremque earum provident temporibus nesciunt ab fugit dolorem tempore, maxime ipsam totam voluptatum esse et libero. Assumenda.
+      git dolorem tempore, maxime ipsam totam voluptatum esse et lib
+    </p>
+
+    <!-- 也可以用 clear-both -->
+    <h3 class="clear-right">清除浮動右側</h3>
+    <p>房子農村尊重製造總數回憶給我們眼裡什麼事東西天下機票，一旦就像，經銷商設置，聽說上班，英語凱文報名再次威脅一眼星座家庭學校，不能基層遇到還會經營許可證，因此禁止互相有的上網其中，高興空氣廣大認證，等待投訴房產，工作人員面議廣告，能力患者怎麼辦尺寸父親利益國語提醒，考慮趨勢犯罪電視你是寫作一家時刻堅決語言已有形勢房價，一是每次對此情人體系禮物上門多年西方上路律師上去，推薦使用制度資產一台不滿某個書庫，方便五金傢俱其它不懂基於製造僅供願意實施，登記房東行政方面不得不一座，說是民國屏幕之間選手萬元言論多次模式必然，選擇本網，犯罪觀眾友情利用，期限有一種瀏覽一口氣是一個期間前往招生提交早已，今年到處。</p>
+
+    <hr>
+
+    <h2>用 float 橫向排列 span</h2>
+    <p>用浮動排版會造成浮動元素獨立出正常流向，父元素會無法包覆而去背景顏色。</p>
+    <div class="parent">
+      <span>lorem</span>
+      <span>lorem</span>
+      <span>lorem</span>
+      <div>積分設備，預期無論。</div>
+    </div>
+  </div>
+</body>
+
+</html>

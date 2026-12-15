@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>字體與文字</title>
+  <!-- 1.連接到 google fonts 字體的來源 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@100;300;400;900&display=swap" rel="stylesheet">
+  <style>
+    /* 一份文件預設字體大小是? 16px */
+    html {
+      font-size: 16px;
+    }
+
+    /* 用偽類 :root 選擇到 html */
+    :root {
+      font-size: 16px;
+    }
+
+    body {
+      /* 字型家族，如果使用者沒有微軟正黑體，會使用 Impact，以此類推 */
+      font-family: '微軟正黑體', Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+      /* color: red; */
+    }
+
+    .font-style {
+      /* 字體大小 */
+      font-size: 30px;
+      /* 斜體 */
+      font-style: italic;
+      /* 粗體 */
+      /* 數字 100 - 900、bold、bolder */
+      font-weight: bold;
+      /* 每種字型的粗細有它的等級，可能是 100-500，600-900 */
+      font-weight: 100;
+      /* 字型家族 */
+    }
+
+    /* 用 @font-face 自訂字型 */
+    @font-face {
+      /* 命名家族名稱 */
+      font-family: 'myfont';
+      /* 字型來源 */
+      src: url('./fonts/Adine Kirnberg.ttf'), url('./fonts/waltograph42.otf');
+    }
+
+    /* 使用自訂字型 */
+    .font-set {
+      /* 名稱就是 @font-face 中定義的 font-family 值 */
+      font-family: 'myfont';
+      font-size: 80px;
+      font-weight: 400;
+    }
+
+    /* 2.使用 google fonts */
+    .google-font {
+      font-family: "Londrina Solid", sans-serif;
+      font-weight: 900;
+      font-style: normal;
+      font-size: 50px;
+    }
+
+    .text-style {
+      /* 文字對齊：left、center、right */
+      text-align: left;
+      /* 文字裝飾：none、underline、overline、line-through */
+      text-decoration: underline;
+      /* 縮排 */
+      text-indent: 32px;
+      /* 文字陰影 */
+      /* 水平位移(+往右,-往左)、垂直位移(+往下,-往上)、模糊半徑、顏色 */
+      text-shadow: 5px 5px 2px rgba(0, 0, 0, 0.5);
+      /* 英文字母、中文字的間隔 */
+      letter-spacing: 16px;
+      /* 單字間隔，設定單字之間空格的距離 */
+      word-spacing: 20px;
+      /* 行高 */
+      /* 倍數，沒有單位 */
+      line-height: 2;
+      /* 用單位設定固定行高 */
+      line-height: 40px;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Font 樣式設定</h1>
+  <div class="font-style">Lorem ipsum dolor sit amet consectetur adipisicing elit. Esse, ex!</div>
+  <p>課程就是她是，現象失敗難得警告像素回頭，碩士商家經過一年指揮出席專區空調認定威望幹部到來關鍵字，審批驚人臺東喜愛事件我去見過，素質十大這款書記影視起點營養二級工具臺灣人伺服器我家，制定結束大連推動出版注意優質這就是力道工作，學者才能點這裡，大家基於，治理。</p>
+
+  <hr>
+
+  <h2>自訂字型</h2>
+  <div class="font-set">Lorem ipsum dolor sit amet.</div>
+
+  <hr>
+
+  <h2>google fonts</h2>
+  <div class="google-font">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Voluptate, nemo!</div>
+
+  <hr>
+
+  <h1>Text 樣式設定</h1>
+  <div class="text-style">
+    Lorem ipsum dolor sit amet consectetur adipisicing elit. Ex sequi provident quos cumque est, nesciunt totam eveniet ab veritatis officiis libero quod aliquam tempora dolor ducimus molestias? Tenetur, atque possimus.
+  </div>
+
+  <hr>
+
+  <h1>文字其他單位</h1>
+  <h2>rem</h2>
+  <p>為 root（html） 預設 font-size 的倍數，預設 16px</p>
+  <p>結果：16px、32px、48px</p>
+  <div style="font-size:1rem">
+    font
+    <div style="font-size:2rem">
+      font
+      <div style="font-size:3rem">font</div>
+    </div>
+  </div>
+
+  <hr>
+
+  <h2>em</h2>
+  <p>父層有設定文字尺寸以它為基準，若沒有繼續往外找，一直找到 root (預設 16px)</p>
+  <p>結果：16px、32px、96px</p>
+  <div style="font-size:1em">
+    font
+    <div style="font-size:2em">
+      font
+      <div style="font-size:3em">font</div>
+    </div>
+  </div>
+</body>
+
+</html>

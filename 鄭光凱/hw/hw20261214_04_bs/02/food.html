@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>美食探索｜霓耀夜市</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="announce-bar">
+  <span class="announce-inner">🍗 炸雞特惠 79折！&emsp;|&emsp;🧋 飲料買一送一！&emsp;|&emsp;🧇 比利時鬆餅 每日限量 100 份！&emsp;|&emsp;</span>
+</div>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">霓耀<span>夜市</span><small>NEON NIGHT MARKET</small></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="index.html">首頁</a></li>
+        <li class="nav-item"><a class="nav-link" href="food.html">美食探索</a></li>
+        <li class="nav-item"><a class="nav-link" href="events.html">主題活動</a></li>
+        <li class="nav-item"><a class="nav-link" href="entertainment.html">趣味遊樂</a></li>
+        <li class="nav-item"><a class="nav-link" href="tech.html">3C 潮流</a></li>
+        <li class="nav-item"><a class="nav-link" href="lifestyle.html">生活百貨</a></li>
+        <li class="nav-item"><a class="nav-link" href="deals.html">優惠情報</a></li>
+        <li class="nav-item"><a class="nav-link" href="map.html">夜市地圖</a></li>
+        <li class="nav-item"><a class="nav-link" href="news.html">最新消息</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+  <div class="container page-header-content">
+    <span class="section-eyebrow">美食探索</span>
+    <h1 class="page-header-title">夜市<span style="color:var(--neon-orange);text-shadow:var(--glow-orange);">美食</span>天地</h1>
+    <p style="color:var(--text-secondary);font-size:1rem;max-width:520px;">小吃・飲料・甜點・燒烤・主食，200+ 攤位讓你吃到飽吃到爽！</p>
+  </div>
+</div>
+
+<!-- FOOD CONTENT -->
+<section>
+  <div class="container">
+
+    <!-- Filter -->
+    <div class="filter-wrap fade-up">
+      <button class="filter-btn active" data-cat="全部">全部</button>
+      <button class="filter-btn" data-cat="炸物">🍗 炸物</button>
+      <button class="filter-btn" data-cat="主食">🍜 主食</button>
+      <button class="filter-btn" data-cat="飲料">🧋 飲料</button>
+      <button class="filter-btn" data-cat="小吃">🍢 小吃</button>
+      <button class="filter-btn" data-cat="甜點">🍡 甜點</button>
+      <button class="filter-btn" data-cat="燒烤">🔥 燒烤</button>
+    </div>
+
+    <div class="row g-4" id="foodGrid">
+
+      <div class="col-6 col-md-4 col-lg-3 food-item fade-up" data-cat="炸物">
+        <div class="food-card">
+          <div class="food-img" style="background:linear-gradient(135deg,#2a1a08,#1a0f05);">
+            🍗<span class="food-img-badge">人氣第一</span>
+          </div>
+          <div class="food-body">
+            <div class="food-title">招牌大雞排</div>
+            <div class="food-vendor">📍 金脆炸雞攤</div>
+            <div class="stars">★★★★★</div>
+            <div class="food-price">$70</div>
+            <div class="food-tags"><span class="food-tag">必吃</span><span class="food-tag">人氣</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3 food-item fade-up" data-cat="飲料">
+        <div class="food-card">
+          <div class="food-img" style="background:linear-gradient(135deg,#0d1a2a,#051018);">
+            🧋<span class="food-img-badge" style="background:var(--neon-cyan);color:#000;">限時特惠</span>
+          </div>
+          <div class="food-body">
+            <div class="food-title">珍珠黑糖奶茶</div>
+            <div class="food-vendor">📍 嗨嗨飲料站</div>
+            <div class="stars">★★★★★</div>
+            <div class="food-price">$55 <small style="text-decoration:line-through;color:var(--text-muted);">$70</small></div>
+            <div class="food-tags"><span class="food-tag">限時優惠</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3 food-item fade-up" data-cat="主食">
+        <div class="food-card">
+          <div class="food-img" style="background:linear-gradient(135deg,#1a1208,#0d0a05);">🦑</div>
+          <div class="food-body">
+            <div class="food-title">海鮮炒米粉</div>
+            <div class="food-vendor">📍 阿媽海鮮攤</div>
+            <div class="stars">★★★★☆</div>
+            <div class="food-price">$60</div>
+            <div class="food-tags"><span class="food-tag">傳統美食</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3 food-item fade-up" data-cat="小吃">
+        <div class="food-card">
+          <div class="food-img" style="background:linear-gradient(135deg,#1a150d,#0d0a07);">🌭</div>
+          <div class="food-body">
+            <div class="food-title">台式熱狗堡</div>
+            <div class="food-vendor">📍 豪華熱狗堡</div>
+            <div class="stars">★★★★☆</div>
+            <div class="food-price">$50</div>
+            <div class="food-tags"><span class="food-tag">快速</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3 food-item fade-up" data-cat="小吃">
+        <div class="food-card">
+          <div class="food-img" style="background:linear-gradient(135deg,#0d1a0d,#051005);">🍢</div>
+          <div class="food-body">
+            <div class="food-title">關東煮拼盤</div>
+            <div class="food-vendor">📍 暖胃關東煮</div>
+            <div class="stars">★★★★☆</div>
+            <div class="food-price">$80</div>
+            <div class="food-tags"><span class="food-tag">暖心</span><span class="food-tag">豐盛</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3 food-item fade-up" data-cat="甜點">
+        <div class="food-card">
+          <div class="food-img" style="background:linear-gradient(135deg,#1a0d1a,#0d050d);">🍡</div>
+          <div class="food-body">
+            <div class="food-title">麻糬糯米球</div>
+            <div class="food-vendor">📍 甜心糯米攤</div>
+            <div class="stars">★★★★☆</div>
+            <div class="food-price">$45</div>
+            <div class="food-tags"><span class="food-tag">傳統甜點</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3 food-item fade-up" data-cat="甜點">
+        <div class="food-card">
+          <div class="food-img" style="background:linear-gradient(135deg,#1a1508,#0d0d05);">🍦</div>
+          <div class="food-body">
+            <div class="food-title">濃情芋頭冰</div>
+            <div class="food-vendor">📍 古早味冰品</div>
+            <div class="stars">★★★★☆</div>
+            <div class="food-price">$50</div>
+            <div class="food-tags"><span class="food-tag">消暑</span><span class="food-tag">台灣特色</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3 food-item fade-up" data-cat="燒烤">
+        <div class="food-card">
+          <div class="food-img" style="background:linear-gradient(135deg,#1a0a0a,#0d0505);">
+            🦐<span class="food-img-badge">海鮮</span>
+          </div>
+          <div class="food-body">
+            <div class="food-title">蒜香奶油蝦</div>
+            <div class="food-vendor">📍 海鮮燒烤攤</div>
+            <div class="stars">★★★★★</div>
+            <div class="food-price">$150</div>
+            <div class="food-tags"><span class="food-tag">海鮮</span><span class="food-tag">豪華</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3 food-item fade-up" data-cat="主食">
+        <div class="food-card">
+          <div class="food-img" style="background:linear-gradient(135deg,#1a1208,#0d0905);">🍜</div>
+          <div class="food-body">
+            <div class="food-title">排骨麵線</div>
+            <div class="food-vendor">📍 古早味麵線</div>
+            <div class="stars">★★★★☆</div>
+            <div class="food-price">$55</div>
+            <div class="food-tags"><span class="food-tag">傳統</span><span class="food-tag">暖胃</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3 food-item fade-up" data-cat="甜點">
+        <div class="food-card">
+          <div class="food-img" style="background:linear-gradient(135deg,#1a1508,#0d0d08);">
+            🧇<span class="food-img-badge">網紅</span>
+          </div>
+          <div class="food-body">
+            <div class="food-title">比利時鬆餅</div>
+            <div class="food-vendor">📍 歐式甜點舖</div>
+            <div class="stars">★★★★★</div>
+            <div class="food-price">$80</div>
+            <div class="food-tags"><span class="food-tag">打卡</span><span class="food-tag">限量</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3 food-item fade-up" data-cat="小吃">
+        <div class="food-card">
+          <div class="food-img" style="background:linear-gradient(135deg,#0d1208,#050d05);">🥟</div>
+          <div class="food-body">
+            <div class="food-title">煎鍋貼水餃</div>
+            <div class="food-vendor">📍 餃子皇后</div>
+            <div class="stars">★★★★☆</div>
+            <div class="food-price">$60</div>
+            <div class="food-tags"><span class="food-tag">現做</span><span class="food-tag">美味</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3 food-item fade-up" data-cat="小吃">
+        <div class="food-card">
+          <div class="food-img" style="background:linear-gradient(135deg,#1a1a08,#0d0d05);">🌮</div>
+          <div class="food-body">
+            <div class="food-title">創意刈包漢堡</div>
+            <div class="food-vendor">📍 台式刈包坊</div>
+            <div class="stars">★★★★★</div>
+            <div class="food-price">$85</div>
+            <div class="food-tags"><span class="food-tag">創意</span><span class="food-tag">必吃</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3 food-item fade-up" data-cat="飲料">
+        <div class="food-card">
+          <div class="food-img" style="background:linear-gradient(135deg,#0d1a0d,#051005);">🍹</div>
+          <div class="food-body">
+            <div class="food-title">現榨果汁拼盤</div>
+            <div class="food-vendor">📍 鮮果飲料攤</div>
+            <div class="stars">★★★★☆</div>
+            <div class="food-price">$65</div>
+            <div class="food-tags"><span class="food-tag">健康</span><span class="food-tag">清爽</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3 food-item fade-up" data-cat="甜點">
+        <div class="food-card">
+          <div class="food-img" style="background:linear-gradient(135deg,#1a1508,#0d0d08);">🍰</div>
+          <div class="food-body">
+            <div class="food-title">古早味蛋糕</div>
+            <div class="food-vendor">📍 老師傅糕點</div>
+            <div class="stars">★★★★☆</div>
+            <div class="food-price">$40</div>
+            <div class="food-tags"><span class="food-tag">傳統</span><span class="food-tag">懷舊</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3 food-item fade-up" data-cat="燒烤">
+        <div class="food-card">
+          <div class="food-img" style="background:linear-gradient(135deg,#1a0808,#0d0505);">🔥</div>
+          <div class="food-body">
+            <div class="food-title">炭烤牛肉串</div>
+            <div class="food-vendor">📍 炭火燒烤攤</div>
+            <div class="stars">★★★★☆</div>
+            <div class="food-price">$60</div>
+            <div class="food-tags"><span class="food-tag">炭烤</span><span class="food-tag">香嫩</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3 food-item fade-up" data-cat="主食">
+        <div class="food-card">
+          <div class="food-img" style="background:linear-gradient(135deg,#0d1208,#050d05);">🥚</div>
+          <div class="food-body">
+            <div class="food-title">鐵板炒蛋餅</div>
+            <div class="food-vendor">📍 鐵板早午餐</div>
+            <div class="stars">★★★★☆</div>
+            <div class="food-price">$40</div>
+            <div class="food-tags"><span class="food-tag">快速</span><span class="food-tag">平價</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <span class="footer-brand">霓耀<span>夜市</span></span>
+        <p class="footer-desc">台北最具魅力的夜間生活體驗地點。</p>
+      </div>
+      <div class="col-6 col-lg-2">
+        <div class="footer-heading">快速連結</div>
+        <ul class="footer-links">
+          <li><a href="index.html">首頁</a></li>
+          <li><a href="deals.html">優惠情報</a></li>
+          <li><a href="events.html">主題活動</a></li>
+          <li><a href="map.html">夜市地圖</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <div class="footer-heading">美食分類</div>
+        <ul class="footer-links">
+          <li><a href="#">炸物</a></li>
+          <li><a href="#">主食</a></li>
+          <li><a href="#">飲料</a></li>
+          <li><a href="#">甜點</a></li>
+          <li><a href="#">燒烤</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <div class="footer-heading">今日推薦</div>
+        <p class="footer-desc">🍗 招牌大雞排 · 🧇 比利時鬆餅 · 🦐 蒜香奶油蝦</p>
+        <p class="footer-desc">📍 台北市中山區霓耀路 88 號</p>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 霓耀夜市 NEON NIGHT MARKET · All Rights Reserved</div>
+  </div>
+</footer>
+<button id="scrollTop" aria-label="回頂部">▲</button>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    initFoodFilter();
+  });
+</script>
+</body>
+</html>

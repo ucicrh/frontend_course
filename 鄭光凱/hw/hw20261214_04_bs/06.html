@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黃冠娛樂城｜ROYAL PALACE 線上娛樂城</title>
+    <!-- Bootstrap 5.3.8 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Google Fonts 繁體中文字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0b0d13;
+            --bg-surface: #141824;
+            --gold: #d4af37;
+            --gold-light: #f3d27a;
+            --text-main: #f5f2eb;
+            --text-muted: #b8b3a6;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Noto Sans TC', sans-serif;
+            overflow-x: hidden;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        .navbar-brand {
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* 導覽列 */
+        .casino-navbar {
+            background-color: rgba(11, 13, 19, 0.94);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+        }
+
+        .casino-navbar .navbar-brand {
+            color: var(--gold-light);
+            font-weight: 900;
+            letter-spacing: 2px;
+            font-size: clamp(1.15rem, 2.5vw, 1.35rem);
+        }
+
+        .casino-navbar .navbar-brand:hover {
+            color: #ffffff;
+        }
+
+        .casino-navbar .navbar-toggler {
+            border-color: rgba(212, 175, 55, 0.55);
+            padding: 0.35rem 0.6rem;
+        }
+
+        .casino-navbar .navbar-toggler:focus {
+            box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.28);
+        }
+
+        .casino-navbar .nav-link {
+            color: var(--text-main);
+            font-weight: 500;
+            letter-spacing: 1px;
+            transition: color 0.25s ease;
+        }
+
+        .casino-navbar .nav-link:hover,
+        .casino-navbar .nav-link:focus {
+            color: var(--gold-light);
+        }
+
+        .search-input {
+            background-color: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            color: #ffffff;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-input:focus {
+            background-color: rgba(255, 255, 255, 0.14);
+            border-color: var(--gold-light);
+            color: #ffffff;
+            box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.2);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            color: #111111;
+            font-weight: 700;
+            border: none;
+            letter-spacing: 1px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-gold:hover {
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            color: #000000;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(212, 175, 55, 0.4);
+        }
+
+        /* 輪播圖 */
+        .carousel-item {
+            position: relative;
+        }
+
+        .carousel-item::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(11, 13, 19, 0.78) 0%, rgba(11, 13, 19, 0.25) 55%, rgba(11, 13, 19, 0.35) 100%);
+            pointer-events: none;
+        }
+
+        .carousel-item img {
+            width: 100%;
+            height: 62vh;
+            min-height: 360px;
+            max-height: 600px;
+            object-fit: cover;
+            filter: brightness(0.76);
+        }
+
+        .carousel-caption {
+            z-index: 2;
+            bottom: 18%;
+            left: 12%;
+            right: 12%;
+            text-shadow: 0 3px 16px rgba(0, 0, 0, 0.9);
+        }
+
+        .carousel-caption h2 {
+            color: var(--gold-light);
+            font-size: clamp(1.55rem, 4vw, 3.2rem);
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        .carousel-caption p {
+            font-size: clamp(0.9rem, 1.5vw, 1.2rem);
+            color: #f3efe6;
+            margin-bottom: 0.75rem;
+        }
+
+        .carousel-indicators [data-bs-target] {
+            background-color: var(--gold-light);
+        }
+
+        /* 區塊錨點與標題 */
+        .section-anchor {
+            scroll-margin-top: 76px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 3rem;
+            margin-bottom: 0.75rem;
+            color: var(--gold-light);
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .section-title::before {
+            content: "";
+            width: 5px;
+            height: 26px;
+            background: linear-gradient(180deg, var(--gold-light), var(--gold));
+            border-radius: 3px;
+        }
+
+        .section-subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.25rem;
+        }
+
+        /* 共用卡片區塊 (.box 保留原框架結構) */
+        .box {
+            position: relative;
+            overflow: hidden;
+            border-radius: 14px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            background-color: var(--bg-surface);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .box:active {
+            transform: scale(0.99);
+            border-color: var(--gold-light);
+        }
+
+        .box img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        @media (hover: hover) {
+            .box:hover {
+                transform: translateY(-6px);
+                border-color: var(--gold-light);
+                box-shadow: 0 14px 36px rgba(212, 175, 55, 0.22);
+            }
+
+            .box:hover img {
+                transform: scale(1.06);
+            }
+        }
+
+        .box-overlay {
+            position: relative;
+            z-index: 2;
+            padding: 1.5rem;
+            background: linear-gradient(to top, rgba(11, 13, 19, 0.94) 15%, rgba(11, 13, 19, 0.58) 65%, transparent 100%);
+        }
+
+        .box-tag {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #111111;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light));
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-bottom: 0.6rem;
+        }
+
+        .box h3,
+        .box h4 {
+            color: #ffffff;
+            margin-bottom: 0.4rem;
+            font-weight: 700;
+        }
+
+        .box p {
+            color: #d7d2c6;
+            margin-bottom: 0;
+            font-size: 0.92rem;
+            line-height: 1.6;
+        }
+
+        /* 依欄位數調整卡片高度，視覺更俐落 */
+        .box11 {
+            height: 460px;
+        }
+
+        .box21,
+        .box22 {
+            height: 380px;
+        }
+
+        .box31,
+        .box32,
+        .box33 {
+            height: 340px;
+        }
+
+        .box41,
+        .box42,
+        .box43,
+        .box44 {
+            height: 300px;
+        }
+
+        /* 頁尾 */
+        .casino-footer {
+            margin-top: 4rem;
+            padding: 2rem 0;
+            background-color: #07090d;
+            border-top: 1px solid rgba(212, 175, 55, 0.25);
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+
+        .casino-footer strong {
+            color: var(--gold-light);
+        }
+
+        /* 手機版底部快捷導覽列 */
+        .mobile-bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1030;
+            background-color: rgba(11, 13, 19, 0.96);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(212, 175, 55, 0.35);
+            padding: 0.45rem 0.25rem calc(0.45rem + env(safe-area-inset-bottom));
+        }
+
+        .mobile-bottom-nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.78rem;
+            font-weight: 500;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            padding: 0.25rem 0;
+            transition: color 0.2s ease;
+        }
+
+        .mobile-bottom-nav a .nav-icon {
+            font-size: 1.05rem;
+            color: var(--gold-light);
+            line-height: 1.1;
+        }
+
+        .mobile-bottom-nav a:active,
+        .mobile-bottom-nav a:hover {
+            color: var(--gold-light);
+        }
+
+        /* RWD 響應式斷點調整 */
+        /* 平板以下 (< 992px) */
+        @media (max-width: 991.98px) {
+            /* 讓手機／平板展開選單改為浮層，避免撐高 sticky 導覽列導致跳轉位置偏移 */
+            .casino-navbar .navbar-collapse {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background-color: rgba(11, 13, 19, 0.97);
+                backdrop-filter: blur(12px);
+                border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+                box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+            }
+
+            .casino-navbar .navbar-nav {
+                padding: 0.5rem 1.25rem 0;
+            }
+
+            .casino-navbar .nav-link {
+                padding: 0.7rem 0.25rem;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            }
+
+            .casino-navbar form {
+                padding: 0.75rem 1.25rem 1rem;
+            }
+
+            .section-title {
+                margin-top: 2.25rem;
+                font-size: 1.45rem;
+            }
+
+            .box11 {
+                height: 380px;
+            }
+
+            .box21,
+            .box22 {
+                height: 320px;
+            }
+
+            .box31,
+            .box32,
+            .box33 {
+                height: 290px;
+            }
+
+            .box41,
+            .box42,
+            .box43,
+            .box44 {
+                height: 260px;
+            }
+        }
+
+        /* 手機裝置 (< 768px) */
+        @media (max-width: 767.98px) {
+            .carousel-item img {
+                height: 52vh;
+                min-height: 300px;
+                max-height: 420px;
+            }
+
+            .carousel-caption {
+                bottom: 14%;
+                left: 10%;
+                right: 10%;
+                padding-bottom: 0.5rem;
+            }
+
+            .carousel-control-prev,
+            .carousel-control-next {
+                width: 10%;
+            }
+
+            .casino-footer {
+                margin-top: 3rem;
+                padding: 1.75rem 0 5.25rem;
+            }
+        }
+
+        /* 小尺寸手機 (< 576px) */
+        @media (max-width: 575.98px) {
+            .section-anchor {
+                scroll-margin-top: 66px;
+            }
+
+            .section-title {
+                margin-top: 1.85rem;
+                font-size: 1.3rem;
+                gap: 9px;
+            }
+
+            .section-title::before {
+                height: 22px;
+            }
+
+            .section-subtitle {
+                font-size: 0.88rem;
+                margin-bottom: 0.85rem;
+            }
+
+            .box {
+                border-radius: 12px;
+            }
+
+            .box-overlay {
+                padding: 1.1rem;
+            }
+
+            .box h3 {
+                font-size: 1.2rem;
+            }
+
+            .box h4 {
+                font-size: 1.1rem;
+            }
+
+            .box p {
+                font-size: 0.86rem;
+                line-height: 1.5;
+            }
+
+            .box11 {
+                height: 300px;
+            }
+
+            .box21,
+            .box22 {
+                height: 255px;
+            }
+
+            .box31,
+            .box32,
+            .box33 {
+                height: 235px;
+            }
+
+            .box41,
+            .box42,
+            .box43,
+            .box44 {
+                height: 215px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- nav -->
+    <nav class="navbar navbar-expand-lg navbar-dark casino-navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#demo">♛ 黃冠娛樂城</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mynavbar"
+                aria-controls="mynavbar" aria-expanded="false" aria-label="切換導覽選單">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mynavbar">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#c1">旗艦大廳</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#c2">熱門場館</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#c3">經典遊戲</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#c4">尊榮優惠</a>
+                    </li>
+                </ul>
+                <form class="d-flex">
+                    <input class="form-control me-2 search-input" type="search" placeholder="搜尋遊戲名稱...">
+                    <button class="btn btn-gold text-nowrap" type="button">搜尋</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+    <!-- nav end -->
+
+    <!-- carousel -->
+    <div id="demo" class="carousel slide" data-bs-ride="carousel">
+
+        <!-- Indicators/dots -->
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#demo" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#demo" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#demo" data-bs-slide-to="2"></button>
+        </div>
+
+        <!-- The slideshow/carousel -->
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="https://images.pexels.com/photos/7594180/pexels-photo-7594180.jpeg?auto=compress&cs=tinysrgb&w=1920"
+                    alt="皇家輪盤賭桌" class="d-block">
+                <div class="carousel-caption">
+                    <h2>尊爵線上娛樂殿堂</h2>
+                    <p>極致臨場體驗・高畫質真人發牌・全天候流暢開局</p>
+                    <a href="#c1" class="btn btn-gold px-4 py-2 mt-2">立即探索</a>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://images.pexels.com/photos/7594343/pexels-photo-7594343.jpeg?auto=compress&cs=tinysrgb&w=1920"
+                    alt="真人視訊娛樂廳" class="d-block">
+                <div class="carousel-caption">
+                    <h2>拉斯維加斯級 VIP 廳</h2>
+                    <p>百家樂、輪盤、21 點齊聚一堂，享受頂級貴賓服務</p>
+                    <a href="#c2" class="btn btn-gold px-4 py-2 mt-2">進入場館</a>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://images.pexels.com/photos/28860864/pexels-photo-28860864/free-photo-of-vibrant-casino-royale-neon-sign-at-night-in-las-vegas.jpeg?auto=compress&cs=tinysrgb&w=1920"
+                    alt="霓虹璀璨娛樂之夜" class="d-block">
+                <div class="carousel-caption">
+                    <h2>璀璨之夜・豪禮加碼</h2>
+                    <p>新會員首儲專屬回饋，多重彩金活動熱烈展開</p>
+                    <a href="#c4" class="btn btn-gold px-4 py-2 mt-2">查看優惠</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Left and right controls/icons -->
+        <button class="carousel-control-prev" type="button" data-bs-target="#demo" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#demo" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+    <!-- carousel end -->
+
+    <!-- Container 1：單欄旗艦焦點 -->
+    <div id="c1" class="section-anchor"></div>
+    <div class="container mt-3">
+        <h2 class="section-title">旗艦大廳</h2>
+        <p class="section-subtitle">集結全球最受矚目的高規格線上牌桌，隨時隨地感受心跳加速的博奕魅力。</p>
+        <div class="row">
+            <div class="col">
+                <div class="box box11">
+                    <img src="https://images.pexels.com/photos/15793559/pexels-photo-15793559/free-photo-of-close-up-of-cards.jpeg?auto=compress&cs=tinysrgb&w=1600"
+                        alt="皇家同花順撲克牌與籌碼">
+                    <div class="box-overlay">
+                        <span class="box-tag">ROYAL GRAND HALL</span>
+                        <h3>黃冠旗艦主廳・頂級真人視訊對決</h3>
+                        <p>採用國際級多機位高清直播與公平隨機認證系統，無論是經典牌局或高額 VIP 包廂，都能體驗最純粹的線上娛樂城氛圍。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container 2：雙欄熱門場館 -->
+    <div id="c2" class="section-anchor"></div>
+    <div class="container">
+        <h2 class="section-title">熱門場館</h2>
+        <p class="section-subtitle">兩大王牌館別，滿足策略對戰與極速爆分的雙重享受。</p>
+        <div class="row g-3 g-md-4">
+            <div class="col-12 col-md-6">
+                <div class="box box21">
+                    <img src="https://images.pexels.com/photos/7594301/pexels-photo-7594301.jpeg?auto=compress&cs=tinysrgb&w=1200"
+                        alt="真人百家樂與21點綠呢賭桌">
+                    <div class="box-overlay">
+                        <span class="box-tag">真人視訊館</span>
+                        <h3>真人百家樂・尊爵 21 點</h3>
+                        <p>專業荷官即時發牌互動，清晰路單一目了然，重現澳門與拉斯維加斯的真實牌桌張力。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="box box22">
+                    <img src="https://images.pexels.com/photos/31379653/pexels-photo-31379653/free-photo-of-bright-slot-machines-in-an-empty-casino.jpeg?auto=compress&cs=tinysrgb&w=1200"
+                        alt="絢麗電子老虎機台">
+                    <div class="box-overlay">
+                        <span class="box-tag">電子遊藝館</span>
+                        <h3>極速電子老虎機・連線彩金</h3>
+                        <p>百款主題機台任選，華麗聲光特效搭配累積獎池，每一次轉動都有機會抱回巨額頭獎。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container 3：三欄經典遊戲 -->
+    <div id="c3" class="section-anchor"></div>
+    <div class="container mt-3">
+        <h2 class="section-title">經典遊戲</h2>
+        <p class="section-subtitle">人氣最高的桌上博奕精選，輕鬆上手、節奏明快。</p>
+        <div class="row g-3 g-md-4">
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="box box31">
+                    <img src="https://images.pexels.com/photos/6664144/pexels-photo-6664144.jpeg?auto=compress&cs=tinysrgb&w=1000"
+                        alt="德州撲克對局">
+                    <div class="box-overlay">
+                        <span class="box-tag">TEXAS HOLD'EM</span>
+                        <h4>德州撲克錦標賽</h4>
+                        <p>心理博弈與策略較量，與各地高手同桌競技。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-4">
+                <div class="box box32">
+                    <img src="https://images.pexels.com/photos/7594197/pexels-photo-7594197.jpeg?auto=compress&cs=tinysrgb&w=1000"
+                        alt="經典輪盤與籌碼">
+                    <div class="box-overlay">
+                        <span class="box-tag">ROULETTE</span>
+                        <h4>經典歐式輪盤</h4>
+                        <p>紅黑單雙與精準數字押注，見證命運滾球落定瞬間。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-12 col-lg-4">
+                <div class="box box33">
+                    <img src="https://images.pexels.com/photos/187333/pexels-photo-187333.jpeg?auto=compress&cs=tinysrgb&w=1000"
+                        alt="經典骰寶特寫">
+                    <div class="box-overlay">
+                        <span class="box-tag">SIC BO</span>
+                        <h4>亞洲經典骰寶</h4>
+                        <p>大小豹子多元玩法，開骰節奏流暢刺激。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container 4：四欄尊榮優惠與服務 -->
+    <div id="c4" class="section-anchor"></div>
+    <div class="container mt-3">
+        <h2 class="section-title">尊榮優惠</h2>
+        <p class="section-subtitle">專屬會員福利與全方位安全守護，讓每一場體驗更加無後顧之憂。</p>
+        <div class="row g-3 g-md-4">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="box box41">
+                    <img src="https://images.pexels.com/photos/7330114/pexels-photo-7330114.jpeg?auto=compress&cs=tinysrgb&w=800"
+                        alt="堆疊的籌碼與撲克牌">
+                    <div class="box-overlay">
+                        <span class="box-tag">迎新首儲</span>
+                        <h4>新會員首儲豪禮</h4>
+                        <p>首次儲值即享高額贈點回饋。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="box box42">
+                    <img src="https://images.pexels.com/photos/29261090/pexels-photo-29261090/free-photo-of-colorful-poker-chips-stacked-on-green-cloth.jpeg?auto=compress&cs=tinysrgb&w=800"
+                        alt="綠呢桌面上的彩色籌碼">
+                    <div class="box-overlay">
+                        <span class="box-tag">VIP 俱樂部</span>
+                        <h4>貴賓等級禮遇</h4>
+                        <p>晉級即領專屬彩金與生日好禮。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="box box43">
+                    <img src="https://images.pexels.com/photos/3678384/pexels-photo-3678384.jpeg?auto=compress&cs=tinysrgb&w=800"
+                        alt="牌桌特寫">
+                    <div class="box-overlay">
+                        <span class="box-tag">每日回饋</span>
+                        <h4>高額返水無上限</h4>
+                        <p>天天結算自動派發，暢玩更盡興。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="box box44">
+                    <img src="https://images.pexels.com/photos/6664177/pexels-photo-6664177.jpeg?auto=compress&cs=tinysrgb&w=800"
+                        alt="專業牌桌服務">
+                    <div class="box-overlay">
+                        <span class="box-tag">安心保障</span>
+                        <h4>24H 專屬客服</h4>
+                        <p>全年無休線上協助，加密保護隱私。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="casino-footer text-center">
+        <div class="container">
+            <p class="mb-1"><strong>♛ 黃冠娛樂城 ROYAL PALACE</strong> — 我專題不是要做這個，想抄也抄不到！嘿嘿～</p>
+            <p class="mb-0">年輕人終究是年輕人，未滿 80 歲請勿進入！</p>
+        </div>
+    </footer>
+
+    <!-- 手機版底部快捷列（僅在 768px 以下顯示） -->
+    <nav class="mobile-bottom-nav d-md-none" aria-label="手機快捷導覽">
+        <div class="container-fluid">
+            <div class="row text-center g-0">
+                <div class="col">
+                    <a href="#demo">
+                        <span class="nav-icon">♛</span>
+                        <span>首頁</span>
+                    </a>
+                </div>
+                <div class="col">
+                    <a href="#c1">
+                        <span class="nav-icon">♦</span>
+                        <span>大廳</span>
+                    </a>
+                </div>
+                <div class="col">
+                    <a href="#c2">
+                        <span class="nav-icon">♠</span>
+                        <span>場館</span>
+                    </a>
+                </div>
+                <div class="col">
+                    <a href="#c3">
+                        <span class="nav-icon">♣</span>
+                        <span>遊戲</span>
+                    </a>
+                </div>
+                <div class="col">
+                    <a href="#c4">
+                        <span class="nav-icon">★</span>
+                        <span>優惠</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 精準錨點滾動與手機漢堡選單自動收合 -->
+    <script>
+        const navbar = document.querySelector('.casino-navbar');
+        const navbarCollapse = document.getElementById('mynavbar');
+
+        document.querySelectorAll('a[href^="#"]').forEach((link) => {
+            link.addEventListener('click', (event) => {
+                const targetId = link.getAttribute('href');
+                if (!targetId || targetId === '#') return;
+
+                const targetEl = document.querySelector(targetId);
+                if (!targetEl) return;
+
+                event.preventDefault();
+
+                if (navbarCollapse.classList.contains('show')) {
+                    bootstrap.Collapse.getOrCreateInstance(navbarCollapse).hide();
+                }
+
+                if (targetId === '#demo') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    return;
+                }
+
+                // 優先對齊該區塊的可見標題，扣掉固定導覽列高度與上方留白
+                const headingEl = targetEl.nextElementSibling?.querySelector('.section-title') || targetEl;
+                const navHeight = navbar ? navbar.offsetHeight : 0;
+                const targetTop = headingEl.getBoundingClientRect().top + window.scrollY - navHeight - 16;
+
+                window.scrollTo({
+                    top: Math.max(0, targetTop),
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

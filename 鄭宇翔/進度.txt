@@ -9,13 +9,13 @@
 10/30: 事件
 11/04: Observer、時鐘
 11/05: jQuery
-11/11: 進階語法、HTTP 請求
-11/18: Node.js、模組化、簡單 LINE 機器人
-11/24: API LINE 機器人
-11/25: LINE 機器人製作
-11/26: Vue.js 基礎語法
-12/02: Vue.js 組合式語法、元件
+11/10: 進階語法、HTTP 請求
+11/11: Node.js、模組化、簡單 LINE 機器人
+11/18: API LINE 機器人
+11/25: Vue.js 基礎語法
+11/26: LINE 機器人製作
 12/03: Vue.js 組合式語法、元件
+12/04: Vue.js 組合式語法、元件
 12/09: Vue.js 網站範例
 12/16: Vue.js 路由、Pinia、Vuetify
 12/17: Vue.js 番茄鐘

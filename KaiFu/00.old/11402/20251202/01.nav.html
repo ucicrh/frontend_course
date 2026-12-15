@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <!-- 1.引入bootstrap 樣式需要的檔案-->
+    <link rel="stylesheet" href="./css/bootstrap.css">
+
+    <style>
+        body {
+            padding-bottom: 300px;
+        }
+
+        .col-12 {
+            margin-bottom: 50px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>導覽與頁籤 (Navs and tabs)</h1>
+        <p>.nav 本身是彈性盒，子項目無論是 .nav-item 或 .nav-link 都是彈性項目，行為都一樣</p>
+        <div class="row">
+            <div class="col-12">
+                <h2>.nav-item</h2>
+                <ul class="nav bg-info justify-content-center">
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="#">Active</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Link</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Link</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link disabled">Disabled</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-12">
+                <h2>.nav-link</h2>
+                <nav class="nav flex-column">
+                    <a class="nav-link active" aria-current="page" href="#">Active</a>
+                    <a class="nav-link" href="#">Link</a>
+                    <a class="nav-link" href="#">Link</a>
+                    <a class="nav-link disabled">Disabled</a>
+                </nav>
+            </div>
+            <div class="col-12">
+                <h1>外觀-分頁標籤</h1>
+                <ul class="nav nav-tabs">
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="#">Active</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Link</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Link</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link disabled">Disabled</a>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-12">
+                <h1>外觀-膠囊</h1>
+                <ul class="nav nav-pills">
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="#">Active</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Link</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Link</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link disabled">Disabled</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="col-12">
+                <h2>使用下拉選單</h2>
+                <ul class="nav nav-tabs">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">Active</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <!-- data-bs-toggle 觸發一個功能 dropdown -->
+                        <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#">Dropdown</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#">Action</a></li>
+                            <li><a class="dropdown-item" href="#">Another action</a></li>
+                            <li><a class="dropdown-item" href="#">Something else here</a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li><a class="dropdown-item" href="#">Separated link</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Link</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link disabled">Disabled</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>JavaScript 行為</h1>
+        <!-- 分頁選單 -->
+        <ul class="nav nav-tabs">
+            <li class="nav-item">
+                <!-- data-bs-toggle 啟動一個功能叫做 tab， data-bs-target 找到對應的 id  -->
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#home" type="button">Home</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#profile" type="button">Profile</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#contact" type="button">Contact</button>
+            </li>
+        </ul>
+        <!-- 內容呈現區域 -->
+        <div class="tab-content">
+            <div id="home" class="tab-pane fade show active">
+                Lorem, ipsum dolor sit amet consectetur adipisicing elit. Ipsam ea vel maxime commodi deleniti quo a sed ullam quia. Commodi dolor sit quidem, consequuntur nemo consectetur, beatae tempora accusamus officiis odit eveniet eaque nihil quo, nostrum architecto quas dolorum eligendi accusantium. Ut voluptatum nisi quisquam molestiae rerum officia temporibus ipsa!
+            </div>
+            <div id="profile" class="tab-pane fade">
+                基於故事長度搭配居民當前位置一下，隨時來源成本提出了擴大新技術，協助案件頁面至於招聘系統吃了單位，接下來思路，一會才能之後違反收集破解採用，女士事實裝置成就因素體系出台醫院臺中小心原創，估計速度，和。
+            </div>
+            <div id="contact" class="tab-pane fade">
+                Lorem ipsum dolor sit amet, consectetur adipisicing elit. Distinctio molestias enim ducimus ab voluptas? Molestias hic, quis adipisci natus enim dolorum iste quod unde laborum sapiente tempore veniam nam aut.
+            </div>
+        </div>
+    </div>
+    <!-- 2.引入bootstrap.bundle.js 元件主程式使用需要的檔案 -->
+    <script src="./js/bootstrap.bundle.js"></script>
+</body>
+
+</html>

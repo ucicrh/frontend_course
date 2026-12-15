@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    body {
+      background: #FFFFCC;
+    }
+
+    h1 {
+      font: 20px;
+      font-family: "標楷體";
+      font-weight: bolder;
+      color: #00f;
+      text-decoration: underline;
+      text-align: center;
+    }
+
+    .small {
+      width: 60px;
+      height: 45px;
+      border: medium solid #00f;
+    }
+
+    .small:hover {
+      border: medium solid #00ffff;
+      /* 滑鼠變手指頭 */
+      cursor: pointer;
+    }
+
+    #big {
+      width: 400px;
+      height: 300px;
+      border: 5px solid #00f;
+    }
+
+    table {
+      margin: auto;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>蘭嶼賞魚去</h1>
+  <!-- table>tr*3>td*5 -->
+  <table>
+    <tr>
+      <td colspan="5"><img id="big" src="../images/0551.jpg"></td>
+    </tr>
+    <tr>
+      <td><br></td>
+      <td><br></td>
+      <td><br></td>
+      <td><br></td>
+      <td><br></td>
+    </tr>
+    <tr>
+      <td><img class="small" src="../images/0551.jpg"></td>
+      <td><img class="small" src="../images/0552.jpg"></td>
+      <td><img class="small" src="../images/0553.jpg"></td>
+      <td><img class="small" src="../images/0554.jpg"></td>
+      <td><img class="small" src="../images/0555.jpg"></td>
+    </tr>
+  </table>
+
+  <script src="../jquery-2.1.4.min.js"></script>
+  <script>
+    $('.small').click(function () {
+      let pic = $(this).attr('src') // 第二參數省略是做取值 getter
+      $('#big').attr('src', pic) // 兩參數都寫，指設定值 setter
+    })
+  </script>
+</body>
+
+</html>

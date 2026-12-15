@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <!-- 1.引入bootstrap 樣式需要的檔案-->
+    <link rel="stylesheet" href="./css/bootstrap.css">
+    <style>
+        .container {
+            margin-bottom: 20px;
+        }
+
+        h3 {
+            margin-bottom: 20px 0;
+        }
+
+        .d-flex {
+            color: white;
+            background-color: var(--bs-gray-200);
+            margin-bottom: 20px;
+            height: 200px;
+        }
+
+        .d-flex> :nth-child(1) {
+            background-color: var(--bs-purple);
+        }
+
+        .d-flex> :nth-child(2) {
+            background-color: var(--bs-yellow);
+        }
+
+        .d-flex> :nth-child(3) {
+            background-color: var(--bs-pink);
+        }
+
+        .d-flex> :nth-child(4) {
+            background-color: var(--bs-green);
+        }
+
+        .d-flex> :nth-child(5) {
+            background-color: var(--bs-cyan);
+        }
+
+        .d-flex> :nth-child(6) {
+            background-color: var(--bs-gray);
+        }
+
+        .flex-1 {
+            flex: 1;
+        }
+
+        .w-40 {
+            width: 40%;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>flex</h1>
+        <h2>主軸是水平</h2>
+        <div class="d-flex flex-row">
+            <div class="p-2">flex item 1</div>
+            <div class="p-2">flex item 2</div>
+            <div class="p-2">flex item 3</div>
+        </div>
+        <div class="d-flex flex-row-reverse">
+            <div class="p-2">flex item 1</div>
+            <div class="p-2">flex item 2</div>
+            <div class="p-2">flex item 3</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>主軸是垂直</h2>
+        <div class="d-flex flex-column">
+            <div class="p-2">flex item 1</div>
+            <div class="p-2">flex item 2</div>
+            <div class="p-2">flex item 3</div>
+        </div>
+        <div class="d-flex flex-column-reverse">
+            <div class="p-2">flex item 1</div>
+            <div class="p-2">flex item 2</div>
+            <div class="p-2">flex item 3</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>主軸的對齊</h2>
+        <div class="d-flex justify-content-start">
+            <div class="p-2">flex item 1</div>
+            <div class="p-2">flex item 2</div>
+            <div class="p-2">flex item 3</div>
+        </div>
+        <div class="d-flex justify-content-end">
+            <div class="p-2">flex item 1</div>
+            <div class="p-2">flex item 2</div>
+            <div class="p-2">flex item 3</div>
+        </div>
+        <div class="d-flex justify-content-center">
+            <div class="p-2">flex item 1</div>
+            <div class="p-2">flex item 2</div>
+            <div class="p-2">flex item 3</div>
+        </div>
+        <div class="d-flex justify-content-between">
+            <div class="p-2">flex item 1</div>
+            <div class="p-2">flex item 2</div>
+            <div class="p-2">flex item 3</div>
+        </div>
+        <div class="d-flex justify-content-around">
+            <div class="p-2">flex item 1</div>
+            <div class="p-2">flex item 2</div>
+            <div class="p-2">flex item 3</div>
+        </div>
+        <div class="d-flex justify-content-evenly">
+            <div class="p-2">flex item 1</div>
+            <div class="p-2">flex item 2</div>
+            <div class="p-2">flex item 3</div>
+        </div>
+    </div>
+
+
+    <div class="container">
+        <h2>交叉軸的對齊</h2>
+        <div class="d-flex align-items-start">
+            <div class="p-2">flex item 1</div>
+            <div class="p-2">flex item 2</div>
+            <div class="p-2">flex item 3</div>
+        </div>
+        <div class="d-flex align-items-end">
+            <div class="p-2">flex item 1</div>
+            <div class="p-2">flex item 2</div>
+            <div class="p-2">flex item 3</div>
+        </div>
+        <div class="d-flex align-items-center">
+            <div class="p-2">flex item 1</div>
+            <div class="p-2">flex item 2</div>
+            <div class="p-2">flex item 3</div>
+        </div>
+        <div class="d-flex align-items-stretch">
+            <div class="p-2">flex item 1</div>
+            <div class="p-2">flex item 2</div>
+            <div class="p-2">flex item 3</div>
+        </div>
+        <div class="d-flex align-items-baseline">
+            <div class="p-2 fs-1">flex item 1</div>
+            <div class="p-2 display-5">flex item 2</div>
+            <div class="p-2 h5">flex item 3</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>交叉軸的彈性項目自身對齊</h2>
+        <div class="d-flex">
+            <div class="p-2 align-self-start">flex item 1</div>
+            <div class="p-2 align-self-end">flex item 2</div>
+            <div class="p-2 align-self-center">flex item 3</div>
+            <div class="p-2 align-self-stretch">flex item 4</div>
+            <div class="p-2 align-self-baseline fs-1">flex item 5</div>
+            <div class="p-2 align-self-baseline display-5">flex item 6</div>
+            <div class="p-2 align-self-baseline h5 bg-dark">flex item 7</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>填滿</h2>
+        <h3>flex-fill</h3>
+        <p>flex-fill 並不會讓每個欄位內容等寬</p>
+        <p>flex-fill 與 flex-grow-1 是相同的</p>
+        <div class="d-flex">
+            <div class="p-2 flex-fill">flex item 1</div>
+            <div class="p-2 flex-fill">flex item 2</div>
+            <div class="p-2 flex-fill">flex item 3</div>
+        </div>
+        <div class="d-flex">
+            <div class="p-2 flex-fill">Lorem ipsum dolor sit amet Lorem ipsum dolor sit amet consectetur adipisicing
+                elit. Natus, cumque! Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet consectetur adipisicing
+                elit. Fugit, autem.</div>
+            <div class="p-2 flex-fill">flex item</div>
+            <div class="p-2 flex-fill">flex item</div>
+        </div>
+        <h3>flex-grow-1</h3>
+        <p>flex-grow-1</p>
+        <div class="d-flex">
+            <div class="p-2 flex-grow-1">flex item 1 Lorem ipsum dolor sit amet.</div>
+            <div class="p-2 flex-grow-1">flex item 2</div>
+            <div class="p-2 flex-grow-1">flex item 3</div>
+        </div>
+
+        <h3>flex-1</h3>
+        <p>真正的等寬 bootstrap 沒有支援，要自己寫 class，flex: 1;</p>
+        <div class="d-flex">
+            <div class="p-2 flex-1">flex item 1 Lorem ipsum dolor sit amet.</div>
+            <div class="p-2 flex-1">flex item 2</div>
+            <div class="p-2 flex-1">flex item 3</div>
+        </div>
+    </div>
+
+    <div class="container bg-dark">
+        <h2 class="text-white">爆版</h2>
+        <div class="d-flex align-items-center w-25 border border-5">
+            <div class="w-40 h-75 flex-shrink-0">item1</div>
+            <div class="w-40 h-75 flex-shrink-0">item1</div>
+            <div class="w-40 h-75 flex-shrink-0">item1</div>
+            <div class="w-40 h-75 flex-shrink-0">item1</div>
+            <div class="w-40 h-75 flex-shrink-0">item1</div>
+            <div class="w-40 h-75 flex-shrink-0">item1</div>
+        </div>
+        <h2 class="text-white">flex-wrap</h2>
+        <div class="d-flex flex-wrap">
+            <div class="w-25">item1</div>
+            <div class="w-25">item2</div>
+            <div class="w-25">item3</div>
+            <div class="w-25">item4</div>
+            <div class="w-25">item5</div>
+            <div class="w-25">item6</div>
+        </div>
+        <h2 class="text-white">flex-wrap-reverse</h2>
+        <div class="d-flex flex-wrap-reverse">
+            <div class="w-25">item1</div>
+            <div class="w-25">item2</div>
+            <div class="w-25">item3</div>
+            <div class="w-25">item4</div>
+            <div class="w-25">item5</div>
+            <div class="w-25">item6</div>
+        </div>
+        <h2 class="text-white">flex-row-reverse + flex-wrap-reverse</h2>
+        <div class="d-flex flex-row-reverse flex-wrap-reverse">
+            <div class="w-25">item1</div>
+            <div class="w-25">item2</div>
+            <div class="w-25">item3</div>
+            <div class="w-25">item4</div>
+            <div class="w-25">item5</div>
+            <div class="w-25">item6</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>flex-item 使用 margin 推擠空間</h2>
+        <h3>水平推擠</h3>
+        <div class="d-flex">
+            <div class="p-2 me-auto">item1</div>
+            <div class="p-2">item2</div>
+            <div class="p-2">item3</div>
+        </div>
+        <h3>垂直推擠</h3>
+        <div class="d-flex flex-column">
+            <div class="p-2 mb-auto">item1</div>
+            <div class="p-2">item2</div>
+            <div class="p-2">item3</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>align-content</h2>
+        <p>整個內容對齊交叉軸的位置</p>
+        <p>彈性容器一定要設定換行</p>
+        <div class="d-flex flex-wrap align-content-start">
+            <div class="w-25">item1</div>
+            <div class="w-25">item2</div>
+            <div class="w-25">item3</div>
+            <div class="w-25">item4</div>
+            <div class="w-25">item5</div>
+            <div class="w-25">item6</div>
+        </div>
+        <div class="d-flex flex-wrap align-content-center">
+            <div class="w-25">item1</div>
+            <div class="w-25">item2</div>
+            <div class="w-25">item3</div>
+            <div class="w-25">item4</div>
+            <div class="w-25">item5</div>
+            <div class="w-25">item6</div>
+        </div>
+        <div class="d-flex flex-wrap align-content-end">
+            <div class="w-25">item1</div>
+            <div class="w-25">item2</div>
+            <div class="w-25">item3</div>
+            <div class="w-25">item4</div>
+            <div class="w-25">item5</div>
+            <div class="w-25">item6</div>
+        </div>
+        <div class="d-flex flex-wrap align-content-stretch">
+            <div class="w-25">item1</div>
+            <div class="w-25">item2</div>
+            <div class="w-25">item3</div>
+            <div class="w-25">item4</div>
+            <div class="w-25">item5</div>
+            <div class="w-25">item6</div>
+        </div>
+        <div class="d-flex flex-wrap align-content-between">
+            <div class="w-25">item1</div>
+            <div class="w-25">item2</div>
+            <div class="w-25">item3</div>
+            <div class="w-25">item4</div>
+            <div class="w-25">item5</div>
+            <div class="w-25">item6</div>
+        </div>
+        <div class="d-flex flex-wrap align-content-around">
+            <div class="w-25">item1</div>
+            <div class="w-25">item2</div>
+            <div class="w-25">item3</div>
+            <div class="w-25">item4</div>
+            <div class="w-25">item5</div>
+            <div class="w-25">item6</div>
+        </div>
+    </div>
+
+    <!-- 2.引入bootstrap.js 元件主程式使用需要的檔案 -->
+    <script src="./js/bootstrap.js"></script>
+</body>
+
+</html>

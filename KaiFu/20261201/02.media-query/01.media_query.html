@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    /* （XS）0 ~ 575px 的樣式 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      list-style: none;
+      transition: 1s;
+    }
+
+    :root {
+      /* CSS 原生變數 */
+      --primary: blue;
+      --secondary: #777;
+      --success: green;
+      --info: lightblue;
+      --warning: orange;
+      --danger: red;
+    }
+
+    body {
+      /* viewport width（vw）、 viewport height（vh） */
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: url("https://picsum.photos/1920/1080/?random=1") no-repeat center/cover;
+    }
+
+    .container {
+      background: #fff;
+      width: 95%;
+      margin: 1rem auto;
+      padding: 15px;
+      border: 1px solid #000;
+    }
+
+    h1 {
+      /* 使用 CSS 原生變數 */
+      color: var(--warning);
+      background-color: var(--success);
+      margin-bottom: 1rem;
+    }
+
+    .sidebar {
+      display: none;
+      width: 150px;
+      color: White;
+      border-radius: 1rem;
+      padding: 1rem;
+      background-color: #000;
+      position: fixed;
+      left: 0;
+    }
+
+    .isShow {
+      display: none;
+    }
+
+    /* 常看到的媒體查詢斷點寫法 */
+    /* 1.min-width 尺寸以上(包含) */
+    @media (min-width: 576px) {}
+
+    /* 2.max-width 尺寸以下(包含) */
+    @media (max-width: 768px) {}
+
+    /* 3.裝置介於 576px 和 768px 之間 */
+    @media (min-width: 576px) and (max-width: 768px) {}
+
+    /* (sm)裝置 576px 以上使裡面的樣式會生效 */
+    /* 576px ~ 767px */
+    @media (min-width: 576px) {
+      body {
+        background: url("https://picsum.photos/1920/1080/?random=2") no-repeat center/cover;
+      }
+
+      .container {
+        border: 5px dashed #000;
+      }
+
+      h1 {
+        color: yellow;
+        background: darkmagenta;
+      }
+    }
+
+    /* (md)裝置 768px 以上使裡面的樣式會生效 */
+    /* 768px ~ 991px */
+    @media (min-width: 768px) {
+      body {
+        background: url("https://picsum.photos/1920/1080/?random=3") no-repeat center/cover;
+      }
+
+      .container {
+        width: 80%;
+        border: 10px outset #000;
+        outline: 10px dashed white;
+      }
+
+      h1 {
+        color: yellow;
+        background: blue;
+      }
+    }
+
+    /* (lg)裝置 992px 以上使裡面的樣式會生效 */
+    @media (min-width: 992px) {
+      body {
+        background: url("https://picsum.photos/1920/1080/?random=4") no-repeat center/cover;
+      }
+
+      .container {
+        border: 10px solid #000;
+        outline: none;
+        box-shadow: 0 0 50px 25px rgba(0, 0, 0, 0.5);
+      }
+
+      h1 {
+        color: var(--warning);
+        background: rgb(36, 57, 85);
+      }
+
+      .isShow {
+        display: inline;
+      }
+
+      .sidebar {
+        display: block;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>響應式網頁<span class="isShow">（Responsive web design, RWD）</span></h1>
+    <ul>
+      <li>1.響應式網頁就像流水般能適應各種形狀的容器，能在每個裝置尺寸正常瀏覽。</li>
+      <li>2.CSS的媒體查詢(media queries)負責響應式最主要的工作</li>
+      <li>3.媒體查詢的斷點（breakpoints）是用來定義不同裝置尺寸的分界點。</li>
+      <li>4.文件一定要有 &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</li>
+      <li>5.使用相對單位設定字體大小，例如 em、rem、% 等，寬都應該使用相對單位（%），例如網格系統。</li>
+      <li>6.行動裝置優先的漸進增強概念，基於最小尺寸開始思考內容的設計模式。</li>
+    </ul>
+  </div>
+
+  <div class="sidebar">
+    創造每日太多隱藏一道年度保證陽明山分別評價還可以，另一個挑戰在他美麗我的心基金十二，硬盤本科協會返回鎖定很容易外觀傳奇成熟凱文，創意英文報導有關無限還沒是誰四周出席今日條件情況處理器，登錄實際上重視無論階段怎樣，保持詳細內容，而且做好一台，一絲二手，其他。
+  </div>
+</body>
+
+</html>

@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台灣花曆｜一年四季去哪賞花</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- 字體：標題用思源宋體、內文用思源黑體（從 jsdelivr 載入） -->
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-tc/700.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-tc/900.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc/400.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc/500.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        /* ========== 設計變數 ========== */
+        :root {
+            --ink: #17322b;        /* 山嵐綠：主文字、nav、頁尾 */
+            --plum: #b8325a;       /* 梅紅：主要強調色 */
+            --mist: #f4f6f3;       /* 霧白：頁面底色 */
+            --moss: #6f8f6a;       /* 苔綠：次要文字 */
+            --daylily: #e08a2c;    /* 金針橘：標示「本月」 */
+            --line: #dbe2da;       /* 分隔線 */
+
+            --spring: #d9668a;
+            --summer: #3c8c84;
+            --autumn: #c27a2a;
+
+            --serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+            --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 72px;
+        }
+
+        body {
+            background: var(--mist);
+            color: var(--ink);
+            font-family: var(--sans);
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+
+        h1, h2, h3, h4, h5 {
+            font-family: var(--serif);
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        a { color: var(--plum); }
+
+        :focus-visible {
+            outline: 3px solid var(--daylily);
+            outline-offset: 2px;
+        }
+
+        /* ========== nav：在 banner 上透明，往下捲變實色 ========== */
+        .site-nav {
+            transition: background-color 0.3s, box-shadow 0.3s;
+            padding-top: 0.9rem;
+            padding-bottom: 0.9rem;
+        }
+
+        .site-nav.scrolled {
+            background-color: var(--ink);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+        }
+
+        .site-nav .navbar-brand {
+            font-family: var(--serif);
+            font-weight: 900;
+            font-size: 1.4rem;
+            letter-spacing: 0.12em;
+        }
+
+        .site-nav .navbar-brand span {
+            display: inline-block;
+            width: 0.55em;
+            height: 0.55em;
+            border-radius: 50%;
+            background: var(--plum);
+            margin-right: 0.45em;
+            vertical-align: 0.1em;
+        }
+
+        .site-nav .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+            margin: 0 0.3rem;
+        }
+
+        .site-nav .nav-link:hover,
+        .site-nav .nav-link:focus { color: #fff; }
+
+        .nav-search .form-control {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #fff;
+            border-radius: 999px;
+            padding-left: 1rem;
+        }
+
+        .nav-search .form-control::placeholder { color: rgba(255, 255, 255, 0.7); }
+
+        .nav-search .btn {
+            border-radius: 999px;
+            background: var(--plum);
+            border-color: var(--plum);
+            color: #fff;
+            padding: 0.375rem 1.1rem;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 575.98px) {
+            .site-nav { background-color: var(--ink); }
+        }
+
+        /* ========== Hero banner 輪播 ========== */
+        .hero {
+            position: relative;
+            height: 92vh;
+            min-height: 520px;
+            overflow: hidden;
+            background: var(--ink);
+        }
+
+        .hero .carousel,
+        .hero .carousel-inner,
+        .hero .carousel-item { height: 100%; }
+
+        .hero .carousel-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* 唯一的自動動畫：目前那張照片慢慢放大 */
+        @media (prefers-reduced-motion: no-preference) {
+            .hero .carousel-item.active img {
+                animation: slowZoom 9s ease-out forwards;
+            }
+        }
+
+        @keyframes slowZoom {
+            from { transform: scale(1); }
+            to { transform: scale(1.08); }
+        }
+
+        /* 讓左下角的文字讀得清楚 */
+        .hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(90deg, rgba(15, 35, 30, 0.78) 0%, rgba(15, 35, 30, 0.35) 45%, rgba(15, 35, 30, 0) 75%),
+                linear-gradient(0deg, rgba(15, 35, 30, 0.55) 0%, rgba(15, 35, 30, 0) 40%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .hero-copy {
+            position: absolute;
+            z-index: 2;
+            left: 0;
+            right: 0;
+            bottom: 14vh;
+            color: #fff;
+        }
+
+        .hero-season {
+            display: inline-block;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 999px;
+            padding: 0.15rem 0.9rem;
+            font-size: 0.95rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .hero-title {
+            font-weight: 900;
+            font-size: clamp(2.8rem, 7vw, 5.6rem);
+            line-height: 1.15;
+            letter-spacing: 0.08em;
+            margin-bottom: 1.2rem;
+        }
+
+        .hero-lead {
+            max-width: 30em;
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2rem;
+        }
+
+        .btn-plum {
+            background: var(--plum);
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            padding: 0.7rem 1.8rem;
+            font-weight: 500;
+        }
+
+        .btn-plum:hover { background: #9c2849; color: #fff; }
+
+        .btn-ghost {
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 999px;
+            padding: 0.7rem 1.8rem;
+        }
+
+        .btn-ghost:hover { background: #fff; color: var(--ink); }
+
+        /* 右下角：景點名稱當輪播切換鈕 */
+        .hero-places {
+            position: absolute;
+            z-index: 3;
+            right: 4vw;
+            bottom: 5vh;
+            display: flex;
+            gap: 1.5rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .hero-places button {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.65);
+            text-align: left;
+            padding: 0.6rem 0 0;
+            border-top: 2px solid rgba(255, 255, 255, 0.35);
+            min-width: 7.5rem;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .hero-places button small {
+            display: block;
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .hero-places button.active {
+            color: #fff;
+            border-top-color: var(--plum);
+        }
+
+        .hero .carousel-control-prev,
+        .hero .carousel-control-next {
+            z-index: 3;
+            width: 6%;
+        }
+
+        @media (max-width: 767.98px) {
+            .hero-places { display: none; }
+            .hero-copy { bottom: 10vh; }
+        }
+
+        /* ========== 區塊共用 ========== */
+        .section {
+            padding: 6rem 0 2rem;
+        }
+
+        .section-head {
+            margin-bottom: 2.5rem;
+            max-width: 36em;
+        }
+
+        .section-head h2 {
+            font-size: clamp(1.9rem, 3.5vw, 2.6rem);
+            margin-bottom: 0.6rem;
+        }
+
+        .section-head p {
+            color: var(--moss);
+            margin: 0;
+        }
+
+        /* ========== c1 本季花況 ========== */
+        .feature {
+            background: #fff;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .feature-img {
+            width: 100%;
+            height: 100%;
+            min-height: 340px;
+            object-fit: cover;
+            background: #f3dde4;
+        }
+
+        .feature-body {
+            padding: 2.8rem;
+        }
+
+        .feature-body h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .spot-list {
+            list-style: none;
+            padding: 0;
+            margin: 1.5rem 0;
+        }
+
+        .spot-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 1rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .spot-list li:first-child { border-top: 1px solid var(--line); }
+
+        .spot-list .spot-name { font-weight: 500; }
+
+        .spot-list .spot-when {
+            color: var(--moss);
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .note {
+            font-size: 0.85rem;
+            color: var(--moss);
+        }
+
+        /* ========== 全年花曆（這頁的重點） ========== */
+        .calendar-wrap {
+            background: #fff;
+            border-radius: 6px;
+            padding: 2rem 2rem 1.5rem 0;
+            overflow-x: auto;
+        }
+
+        .calendar {
+            min-width: 680px;
+            display: grid;
+            grid-template-columns: 9rem repeat(12, 1fr);
+            row-gap: 0.55rem;
+            column-gap: 3px;
+            align-items: center;
+            position: relative;
+        }
+
+        .cal-month {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--moss);
+            padding-bottom: 0.4rem;
+        }
+
+        .cal-month.now {
+            color: var(--daylily);
+            font-weight: 500;
+        }
+
+        .cal-name {
+            font-family: var(--serif);
+            font-weight: 700;
+            font-size: 1rem;
+            background: none;
+            border: none;
+            color: var(--ink);
+            text-align: left;
+            padding: 0;
+            cursor: pointer;
+        }
+
+        .cal-name:hover { color: var(--plum); }
+
+        /* 花名欄固定在左邊，手機橫向捲動時不會不見 */
+        .cal-name,
+        .cal-corner {
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            background: #fff;
+            align-self: stretch;
+            padding-left: 2rem;
+        }
+
+        .cal-cell {
+            height: 1.5rem;
+            background: #eef1ed;
+        }
+
+        .cal-cell.on { background: var(--c); }
+        .cal-cell.round-l { border-radius: 999px 0 0 999px; }
+        .cal-cell.round-r { border-radius: 0 999px 999px 0; }
+        .cal-cell.round-l.round-r { border-radius: 999px; }
+
+        /* 本月那一欄的直線 */
+        .cal-cell.now-col { box-shadow: inset 0 0 0 2px var(--daylily); }
+
+        .cal-legend {
+            padding-left: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.4rem;
+            margin-top: 1.4rem;
+            font-size: 0.85rem;
+            color: var(--moss);
+        }
+
+        .cal-legend i {
+            display: inline-block;
+            width: 1.6rem;
+            height: 0.6rem;
+            border-radius: 999px;
+            margin-right: 0.4rem;
+            vertical-align: 0.05rem;
+        }
+
+        /* ========== 季節區塊 ========== */
+        .season-head {
+            display: flex;
+            align-items: baseline;
+            gap: 1.2rem;
+            border-bottom: 2px solid var(--season);
+            padding-bottom: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .season-head h2 {
+            font-size: clamp(1.9rem, 3.5vw, 2.6rem);
+            font-weight: 900;
+            margin: 0;
+            color: var(--season);
+        }
+
+        .season-head span { color: var(--moss); }
+
+        #c2 { --season: var(--spring); }
+        #c3 { --season: var(--summer); }
+        #c4 { --season: var(--autumn); }
+
+        /* 花季卡片 */
+        .flower-card {
+            border: none;
+            border-radius: 4px;
+            background: #fff;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .flower-card .card-img-top {
+            height: 210px;
+            object-fit: cover;
+            border-radius: 0;
+        }
+
+        .flower-card .card-body { padding: 1.3rem 1.4rem 1.5rem; }
+
+        .flower-card .card-title {
+            font-size: 1.35rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .flower-card .months {
+            display: inline-block;
+            font-size: 0.85rem;
+            color: var(--season);
+            font-weight: 500;
+            margin-bottom: 0.6rem;
+        }
+
+        .flower-card .card-text {
+            color: #4a5f58;
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .now-tag {
+            display: inline-block;
+            background: var(--daylily);
+            color: #fff;
+            font-family: var(--sans);
+            font-size: 0.75rem;
+            font-weight: 500;
+            border-radius: 999px;
+            padding: 0.1rem 0.6rem;
+            margin-left: 0.5rem;
+            vertical-align: 0.25rem;
+        }
+
+        .flower-card.is-now { box-shadow: 0 0 0 2px var(--daylily); }
+
+        /* 從花曆點過來時，卡片閃一下讓人知道是哪張 */
+        @media (prefers-reduced-motion: no-preference) {
+            .flower-card.flash { animation: flash 1.2s ease-out; }
+        }
+
+        @keyframes flash {
+            0% { box-shadow: 0 0 0 6px var(--plum); }
+            100% { box-shadow: 0 0 0 0 transparent; }
+        }
+
+        /* 各花代表色（圖片沒載入時當底色） */
+        .bg-sakura { background-color: #ffd1dc; }
+        .bg-azalea { background-color: #f7a1c4; }
+        .bg-calla { background-color: #e7efe4; }
+        .bg-tung { background-color: #f1f1ee; }
+        .bg-hydrangea { background-color: #c9d7f5; }
+        .bg-lotus { background-color: #ffe0e9; }
+        .bg-daylily { background-color: #ffd28a; }
+        .bg-silvergrass { background-color: #ece3d0; }
+        .bg-chrysanthemum { background-color: #fff6cc; }
+        .bg-cosmos { background-color: #ffc2e0; }
+        .bg-plum { background-color: #fdeff3; }
+
+        #noResult {
+            display: none;
+            background: #fff;
+            border-radius: 6px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        /* ========== 頁尾 ========== */
+        footer {
+            background: var(--ink);
+            color: rgba(255, 255, 255, 0.75);
+            margin-top: 6rem;
+            padding: 3.5rem 0 2.5rem;
+            font-size: 0.9rem;
+        }
+
+        footer .footer-brand {
+            font-family: var(--serif);
+            font-weight: 900;
+            font-size: 1.4rem;
+            color: #fff;
+            letter-spacing: 0.12em;
+        }
+
+        footer a { color: #f3b9cb; }
+    </style>
+</head>
+
+<body>
+    <!-- nav -->
+    <nav class="navbar navbar-expand-sm navbar-dark fixed-top site-nav" id="siteNav">
+        <div class="container">
+            <a class="navbar-brand" href="#top"><span></span>台灣花曆</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mynavbar"
+                aria-label="開啟選單">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mynavbar">
+                <ul class="navbar-nav me-auto ms-sm-4">
+                    <li class="nav-item"><a class="nav-link" href="#c1">本季花況</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#calendar">全年花曆</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#c2">春</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#c3">夏</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#c4">秋冬</a></li>
+                </ul>
+                <form class="d-flex nav-search my-2 my-sm-0" id="searchForm" role="search">
+                    <input class="form-control me-2" type="search" id="searchInput" placeholder="找花，例如：櫻花"
+                        aria-label="搜尋花名">
+                    <button class="btn" type="submit">搜尋</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+    <!-- nav end -->
+
+    <!-- Hero banner：本季主打梅花季 -->
+    <header class="hero" id="top">
+        <div id="demo" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="6000">
+            <div class="carousel-inner">
+                <div class="carousel-item active">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/梅_Prumus_mume_-_panoramio.jpg?width=1920"
+                        alt="枝頭盛開的白梅" onerror="this.style.visibility='hidden'">
+                </div>
+                <div class="carousel-item">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Prunus_mume_G02.JPG?width=1920"
+                        alt="梅林裡滿開的梅花" onerror="this.style.visibility='hidden'">
+                </div>
+                <div class="carousel-item">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Ume-M2377.jpg?width=1920"
+                        alt="梅花特寫" onerror="this.style.visibility='hidden'">
+                </div>
+            </div>
+
+            <button class="carousel-control-prev" type="button" data-bs-target="#demo" data-bs-slide="prev"
+                aria-label="上一張">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#demo" data-bs-slide="next"
+                aria-label="下一張">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+
+        <!-- 固定在 banner 上的文案（不會跟著輪播換） -->
+        <div class="hero-copy">
+            <div class="container">
+                <span class="hero-season">梅花季　12 月至 2 月</span>
+                <h1 class="hero-title">冬天，<br>上山看梅</h1>
+                <p class="hero-lead">梅花越冷開得越好，寒流過後常常一夜滿開。南投信義、武陵農場、嘉義梅山，今年冬天挑一座山去走走。</p>
+                <a href="#c1" class="btn btn-plum me-2 mb-2">看賞梅景點</a>
+                <a href="#calendar" class="btn btn-ghost mb-2">查全年花期</a>
+            </div>
+        </div>
+
+        <!-- 右下角景點切換 -->
+        <ul class="hero-places">
+            <li><button type="button" data-bs-target="#demo" data-bs-slide-to="0" class="active"
+                    aria-label="南投信義鄉">南投信義鄉<small>梅子夢工廠</small></button></li>
+            <li><button type="button" data-bs-target="#demo" data-bs-slide-to="1"
+                    aria-label="台中武陵農場">台中和平區<small>武陵農場</small></button></li>
+            <li><button type="button" data-bs-target="#demo" data-bs-slide-to="2"
+                    aria-label="嘉義梅山公園">嘉義梅山鄉<small>梅山公園</small></button></li>
+        </ul>
+    </header>
+    <!-- Hero end -->
+
+    <!-- c1：本季花況 -->
+    <section class="section" id="c1">
+        <div class="container">
+            <div class="section-head">
+                <h2>本季花況：梅花</h2>
+                <p>12 月開始陸續綻放，1 月最盛。南投在 12 月到 2 月還有跨年花季活動，可以一起排進行程。</p>
+            </div>
+            <div class="feature row g-0">
+                <div class="col-12 col-md-6">
+                    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Plum_blossoms_starting_to_bloom.jpg?width=1000"
+                        alt="剛開始綻放的梅花" class="feature-img" onerror="this.removeAttribute('src')">
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="feature-body">
+                        <h3>五個賞梅去處</h3>
+                        <p>梅花開得早、謝得也快，盛開期大約兩週。出發前先看景點粉專的花況更新，比較不會撲空。</p>
+                        <ul class="spot-list">
+                            <li><span class="spot-name">南投信義鄉・梅子夢工廠、牛稠坑</span><span class="spot-when">12 月下旬起</span></li>
+                            <li><span class="spot-name">台中武陵農場</span><span class="spot-when">12 月至 1 月</span></li>
+                            <li><span class="spot-name">嘉義梅山公園</span><span class="spot-when">12 月至 1 月</span></li>
+                            <li><span class="spot-name">台中新社・梅花森林、梅花隧道</span><span class="spot-when">1 月</span></li>
+                            <li><span class="spot-name">桃園角板山行館</span><span class="spot-when">1 月中旬盛開</span></li>
+                        </ul>
+                        <p class="note mb-0">花況每年受氣溫影響，以上為一般花期。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 全年花曆（由下方卡片的 data-months 自動產生） -->
+    <section class="section" id="calendar">
+        <div class="container">
+            <div class="section-head">
+                <h2>全年花曆</h2>
+                <p>一眼看出每種花什麼時候開，橘色框是這個月。點花名可以跳到介紹。</p>
+            </div>
+            <div class="calendar-wrap">
+                <div class="calendar" id="calendarGrid" role="table" aria-label="台灣花季月曆"></div>
+                <div class="cal-legend">
+                    <span><i style="background:var(--spring)"></i>春季花</span>
+                    <span><i style="background:var(--summer)"></i>夏季花</span>
+                    <span><i style="background:var(--autumn)"></i>秋冬花</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- c2：春 -->
+    <section class="section" id="c2">
+        <div class="container">
+            <div class="season-head">
+                <h2>春</h2><span>1 月到 5 月，從櫻花一路開到油桐花</span>
+            </div>
+            <div class="row">
+                <div class="col-12 col-sm-6 col-lg-3 mt-4 flower-col" data-months="1,2,3" data-season="spring">
+                    <div class="card flower-card" id="f-sakura">
+                        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Alishan,_Part_IV_-_Alishan5348.jpg?width=600"
+                            class="card-img-top bg-sakura" alt="阿里山小火車穿過櫻花林" onerror="this.removeAttribute('src')">
+                        <div class="card-body">
+                            <span class="months">1–3 月</span>
+                            <h3 class="card-title">櫻花</h3>
+                            <p class="card-text">武陵農場、阿里山、九族文化村、陽明山，由低海拔一路開到高山。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3 mt-4 flower-col" data-months="3,4" data-season="spring">
+                    <div class="card flower-card" id="f-azalea">
+                        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Rhododendron_pulchrum_-_National_Taiwan_University_-_DSC01094.JPG?width=600"
+                            class="card-img-top bg-azalea" alt="台大校園的杜鵑花" onerror="this.removeAttribute('src')">
+                        <div class="card-body">
+                            <span class="months">3–4 月</span>
+                            <h3 class="card-title">杜鵑花</h3>
+                            <p class="card-text">台大杜鵑花節、陽明山，粉紅與桃紅開滿整片。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3 mt-4 flower-col" data-months="3,4,5" data-season="spring">
+                    <div class="card flower-card" id="f-calla">
+                        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Yangmingshan_National_Park_-_Jhuzihhu_the_calla_lily_fields-02.jpg?width=600"
+                            class="card-img-top bg-calla" alt="竹子湖海芋田" onerror="this.removeAttribute('src')">
+                        <div class="card-body">
+                            <span class="months">3–5 月</span>
+                            <h3 class="card-title">海芋</h3>
+                            <p class="card-text">陽明山竹子湖，可以穿雨鞋下田採海芋。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3 mt-4 flower-col" data-months="4,5" data-season="spring">
+                    <div class="card flower-card" id="f-tung">
+                        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/油桐花_Tung_Blossom_-_panoramio.jpg?width=600"
+                            class="card-img-top bg-tung" alt="白色油桐花" onerror="this.removeAttribute('src')">
+                        <div class="card-body">
+                            <span class="months">4–5 月</span>
+                            <h3 class="card-title">油桐花</h3>
+                            <p class="card-text">客家桐花祭，桃竹苗山區落花如雪，有「五月雪」之稱。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- c3：夏 -->
+    <section class="section" id="c3">
+        <div class="container">
+            <div class="season-head">
+                <h2>夏</h2><span>5 月到 9 月，水邊的荷花和山上的金針花</span>
+            </div>
+            <div class="row">
+                <div class="col-12 col-sm-4 mt-4 flower-col" data-months="5,6" data-season="summer">
+                    <div class="card flower-card" id="f-hydrangea">
+                        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/竹子湖繡球花海_Zhuzihu_Hydrangea_Flower_Field_-_panoramio.jpg?width=600"
+                            class="card-img-top bg-hydrangea" alt="竹子湖繡球花田" onerror="this.removeAttribute('src')">
+                        <div class="card-body">
+                            <span class="months">5–6 月</span>
+                            <h3 class="card-title">繡球花</h3>
+                            <p class="card-text">竹子湖高家繡球花田，藍紫色花球是梅雨季的風景。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-4 mt-4 flower-col" data-months="5,6,7,8" data-season="summer">
+                    <div class="card flower-card" id="f-lotus">
+                        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Lotus_flower_(978659).jpg?width=600"
+                            class="card-img-top bg-lotus" alt="粉色荷花" onerror="this.removeAttribute('src')">
+                        <div class="card-body">
+                            <span class="months">5–8 月</span>
+                            <h3 class="card-title">荷花</h3>
+                            <p class="card-text">台南白河蓮花季、桃園觀音，清晨去最涼爽。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-4 mt-4 flower-col" data-months="8,9" data-season="summer">
+                    <div class="card flower-card" id="f-daylily">
+                        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Beautiful_orange_daylily_flower_fields_on_Liushishi_Mountain_in_the_afternoon_on_25_August_2008.jpg?width=600"
+                            class="card-img-top bg-daylily" alt="六十石山金針花海" onerror="this.removeAttribute('src')">
+                        <div class="card-body">
+                            <span class="months">8–9 月</span>
+                            <h3 class="card-title">金針花</h3>
+                            <p class="card-text">花蓮六十石山、赤科山，台東太麻里，橘色花海鋪滿山頭。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- c4：秋冬 -->
+    <section class="section" id="c4">
+        <div class="container">
+            <div class="season-head">
+                <h2>秋冬</h2><span>10 月到隔年 2 月，芒花、花海到梅花</span>
+            </div>
+            <div class="row">
+                <div class="col-12 col-sm-6 col-lg-3 mt-4 flower-col" data-months="10,11,12" data-season="autumn">
+                    <div class="card flower-card" id="f-silvergrass">
+                        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/五節芒_Miscanthus_floridulus_-_panoramio.jpg?width=600"
+                            class="card-img-top bg-silvergrass" alt="山坡上的芒花" onerror="this.removeAttribute('src')">
+                        <div class="card-body">
+                            <span class="months">10–12 月</span>
+                            <h3 class="card-title">芒花</h3>
+                            <p class="card-text">草嶺古道、陽明山擎天崗，秋天的銀白山稜線。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3 mt-4 flower-col" data-months="11" data-season="autumn">
+                    <div class="card flower-card" id="f-chrysanthemum">
+                        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/九湖杭菊田_Jiuhu_Chrysanthemum_Field_-_panoramio.jpg?width=600"
+                            class="card-img-top bg-chrysanthemum" alt="銅鑼九湖杭菊田" onerror="this.removeAttribute('src')">
+                        <div class="card-body">
+                            <span class="months">11 月</span>
+                            <h3 class="card-title">杭菊</h3>
+                            <p class="card-text">苗栗銅鑼杭菊田，白色小花配上火車經過的景色。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3 mt-4 flower-col" data-months="11,12" data-season="autumn">
+                    <div class="card flower-card" id="f-cosmos">
+                        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sea_of_Flower_in_Xinshe.jpg?width=600"
+                            class="card-img-top bg-cosmos" alt="新社花海" onerror="this.removeAttribute('src')">
+                        <div class="card-body">
+                            <span class="months">11–12 月</span>
+                            <h3 class="card-title">波斯菊花海</h3>
+                            <p class="card-text">台中新社花海暨國際花毯節，大波斯菊與向日葵一望無際。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3 mt-4 flower-col" data-months="12,1,2" data-season="autumn">
+                    <div class="card flower-card" id="f-plum">
+                        <img src="https://commons.wikimedia.org/wiki/Special:FilePath/梅_Prumus_mume_-_panoramio.jpg?width=600"
+                            class="card-img-top bg-plum" alt="白梅" onerror="this.removeAttribute('src')">
+                        <div class="card-body">
+                            <span class="months">12–2 月</span>
+                            <h3 class="card-title">梅花</h3>
+                            <p class="card-text">南投信義、武陵農場、嘉義梅山，越冷開得越美。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p id="noResult">找不到這種花。試試「櫻花」「荷花」這樣的花名，或清空搜尋框看全部。</p>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-12 col-md-5">
+                    <div class="footer-brand mb-2">台灣花曆</div>
+                    <p class="mb-0">花期為一般參考，實際依各地氣候與官方公告為準。</p>
+                </div>
+                <div class="col-12 col-md-7">
+                    <a data-bs-toggle="collapse" href="#credits" role="button" aria-expanded="false">照片來源（Wikimedia Commons）</a>
+                    <div class="collapse mt-2" id="credits">
+                        照片皆來自 Wikimedia Commons，依各檔案的授權（CC BY-SA 等）使用，作者與授權請見檔案頁：<br>
+                        <a href="https://commons.wikimedia.org/wiki/File:梅_Prumus_mume_-_panoramio.jpg" target="_blank">梅花（輪播 1、梅花卡片）</a>、<a href="https://commons.wikimedia.org/wiki/File:Prunus_mume_G02.JPG" target="_blank">梅花（輪播 2）</a>、<a href="https://commons.wikimedia.org/wiki/File:Ume-M2377.jpg" target="_blank">梅花（輪播 3）</a>、<a href="https://commons.wikimedia.org/wiki/File:Plum_blossoms_starting_to_bloom.jpg" target="_blank">梅花（本季花況）</a>、<a href="https://commons.wikimedia.org/wiki/File:Alishan,_Part_IV_-_Alishan5348.jpg" target="_blank">阿里山櫻花</a>、<a href="https://commons.wikimedia.org/wiki/File:Rhododendron_pulchrum_-_National_Taiwan_University_-_DSC01094.JPG" target="_blank">台大杜鵑</a>、<a href="https://commons.wikimedia.org/wiki/File:Yangmingshan_National_Park_-_Jhuzihhu_the_calla_lily_fields-02.jpg" target="_blank">竹子湖海芋</a>、<a href="https://commons.wikimedia.org/wiki/File:油桐花_Tung_Blossom_-_panoramio.jpg" target="_blank">油桐花</a>、<a href="https://commons.wikimedia.org/wiki/File:竹子湖繡球花海_Zhuzihu_Hydrangea_Flower_Field_-_panoramio.jpg" target="_blank">竹子湖繡球花</a>、<a href="https://commons.wikimedia.org/wiki/File:Lotus_flower_(978659).jpg" target="_blank">荷花</a>、<a href="https://commons.wikimedia.org/wiki/File:Beautiful_orange_daylily_flower_fields_on_Liushishi_Mountain_in_the_afternoon_on_25_August_2008.jpg" target="_blank">六十石山金針花</a>、<a href="https://commons.wikimedia.org/wiki/File:五節芒_Miscanthus_floridulus_-_panoramio.jpg" target="_blank">芒花</a>、<a href="https://commons.wikimedia.org/wiki/File:九湖杭菊田_Jiuhu_Chrysanthemum_Field_-_panoramio.jpg" target="_blank">銅鑼杭菊</a>、<a href="https://commons.wikimedia.org/wiki/File:Sea_of_Flower_in_Xinshe.jpg" target="_blank">新社花海</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const thisMonth = new Date().getMonth() + 1;
+        const cols = document.querySelectorAll('.flower-col');
+
+        // 1. nav：捲動超過 banner 一點點就變實色
+        const nav = document.getElementById('siteNav');
+        const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 60);
+        window.addEventListener('scroll', onScroll);
+        onScroll();
+
+        // 2. 輪播換張時，右下角的景點名稱跟著換 active
+        const carousel = document.getElementById('demo');
+        const placeBtns = document.querySelectorAll('.hero-places button');
+        carousel.addEventListener('slide.bs.carousel', e => {
+            placeBtns.forEach((b, i) => b.classList.toggle('active', i === e.to));
+        });
+
+        // 3. 本月可賞：卡片加標籤
+        cols.forEach(col => {
+            const months = col.dataset.months.split(',').map(Number);
+            if (months.includes(thisMonth)) {
+                col.querySelector('.card-title').insertAdjacentHTML('beforeend', '<span class="now-tag">本月可賞</span>');
+                col.querySelector('.flower-card').classList.add('is-now');
+            }
+        });
+
+        // 4. 全年花曆：讀每張卡片的 data-months 畫出來
+        const grid = document.getElementById('calendarGrid');
+        const seasonColor = { spring: 'var(--spring)', summer: 'var(--summer)', autumn: 'var(--autumn)' };
+        let html = '<div class="cal-corner"></div>';
+        for (let m = 1; m <= 12; m++) {
+            html += `<div class="cal-month ${m === thisMonth ? 'now' : ''}">${m}月</div>`;
+        }
+        cols.forEach(col => {
+            const months = col.dataset.months.split(',').map(Number);
+            const card = col.querySelector('.flower-card');
+            const name = col.querySelector('.card-title').firstChild.textContent.trim();
+            html += `<button class="cal-name" data-target="${card.id}">${name}</button>`;
+            for (let m = 1; m <= 12; m++) {
+                const on = months.includes(m);
+                const prevOn = months.includes(m === 1 ? 12 : m - 1) && m !== 1;
+                const nextOn = months.includes(m === 12 ? 1 : m + 1) && m !== 12;
+                let cls = 'cal-cell';
+                if (on) cls += ' on' + (prevOn ? '' : ' round-l') + (nextOn ? '' : ' round-r');
+                if (m === thisMonth) cls += ' now-col';
+                html += `<div class="${cls}" style="--c:${seasonColor[col.dataset.season]}" title="${name} ${m}月${on ? '：花期' : ''}"></div>`;
+            }
+        });
+        grid.innerHTML = html;
+
+        // 手機上花曆會橫向捲動：自動捲到本月那一欄
+        const wrap = document.querySelector('.calendar-wrap');
+        const nowHead = grid.querySelector('.cal-month.now');
+        if (wrap.scrollWidth > wrap.clientWidth && nowHead) {
+            wrap.scrollLeft = nowHead.offsetLeft - wrap.clientWidth / 2;
+        }
+
+        // 點花名 → 捲到那張卡片並閃一下
+        grid.addEventListener('click', e => {
+            const btn = e.target.closest('.cal-name');
+            if (!btn) return;
+            const card = document.getElementById(btn.dataset.target);
+            card.scrollIntoView({ block: 'center' });
+            card.classList.remove('flash');
+            void card.offsetWidth;
+            card.classList.add('flash');
+        });
+
+        // 5. 搜尋：只顯示符合的卡片
+        document.getElementById('searchForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const keyword = document.getElementById('searchInput').value.trim();
+            let found = 0;
+            cols.forEach(col => {
+                const match = col.textContent.includes(keyword);
+                col.style.display = match ? '' : 'none';
+                if (match) found++;
+            });
+            document.getElementById('noResult').style.display = found ? 'none' : 'block';
+            document.getElementById(found ? 'c2' : 'c4').scrollIntoView();
+        });
+    </script>
+</body>
+
+</html>

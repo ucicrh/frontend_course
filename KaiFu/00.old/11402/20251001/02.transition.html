@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    .hover {
+      /* 2.要有起始樣式 */
+      width: 100px;
+      height: 100px;
+      color: white;
+      /* 文字水平、垂直居中 */
+      text-align: center;
+      line-height: 100px;
+      font-size: 2rem;
+      background-color: black;
+      /* 4. 設定轉場各單一屬性 */
+      /* 設定將要轉場的屬性 */
+      transition-property: width, background-color, font-size;
+      /* 轉場持續時間，預設 0，s 是秒數，ms 是毫秒數，2s = 2000ms */
+      transition-duration: 2s;
+      /* 轉場速率 */
+      /* ease、linear、ease-in、ease-out、ease-in-out */
+      /* cubic-bezier(n,n,n,n) 允許自訂速率 => https://easings.net/ */
+      transition-timing-function: cubic-bezier(0.68, -0.6, 0.32, 1.6);
+      /* 轉場延遲時間，預設 0 */
+      transition-delay: 1s;
+
+      /* 縮寫 */
+      transition: width 0.5s ease-in, background-color 3s ease-in-out, font-size 5s ease-out;
+      /* 最常用:只設定 duration */
+      transition: 1s;
+    }
+
+    /* 1. hover 狀態觸發 transition*/
+    .hover:hover {
+      /* 3.要有結束樣式 */
+      width: 50vw;
+      background-color: orange;
+      font-size: 5rem;
+    }
+
+    .hover span {
+      display: inline-block;
+      transition: 1s;
+    }
+
+    .hover:hover span {
+      margin-left: 1000px;
+      transform: rotate(360deg);
+      color: black;
+    }
+
+    label {
+      background: dodgerblue;
+      color: white;
+      padding: 0.5rem 0.75rem;
+      display: inline-block;
+      border-radius: 10px;
+
+      cursor: pointer;
+    }
+
+    .sidebar {
+      width: 100px;
+      border: 1px solid #000;
+      border-radius: 10px;
+      padding: 1rem;
+      transform: translateX(-110%);
+      transition: 0.5s;
+    }
+
+    #checked-me:checked+.sidebar {
+      transform: translateX(0);
+    }
+
+    #checked-me {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>轉場(Transition)或稱為過渡</h1>
+  <ul>
+    <li>轉場是兩組樣式之間漸進式的轉換過程，分為起始、結束樣式，瀏覽器會將兩組樣式形成補間動畫(Tween)。</li>
+    <li>必須要有狀態的觸發，最常見的是 :hover，或是 media query 媒體查詢尺寸的改變也會可以造成轉場。</li>
+  </ul>
+
+  <h1>hover 狀態</h1>
+  <div class="hover">
+    <span>hover</span>
+  </div>
+
+  <h1>checked 狀態</h1>
+  <p>:checked 狀態改變，也可以產生 transition</p>
+  <label for="checked-me">CHECKED ME</label>
+  <input id="checked-me" type="checkbox">
+  <div class="sidebar">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Perferendis adipisci nostrum id libero harum ipsum ratione cupiditate dolore consequuntur eos obcaecati et, ullam ab. Voluptatibus sequi fuga at voluptate tenetur.</div>
+</body>
+
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>float</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    .row {
+      width: 80%;
+      height: 25vh;
+      margin: 0 auto 10px;
+    }
+
+    .x {
+      border: 5px solid #fff;
+    }
+
+    .x:nth-child(1) {
+      background: lightpink;
+    }
+
+    .x:nth-child(2) {
+      background: lightblue;
+    }
+
+    .x:nth-child(3) {
+      background: lightgreen;
+    }
+
+    .x:nth-child(4) {
+      background: lightyellow;
+    }
+
+    .row::after {
+      content: "";
+      display: block;
+      clear: both;
+    }
+
+    .x {
+      float: left;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .c1 .x {
+      width: 100%;
+    }
+
+    .c2 .x {
+      width: 50%;
+    }
+
+    .c3 .x {
+      width: 33.333%;
+    }
+
+    .c4 .x {
+      width: 25%;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="row c1">
+    <div class="x">11</div>
+  </div>
+  <div class="row c2">
+    <div class="x">21</div>
+    <div class="x">22</div>
+  </div>
+  <div class="row c3">
+    <div class="x">31</div>
+    <div class="x">32</div>
+    <div class="x">33</div>
+  </div>
+  <div class="row c4">
+    <div class="x">41</div>
+    <div class="x">42</div>
+    <div class="x">43</div>
+    <div class="x">44</div>
+  </div>
+</body>
+
+</html>

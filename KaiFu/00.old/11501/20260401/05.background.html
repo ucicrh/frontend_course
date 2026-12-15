@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>背景</title>
+  <style>
+    /* 畫盒子 */
+    .box {
+      width: 600px;
+      height: 600px;
+      border: 1px solid #fff;
+      /* 盒子上下空隔 100px，水平居中 */
+      margin: 100px auto;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .box-text {
+      font-size: 3rem;
+      color: yellow;
+      text-shadow: 0px 0px 3px rgb(0, 0, 0);
+    }
+
+    /* 背景顏色 */
+    .bg-color {
+      background-color: #faa;
+    }
+
+    /* 背景圖片 */
+    /* 由左至右、由上至下拼貼 */
+    .bg-img {
+      background-image: url("https://picsum.photos/100/100/?random=10");
+    }
+
+    /* 水平拼貼 */
+    .bg-repeat-x {
+      background-repeat: repeat-x;
+    }
+
+    /* 垂直拼貼 */
+    .bg-repeat-y {
+      background-repeat: repeat-y;
+    }
+
+    /* 背景不重複 */
+    .bg-no-repeat {
+      background-repeat: no-repeat;
+    }
+
+    /* 背景尺寸 */
+    .bg-size {
+      background-image: url("https://picsum.photos/300/200/?random=10");
+      background-repeat: no-repeat;
+
+      /* 背景尺寸設定 */
+      /* 預設是 auto */
+      /* contain 與 cover 都會等比例縮放，contain 會完整顯示背景圖片(但不見得會填滿)，cover 會填滿容器(但會被裁切) */
+      background-size: contain;
+      background-size: cover;
+
+      /* 單值，百分比、px、rem、em... */
+      /* 這邊的百分比指的是盒子的寬度 600 * 50% = 300px，第二個值會設定成 auto，以下兩行一樣 */
+      background-size: 50%;
+      background-size: 50% auto;
+      /* 雙值，第一個是寬度，第二是高度 */
+      background-size: 200px 100px;
+    }
+
+    .bg-position {
+      /* 雙值 => 第一個水平、第二個垂直 */
+      /* 第一個關鍵字 left、center、right <=> 0% 50% 100% */
+      /* 第二個關鍵字 top、center、bottom <=> 0% 50% 100% */
+      background-position: 50% bottom;
+
+      /* 單值 => 另一邊會被設定成 center */
+      background-position: left;
+      background-position: 0% 50%;
+    }
+
+    .bg-abbr {
+      /*
+         背景顏色、背景圖片、背景重複、背景位置 / 背景尺寸
+         背景尺寸(background-size)一定要緊接在背景位置(background-position)後面，而且中間要用斜線 / 分隔
+      */
+      background: #fff url("https://picsum.photos/500/500/?random=10") no-repeat center center/cover;
+    }
+
+    .bg-three {
+      /* 多層背景出現的機制，第一張出現在最上層，最後一張出現在最下層，上層蓋下層 */
+      background-image:
+        url("https://picsum.photos/600/100/?random=1"),
+        url("https://picsum.photos/600/400/?random=2"),
+        url("https://picsum.photos/600/100/?random=10");
+      background-repeat: no-repeat, no-repeat, no-repeat;
+      background-position: left top, left 100px, left bottom;
+
+      /* 縮寫版 */
+      background:
+        url("https://picsum.photos/600/100/?random=1") no-repeat left top,
+        url("https://picsum.photos/600/400/?random=2") no-repeat left 100px,
+        url("https://picsum.photos/600/100/?random=1") no-repeat left bottom;
+    }
+
+    .linear-gradient {
+      /* 漸層式背景圖片的一種 */
+      /* 預設 180deg */
+      /* 第一個是漸層方向，可以是
+          to right(90deg), to right top (45deg) ...
+          to left(270deg), to left top (315deg) ...
+          to top(0deg),
+          to bottom (180deg)
+      */
+      /* 也可以是 0~360 deg */
+      background-image: linear-gradient(to right, red, yellow, white);
+      background-image: linear-gradient(90deg, red, yellow, white);
+    }
+
+    .bg-grid {
+      background-image:
+        linear-gradient(to right, #ccc 1px, transparent 1px),
+        linear-gradient(to bottom, #ccc 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .linear-gradient2 {
+      /* 漸層站點 */
+      /* background-image: linear-gradient(to right top, white 0%, yellow 25%, white 50%, yellow 75%, white 100%); */
+      background-image: linear-gradient(to right top, white 0%, white 50%, black 50%);
+    }
+
+    .radial-gradient {
+      /* 從中心點向外擴散的漸層 */
+      /* 第一個參數是形狀，預設是 ellipse */
+      /* circle 是圓形，ellipse 是橢圓形 */
+      background-image: radial-gradient(white, #ffa, pink);
+      background-image: radial-gradient(white 0%, #ffa 10%, pink 100%);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- github copilot -->
+  <!-- gemini code assist -->
+  <!-- claude code -->
+  <!-- cursor -->
+  <!-- google antigravity <=== 智能 VSCode -->
+
+  <!-- 啟動假圖指令：picsum，可修改寬、高數字與 random 隨機圖片 -->
+  <!-- <img src="https://picsum.photos/500/300/?random=1">
+  <img src="https://picsum.photos/500/300/?random=2">
+  <img src="https://picsum.photos/500/300/?random=3">
+  <img src="https://picsum.photos/500/300/?random=4"> -->
+  <div class="box box-text bg-color">background-color</div>
+  <div class="box box-text bg-img">background-image</div>
+  <div class="box box-text bg-img bg-repeat-x">background-repeat-x</div>
+  <div class="box box-text bg-img bg-repeat-y">background-repeat-y</div>
+  <div class="box box-text bg-img bg-no-repeat">background-no-repeat</div>
+  <div class="box box-text bg-size">background-size</div>
+  <div class="box box-text bg-img bg-no-repeat bg-position">background-position</div>
+  <div class="box box-text bg-abbr">縮寫版</div>
+  <div class="box box-text bg-three">多張背景圖</div>
+  <div class="box box-text linear-gradient">線性漸層1</div>
+  <div class="box box-text bg-grid">格子背景</div>
+  <div class="box box-text linear-gradient2">線性漸層2</div>
+  <div class="box box-text radial-gradient">放射性漸層</div>
+</body>
+
+</html>

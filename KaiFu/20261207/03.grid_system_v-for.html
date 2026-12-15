@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <!-- 01.bootstrap css -->
+  <link rel="stylesheet" href="./bootstrap.css">
+  <style>
+    .row {
+      background: #eee;
+      margin-bottom: 1rem;
+    }
+
+    .row>:nth-child(1) {
+      background: var(--bs-teal);
+    }
+
+    .row>:nth-child(2) {
+      background: var(--bs-cyan);
+    }
+
+    .row>:nth-child(3) {
+      background: var(--bs-yellow);
+    }
+
+    .row>:nth-child(4) {
+      background: var(--bs-pink);
+    }
+
+    .row>:nth-child(5) {
+      background: var(--bs-purple);
+    }
+
+    h3 {
+      margin: 1.5rem 0;
+    }
+
+    h4 {
+      margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="app" class="container">
+    <h2>混合和匹配</h2>
+    <h3>練習</h3>
+    <p>xs 1 個欄位、md 2 個欄位、lg 3 個欄位、xl 4 個欄位</p>
+    <div class="row">
+      <div class="col-12 col-md-6 col-lg-4 col-xl-3 mb-4" v-for="item in cards" :key="item.id">
+        <div class="card h-100">
+          <img :src="`https://picsum.photos/800/600/?random=${item.id}`" class="card-img-top" :alt="item.title">
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">{{ item.title }}</h5>
+            <p class="card-text">{{ item.text }}</p>
+            <a :href="item.link" class="btn btn-primary mt-auto">Go somewhere</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02.bootstrap 主程式（給元件使用） -->
+  <script src="./bootstrap.bundle.min.js"></script>
+  <!-- 03.Vue 3 -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      data() {
+        return {
+          cards: [
+            { id: 1, title: '台北 101', text: '台北地標，曾為世界最高建築，跨年煙火聞名國際。', link: '#' },
+            { id: 2, title: '九份老街', text: '依山而建的山城，紅燈籠與茶樓充滿懷舊氛圍。', link: '#' },
+            { id: 3, title: '日月潭', text: '台灣最大的天然湖泊，環湖自行車道風景優美。', link: '#' },
+            { id: 4, title: '阿里山', text: '以日出、雲海、森林鐵路與神木群著稱。', link: '#' },
+            { id: 5, title: '太魯閣', text: '大理石峽谷地形壯觀，步道與峭壁令人驚嘆。', link: '#' },
+            { id: 6, title: '墾丁', text: '南台灣熱帶海灘，適合戲水、浮潛與衝浪。', link: '#' },
+            { id: 7, title: '高雄駁二', text: '舊倉庫改建的藝術特區，展覽與文創市集林立。', link: '#' },
+            { id: 8, title: '台南古城', text: '歷史古蹟與道地小吃並存，充滿人文氣息。', link: '#' },
+            { id: 9, title: '清境農場', text: '高山草原與綿羊秀，享受涼爽的山間空氣。', link: '#' },
+            { id: 10, title: '澎湖', text: '玄武岩地景與夏季花火節，離島度假首選。', link: '#' }
+          ]
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+
+</html>

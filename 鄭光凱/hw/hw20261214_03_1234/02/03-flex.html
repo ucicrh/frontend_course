@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      .container {
+        width: 80%;
+        margin: auto;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .item {
+        text-align: center;
+        background: lightblue;
+        height: 25vh;
+        margin-top: 20px;
+      }
+
+      .i1 {
+        width: 100%;
+      }
+
+      .i2 {
+        width: 50%;
+      }
+
+      .i3 {
+        width: calc(100% / 3);
+      }
+
+      .i4 {
+        width: 25%;
+      }
+
+      .bg-pink {
+        background: lightpink;
+      }
+
+      .bg-yellow {
+        background: lightyellow;
+      }
+
+      .bg-green {
+        background: lightgreen;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="item i1">11</div>
+    </div>
+
+    <div class="container">
+      <div class="item i2">21</div>
+      <div class="item i2 bg-pink">22</div>
+    </div>
+
+    <div class="container">
+      <div class="item i3">31</div>
+      <div class="item i3 bg-pink">32</div>
+      <div class="item i3 bg-yellow">33</div>
+    </div>
+
+    <div class="container">
+      <div class="item i4">41</div>
+      <div class="item i4 bg-pink">42</div>
+      <div class="item i4 bg-yellow">43</div>
+      <div class="item i4 bg-green">44</div>
+    </div>
+  </body>
+</html>

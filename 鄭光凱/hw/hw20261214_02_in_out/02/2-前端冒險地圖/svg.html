@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>前端冒險地圖：30 小時學習引導</title>
+<style>
+  :root {
+    --ink: #2b2d42;
+    --muted: #6b6f80;
+    --paper: #fffaf0;
+    --card: #ffffff;
+    --line: #e8dfcc;
+    --js: #f2a93b;
+    --web: #2ba59a;
+    --api: #3a7bd5;
+    --vue: #42b883;
+    --star: #ffc93c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    line-height: 1.6;
+  }
+  header {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 20px 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  h1 { margin: 0; font-size: 28px; letter-spacing: 1px; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  .progress { min-width: 240px; }
+  .progress-label { font-size: 14px; color: var(--muted); display: flex; justify-content: space-between; }
+  .progress-bar { height: 12px; background: var(--line); border-radius: 6px; overflow: hidden; margin-top: 4px; }
+  .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--js), var(--web), var(--api), var(--vue)); transition: width .5s; }
+  .reset { margin-top: 6px; font-size: 13px; background: none; border: none; color: var(--muted); text-decoration: underline; cursor: pointer; padding: 0; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 0 20px 40px; }
+  .map-wrap { background: #fdf3dc; border: 2px solid var(--line); border-radius: 18px; overflow: hidden; }
+  #map { display: block; width: 100%; height: auto; }
+  .station { cursor: pointer; }
+  .station circle.dot { transition: transform .2s; transform-box: fill-box; transform-origin: center; }
+  .station:hover circle.dot, .station:focus circle.dot { transform: scale(1.15); }
+  .station:focus { outline: none; }
+  .station.active circle.ring { stroke-width: 5; }
+  .hint { text-align: center; color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+
+  #panel {
+    margin-top: 20px;
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    padding: 22px;
+    display: grid;
+    grid-template-columns: minmax(280px, 400px) 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 780px) { #panel { grid-template-columns: 1fr; } }
+  .badge { display: inline-block; font-size: 13px; color: #fff; padding: 2px 10px; border-radius: 999px; }
+  #panel h2 { margin: 8px 0 4px; font-size: 24px; }
+  .goal { margin: 0 0 12px; color: var(--muted); }
+  .illus { background: #fbf7ee; border-radius: 14px; padding: 8px; }
+  .illus svg { width: 100%; height: auto; display: block; }
+  .metaphor { margin: 10px 4px 0; font-size: 15px; }
+  .metaphor b { color: var(--ink); }
+  ol.sessions { padding-left: 0; list-style: none; margin: 0 0 16px; }
+  ol.sessions li { display: flex; gap: 10px; margin-bottom: 8px; }
+  ol.sessions .h { flex: none; font-size: 12px; font-weight: bold; color: #fff; border-radius: 8px; padding: 2px 8px; height: fit-content; margin-top: 2px; }
+  .files { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .quiz { border-top: 2px dashed var(--line); padding-top: 14px; }
+  .quiz h3 { margin: 0 0 8px; font-size: 17px; }
+  .quiz pre { background: #2b2d42; color: #f8f8f2; padding: 10px 12px; border-radius: 8px; font-size: 14px; overflow-x: auto; margin: 0 0 10px; }
+  .options { display: grid; gap: 8px; }
+  .options button {
+    text-align: left; font: inherit; font-size: 15px; padding: 9px 12px; border-radius: 10px;
+    border: 2px solid var(--line); background: #fff; cursor: pointer; transition: border-color .2s, background .2s;
+  }
+  .options button:hover:not(:disabled) { border-color: var(--muted); }
+  .options button.right { border-color: var(--vue); background: #e9f8f1; }
+  .options button.wrong { border-color: #e05561; background: #fdecee; }
+  .options button:disabled { cursor: default; color: var(--ink); }
+  .feedback { margin-top: 10px; font-size: 15px; min-height: 24px; }
+  .nav { display: flex; justify-content: space-between; margin-top: 16px; }
+  .nav button { font: inherit; font-size: 14px; border: none; background: var(--ink); color: #fff; padding: 7px 14px; border-radius: 10px; cursor: pointer; }
+  .nav button:disabled { opacity: .3; cursor: default; }
+
+  @keyframes dash { to { stroke-dashoffset: -40; } }
+  .trail-anim { animation: dash 2.5s linear infinite; }
+  @keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
+  .pop { animation: pop .5s ease-out; transform-box: fill-box; transform-origin: center; }
+  @keyframes float { 50% { transform: translateY(-6px); } }
+  .float { animation: float 3s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .trail-anim, .pop, .float { animation: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>前端冒險地圖</h1>
+    <p>30 小時、10 個關卡：從 JavaScript 新手村一路走到 Vue 城堡。點地圖上的關卡開始學習，答對小測驗就能收集星星。</p>
+  </div>
+  <div class="progress">
+    <div class="progress-label"><span>收集進度</span><span id="starCount">0 / 10 顆星</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <button class="reset" id="resetBtn" type="button">重新開始</button>
+  </div>
+</header>
+
+<main>
+  <div class="map-wrap">
+    <svg id="map" viewBox="0 0 1000 540" role="img" aria-label="課程地圖，共 10 個關卡"></svg>
+  </div>
+  <p class="hint">提示：關卡可以用 Tab 鍵切換、Enter 鍵開啟。</p>
+  <section id="panel" aria-live="polite"></section>
+</main>
+
+<script>
+const REGIONS = {
+  js:  { name: 'JavaScript 新手村', color: '#f2a93b' },
+  web: { name: '瀏覽器互動城',      color: '#2ba59a' },
+  api: { name: 'API 港口',          color: '#3a7bd5' },
+  vue: { name: 'Vue 城堡',          color: '#42b883' }
+};
+
+const UNITS = [
+  {
+    region: 'js', x: 95, y: 440,
+    title: '環境建置與 JS 入門',
+    goal: '裝好開發環境，會宣告變數、分辨型別、用運算子算出答案。',
+    sessions: [
+      '課程總覽、學習法與提問六要素；安裝 VS Code、Git、nvm／Node.js；AI 工具使用規則',
+      'let／const、資料型別、typeof、文字連接與模板字串',
+      '算術、比較、遞增運算子；實作溫度轉換與秒數轉換'
+    ],
+    metaphor: '<b>變數就像貼了標籤的盒子。</b>let 的盒子可以換內容，const 的盒子上了鎖，貼上去就不能換。',
+    files: '20260930：變數宣告、資料型態、運算子、練習秒數轉換',
+    quiz: {
+      q: '把 10000 秒換算成「時、分、秒」時，要算出「剩下幾秒」該用哪個運算子？',
+      options: ['/ 除法', '% 取餘數', '* 乘法'],
+      answer: 1,
+      explain: '10000 % 60 = 40，% 會留下除不盡的餘數。'
+    },
+    art: artVariables
+  },
+  {
+    region: 'js', x: 225, y: 385,
+    title: '條件判斷與迴圈',
+    goal: '會用 if／switch 寫分支，會用 for／while 和巢狀迴圈印出圖形。',
+    sessions: [
+      'if／else if、and／or、巢狀判斷；switch、三元運算子、短路求值',
+      'for、while、do…while；break 與 continue',
+      '實作星座查詢、九九乘法表、星星圖形；先固定層數，再改成動態輸入'
+    ],
+    metaphor: '<b>for 迴圈就像繞操場跑圈。</b>起跑設 i = 0，每圈先檢查 i < 3 還成不成立，跑完一圈 i++，條件不成立就停下來。',
+    files: '20261007：for、while、99、星星、星座',
+    quiz: {
+      q: '印出完整的九九乘法表，最直覺的寫法需要幾層迴圈？',
+      options: ['1 層', '2 層', '3 層'],
+      answer: 1,
+      explain: '外層跑被乘數 1–9，內層跑乘數 1–9，兩層剛好。'
+    },
+    art: artLoop
+  },
+  {
+    region: 'js', x: 300, y: 270,
+    title: '陣列、物件與函式',
+    goal: '會建立與走訪陣列、物件，理解傳參照，能把重複程式碼包成函式。',
+    sessions: [
+      '陣列、物件、解構、可選串連 ?.、for…of 與 for…in、傳值與傳參照、JSON',
+      '二維陣列與巢狀迴圈：銷售額統計、氣溫統計',
+      'function、箭頭函式、預設參數；作用域、提升、閉包觀念'
+    ],
+    metaphor: '<b>陣列是一列火車，車廂編號從 0 開始；函式是一台果汁機</b>，放進參數（水果），按下去就 return 結果（果汁）。',
+    files: '20261008、20261014：陣列、物件、解構、function、閉包',
+    quiz: {
+      q: '執行完下面程式後，a 的內容是什麼？',
+      code: 'const a = [1, 2]\nconst b = a\nb.push(3)',
+      options: ['[1, 2]', '[1, 2, 3]', '程式出錯'],
+      answer: 1,
+      explain: 'b = a 只是複製「參照」，a 和 b 指向同一個陣列。要複製請用 [...a]。'
+    },
+    art: artArray
+  },
+  {
+    region: 'js', x: 175, y: 170,
+    title: '字串、陣列方法與 Git',
+    goal: '會用常用字串與陣列方法處理資料，用 Git 管理版本並發佈到 GitHub Pages。',
+    sessions: [
+      '字串：切割、尋找取代、正則表達式（Email 驗證一例）；實作身分證字號隱藏',
+      'forEach、find、filter、map、reduce、sort；先判斷題型再選方法',
+      'VS Code 內建 Git：stage、commit、push、pull；.gitignore 排除 .env；GitHub Pages 發佈'
+    ],
+    metaphor: '<b>commit 就像遊戲的存檔點</b>，壞掉了可以讀檔回去；push 則是把存檔上傳到雲端（GitHub），換台電腦也能接著玩。',
+    files: '20261015、20261021、20261022：文字處理、陣列方法、Git 講義',
+    quiz: {
+      q: '下列哪個檔案「絕對不能」上傳到 GitHub？',
+      options: ['index.html', 'README.md', '.env'],
+      answer: 2,
+      explain: '.env 放的是金鑰和密碼，要寫進 .gitignore 排除。'
+    },
+    art: artGit
+  },
+  {
+    region: 'web', x: 385, y: 110,
+    title: 'DOM 操作與事件',
+    goal: '會選取、修改、新增元素，能用三種方式綁定事件並解釋冒泡。',
+    sessions: [
+      'getElementById、querySelectorAll、innerText、style、createElement、append',
+      '行內、綁定、監聽三種寫法；event 物件、preventDefault、捕獲與冒泡；表單事件',
+      '實作猜拳、購物車卡片（data-* 與 dataset）、記帳本'
+    ],
+    metaphor: '<b>網頁是一棵 DOM 樹。</b>點了最裡面的按鈕，事件會像泡泡一樣往上浮，經過 div、body 一路到 document，這就是冒泡。',
+    files: '20261028、20261030：DOM1–DOM4、事件、猜拳、JS複習筆記.md',
+    quiz: {
+      q: '同一個按鈕先後寫了 btn.onclick = A 和 btn.onclick = B，點擊時會發生什麼？',
+      options: ['A 和 B 都執行', '只執行 B', '只執行 A'],
+      answer: 1,
+      explain: 'onclick 是屬性，第二次會覆蓋第一次。要綁多個請用 addEventListener。'
+    },
+    art: artDom
+  },
+  {
+    region: 'web', x: 525, y: 170,
+    title: '計時器、Canvas 與小遊戲',
+    goal: '會用 setTimeout／setInterval 控制時間、用 Canvas 繪圖，做出一個小遊戲。',
+    sessions: [
+      '隨機整數公式、setTimeout、setInterval、清除計時器；實作倒數與威力彩',
+      '載入事件、捲動視差、Canvas、時鐘、IntersectionObserver',
+      '分組實作翻牌配對遊戲；用 Claude Code 寫 CLAUDE.md、先規劃再修改'
+    ],
+    metaphor: '<b>setTimeout 是鬧鐘，只響一次；setInterval 是節拍器</b>，每隔一段時間就響，直到你用 clearInterval 把它關掉。',
+    files: '20261022、20261104、20261105：計時器、canvas、翻牌、射擊',
+    quiz: {
+      q: '要產生 1 到 6 的隨機整數（骰子），哪一個寫法機率才公平？',
+      options: ['Math.round(Math.random() * 6)', 'Math.floor(Math.random() * 6) + 1', 'Math.random() * 6 + 1'],
+      answer: 1,
+      explain: 'round 會讓頭尾兩個數字機率只有一半；第三個沒有取整數。'
+    },
+    art: artTimer
+  },
+  {
+    region: 'api', x: 560, y: 315,
+    title: '非同步與 API 串接',
+    goal: '理解非同步，能用 async／await 搭配 try／catch 取得遠端資料並做成表格。',
+    sessions: [
+      '非同步觀念、Promise、async／await',
+      'try／catch／finally；XHR、fetch、axios 寫法比較',
+      '實作：用 axios 讀 KKTIX 活動 API 產生表格'
+    ],
+    metaphor: '<b>Promise 就像外送訂單。</b>下單後先拿到一張單號（pending），之後不是送達（fulfilled），就是取消（rejected）。await 就是坐著等外送到。',
+    files: '20261110：promise、try、fetch、axios、kktix',
+    quiz: {
+      q: 'await 可以寫在哪裡？',
+      options: ['任何地方', '只能寫在 async 函式裡（或模組最外層）', '只能寫在 for 迴圈裡'],
+      answer: 1,
+      explain: '一般函式裡寫 await 會出現語法錯誤，要在函式前加 async。'
+    },
+    art: artPromise
+  },
+  {
+    region: 'api', x: 690, y: 410,
+    title: 'Node.js 與 LINE 機器人',
+    goal: '能建立 Node 專案，做出串接開放資料的 LINE 機器人並部署到 Render。',
+    sessions: [
+      'npm init、"type": "module"、import／export；ESLint、Prettier、nodemon、.env',
+      'LINE Developers 建頻道；linebot 回覆文字、圖片、位置；連接埠轉送設定 Webhook',
+      '拆成 commands／templates／utils；Flex Message；最近 YouBike；部署 Render'
+    ],
+    metaphor: '<b>LINE 機器人是一個接力賽。</b>使用者傳訊息，LINE 平台把棒子交給你的程式（Webhook），程式去開放資料 API 拿資料，再把回覆交回 LINE。',
+    files: '20261111-line、20261118-line：index.js、commands、LINE機器人作業流程說明.md',
+    quiz: {
+      q: 'LINE 回傳錯誤「must be non-empty array」，最可能的原因是？',
+      options: ['Channel secret 打錯', 'Flex Message 裡的 contents 是空陣列', '網路斷線'],
+      answer: 1,
+      explain: 'LINE 規定 contents 不能是 []，送出前先檢查 length === 0。'
+    },
+    art: artLine
+  },
+  {
+    region: 'vue', x: 815, y: 315,
+    title: 'Vue 3 基礎',
+    goal: '理解響應式資料，會用 Vue 指令處理綁定、表單、事件、computed 與清單。',
+    sessions: [
+      'createApp、setup、ref、reactive、{{ }}、v-bind',
+      'v-model、v-on 與修飾符、computed、watch、v-if／v-show、v-for 與 key',
+      '實作進階待辦清單：篩選、雙擊編輯、存進 LocalStorage'
+    ],
+    metaphor: '<b>響應式就像連動的遙控器。</b>你改了 ref 裡的資料，畫面自動跟著變，不用再自己 getElementById 去改 innerText。',
+    files: '20261125、20261203、20261209：基本、綁定、表單、清單、作業-進階待辦清單',
+    quiz: {
+      q: 'v-for 的 :key 最好用什麼？',
+      options: ['陣列的 index', '資料本身的 id', '隨機亂數'],
+      answer: 1,
+      explain: '用 index 的話，刪除或篩選後勾選狀態會錯位；id 才能穩定對應每一筆資料。'
+    },
+    art: artVue
+  },
+  {
+    region: 'vue', x: 880, y: 150,
+    title: 'Vue 元件化與成果發表',
+    goal: '會用 Vite 建 Vue 專案、拆分元件、在元件之間傳遞資料，並發表成果。',
+    sessions: [
+      'npm create vue、SFC 與 <script setup>、scoped style；defineProps、defineEmits',
+      '必會 emit 與 slot；看得懂 defineModel、provide／inject、composable',
+      '拆元件重製社團網站版面；npm run build 發佈到 GitHub Pages；成果發表'
+    ],
+    metaphor: '<b>元件就像樂高積木。</b>父元件用 props 把資料「往下傳」，子元件用 emit 把事件「往上喊」，資料永遠由父層負責修改。',
+    files: '20261203vue、20261204、20261209vue：ProductCard、SlotCard、App.vue',
+    quiz: {
+      q: '子元件想讓父元件把商品數量 +1，應該怎麼做？',
+      options: ['直接改 props.quantity', '用 emit 觸發事件，讓父層去改', '重新整理網頁'],
+      answer: 1,
+      explain: 'props 是唯讀的，單向資料流：資料往下傳、事件往上喊。'
+    },
+    art: artComponent
+  }
+];
+
+/* ---------- 狀態 ---------- */
+const STORE_KEY = 'frontend-adventure-stars';
+let stars = loadStars();
+let current = 0;
+
+function loadStars() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch { return []; }
+}
+function saveStars() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(stars)); } catch {}
+}
+
+/* ---------- 地圖 ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const map = document.getElementById('map');
+
+function el(tag, attrs = {}, parent) {
+  const node = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (parent) parent.appendChild(node);
+  return node;
+}
+
+// 平滑曲線：Catmull-Rom 轉 Bézier
+function smoothPath(points) {
+  let d = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[i - 1] || points[i];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[i + 2] || p2;
+    const c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${c1x} ${c1y}, ${c2x} ${c2y}, ${p2.x} ${p2.y}`;
+  }
+  return d;
+}
+
+function tree(x, y, s = 1, parent) {
+  const g = el('g', { transform: `translate(${x} ${y}) scale(${s})` }, parent);
+  el('rect', { x: -3, y: 0, width: 6, height: 12, fill: '#a0703c' }, g);
+  el('polygon', { points: '0,-26 -14,2 14,2', fill: '#6dbb72' }, g);
+  el('polygon', { points: '0,-38 -10,-14 10,-14', fill: '#82c987' }, g);
+}
+
+function drawMap() {
+  map.innerHTML = '';
+  // 海
+  el('rect', { x: 0, y: 0, width: 1000, height: 540, fill: '#fdf3dc' }, map);
+  el('path', { d: 'M 430 540 C 470 470, 560 470, 600 500 S 760 470, 800 540 Z', fill: '#cfe6f7' }, map);
+  // 區域
+  const blobs = [
+    { r: 'js',  d: 'M 40 470 C 10 330, 60 120, 200 100 C 330 85, 380 220, 360 330 C 345 440, 250 510, 140 510 C 90 510, 55 495, 40 470 Z', lx: 120, ly: 520 },
+    { r: 'web', d: 'M 330 90 C 360 30, 560 20, 610 90 C 650 150, 600 230, 500 235 C 410 240, 300 170, 330 90 Z', lx: 455, ly: 42 },
+    { r: 'api', d: 'M 480 310 C 480 250, 600 230, 700 290 C 790 340, 790 460, 700 475 C 600 490, 480 400, 480 310 Z', lx: 600, ly: 262 },
+    { r: 'vue', d: 'M 760 120 C 760 40, 970 40, 975 140 C 985 260, 930 400, 840 395 C 760 390, 740 260, 760 120 Z', lx: 865, ly: 430 }
+  ];
+  for (const b of blobs) {
+    el('path', { d: b.d, fill: REGIONS[b.r].color, opacity: 0.16 }, map);
+    const t = el('text', { x: b.lx, y: b.ly, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 'bold', fill: REGIONS[b.r].color }, map);
+    t.textContent = REGIONS[b.r].name;
+  }
+  // 裝飾
+  [[60, 300, 1], [90, 250, .8], [330, 400, .9], [260, 470, .7], [620, 70, .8], [300, 60, .7], [960, 330, .8], [740, 210, .7]]
+    .forEach(([x, y, s]) => tree(x, y, s, map));
+  drawHouse(38, 355);
+  drawBoat(690, 505);
+  drawCastle(905, 60);
+
+  // 路徑
+  const pts = UNITS.map(u => ({ x: u.x, y: u.y }));
+  const d = smoothPath(pts);
+  el('path', { d, fill: 'none', stroke: '#e3cfa6', 'stroke-width': 18, 'stroke-linecap': 'round' }, map);
+  el('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': 3, 'stroke-dasharray': '12 8', class: 'trail-anim' }, map);
+
+  // 起點旗
+  const flag = el('g', { transform: `translate(${UNITS[0].x - 30} ${UNITS[0].y - 62})` }, map);
+  el('line', { x1: 0, y1: 0, x2: 0, y2: 40, stroke: '#2b2d42', 'stroke-width': 3 }, flag);
+  el('polygon', { points: '0,0 26,8 0,16', fill: '#e05561' }, flag);
+  const st = el('text', { x: 14, y: -6, 'text-anchor': 'middle', 'font-size': 13, fill: '#2b2d42' }, flag);
+  st.textContent = '起點';
+
+  // 關卡
+  UNITS.forEach((u, i) => {
+    const color = REGIONS[u.region].color;
+    const done = stars.includes(i);
+    const g = el('g', {
+      class: 'station' + (i === current ? ' active' : ''),
+      tabindex: 0, role: 'button',
+      'aria-label': `第 ${i + 1} 關：${u.title}${done ? '，已完成' : ''}`
+    }, map);
+    el('circle', { class: 'ring', cx: u.x, cy: u.y, r: 26, fill: 'none', stroke: color, 'stroke-width': i === current ? 5 : 0, opacity: .5 }, g);
+    el('circle', { class: 'dot', cx: u.x, cy: u.y, r: 20, fill: done ? color : '#fff', stroke: color, 'stroke-width': 4 }, g);
+    const num = el('text', { x: u.x, y: u.y + 6, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 'bold', fill: done ? '#fff' : color }, g);
+    num.textContent = i + 1;
+    // 名稱標籤
+    const labelY = u.y + (i === 9 || i === 4 ? -34 : 40);
+    const label = el('text', { x: u.x, y: labelY, 'text-anchor': 'middle', 'font-size': 13, fill: '#2b2d42', 'paint-order': 'stroke', stroke: '#fdf3dc', 'stroke-width': 4 }, g);
+    label.textContent = u.title;
+    if (done) {
+      const s = el('g', { transform: `translate(${u.x + 18} ${u.y - 20})` }, g);
+      el('polygon', { points: starPoints(0, 0, 11, 5), fill: '#ffc93c', stroke: '#e0a800', 'stroke-width': 1.5, class: 'pop' }, s);
+    }
+    g.addEventListener('click', () => select(i));
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(i); } });
+  });
+}
+
+function starPoints(cx, cy, outer, inner) {
+  const pts = [];
+  for (let k = 0; k < 10; k++) {
+    const r = k % 2 ? inner : outer;
+    const a = Math.PI / 5 * k - Math.PI / 2;
+    pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
+  }
+  return pts.join(' ');
+}
+
+function drawHouse(x, y) {
+  const g = el('g', { transform: `translate(${x} ${y})` }, map);
+  el('rect', { x: -16, y: -6, width: 32, height: 24, fill: '#fff', stroke: '#c98b3a', 'stroke-width': 2 }, g);
+  el('polygon', { points: '-20,-6 0,-24 20,-6', fill: '#e05561' }, g);
+  el('rect', { x: -5, y: 6, width: 10, height: 12, fill: '#c98b3a' }, g);
+}
+function drawBoat(x, y) {
+  const outer = el('g', { transform: `translate(${x} ${y})` }, map);
+  const g = el('g', { class: 'float' }, outer);
+  el('path', { d: 'M -26 0 L 26 0 L 18 12 L -18 12 Z', fill: '#3a7bd5' }, g);
+  el('line', { x1: 0, y1: 0, x2: 0, y2: -30, stroke: '#2b2d42', 'stroke-width': 2 }, g);
+  el('polygon', { points: '2,-28 22,-6 2,-6', fill: '#fff', stroke: '#3a7bd5' }, g);
+}
+function drawCastle(x, y) {
+  const g = el('g', { transform: `translate(${x} ${y})` }, map);
+  el('rect', { x: -30, y: 0, width: 60, height: 40, fill: '#e9f8f1', stroke: '#42b883', 'stroke-width': 2 }, g);
+  el('rect', { x: -38, y: -14, width: 16, height: 54, fill: '#e9f8f1', stroke: '#42b883', 'stroke-width': 2 }, g);
+  el('rect', { x: 22, y: -14, width: 16, height: 54, fill: '#e9f8f1', stroke: '#42b883', 'stroke-width': 2 }, g);
+  el('polygon', { points: '-40,-14 -30,-30 -20,-14', fill: '#42b883' }, g);
+  el('polygon', { points: '20,-14 30,-30 40,-14', fill: '#42b883' }, g);
+  el('path', { d: 'M -8 40 L -8 24 A 8 8 0 0 1 8 24 L 8 40 Z', fill: '#35495e' }, g);
+  el('polygon', { points: '-8,8 0,22 8,8 4,8 0,15 -4,8', fill: '#42b883' }, g);
+}
+
+/* ---------- 單元圖解（每張 360 × 240） ---------- */
+const svgOpen = '<svg viewBox="0 0 360 240" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">';
+const mono = 'font-family="Consolas, monospace"';
+
+function artVariables(c) {
+  return `${svgOpen}
+  <g transform="translate(40 70)">
+    <rect x="0" y="30" width="120" height="90" rx="8" fill="#fff4dd" stroke="${c}" stroke-width="3"/>
+    <path d="M0 30 L20 0 L140 0 L120 30 Z" fill="#ffe3ad" stroke="${c}" stroke-width="3"/>
+    <rect x="18" y="52" width="84" height="26" rx="5" fill="#fff" stroke="${c}"/>
+    <text x="60" y="70" text-anchor="middle" font-size="15" ${mono}>score</text>
+    <text x="60" y="104" text-anchor="middle" font-size="22" font-weight="bold">90</text>
+    <text x="60" y="145" text-anchor="middle" font-size="14">let：可以換內容</text>
+  </g>
+  <g transform="translate(200 70)">
+    <rect x="0" y="30" width="120" height="90" rx="8" fill="#fff4dd" stroke="${c}" stroke-width="3"/>
+    <path d="M0 30 L20 0 L140 0 L120 30 Z" fill="#ffe3ad" stroke="${c}" stroke-width="3"/>
+    <rect x="18" y="52" width="84" height="26" rx="5" fill="#fff" stroke="${c}"/>
+    <text x="60" y="70" text-anchor="middle" font-size="15" ${mono}>PI</text>
+    <text x="60" y="104" text-anchor="middle" font-size="22" font-weight="bold">3.14</text>
+    <g transform="translate(108 18)">
+      <path d="M-9 0 V-8 A9 9 0 0 1 9 -8 V0" fill="none" stroke="#2b2d42" stroke-width="3"/>
+      <rect x="-13" y="0" width="26" height="20" rx="4" fill="#2b2d42"/>
+    </g>
+    <text x="60" y="145" text-anchor="middle" font-size="14">const：上鎖不能換</text>
+  </g>
+  <text x="180" y="40" text-anchor="middle" font-size="16" font-weight="bold">變數 = 貼標籤的盒子</text>
+  </svg>`;
+}
+
+function artLoop(c) {
+  return `${svgOpen}
+  <text x="180" y="30" text-anchor="middle" font-size="16" font-weight="bold">for 迴圈 = 繞操場跑圈</text>
+  <ellipse cx="180" cy="135" rx="140" ry="70" fill="none" stroke="#e3cfa6" stroke-width="26"/>
+  <ellipse cx="180" cy="135" rx="140" ry="70" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="8 6"/>
+  <g font-size="13">
+    <rect x="22" y="112" width="90" height="46" rx="8" fill="#fff" stroke="${c}" stroke-width="2"/>
+    <text x="67" y="131" text-anchor="middle">① 起跑</text>
+    <text x="67" y="150" text-anchor="middle" ${mono}>let i = 0</text>
+    <rect x="135" y="50" width="90" height="46" rx="8" fill="#fff" stroke="${c}" stroke-width="2"/>
+    <text x="180" y="69" text-anchor="middle">② 還能跑嗎？</text>
+    <text x="180" y="88" text-anchor="middle" ${mono}>i &lt; 3</text>
+    <rect x="248" y="112" width="90" height="46" rx="8" fill="#fff" stroke="${c}" stroke-width="2"/>
+    <text x="293" y="131" text-anchor="middle">③ 跑一圈</text>
+    <text x="293" y="150" text-anchor="middle" ${mono}>console.log</text>
+    <rect x="135" y="174" width="90" height="46" rx="8" fill="#fff" stroke="${c}" stroke-width="2"/>
+    <text x="180" y="193" text-anchor="middle">④ 圈數 +1</text>
+    <text x="180" y="212" text-anchor="middle" ${mono}>i++</text>
+  </g>
+  <g fill="${c}">
+    <polygon points="128,84 116,96 132,98"/>
+    <polygon points="244,84 230,80 236,96"/>
+    <polygon points="232,190 246,184 236,200"/>
+  </g>
+  <text x="180" y="140" text-anchor="middle" font-size="12" fill="#6b6f80">條件不成立就停</text>
+  </svg>`;
+}
+
+function artArray(c) {
+  const cars = ['🍎', '🍌', '🍇'].map((f, i) => `
+    <g transform="translate(${70 + i * 78} 54)">
+      <rect x="0" y="0" width="68" height="46" rx="6" fill="#fff4dd" stroke="${c}" stroke-width="2.5"/>
+      <text x="34" y="32" text-anchor="middle" font-size="22">${f}</text>
+      <circle cx="16" cy="50" r="6" fill="#2b2d42"/><circle cx="52" cy="50" r="6" fill="#2b2d42"/>
+      <text x="34" y="-6" text-anchor="middle" font-size="13" ${mono} fill="#6b6f80">[${i}]</text>
+    </g>`).join('');
+  return `${svgOpen}
+  <text x="20" y="30" font-size="15" font-weight="bold">陣列 = 火車車廂，編號從 0 開始</text>
+  <g transform="translate(14 54)">
+    <rect x="0" y="6" width="50" height="40" rx="6" fill="${c}"/>
+    <rect x="30" y="-6" width="14" height="14" fill="${c}"/>
+    <circle cx="14" cy="50" r="6" fill="#2b2d42"/><circle cx="38" cy="50" r="6" fill="#2b2d42"/>
+  </g>
+  ${cars}
+  <line x1="10" y1="112" x2="350" y2="112" stroke="#c9b48a" stroke-width="3"/>
+  <text x="20" y="148" font-size="15" font-weight="bold">函式 = 果汁機</text>
+  <g transform="translate(40 160)">
+    <text x="0" y="40" font-size="26">🍎</text>
+    <text x="34" y="38" font-size="12" ${mono} fill="#6b6f80">參數</text>
+    <path d="M70 32 H96" stroke="#2b2d42" stroke-width="2.5" marker-end="url(#a3)"/>
+    <rect x="104" y="6" width="100" height="56" rx="10" fill="#fff" stroke="${c}" stroke-width="2.5"/>
+    <text x="154" y="32" text-anchor="middle" font-size="13" ${mono}>juice(fruit)</text>
+    <text x="154" y="50" text-anchor="middle" font-size="12" fill="#6b6f80">處理</text>
+    <path d="M210 32 H236" stroke="#2b2d42" stroke-width="2.5" marker-end="url(#a3)"/>
+    <text x="244" y="40" font-size="26">🧃</text>
+    <text x="276" y="38" font-size="12" ${mono} fill="#6b6f80">return</text>
+  </g>
+  <defs><marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#2b2d42"/></marker></defs>
+  </svg>`;
+}
+
+function artGit(c) {
+  const msgs = ['第一版', '加猜拳', '修 bug', '加樣式'];
+  const nodes = msgs.map((m, i) => `
+    <circle cx="${50 + i * 80}" cy="150" r="16" fill="${i === 3 ? c : '#fff'}" stroke="${c}" stroke-width="3"/>
+    <text x="${50 + i * 80}" y="155" text-anchor="middle" font-size="13" fill="${i === 3 ? '#fff' : c}" font-weight="bold">💾</text>
+    <text x="${50 + i * 80}" y="190" text-anchor="middle" font-size="13">${m}</text>`).join('');
+  return `${svgOpen}
+  <text x="180" y="30" text-anchor="middle" font-size="16" font-weight="bold">commit = 存檔點，push = 上傳雲端</text>
+  <g transform="translate(250 46)">
+    <path d="M10 40 A18 18 0 0 1 22 12 A24 24 0 0 1 66 10 A18 18 0 0 1 84 40 Z" fill="#eef3fb" stroke="#3a7bd5" stroke-width="2.5"/>
+    <text x="47" y="34" text-anchor="middle" font-size="13" fill="#3a7bd5">GitHub</text>
+  </g>
+  <line x1="50" y1="150" x2="290" y2="150" stroke="#c9b48a" stroke-width="4"/>
+  ${nodes}
+  <path d="M290 132 C 300 110, 300 100, 297 92" fill="none" stroke="#3a7bd5" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#ag)"/>
+  <text x="318" y="122" font-size="13" fill="#3a7bd5" ${mono}>push</text>
+  <text x="180" y="222" text-anchor="middle" font-size="12" fill="#6b6f80">.env 寫進 .gitignore，永遠不上傳</text>
+  <defs><marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#3a7bd5"/></marker></defs>
+  </svg>`;
+}
+
+function artDom(c) {
+  const box = (x, y, w, t) => `<rect x="${x}" y="${y}" width="${w}" height="30" rx="7" fill="#fff" stroke="${c}" stroke-width="2.5"/><text x="${x + w / 2}" y="${y + 20}" text-anchor="middle" font-size="13" ${mono}>${t}</text>`;
+  return `${svgOpen}
+  <text x="20" y="28" font-size="16" font-weight="bold">DOM 樹與事件冒泡</text>
+  <g stroke="#c9b48a" stroke-width="2.5">
+    <line x1="120" y1="72" x2="120" y2="96"/>
+    <line x1="120" y1="126" x2="70" y2="150"/><line x1="120" y1="126" x2="170" y2="150"/>
+    <line x1="170" y1="180" x2="170" y2="196"/>
+  </g>
+  ${box(70, 42, 100, 'document')}
+  ${box(80, 96, 80, 'body')}
+  ${box(30, 150, 80, 'h1')}
+  ${box(130, 150, 80, 'div')}
+  <rect x="130" y="196" width="80" height="30" rx="7" fill="${c}"/>
+  <text x="170" y="216" text-anchor="middle" font-size="13" fill="#fff" ${mono}>button</text>
+  <g fill="#bfe8e3" stroke="${c}" stroke-width="1.5">
+    <circle cx="240" cy="200" r="7"/><circle cx="250" cy="160" r="9"/><circle cx="246" cy="114" r="11"/><circle cx="236" cy="64" r="13"/>
+  </g>
+  <path d="M265 205 C 290 160, 290 100, 262 56" fill="none" stroke="${c}" stroke-width="2.5" marker-end="url(#ad)"/>
+  <text x="290" y="120" font-size="13" fill="${c}">冒泡</text>
+  <text x="290" y="138" font-size="12" fill="#6b6f80">由內往外</text>
+  <defs><marker id="ad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="${c}"/></marker></defs>
+  </svg>`;
+}
+
+function artTimer(c) {
+  const ticks = Array.from({ length: 12 }, (_, k) => {
+    const a = k * Math.PI / 6;
+    return `<line x1="${90 + 44 * Math.sin(a)}" y1="${130 - 44 * Math.cos(a)}" x2="${90 + 52 * Math.sin(a)}" y2="${130 - 52 * Math.cos(a)}" stroke="#2b2d42" stroke-width="2"/>`;
+  }).join('');
+  const beats = [0, 1, 2, 3, 4].map(k => `<rect x="${220 + k * 26}" y="118" width="16" height="24" rx="4" fill="${k < 4 ? c : '#ddd'}"/>`).join('');
+  return `${svgOpen}
+  <text x="180" y="30" text-anchor="middle" font-size="16" font-weight="bold">鬧鐘 vs 節拍器</text>
+  <circle cx="90" cy="130" r="58" fill="#fff" stroke="${c}" stroke-width="4"/>
+  ${ticks}
+  <line x1="90" y1="130" x2="90" y2="94" stroke="#2b2d42" stroke-width="3" stroke-linecap="round"/>
+  <line x1="90" y1="130" x2="114" y2="140" stroke="#e05561" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="58" cy="70" r="12" fill="${c}"/><circle cx="122" cy="70" r="12" fill="${c}"/>
+  <text x="90" y="214" text-anchor="middle" font-size="13" ${mono}>setTimeout</text>
+  <text x="90" y="232" text-anchor="middle" font-size="12" fill="#6b6f80">時間到響一次</text>
+  ${beats}
+  <text x="270" y="106" text-anchor="middle" font-size="18">🔔🔔🔔🔔</text>
+  <text x="270" y="170" text-anchor="middle" font-size="12" fill="#6b6f80">每 1000 毫秒一次</text>
+  <text x="270" y="214" text-anchor="middle" font-size="13" ${mono}>setInterval</text>
+  <text x="270" y="232" text-anchor="middle" font-size="12" fill="#6b6f80">用 clearInterval 停下</text>
+  </svg>`;
+}
+
+function artPromise(c) {
+  return `${svgOpen}
+  <text x="180" y="28" text-anchor="middle" font-size="16" font-weight="bold">Promise = 外送訂單</text>
+  <g transform="translate(20 92)">
+    <rect width="96" height="62" rx="10" fill="#fff" stroke="${c}" stroke-width="2.5"/>
+    <text x="48" y="28" text-anchor="middle" font-size="22">🧾</text>
+    <text x="48" y="52" text-anchor="middle" font-size="13" ${mono}>pending</text>
+  </g>
+  <text x="68" y="176" text-anchor="middle" font-size="12" fill="#6b6f80">等待中…</text>
+  <path d="M120 112 C 160 80, 190 66, 226 66" fill="none" stroke="#42b883" stroke-width="2.5" marker-end="url(#ap1)"/>
+  <path d="M120 134 C 160 166, 190 180, 226 180" fill="none" stroke="#e05561" stroke-width="2.5" marker-end="url(#ap2)"/>
+  <g transform="translate(230 40)">
+    <rect width="122" height="56" rx="10" fill="#e9f8f1" stroke="#42b883" stroke-width="2.5"/>
+    <text x="7" y="36" font-size="20">🍱</text>
+    <text x="76" y="25" text-anchor="middle" font-size="12" ${mono}>fulfilled</text>
+    <text x="76" y="44" text-anchor="middle" font-size="12">送達 → then</text>
+  </g>
+  <g transform="translate(230 152)">
+    <rect width="122" height="56" rx="10" fill="#fdecee" stroke="#e05561" stroke-width="2.5"/>
+    <text x="7" y="36" font-size="20">🚫</text>
+    <text x="76" y="25" text-anchor="middle" font-size="12" ${mono}>rejected</text>
+    <text x="76" y="44" text-anchor="middle" font-size="12">取消 → catch</text>
+  </g>
+  <text x="180" y="230" text-anchor="middle" font-size="12" fill="#6b6f80" ${mono}>const { data } = await axios.get(url)</text>
+  <defs>
+    <marker id="ap1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#42b883"/></marker>
+    <marker id="ap2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#e05561"/></marker>
+  </defs>
+  </svg>`;
+}
+
+function artLine(c) {
+  const nodes = [
+    { x: 40, y: 80, icon: '🙋', t: '使用者' },
+    { x: 135, y: 80, icon: '💬', t: 'LINE 平台' },
+    { x: 230, y: 80, icon: '🤖', t: '你的程式' },
+    { x: 320, y: 80, icon: '🗂️', t: '開放資料' }
+  ];
+  const n = nodes.map(p => `
+    <circle cx="${p.x}" cy="${p.y}" r="28" fill="#fff" stroke="${c}" stroke-width="2.5"/>
+    <text x="${p.x}" y="${p.y + 9}" text-anchor="middle" font-size="24">${p.icon}</text>
+    <text x="${p.x}" y="${p.y + 46}" text-anchor="middle" font-size="12">${p.t}</text>`).join('');
+  return `${svgOpen}
+  <text x="180" y="28" text-anchor="middle" font-size="16" font-weight="bold">LINE 機器人 = 接力賽</text>
+  ${n}
+  <g stroke="${c}" stroke-width="2.5" fill="none" marker-end="url(#al)">
+    <path d="M70 70 H103"/><path d="M165 70 H198"/><path d="M260 70 H288"/>
+  </g>
+  <g font-size="11" fill="#6b6f80" text-anchor="middle">
+    <text x="86" y="58">傳訊息</text><text x="182" y="58">Webhook</text><text x="275" y="58">axios</text>
+  </g>
+  <path d="M320 140 C 300 180, 80 180, 44 140" fill="none" stroke="#e05561" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#al2)"/>
+  <text x="180" y="200" text-anchor="middle" font-size="13" fill="#e05561">event.reply() 回傳結果</text>
+  <text x="180" y="230" text-anchor="middle" font-size="12" fill="#6b6f80">本機測試用連接埠轉送，正式上線部署到 Render</text>
+  <defs>
+    <marker id="al" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="${c}"/></marker>
+    <marker id="al2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#e05561"/></marker>
+  </defs>
+  </svg>`;
+}
+
+function artVue(c) {
+  return `${svgOpen}
+  <text x="180" y="28" text-anchor="middle" font-size="16" font-weight="bold">響應式 = 資料一改，畫面就跟著變</text>
+  <g transform="translate(24 60)">
+    <rect width="130" height="130" rx="12" fill="#fff" stroke="${c}" stroke-width="2.5"/>
+    <text x="65" y="24" text-anchor="middle" font-size="13" fill="#6b6f80">資料（script）</text>
+    <text x="14" y="62" font-size="13" ${mono}>const count =</text>
+    <text x="14" y="84" font-size="13" ${mono}>  ref(<tspan font-weight="bold" fill="${c}">3</tspan>)</text>
+    <text x="14" y="116" font-size="13" ${mono}>count.value++</text>
+  </g>
+  <g transform="translate(206 60)">
+    <rect width="130" height="130" rx="12" fill="#fff" stroke="${c}" stroke-width="2.5"/>
+    <rect x="0" y="0" width="130" height="22" rx="12" fill="#e9f8f1"/>
+    <circle cx="14" cy="11" r="4" fill="#e05561"/><circle cx="26" cy="11" r="4" fill="#ffc93c"/><circle cx="38" cy="11" r="4" fill="#42b883"/>
+    <text x="65" y="62" text-anchor="middle" font-size="13" ${mono}>{{ count }}</text>
+    <text x="65" y="100" text-anchor="middle" font-size="34" font-weight="bold" fill="${c}">3</text>
+  </g>
+  <path d="M158 110 H200" stroke="${c}" stroke-width="3" marker-end="url(#av)"/>
+  <path d="M200 140 H158" stroke="#35495e" stroke-width="3" marker-end="url(#av2)"/>
+  <text x="179" y="102" text-anchor="middle" font-size="11" fill="${c}">自動更新</text>
+  <text x="179" y="158" text-anchor="middle" font-size="11" fill="#35495e">v-model</text>
+  <text x="180" y="222" text-anchor="middle" font-size="12" fill="#6b6f80">不用再 getElementById 去改 innerText</text>
+  <defs>
+    <marker id="av" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="${c}"/></marker>
+    <marker id="av2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#35495e"/></marker>
+  </defs>
+  </svg>`;
+}
+
+function artComponent(c) {
+  const brick = (x, y, w, fill, t) => `
+    <g transform="translate(${x} ${y})">
+      <rect x="10" y="-8" width="14" height="10" rx="2" fill="${fill}"/><rect x="${w - 24}" y="-8" width="14" height="10" rx="2" fill="${fill}"/>
+      <rect width="${w}" height="40" rx="6" fill="${fill}"/>
+      <text x="${w / 2}" y="26" text-anchor="middle" font-size="13" fill="#fff" ${mono}>${t}</text>
+    </g>`;
+  return `${svgOpen}
+  <text x="180" y="28" text-anchor="middle" font-size="16" font-weight="bold">元件 = 樂高積木</text>
+  ${brick(110, 52, 140, '#35495e', 'App.vue')}
+  ${brick(30, 160, 130, c, 'ProductCard')}
+  ${brick(200, 160, 130, c, 'ProductCard')}
+  <path d="M140 96 C 120 120, 100 130, 95 150" fill="none" stroke="#3a7bd5" stroke-width="2.5" marker-end="url(#ac1)"/>
+  <text x="18" y="124" font-size="12" fill="#3a7bd5">props 往下傳</text>
+  <path d="M265 150 C 260 130, 240 116, 222 98" fill="none" stroke="#e05561" stroke-width="2.5" marker-end="url(#ac2)"/>
+  <text x="266" y="124" font-size="12" fill="#e05561">emit 往上喊</text>
+  <text x="180" y="228" text-anchor="middle" font-size="12" fill="#6b6f80">資料由父層負責修改，子元件不能直接改 props</text>
+  <defs>
+    <marker id="ac1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#3a7bd5"/></marker>
+    <marker id="ac2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#e05561"/></marker>
+  </defs>
+  </svg>`;
+}
+
+/* ---------- 面板 ---------- */
+const panel = document.getElementById('panel');
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+}
+
+function select(i) {
+  current = i;
+  drawMap();
+  renderPanel();
+}
+
+function renderPanel() {
+  const u = UNITS[current];
+  const color = REGIONS[u.region].color;
+  const done = stars.includes(current);
+  panel.innerHTML = `
+    <div>
+      <div class="illus">${u.art(color)}</div>
+      <p class="metaphor">${u.metaphor}</p>
+    </div>
+    <div>
+      <span class="badge" style="background:${color}">${REGIONS[u.region].name}・第 ${current + 1} 關・3 小時</span>
+      <h2>${escapeHtml(u.title)} ${done ? '⭐' : ''}</h2>
+      <p class="goal">${escapeHtml(u.goal)}</p>
+      <ol class="sessions">
+        ${u.sessions.map((s, k) => `<li><span class="h" style="background:${color}">第 ${k + 1} 小時</span><span>${escapeHtml(s)}</span></li>`).join('')}
+      </ol>
+      <div class="files">📁 範例：${escapeHtml(u.files)}</div>
+      <div class="quiz">
+        <h3>🎯 闖關小測驗</h3>
+        <p style="margin:0 0 8px">${escapeHtml(u.quiz.q)}</p>
+        ${u.quiz.code ? `<pre>${escapeHtml(u.quiz.code)}</pre>` : ''}
+        <div class="options">
+          ${u.quiz.options.map((o, k) => `<button type="button" data-k="${k}">${String.fromCharCode(65 + k)}. ${escapeHtml(o)}</button>`).join('')}
+        </div>
+        <div class="feedback" id="feedback">${done ? '✅ 這關已經拿到星星了，可以再答一次複習。' : ''}</div>
+      </div>
+      <div class="nav">
+        <button type="button" id="prevBtn" ${current === 0 ? 'disabled' : ''}>← 上一關</button>
+        <button type="button" id="nextBtn" ${current === UNITS.length - 1 ? 'disabled' : ''}>下一關 →</button>
+      </div>
+    </div>`;
+
+  panel.querySelectorAll('.options button').forEach(btn => {
+    btn.addEventListener('click', () => answer(Number(btn.dataset.k)));
+  });
+  document.getElementById('prevBtn').addEventListener('click', () => select(current - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => select(current + 1));
+}
+
+function answer(k) {
+  const u = UNITS[current];
+  const buttons = panel.querySelectorAll('.options button');
+  const fb = document.getElementById('feedback');
+  if (k === u.quiz.answer) {
+    buttons.forEach(b => b.disabled = true);
+    buttons[k].classList.add('right');
+    const first = !stars.includes(current);
+    if (first) { stars.push(current); saveStars(); }
+    fb.innerHTML = `${first ? '🌟 答對了！獲得一顆星。' : '✅ 答對了！'}${escapeHtml(u.quiz.explain)}`;
+    updateProgress();
+    drawMap();
+    if (stars.length === UNITS.length && first) celebrate();
+  } else {
+    buttons[k].classList.add('wrong');
+    buttons[k].disabled = true;
+    fb.textContent = '再想想看！提示：回頭看看左邊的圖解。';
+  }
+}
+
+function updateProgress() {
+  document.getElementById('starCount').textContent = `${stars.length} / ${UNITS.length} 顆星`;
+  document.getElementById('progressFill').style.width = `${stars.length / UNITS.length * 100}%`;
+}
+
+function celebrate() {
+  const fb = document.getElementById('feedback');
+  fb.innerHTML += '<br>🏰 恭喜集滿 10 顆星，你已經抵達 Vue 城堡！';
+}
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  stars = [];
+  saveStars();
+  updateProgress();
+  select(0);
+});
+
+updateProgress();
+select(0);
+</script>
+</body>
+</html>

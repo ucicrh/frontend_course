@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>電信違約划算嗎？</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  :root{
+    --lav:#f1eaff; --lav2:#e1d4ff; --purple:#9b6bff; --deep:#5b35b8;
+    --pink:#ff86c8; --mint:#4fd6b0; --yellow:#ffd666; --red:#ff6b81; --ink:#3a2a5c;
+  }
+  body{
+    min-height:100vh; color:var(--ink);
+    font-family:"Arial Rounded MT Bold","Microsoft JhengHei","PingFang TC",sans-serif;
+    background:
+      radial-gradient(circle at 8% 18%, rgba(255,255,255,.9) 0 18px, transparent 19px),
+      radial-gradient(circle at 92% 14%, rgba(255,255,255,.9) 0 26px, transparent 27px),
+      radial-gradient(circle at 82% 86%, rgba(255,255,255,.9) 0 14px, transparent 15px),
+      radial-gradient(var(--lav2) 2px, transparent 3px) 0 0/26px 26px,
+      linear-gradient(160deg, #f6f0ff, var(--lav));
+    background-attachment:fixed;
+  }
+
+  /* ===== 標題 ===== */
+  .title{
+    font-weight:900; color:var(--deep); letter-spacing:2px; margin:0;
+    text-shadow:3px 3px 0 #fff, 5px 5px 0 var(--lav2);
+  }
+  .subtitle{color:#8a6fc4; font-weight:700; margin-top:.4rem;}
+  .float{display:inline-block; animation:float 2.4s ease-in-out infinite;}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .signal-deco{display:inline-flex; gap:3px; align-items:flex-end; height:26px; vertical-align:middle; margin:0 8px;}
+  .signal-deco i{width:6px; border-radius:3px; background:var(--purple); animation:sig 1.6s ease-in-out infinite;}
+  .signal-deco i:nth-child(1){height:30%}
+  .signal-deco i:nth-child(2){height:55%; animation-delay:.15s}
+  .signal-deco i:nth-child(3){height:80%; animation-delay:.3s}
+  .signal-deco i:nth-child(4){height:100%; animation-delay:.45s}
+  @keyframes sig{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* ===== 輸入卡 ===== */
+  .card-cute{
+    background:#fff; border-radius:30px; padding:26px 22px 22px; position:relative;
+    border:4px solid #fff; outline:3px dashed var(--purple); outline-offset:-12px;
+    box-shadow:0 10px 0 var(--lav2), 0 16px 34px rgba(91,53,184,.15);
+  }
+  .sim-tag{
+    position:absolute; top:-20px; left:22px; background:var(--yellow); color:var(--ink);
+    padding:5px 18px 5px 30px; font-weight:900; font-size:.9rem;
+    clip-path:polygon(14px 0,100% 0,100% 100%,0 100%,0 14px);
+    border-radius:0 10px 10px 10px;
+  }
+  .sim-tag::before{
+    content:""; position:absolute; left:12px; top:50%; transform:translateY(-50%);
+    width:12px; height:14px; border-radius:3px;
+    background:linear-gradient(90deg,#c9962b 0 30%,#f2cf6a 30% 70%,#c9962b 70%);
+  }
+  .card-cute h2{font-size:1.35rem; font-weight:900; color:var(--deep);}
+  .field{background:var(--lav); border-radius:18px; padding:10px 14px 12px; margin-bottom:12px;}
+  .form-label{font-weight:800; margin-bottom:4px;}
+  .form-control{border-radius:14px; border:2px solid var(--lav2); font-weight:700; color:var(--ink);}
+  .form-control:focus{border-color:var(--purple); box-shadow:0 0 0 .2rem rgba(155,107,255,.25);}
+  .form-control.is-invalid{border-color:var(--red); background-image:none;}
+  .input-group-text{border-radius:14px; border:2px solid var(--lav2); background:#fff; font-weight:800; color:var(--deep);}
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
+  input[type=number]{-moz-appearance:textfield; appearance:textfield;}
+
+  .btn-cute{
+    border:none; border-radius:999px; font-weight:900; padding:12px 20px; transition:transform .1s, box-shadow .1s;
+  }
+  .btn-cute:active{transform:translateY(4px); box-shadow:none !important;}
+  .btn-calc{background:var(--purple); color:#fff; font-size:1.15rem; box-shadow:0 5px 0 var(--deep);}
+  .btn-calc:hover{background:#8b58f5; color:#fff;}
+  .btn-demo{background:#fff; color:var(--deep); border:2px solid var(--lav2); font-size:.85rem; padding:6px 14px;}
+  .btn-demo:hover{background:var(--lav);}
+
+  .alert-cute{
+    display:none; border-radius:16px; background:#fff0f3; border:2px solid #ffc2cf; color:#d6334f;
+    font-weight:800; padding:10px 14px; margin-bottom:12px;
+  }
+  .alert-cute.show{display:block; animation:shake .4s;}
+  @keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+
+  /* ===== 手機外框 ===== */
+  .phone{
+    background:linear-gradient(145deg,#b892ff,#8f5cf7); border-radius:46px; padding:14px;
+    box-shadow:0 12px 0 #6f43d6, 0 20px 40px rgba(91,53,184,.3), inset 0 2px 4px rgba(255,255,255,.4);
+    position:relative;
+  }
+  .phone::before{ /* 側邊按鍵 */
+    content:""; position:absolute; right:-6px; top:120px; width:6px; height:60px; border-radius:0 4px 4px 0;
+    background:#7a48e6;
+  }
+  .screen{
+    background:#fff; border-radius:34px; min-height:520px; overflow:hidden; position:relative;
+  }
+  .statusbar{
+    display:flex; justify-content:space-between; align-items:center; padding:12px 26px 6px;
+    font-weight:900; font-size:.9rem; color:var(--ink); position:relative;
+  }
+  .notch{
+    position:absolute; left:50%; top:8px; transform:translateX(-50%);
+    width:110px; height:24px; background:#2b1f45; border-radius:14px;
+  }
+  .notch::after{
+    content:""; position:absolute; right:16px; top:7px; width:10px; height:10px; border-radius:50%;
+    background:#4a3a72; box-shadow:inset 0 0 0 2px #1a1230;
+  }
+  .sb-right{display:flex; gap:8px; align-items:center;}
+  .bars{display:inline-flex; gap:2px; align-items:flex-end; height:12px;}
+  .bars i{width:3px; background:var(--ink); border-radius:1px;}
+  .bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:7px}.bars i:nth-child(3){height:10px}.bars i:nth-child(4){height:12px}
+  .mini-batt{width:24px; height:12px; border:2px solid var(--ink); border-radius:4px; position:relative; padding:1px;}
+  .mini-batt::after{content:""; position:absolute; right:-5px; top:2px; width:3px; height:4px; background:var(--ink); border-radius:0 2px 2px 0;}
+  .mini-batt i{display:block; height:100%; width:70%; background:var(--mint); border-radius:1px;}
+  .screen-body{padding:10px 20px 26px;}
+  .home-bar{width:120px; height:5px; border-radius:3px; background:#d9cdf5; margin:0 auto 10px;}
+
+  /* 空狀態 */
+  .empty{text-align:center; padding:60px 16px; color:#8a6fc4; font-weight:800;}
+  .empty svg{width:120px; height:120px;}
+  .empty .wave{animation:wave 1.5s ease-in-out infinite; transform-origin:60px 60px;}
+  .empty .wave:nth-of-type(2){animation-delay:.25s}
+  @keyframes wave{0%,100%{opacity:.25}50%{opacity:1}}
+
+  /* 訊息泡泡 */
+  .msg{
+    border-radius:20px 20px 20px 6px; padding:12px 16px; margin-bottom:12px; font-weight:800;
+    background:var(--lav); animation:pop .4s ease both; max-width:100%;
+  }
+  .msg.me{border-radius:20px 20px 6px 20px; background:var(--purple); color:#fff; margin-left:auto;}
+  .msg b{color:#e0457b;}
+  .msg.me b{color:#fff3a6;}
+  .msg .small-note{font-size:.8rem; opacity:.8; font-weight:700;}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}80%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+
+  /* 進度條（電池造型） */
+  .batt-wrap{display:flex; align-items:center; gap:6px;}
+  .batt{
+    flex:1; height:34px; border:4px solid var(--deep); border-radius:12px; padding:3px; position:relative; background:#fff;
+  }
+  .batt-cap{width:8px; height:16px; background:var(--deep); border-radius:0 5px 5px 0;}
+  .batt-fill{
+    height:100%; width:0; border-radius:6px; position:relative; overflow:hidden;
+    background:linear-gradient(90deg,var(--mint),#7be0c3);
+    transition:width 1.6s cubic-bezier(.3,.1,.2,1);
+  }
+  .batt-fill::after{
+    content:""; position:absolute; inset:0;
+    background:repeating-linear-gradient(-45deg,rgba(255,255,255,.35) 0 8px,transparent 8px 16px);
+    animation:stripes 1s linear infinite;
+  }
+  @keyframes stripes{to{background-position:22px 0}}
+  .batt-label{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-weight:900; color:var(--ink); font-size:.95rem; text-shadow:0 0 4px #fff,0 0 4px #fff;
+  }
+  .batt-dates{display:flex; justify-content:space-between; font-size:.8rem; font-weight:800; color:#8a6fc4; margin-top:6px; padding-right:14px;}
+
+  /* 數據卡 */
+  .stat{
+    border-radius:20px; padding:12px 8px; text-align:center; height:100%;
+    animation:pop .4s ease both; border:3px solid #fff;
+  }
+  .stat .icon{font-size:1.3rem;}
+  .stat .label{font-size:.8rem; font-weight:800; opacity:.85;}
+  .stat .value{font-size:1.45rem; font-weight:900; line-height:1.2;}
+  .stat .unit{font-size:.8rem; font-weight:800;}
+  .c1{background:#efe6ff; box-shadow:0 4px 0 #d6c4ff; color:#5b35b8;}
+  .c2{background:#e2f8f1; box-shadow:0 4px 0 #b5ebda; color:#1d8a6a;}
+  .c3{background:#fff3d9; box-shadow:0 4px 0 #f5dc96; color:#a06b00;}
+  .c4{background:#e6f2ff; box-shadow:0 4px 0 #bcdafc; color:#2a6cb5;}
+  .c5{background:#ffe6f3; box-shadow:0 4px 0 #ffc2e2; color:#c0307a;}
+  .c6{background:#e8fbe6; box-shadow:0 4px 0 #bfeeb9; color:#2e8b2e;}
+  .stat.na{background:#f3f3f6; box-shadow:0 4px 0 #dddde6; color:#9a9aae;}
+
+  .verdict{
+    border-radius:22px; padding:16px; text-align:center; font-weight:900; font-size:1.15rem;
+    animation:pop .45s ease both;
+  }
+  .verdict.good{background:linear-gradient(135deg,#e2f8f1,#d4f5ff); color:#1d8a6a; border:3px dashed var(--mint);}
+  .verdict.bad{background:linear-gradient(135deg,#fff0f3,#ffe6f3); color:#d6334f; border:3px dashed var(--red);}
+  .verdict .big{font-size:1.9rem; display:block;}
+  .note{font-size:.8rem; color:#8a6fc4; font-weight:700;}
+</style>
+</head>
+<body>
+
+<div class="container py-4">
+  <div class="text-center mb-4">
+    <h1 class="title">
+      <span class="signal-deco"><i></i><i></i><i></i><i></i></span>電信違約划算嗎？<span class="float">📱</span>
+    </h1>
+    <div class="subtitle">算算看，新資費要多便宜，付違約金才不會虧</div>
+  </div>
+
+  <div class="row g-4 align-items-start">
+    <!-- ===== 輸入區 ===== -->
+    <div class="col-lg-5">
+      <div id="container-input" class="card-cute mt-3">
+        <span class="sim-tag">我的合約</span>
+        <div class="d-flex justify-content-between align-items-center mt-2 mb-3">
+          <h2 class="m-0">合約資料</h2>
+          <button type="button" id="demoBtn" class="btn btn-cute btn-demo">✨ 帶入範例</button>
+        </div>
+
+        <form id="calcForm" novalidate>
+          <div class="row g-2">
+            <div class="col-sm-6">
+              <div class="field">
+                <label for="startMonth" class="form-label">📅 合約開始年月</label>
+                <input type="month" id="startMonth" class="form-control">
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="field">
+                <label for="endMonth" class="form-label">🏁 合約結束年月</label>
+                <input type="month" id="endMonth" class="form-control">
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="fee" class="form-label">💸 目前月租資費</label>
+            <div class="input-group">
+              <input type="number" id="fee" class="form-control" min="1" step="any" placeholder="例：999">
+              <span class="input-group-text">元 / 月</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="penalty" class="form-label">💔 違約金</label>
+            <div class="input-group">
+              <input type="number" id="penalty" class="form-control" min="0" step="any" placeholder="例：6000">
+              <span class="input-group-text">元</span>
+            </div>
+          </div>
+
+          <div id="alertBox" class="alert-cute"></div>
+          <button type="submit" class="btn btn-cute btn-calc w-100">📶 計算</button>
+          <div class="note text-center mt-2" id="breachHint"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===== 輸出區（手機） ===== -->
+    <div class="col-lg-7">
+      <div id="container-output" class="phone">
+        <div class="screen">
+          <div class="statusbar">
+            <span id="clock">--:--</span>
+            <span class="notch"></span>
+            <span class="sb-right">
+              <span class="bars"><i></i><i></i><i></i><i></i></span>
+              <span style="font-size:.8rem">5G</span>
+              <span class="mini-batt"><i></i></span>
+            </span>
+          </div>
+          <div class="screen-body" id="result">
+            <div class="empty">
+              <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path class="wave" d="M30 40 A42 42 0 0 1 90 40" fill="none" stroke="#9b6bff" stroke-width="7" stroke-linecap="round"/>
+                <path class="wave" d="M42 54 A24 24 0 0 1 78 54" fill="none" stroke="#9b6bff" stroke-width="7" stroke-linecap="round"/>
+                <circle cx="60" cy="70" r="7" fill="#ff86c8"/>
+                <rect x="38" y="84" width="44" height="26" rx="10" fill="#f1eaff" stroke="#9b6bff" stroke-width="3"/>
+                <circle cx="52" cy="97" r="3" fill="#5b35b8"/><circle cx="68" cy="97" r="3" fill="#5b35b8"/>
+              </svg>
+              <div class="mt-2">輸入合約資料，按下「計算」<br>手機會告訴你違約划不划算！</div>
+            </div>
+          </div>
+          <div class="home-bar"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const form     = document.getElementById('calcForm');
+  const startI   = document.getElementById('startMonth');
+  const endI     = document.getElementById('endMonth');
+  const feeI     = document.getElementById('fee');
+  const penaltyI = document.getElementById('penalty');
+  const alertBox = document.getElementById('alertBox');
+  const result   = document.getElementById('result');
+  const inputs   = [startI, endI, feeI, penaltyI];
+
+  // ---------- 日期工具：把年月換成「月序號」方便相減 ----------
+  const toIdx   = s => { const [y, m] = s.split('-').map(Number); return y * 12 + (m - 1); };
+  const idxText = i => `${Math.floor(i / 12)} 年 ${i % 12 + 1} 月`;
+  const idxVal  = i => `${Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}`;
+  const fmt  = n => Math.round(n).toLocaleString();
+  const fmt1 = n => (Math.round(n * 10) / 10).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 1 });
+
+  const today     = new Date();
+  const thisIdx   = today.getFullYear() * 12 + today.getMonth();
+  const breachIdx = thisIdx + 1;   // 下個月違約
+  document.getElementById('breachHint').textContent = `違約月份會自動設為下個月：${idxText(breachIdx)}`;
+
+  // 狀態列時鐘
+  const clock = document.getElementById('clock');
+  const tickClock = () => {
+    const d = new Date();
+    clock.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  };
+  tickClock(); setInterval(tickClock, 10000);
+
+  // 帶入範例：兩年約，結束於違約月份往後 17 個月（剩 18 個月）
+  document.getElementById('demoBtn').addEventListener('click', () => {
+    const endIdx = breachIdx + 17;
+    endI.value   = idxVal(endIdx);
+    startI.value = idxVal(endIdx - 35);
+    feeI.value = 999;
+    penaltyI.value = 6000;
+    clearErrors();
+  });
+
+  // 滾輪不改數字
+  [feeI, penaltyI].forEach(i => i.addEventListener('wheel', () => i.blur(), { passive: true }));
+  inputs.forEach(i => i.addEventListener('input', () => {
+    i.classList.remove('is-invalid');
+    if (!form.querySelector('.is-invalid')) alertBox.classList.remove('show');
+  }));
+
+  function clearErrors() {
+    inputs.forEach(i => i.classList.remove('is-invalid'));
+    alertBox.classList.remove('show');
+  }
+  function showAlert(msg, bad) {
+    alertBox.textContent = msg;
+    alertBox.classList.remove('show'); void alertBox.offsetWidth; alertBox.classList.add('show');
+    bad.forEach(i => i.classList.add('is-invalid'));
+    bad[0] && bad[0].focus();
+  }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    clearErrors();
+
+    // 空白檢查
+    const names = { startMonth: '合約開始年月', endMonth: '合約結束年月', fee: '目前月租資費', penalty: '違約金' };
+    const empty = inputs.filter(i => i.value.trim() === '');
+    if (empty.length) return showAlert(`⚠️ 請填寫「${empty.map(i => names[i.id]).join('」、「')}」喔！`, empty);
+
+    const fee = parseFloat(feeI.value), penalty = parseFloat(penaltyI.value);
+    if (isNaN(fee) || fee <= 0)        return showAlert('⚠️ 月租資費要大於 0 元喔！', [feeI]);
+    if (isNaN(penalty) || penalty < 0) return showAlert('⚠️ 違約金不能是負數喔！', [penaltyI]);
+
+    const sIdx = toIdx(startI.value), eIdx = toIdx(endI.value);
+    if (eIdx < sIdx) return showAlert('⚠️ 結束年月不能早於開始年月，請再檢查一下！', [startI, endI]);
+    if (eIdx < breachIdx) {
+      return showAlert(eIdx === thisIdx
+        ? `⚠️ 合約這個月（${idxText(eIdx)}）就到期了，不用付違約金，直接換約吧！`
+        : `⚠️ 合約已經在 ${idxText(eIdx)} 到期了，不需要違約喔！`, [endI]);
+    }
+
+    render({ sIdx, eIdx, fee, penalty });
+  });
+
+  function render({ sIdx, eIdx, fee, penalty }) {
+    const total     = eIdx - sIdx + 1;                           // 合約總月數（含頭尾）
+    const remaining = Math.min(eIdx - breachIdx + 1, total);      // 從下個月到結束（含）
+    const paid      = total - remaining;                          // 已繳月數
+    const restCost  = fee * remaining;                            // 繼續用到底剩餘費用
+    const perMonth  = penalty / remaining;                        // 違約金攤到每月
+    const capExact  = fee - perMonth;                             // 公式值
+    const cap       = Math.floor(capExact);                       // 新資費上限（取整）
+    const save      = fee - cap;                                  // 每月可省
+    const ratio     = paid / total * 100;
+    const worth     = cap > 0;
+
+    const verdict = worth
+      ? `<div class="verdict good mb-3">新合約月租要低於<span class="big">${cap.toLocaleString()} 元</span>違約才划算 🎉</div>`
+      : `<div class="verdict bad mb-3"><span class="big">🙅‍♀️</span>違約不划算，建議等合約到期</div>`;
+
+    const capCard = worth
+      ? `<div class="stat c5" style="animation-delay:.32s"><div class="icon">🎯</div><div class="label">新合約資費上限</div>
+           <div class="value">${cap.toLocaleString()}</div><div class="unit">元 / 月（要低於）</div></div>`
+      : `<div class="stat na" style="animation-delay:.32s"><div class="icon">🚫</div><div class="label">新合約資費上限</div>
+           <div class="value">—</div><div class="unit">無</div></div>`;
+    const saveCard = worth
+      ? `<div class="stat c6" style="animation-delay:.4s"><div class="icon">🐷</div><div class="label">每月可省</div>
+           <div class="value">${save.toLocaleString()}</div><div class="unit">元以上</div></div>`
+      : `<div class="stat na" style="animation-delay:.4s"><div class="icon">🐷</div><div class="label">每月可省</div>
+           <div class="value">—</div><div class="unit">省不到</div></div>`;
+
+    result.innerHTML = `
+      <div class="msg me ms-auto" style="width:fit-content">
+        合約 ${idxText(sIdx)} ～ ${idxText(eIdx)}<br>月租 ${fmt1(fee)} 元，違約金 ${fmt(penalty)} 元
+      </div>
+      <div class="msg" style="animation-delay:.1s">
+        如果 <b>${idxText(breachIdx)}</b>（下個月）違約，還剩 <b>${remaining}</b> 個月<br>
+        ${fmt1(fee)} − (${fmt(penalty)} ÷ ${remaining}) = <b>${fmt1(capExact)}</b><br>
+        <span class="small-note">${worth ? `→ 新資費要低於 ${cap.toLocaleString()} 元才划算` : '→ 算出來 ≤ 0，怎麼換都補不回違約金'}</span>
+      </div>
+
+      ${verdict}
+
+      <div class="fw-bold mb-1" style="color:var(--deep)">🔋 合約進度：已經過 ${fmt1(ratio)}%</div>
+      <div class="batt-wrap">
+        <div class="batt">
+          <div class="batt-fill" id="battFill"></div>
+          <div class="batt-label">${paid} / ${total} 個月</div>
+        </div>
+        <div class="batt-cap"></div>
+      </div>
+      <div class="batt-dates"><span>開始 ${idxText(sIdx)}</span><span>結束 ${idxText(eIdx)}</span></div>
+
+      <div class="row g-2 mt-3">
+        <div class="col-6 col-md-4"><div class="stat c1"><div class="icon">📆</div><div class="label">合約總月數</div>
+          <div class="value">${total}</div><div class="unit">個月</div></div></div>
+        <div class="col-6 col-md-4"><div class="stat c2" style="animation-delay:.08s"><div class="icon">✅</div><div class="label">已繳月數</div>
+          <div class="value">${paid}</div><div class="unit">個月</div></div></div>
+        <div class="col-6 col-md-4"><div class="stat c3" style="animation-delay:.16s"><div class="icon">⏳</div><div class="label">剩餘月數</div>
+          <div class="value">${remaining}</div><div class="unit">個月</div></div></div>
+        <div class="col-6 col-md-4"><div class="stat c4" style="animation-delay:.24s"><div class="icon">💰</div><div class="label">用到底剩餘總費用</div>
+          <div class="value">${fmt(restCost)}</div><div class="unit">元</div></div></div>
+        <div class="col-6 col-md-4">${capCard}</div>
+        <div class="col-6 col-md-4">${saveCard}</div>
+      </div>
+      <div class="note text-center mt-3">※ 違約月份以下個月計算；未計入手機補貼、專案優惠與其他附加費用，僅供參考。</div>`;
+
+    // 電池進度條動畫（越接近到期顏色越暖）
+    const fill = document.getElementById('battFill');
+    if (ratio >= 80) fill.style.background = 'linear-gradient(90deg,#ff9fb5,#ff6b81)';
+    else if (ratio >= 50) fill.style.background = 'linear-gradient(90deg,#ffd666,#ffb84d)';
+    requestAnimationFrame(() => requestAnimationFrame(() => fill.style.width = ratio + '%'));
+  }
+})();
+</script>
+</body>
+</html>

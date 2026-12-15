@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="stylesheet" href="./mystyle.css">
+</head>
+
+<body>
+
+  <section class="section">
+    <div class="container">
+      <span class="badge">CSS 變數示範</span>
+      <h1 class="display">整站樣式，集中在 :root 管理</h1>
+      <p class="lead">把顏色、字級、行高、間距寫成變數，改一個地方，全站跟著變。</p>
+      <a class="btn" href="#">主要按鈕</a>
+      <a class="btn btn--outline" href="#">外框按鈕</a>
+    </div>
+  </section>
+
+  <section class="section section--subtle">
+    <div class="container">
+      <h2>字級階層</h2>
+      <h3>h3 使用 --fs-xl</h3>
+      <h4>h4 使用 --fs-lg</h4>
+      <p>內文使用 <code>--fs-base</code> 與 <code>--lh-base</code>，中文行高建議 1.6～1.8，閱讀較舒適。</p>
+      <p class="card__meta">次要文字使用 <code>--fs-sm</code> 與 <code>--color-text-muted</code>。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>卡片元件</h2>
+      <div class="card-grid">
+        <article class="card">
+          <span class="badge">顏色</span>
+          <h3>語意化命名</h3>
+          <p>元件只使用 --color-primary 這類「用途」變數，不直接寫色碼。</p>
+          <p class="card__meta">--color-*</p>
+        </article>
+        <article class="card">
+          <span class="badge">間距</span>
+          <h3>4px 節奏</h3>
+          <p>padding、margin、gap 都從 --space-* 挑選，版面自然整齊。</p>
+          <p class="card__meta">--space-*</p>
+        </article>
+        <!-- 局部覆寫變數：這張卡片裡的主色全部變成紅色 -->
+        <article class="card theme-danger">
+          <span class="badge">局部覆寫</span>
+          <h3>同一個元件，換個顏色</h3>
+          <p>外層加上 .theme-danger，裡面的徽章與按鈕自動變紅。</p>
+          <a class="btn" href="#">刪除</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+</body>
+
+</html>

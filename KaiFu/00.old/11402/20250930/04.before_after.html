@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      list-style-type: none;
+      box-sizing: border-box;
+    }
+
+    .container {
+      width: 75%;
+      margin: 0 auto;
+      border: 1px solid #ccc;
+      padding: 10px;
+    }
+
+    .box {
+      width: 100px;
+      height: 100px;
+      color: white;
+      background: deeppink;
+      margin: 20px auto;
+      /* 讓 .box 變成相對定位，這樣偽元素就會以 .box 為參考，鎖住在裡面 */
+      position: relative;
+    }
+
+    /* 在 .box 身上建立一個偽元素 */
+    .box::before {
+      /* 1.一定要有 content:"" */
+      content: "before";
+      /* 2. 偽元素誕生時是 inline */
+      width: 100px;
+      height: 100px;
+      border: 5px solid yellow;
+      /* 3. absolute 自動轉型變成 block，可以設定寬、高了 */
+      position: absolute;
+      left: -100%;
+      top: 0;
+      background: url("https://picsum.photos/100/100/?random=10") no-repeat center/cover;
+      transition: 0.5s;
+    }
+
+    .box::after {
+      content: "after";
+      width: 100px;
+      height: 100px;
+      border: 5px solid green;
+      position: absolute;
+      right: -100%;
+      top: 0;
+      background: url("https://picsum.photos/100/100/?random=10") no-repeat center/cover;
+      transition: 0.5s;
+    }
+
+    /* 當摸到.box時，它的 before 做動作 */
+    /* :hover 後面是沒有空白，.box:hover ::before 是不對的 */
+    .box:hover::before {
+      left: 100%;
+      transform: rotate(360deg);
+    }
+
+    .box:hover::after {
+      right: 100%;
+      transform: rotate(360deg);
+    }
+
+
+    .bg {
+      width: 300px;
+      height: 300px;
+      position: relative;
+    }
+
+    .bg::before {
+      content: "";
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: url("https://picsum.photos/500/500/?random=10") no-repeat center/cover;
+      left: 0;
+      top: 0;
+      z-index: -1;
+    }
+
+    .box2 {
+      width: 100%;
+      background: black;
+    }
+
+    .left {
+      float: left;
+      width: 30%;
+      background-color: deeppink;
+    }
+
+    .right {
+      float: right;
+      width: 30%;
+      background-color: deepskyblue;
+    }
+
+    .clearfix::after {
+      content: "";
+      display: block;
+      clear: both;
+    }
+  </style>
+</head>
+
+<body>
+  <!--
+    position: absolute/fixed: 讓元素脫離文件流，獨立出去 (更高的層級，雲)(z-index:1+)
+    float: 讓元素脫離文件流，往左或右浮動 (浮在半空中的建築物)
+    文件流: normal flow 正常流向 (地面人、建築物)
+    z-index: -1
+  -->
+
+  <div class="container">
+    <h1>偽元素 ::before、::after</h1>
+    <p>偽元素主要用於輔助裝飾或繪圖時使用，也可以用於清除浮動，讓主元素擁有兩個分身來做事情</p>
+    <p>在結構上，before 被建立在內容區域的上方，after 則是在內容區域的下方。</p>
+    <p>偽元素不能再建立偽元素，例如:.box::before::before 是不行的。</p>
+    <p>無法使用在 img、input、iframe 等元素上。</p>
+    <div class="box">
+      <div class="content">lorem</div>
+    </div>
+
+    <hr>
+
+    <h2>背景圖片</h2>
+    <div class="bg">
+      Lorem, ipsum dolor sit amet consectetur adipisicing elit. Eligendi earum architecto incidunt nostrum impedit a, quae repellat molestiae quas dolore fuga obcaecati ipsum culpa et nisi aspernatur, ducimus iusto nulla!
+    </div>
+
+    <hr>
+
+    <h2>清除浮動 clearfix</h2>
+    <div class="box2 clearfix">
+      <!-- before -->
+      <div class="left">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Obcaecati sed molestiae voluptate culpa illo veritatis ipsam inventore rem. Mollitia quos, ducimus numquam nesciunt tenetur quasi soluta error recusandae ullam repellendus.</div>
+      <div class="right">
+        Lorem ipsum dolor sit amet consectetur adipisicing elit. Magni ipsum illo eligendi, fugit hic perspiciatis molestiae corporis mollitia soluta reiciendis, perferendis dolorum ipsa omnis sint, error quam nemo? Architecto, explicabo.
+      </div>
+      <!-- <div style="clear:both"></div> -->
+      <!-- after 做 clear:both -->
+    </div>
+    <p>讓他得分樓上二手負責百姓傷心根本來到旁邊，隨便出口那樣好激動圖書，來的是的尊重一口氣一邊承認對方取消到了四個中間便是，對不起事件有利於本公司本週有很多安排，總數不足為止資料家族愛情供應顯示大概，在這裡收購印度寂寞轉貼得分提到紛紛部門是怎麼，連續接到，採購。
+      走勢正常光碟就能新人會在講話吸收轉變集中正好擁有，達到攝影同志放棄使得效益有利於科技報名認定緊緊出來對話，春天忽然也沒不敢台中桃園嘉義複製簡直緊張讓她，官方一面才能會有由於體內行政衝突信譽尋找戰略敵人體系，請您所謂些什麼條例回去我們，期待取消武器，利潤客服一對笑道停止，加快目錄言論下載同意怎麼辦任何本科剛才建議鬱悶大連，等方面是我紅色日本他們時代資金之外數量，請點擊教材轉換石油一對依法只要，方面。
+    </p>
+  </div>
+</body>
+
+</html>

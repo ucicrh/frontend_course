@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    /* Reset 以及設定盒模型計算 */
+    /* *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      box-sizing: border-box;
+    } */
+
+    body {
+      margin: 0;
+      padding: 2rem;
+    }
+
+    .box {
+      /* 初始狀態 */
+      width: 100px;
+      height: 100px;
+      color: white;
+      font-size: 1rem;
+      background: #000;
+      line-height: 100px;
+      /* 不是每一個屬性都能設定 transition，例如: text-align */
+      text-align: center;
+      /* 針對單一屬性的設置 */
+      /* 設定轉場屬性 */
+      transition-property: background, width, font-size;
+      /* 設定持續時間，時間可以是 s、ms(毫秒) */
+      transition-duration: 1s;
+      /* 設定緩動函數 */
+      /* ease、linear、ease-in、ease-out、ease-in-out */
+      transition-timing-function: ease-in-out;
+      /* https://easings.net/ */
+      /* easeInOutBack */
+      transition-timing-function: cubic-bezier(0.68, -0.6, 0.32, 1.6);
+      /* 延遲時間 */
+      transition-delay: 3s;
+
+      /* 多屬性的縮寫 */
+      transition:
+        width 1s ease-in-out 1s,
+        background 2s ease-in-out 2s,
+        font-size 3s ease-in-out 3s;
+
+      /* 針對所有屬性的設置 */
+      transition: 1s;
+    }
+
+    /* hover 觸發結束狀態 */
+    .box:hover {
+      /* 結束狀態 */
+      background: darkmagenta;
+      width: 500px;
+      font-size: 3rem;
+    }
+
+    /* 可以滑鼠移到父元素，對子元素設置 transition 效果 */
+    .box span {
+      transition: 1s;
+    }
+
+    .box:hover span {
+      margin-left: 300px;
+    }
+
+    /* a 是連結，它是 inline-element，寬、高無法設定 */
+    /* 怎麼才能設定寬、高？ -> display -> inlin-block */
+    .link {
+      /* 轉型才能讓 inline 設定寬、高 */
+      display: inline-block;
+      width: 100px;
+      height: 50px;
+      background: #000;
+      border-radius: 10px;
+
+      /* 文字水平、垂直 */
+      text-align: center;
+      line-height: 50px;
+
+      color: white;
+      text-decoration: none;
+
+      font-size: 1.2rem;
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+
+      transition: 0.5s;
+    }
+
+    /* 背景顏色、文字顏色、按鈕放大 */
+    .link:hover {
+      background: purple;
+      color: yellow;
+      transform: scale(1.5);
+    }
+
+    label {
+      background: darkgreen;
+      color: yellow;
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+    }
+
+    .sidebar {
+      width: 100px;
+      color: white;
+      background: darkmagenta;
+      color: yellow;
+      /* 將 sidebar 移出畫面 */
+      margin-left: -200px;
+      transition: 0.5s;
+    }
+
+    /* 接著運用 :checked 狀態以及同層相鄰選擇器 */
+    #checked-me:checked+.sidebar {
+      /* 讓 sidebar 回到畫面 */
+      margin-left: 0;
+    }
+
+    #checked-me {
+      /* 隱藏 checkbox */
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>轉場或過渡</h1>
+  <ul>
+    <li>有兩組樣式之間漸進轉換過程，起始樣式與結束樣式。</li>
+    <li>必須要有狀態觸發動作，最常見的是 :hover、:focus、:checked，媒體查詢尺寸的改變也可以造成轉場。</li>
+  </ul>
+
+  <h1>hover 狀態</h1>
+  <div class="box">
+    <span>hover</span>
+  </div>
+
+  <br>
+
+  <h1>緩動函數說明</h1>
+  <table border="1" cellpadding="8" cellspacing="0">
+    <thead>
+      <tr>
+        <th>名稱</th>
+        <th>速度變化</th>
+        <th>體感</th>
+        <th>常見用途</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>linear</td>
+        <td>等速</td>
+        <td>機械、穩定</td>
+        <td>進度條、持續移動（跑馬燈）</td>
+      </tr>
+      <tr>
+        <td>ease</td>
+        <td>慢 → 快 → 慢</td>
+        <td>自然、預設</td>
+        <td>大多數 UI 動畫</td>
+      </tr>
+      <tr>
+        <td>ease-in</td>
+        <td>慢 → 快</td>
+        <td>啟動、加速</td>
+        <td>元素進場、開始動作</td>
+      </tr>
+      <tr>
+        <td>ease-out</td>
+        <td>快 → 慢</td>
+        <td>減速、收尾</td>
+        <td>彈出、停止、結束動作</td>
+      </tr>
+      <tr>
+        <td>ease-in-out</td>
+        <td>慢 → 快 → 慢（對稱）</td>
+        <td>穩定、平順</td>
+        <td>來回動畫、切換效果</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <hr>
+
+  <h2>練習：做一個按鈕，滑鼠 hover 時，背景顏色、文字顏色、按鈕放大的轉場效果</h2>
+  <a class="link" href="#">按鈕連結</a>
+
+  <hr>
+
+  <h1>checked 狀態</h1>
+  <label for="checked-me">點擊我</label>
+  <input id="checked-me" type="checkbox">
+  <div class="sidebar">有時候回答那種參數忽然多麼舉報製作英雄大門任何增長上有首次，毫無試試失敗更大昨天增加執行環境台北字幕內置寫作第一章下載，百姓軟體隊員誠信藍色原文設立最好的上傳夫人，味道地位稱為醫生備案知道她說共享版小七辦公，利用情緒口氣，休閒他的，如下也有，不僅人類，幾。</div>
+</body>
+
+</html>

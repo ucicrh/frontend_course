@@ -1,0 +1,15 @@
+// 計算盒子尺寸
+@function calculate-size($base, $multiplier) {
+  @return $base * $multiplier;
+}
+
+// 計算字體大小
+$base-font-size: 16px;
+@function font-size($level) {
+  @return $base-font-size + ($level * 2px);
+}
+
+// 計算欄寬百分比
+@function col-width($columns) {
+  @return (100% / $columns);
+}

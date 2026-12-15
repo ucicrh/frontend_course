@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .container {
+            width: 80%;
+            margin: auto;
+        }
+
+        .box {
+            float: left;
+                        height: 20vh;
+            background-color: lightblue;
+            margin: auto;
+            text-align: center;
+            margin-top: 20px;
+            line-height: 20vh; /* 行高等於高度 → 文字上下置中 */
+        }
+
+        .box1 {
+            width: 100%;
+        }
+
+        .box2 {
+            width: 50%
+        }
+
+        .box3 {
+            width: 33%
+        }
+
+       
+
+        .box4 {
+            width: 25%
+        }
+
+        .clear-both {
+            clear: both;
+        }
+
+        .bg-pink {
+            background-color: rgb(212, 43, 161);
+        }
+
+        .bg-yellow {
+            background-color: rgb(201, 198, 32);
+        }
+
+        .bg-green {
+            background-color: rgb(102, 231, 225);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="clear-both">
+            <div class="box box1">11</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="clear-both">
+            <div class="box box2 bg-pink">21</div>
+            <div class="box box2">22</div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="clear-both">
+            <div class="box box3 bg-pink">31</div>
+            <div class="box box3 bg-green">32</div>
+            <div class="box box3 bg-yellow">33</div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="clear-both">
+            <div class="box box4">41</div>
+            <div class="box box4 bg-pink">42</div>
+            <div class="box box4 bg-green">43</div>
+            <div class="box box4 bg-yellow">44</div>
+        </div>
+    </div>
+</body>
+
+</html>

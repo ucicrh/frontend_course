@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>主題活動｜霓耀夜市</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="announce-bar">
+  <span class="announce-inner">🎄 聖誕美食嘉年華 12/24 開幕！&emsp;|&emsp;🎆 2027 跨年派對 12/31！&emsp;|&emsp;🎵 週末音樂季 週六日晚上 7 點！&emsp;|&emsp;</span>
+</div>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">霓耀<span>夜市</span><small>NEON NIGHT MARKET</small></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="index.html">首頁</a></li>
+        <li class="nav-item"><a class="nav-link" href="food.html">美食探索</a></li>
+        <li class="nav-item"><a class="nav-link" href="events.html">主題活動</a></li>
+        <li class="nav-item"><a class="nav-link" href="entertainment.html">趣味遊樂</a></li>
+        <li class="nav-item"><a class="nav-link" href="tech.html">3C 潮流</a></li>
+        <li class="nav-item"><a class="nav-link" href="lifestyle.html">生活百貨</a></li>
+        <li class="nav-item"><a class="nav-link" href="deals.html">優惠情報</a></li>
+        <li class="nav-item"><a class="nav-link" href="map.html">夜市地圖</a></li>
+        <li class="nav-item"><a class="nav-link" href="news.html">最新消息</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container page-header-content">
+    <span class="section-eyebrow">主題活動</span>
+    <h1 class="page-header-title">精彩<span style="color:var(--neon-purple);text-shadow:var(--glow-purple);">活動</span>月曆</h1>
+    <p style="color:var(--text-secondary);font-size:1rem;max-width:520px;">音樂季・美食特惠展・節慶嘉年華・週末市集，每個週末都精彩！</p>
+  </div>
+</div>
+
+<!-- FEATURED EVENT -->
+<section style="background:var(--bg-secondary);">
+  <div class="container">
+    <div class="text-center mb-4 fade-up">
+      <span class="section-eyebrow">🔥 本月焦點</span>
+      <div class="section-line mx-auto" style="background:linear-gradient(90deg,var(--neon-purple),var(--neon-pink));box-shadow:var(--glow-purple);"></div>
+      <h2 class="section-title">聖誕<span style="color:var(--neon-pink);text-shadow:var(--glow-pink);">嘉年華</span>即將登場</h2>
+    </div>
+
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6 fade-up">
+        <div style="background:linear-gradient(135deg,#160d2e,#2a0d50);border-radius:var(--radius-lg);padding:3rem;text-align:center;position:relative;overflow:hidden;">
+          <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(191,95,255,.35),transparent 65%);"></div>
+          <div style="position:relative;z-index:1;">
+            <div style="font-size:5rem;margin-bottom:1rem;">🎄</div>
+            <div style="color:var(--neon-purple);font-size:.82rem;font-weight:700;letter-spacing:3px;margin-bottom:.5rem;">CHRISTMAS SPECIAL</div>
+            <h3 style="font-size:1.8rem;font-weight:900;margin-bottom:1rem;">聖誕美食嘉年華</h3>
+            <p style="color:var(--text-secondary);font-size:.92rem;margin-bottom:1.5rem;">限定攤位 · 裝置藝術 · 打卡牆 · 聖誕美食</p>
+            <div style="display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;font-size:.85rem;color:var(--text-secondary);">
+              <span>📅 12/24 ~ 12/25</span>
+              <span>⏰ 全天開放</span>
+              <span>📍 入口廣場</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 fade-up">
+        <span class="section-eyebrow">倒數計時</span>
+        <h3 class="section-title" style="font-size:1.5rem;">距離活動開幕還有…</h3>
+        <div id="xmasCountdown" class="mb-3"></div>
+        <p style="color:var(--text-muted);font-size:.88rem;margin-bottom:1.5rem;">別錯過！聖誕節限定攤位與裝置藝術，與好友一起來霓耀夜市共度聖誕節！</p>
+        <ul style="color:var(--text-secondary);font-size:.9rem;line-height:2;padding-left:1.2rem;">
+          <li>🎁 聖誕限定美食攤位 10 家</li>
+          <li>✨ 大型聖誕裝置藝術打卡牆</li>
+          <li>🎄 聖誕樹點燈儀式 (12/24 18:00)</li>
+          <li>🎅 聖誕老公公發糖活動</li>
+          <li>🎵 聖誕音樂演出</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ALL EVENTS -->
+<section>
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <span class="section-eyebrow">所有活動</span>
+      <div class="section-line mx-auto"></div>
+      <h2 class="section-title">近期<span class="accent">精彩</span>活動</h2>
+    </div>
+    <div class="row g-4">
+
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="event-card">
+          <div class="event-top">
+            <span class="event-icon">🍜</span>
+            <div class="event-type">美食特惠展</div>
+          </div>
+          <div class="event-body">
+            <div class="event-title">主題美食特惠展</div>
+            <div class="event-desc">集結 20 家人氣攤位推出期間限定優惠，讓你用最划算的價格品嚐最美味夜市小吃！打卡送飲料兌換券！</div>
+            <div class="event-meta">
+              <span>📅 2026/12/20 ~ 12/26</span>
+              <span>⏰ 17:00 – 23:00</span>
+              <span>📍 夜市中央廣場</span>
+            </div>
+            <div class="mt-3"><a href="deals.html" class="btn-outline-pink" style="font-size:.8rem;">查看優惠</a></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="event-card">
+          <div class="event-top">
+            <span class="event-icon">🎵</span>
+            <div class="event-type">音樂季</div>
+          </div>
+          <div class="event-body">
+            <div class="event-title">Night Music Festival</div>
+            <div class="event-desc">週末限定！邀請在地樂團、街頭藝人輪番演出。搖滾、爵士、民謠輪番上陣，讓夜市更歡樂！</div>
+            <div class="event-meta">
+              <span>📅 每週六、日</span>
+              <span>⏰ 19:00 – 22:00</span>
+              <span>📍 夜市主舞台</span>
+            </div>
+            <div class="mt-3">
+              <div style="font-size:.82rem;color:var(--text-muted);">本週演出：搖滾夜行者 · Neo Street Band</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="event-card">
+          <div class="event-top">
+            <span class="event-icon">🎄</span>
+            <div class="event-type">節慶活動</div>
+          </div>
+          <div class="event-body">
+            <div class="event-title">聖誕美食嘉年華</div>
+            <div class="event-desc">聖誕節限定攤位、大型裝置藝術打卡牆，聖誕老公公發糖，與好友一起沉浸節慶氛圍！</div>
+            <div class="event-meta">
+              <span>📅 2026/12/24 ~ 12/25</span>
+              <span>⏰ 全天開放</span>
+              <span>📍 夜市入口廣場</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="event-card">
+          <div class="event-top">
+            <span class="event-icon">🛍️</span>
+            <div class="event-type">週末市集</div>
+          </div>
+          <div class="event-body">
+            <div class="event-title">文創好物週末市集</div>
+            <div class="event-desc">精選在地文創品牌、手作攤位，讓你在夜市找到獨一無二的伴手禮與生活小物！</div>
+            <div class="event-meta">
+              <span>📅 每週六</span>
+              <span>⏰ 14:00 – 22:00</span>
+              <span>📍 夜市西側廣場</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="event-card">
+          <div class="event-top">
+            <span class="event-icon">🎆</span>
+            <div class="event-type">跨年派對</div>
+          </div>
+          <div class="event-body">
+            <div class="event-title">2027 霓耀跨年派對</div>
+            <div class="event-desc">倒數煙火秀、DJ 派對、限定美食，與最愛的人一起在霓耀夜市迎接 2027 年新年！</div>
+            <div class="event-meta">
+              <span>📅 2026/12/31</span>
+              <span>⏰ 20:00 – 00:30</span>
+              <span>📍 全夜市</span>
+            </div>
+            <div id="nyCountdown" class="mt-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="event-card">
+          <div class="event-top" style="background:linear-gradient(135deg,#0a1a0a,#102810);">
+            <span class="event-icon">🌱</span>
+            <div class="event-type" style="color:var(--neon-green);">健康市集</div>
+          </div>
+          <div class="event-body">
+            <div class="event-title">有機健康食材市集</div>
+            <div class="event-desc">每月第一個週日，在地有機農夫直銷健康食材，讓你在夜市也能買到天然好食材！</div>
+            <div class="event-meta">
+              <span>📅 每月第一個週日</span>
+              <span>⏰ 10:00 – 18:00</span>
+              <span>📍 夜市東側廣場</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- MUSIC LINEUP -->
+<section class="music-section">
+  <div class="container music-content">
+    <div class="text-center mb-5 fade-up">
+      <span class="section-eyebrow">本週演出陣容</span>
+      <div class="section-line mx-auto" style="background:linear-gradient(90deg,var(--neon-purple),var(--neon-pink));box-shadow:var(--glow-purple);"></div>
+      <h2 class="section-title" style="color:var(--neon-purple);">音樂季<span style="color:var(--text-primary);">演出陣容</span></h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-6 col-md-3 fade-up">
+        <div class="artist-card">
+          <span class="artist-emoji">🎸</span>
+          <div class="artist-name">搖滾夜行者</div>
+          <div class="artist-time">週六 19:00</div>
+          <div class="artist-genre">搖滾 · 60分鐘</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 fade-up">
+        <div class="artist-card">
+          <span class="artist-emoji">🎤</span>
+          <div class="artist-name">Neo Street Band</div>
+          <div class="artist-time">週六 20:30</div>
+          <div class="artist-genre">街頭表演 · 60分鐘</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 fade-up">
+        <div class="artist-card">
+          <span class="artist-emoji">🎺</span>
+          <div class="artist-name">爵士霓光團</div>
+          <div class="artist-time">週日 19:30</div>
+          <div class="artist-genre">爵士 · 60分鐘</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 fade-up">
+        <div class="artist-card">
+          <span class="artist-emoji">🎻</span>
+          <div class="artist-name">台灣民謠好聲音</div>
+          <div class="artist-time">週日 21:00</div>
+          <div class="artist-genre">民謠 · 60分鐘</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <span class="footer-brand">霓耀<span>夜市</span></span>
+        <p class="footer-desc">台北最具魅力的夜間生活體驗地點。</p>
+      </div>
+      <div class="col-lg-6 text-lg-end">
+        <p class="footer-desc">📅 活動資訊以現場公告為準</p>
+        <p class="footer-desc">📍 台北市中山區霓耀路 88 號</p>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 霓耀夜市 NEON NIGHT MARKET · All Rights Reserved</div>
+  </div>
+</footer>
+<button id="scrollTop" aria-label="回頂部">▲</button>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    startEventCountdown('xmasCountdown', '2026-12-24T00:00:00');
+    startEventCountdown('nyCountdown', '2026-12-31T20:00:00');
+  });
+</script>
+</body>
+</html>

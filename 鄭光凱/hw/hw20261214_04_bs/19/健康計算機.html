@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BODY 健康計算器</title>
+  <meta name="claude:search"
+    content="賽博龐克風格的健康計算器：輸入身高、體重、年齡、目標體重與期限，算出 BMI、基礎代謝率、每日熱量、三餐建議（自煮或外食）與每日運動時間（健身房或簡易運動）。黑底霓虹粉紅、青色與黃色的介面，像未來城市的終端機。也可稱為 BMI 計算機、TDEE 計算器、減重增重規劃工具。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;700&family=Noto+Sans+TC:wght@400;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07060d;
+      --panel: #110e1f;
+      --line: #2b2448;
+      --ink: #eae6ff;
+      --dim: #9d96c2;
+      --pink: #ff2bd6;
+      --cyan: #19f0ff;
+      --yel: #f9f002;
+      --red: #ff4d6d;
+      --grn: #3dffa8;
+      --hd: 'Orbitron', 'Noto Sans TC', sans-serif
+    }
+
+    * {
+      box-sizing: border-box;
+      min-width: 0
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.6 'Rajdhani', 'Noto Sans TC', system-ui, sans-serif;
+      overflow-x: clip;
+      background-image: linear-gradient(rgba(25, 240, 255, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 43, 214, .05) 1px, transparent 1px);
+      background-size: 36px 36px
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: var(--hd);
+      line-height: 1.1;
+      margin: 0
+    }
+
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 18px
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+      padding: 22px
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      font-size: 16px
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--yel);
+      outline-offset: 2px
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <style>
+    header {
+      padding: 34px 0 18px;
+      border-bottom: 2px solid var(--pink);
+      box-shadow: 0 6px 30px -10px var(--pink)
+    }
+
+    header h1 {
+      font-size: clamp(30px, 6vw, 50px);
+      font-weight: 800;
+      color: var(--cyan);
+      text-shadow: 0 0 12px rgba(25, 240, 255, .7), 3px 3px 0 var(--pink)
+    }
+
+    header p {
+      margin: 8px 0 0;
+      color: var(--dim);
+      max-width: 60ch
+    }
+
+    .glitch {
+      animation: gl 4s infinite
+    }
+
+    @keyframes gl {
+
+      0%,
+      92%,
+      100% {
+        transform: none
+      }
+
+      93% {
+        transform: translate(2px, -1px)
+      }
+
+      95% {
+        transform: translate(-3px, 1px)
+      }
+
+      97% {
+        transform: translate(1px, 0)
+      }
+    }
+  </style>
+  <header>
+    <div class="wrap">
+      <h1 class="glitch">BODY go~go~go~~</h1>
+      <p>輸入你的身體數據與目標，系統會算出 BMI、基礎代謝率、每日熱量，並給你三餐與運動建議。</p>
+    </div>
+  </header>
+
+  <style>
+    main {
+      padding: 24px 0 40px
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start
+    }
+
+    @media(max-width:860px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr)
+      }
+    }
+
+    form h2 {
+      font-size: 18px;
+      color: var(--pink);
+      margin-bottom: 14px
+    }
+
+    .f {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      color: var(--dim);
+      font-weight: 700
+    }
+
+    label.full {
+      grid-column: 1/-1
+    }
+
+    input,
+    select {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      min-height: 44px;
+      padding: 8px 12px;
+      background: #05040a;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--cyan)
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(25, 240, 255, .35)
+    }
+
+    .seg {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px
+    }
+
+    .seg button {
+      flex: 1;
+      min-height: 44px;
+      background: #05040a;
+      color: var(--dim);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      font-weight: 700
+    }
+
+    .seg button[aria-pressed=true] {
+      color: #07060d;
+      background: var(--cyan);
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(25, 240, 255, .5)
+    }
+
+    .go {
+      grid-column: 1/-1;
+      margin-top: 6px;
+      min-height: 50px;
+      border: 0;
+      cursor: pointer;
+      background: var(--pink);
+      color: #07060d;
+      font-family: var(--hd);
+      font-weight: 800;
+      letter-spacing: .05em;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+      box-shadow: 0 0 20px var(--pink)
+    }
+
+    .go:hover {
+      background: var(--yel)
+    }
+
+    .err {
+      grid-column: 1/-1;
+      color: var(--red);
+      font-weight: 700;
+      min-height: 1em;
+      margin: 0
+    }
+  </style>
+  <main class="wrap">
+    <div class="grid">
+      <form id="fm" class="panel" novalidate>
+        <h2>&gt; 輸入資料</h2>
+        <div class="f">
+          <div class="full" style="grid-column:1/-1">
+            <label>性別</label>
+            <div class="seg" id="sex"><button type="button" data-v="m" aria-pressed="true">男</button><button
+                type="button" data-v="f" aria-pressed="false">女</button></div>
+          </div>
+          <label>身高 (cm)<input id="h" type="number" inputmode="decimal" min="100" max="230" value="170"></label>
+          <label>體重 (kg)<input id="w" type="number" inputmode="decimal" min="25" max="250" value="72"></label>
+          <label>年齡<input id="a" type="number" inputmode="numeric" min="10" max="100" value="28"></label>
+          <label>目標體重 (kg)<input id="tw" type="number" inputmode="decimal" min="25" max="250" value="66"></label>
+          <label class="full">幾個月內達成<input id="mo" type="number" inputmode="numeric" min="1" max="36" value="4"></label>
+          <label class="full">平常活動量（不含運動）
+            <select id="act">
+              <option value="1.2">久坐（辦公室、少走動）</option>
+              <option value="1.375" selected>輕度（通勤走路、偶爾站著）</option>
+              <option value="1.55">中度（工作常站立或走動）</option>
+              <option value="1.725">高度（勞力型工作）</option>
+            </select>
+          </label>
+          <div style="grid-column:1/-1">
+            <label>飲食型態</label>
+            <div class="seg" id="diet"><button type="button" data-v="cook" aria-pressed="true">自己煮</button><button
+                type="button" data-v="out" aria-pressed="false">外食族</button></div>
+          </div>
+          <div style="grid-column:1/-1">
+            <label>運動方式</label>
+            <div class="seg" id="ex"><button type="button" data-v="gym" aria-pressed="true">健身房</button><button
+                type="button" data-v="easy" aria-pressed="false">簡易運動</button></div>
+          </div>
+          <p class="err" id="err" role="alert"></p>
+          <button class="go" type="submit">RUN 分析 ▶</button>
+        </div>
+      </form>
+
+      <style>
+        .out {
+          display: grid;
+          gap: 22px
+        }
+
+        .stats {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 12px
+        }
+
+        @media(max-width:620px) {
+          .stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr))
+          }
+        }
+
+        .st {
+          border: 1px solid var(--line);
+          padding: 14px;
+          background: #05040a
+        }
+
+        .st b {
+          display: block;
+          font-family: var(--hd);
+          font-size: clamp(24px, 4vw, 34px);
+          line-height: 1.1
+        }
+
+        .st span {
+          color: var(--dim);
+          font-size: 14px
+        }
+
+        .st small {
+          display: block;
+          font-size: 14px;
+          font-weight: 700;
+          margin-top: 2px
+        }
+
+        .c {
+          color: var(--cyan);
+          text-shadow: 0 0 10px rgba(25, 240, 255, .6)
+        }
+
+        .p {
+          color: var(--pink);
+          text-shadow: 0 0 10px rgba(255, 43, 214, .6)
+        }
+
+        .y {
+          color: var(--yel);
+          text-shadow: 0 0 10px rgba(249, 240, 2, .5)
+        }
+
+        .gauge {
+          margin-top: 18px
+        }
+
+        .bar {
+          position: relative;
+          height: 14px;
+          display: flex
+        }
+
+        .bar i {
+          display: block;
+          height: 100%
+        }
+
+        .pin {
+          position: absolute;
+          top: -8px;
+          width: 4px;
+          height: 30px;
+          background: #fff;
+          box-shadow: 0 0 10px #fff;
+          transform: translateX(-2px);
+          transition: left .6s
+        }
+
+        .pin.t {
+          background: var(--yel);
+          box-shadow: 0 0 10px var(--yel)
+        }
+
+        .ticks {
+          display: flex;
+          justify-content: space-between;
+          color: var(--dim);
+          font-size: 13px;
+          margin-top: 8px;
+          flex-wrap: wrap;
+          gap: 4px
+        }
+
+        .leg {
+          font-size: 14px;
+          color: var(--dim);
+          margin-top: 6px
+        }
+
+        .leg em {
+          font-style: normal;
+          color: #fff
+        }
+
+        .leg strong {
+          color: var(--yel)
+        }
+
+        .warn {
+          border: 1px solid var(--yel);
+          border-left: 4px solid var(--yel);
+          background: rgba(249, 240, 2, .06);
+          padding: 12px 14px;
+          margin: 0
+        }
+
+        .warn.bad {
+          border-color: var(--red);
+          background: rgba(255, 77, 109, .08)
+        }
+
+        .warn+.warn {
+          margin-top: 10px
+        }
+
+        .sec h2 {
+          font-size: 20px;
+          margin-bottom: 6px
+        }
+
+        .sec .sub {
+          color: var(--dim);
+          margin: 0 0 14px
+        }
+      </style>
+      <section class="out" aria-live="polite">
+        <div class="panel">
+          <div class="stats">
+            <div class="st"><span>BMI</span><b class="c" id="oBmi">–</b><small id="oBmiT"></small></div>
+            <div class="st"><span>基礎代謝 BMR</span><b class="p" id="oBmr">–</b><small>kcal / 天</small></div>
+            <div class="st"><span>每日總消耗 TDEE</span><b class="c" id="oTdee">–</b><small>kcal / 天（含運動）</small></div>
+            <div class="st"><span>建議攝取</span><b class="y" id="oKcal">–</b><small id="oKcalT">kcal / 天</small></div>
+          </div>
+          <div class="gauge">
+            <div class="bar" id="bar">
+              <i style="width:17.5%;background:#3a7bff"></i><i style="width:27.5%;background:var(--grn)"></i><i
+                style="width:15%;background:var(--yel)"></i><i style="width:40%;background:var(--red)"></i>
+              <div class="pin" id="pinNow"></div>
+              <div class="pin t" id="pinTgt"></div>
+            </div>
+            <div class="ticks"><span>15</span><span>過輕 18.5</span><span>正常 24</span><span>過重 27</span><span>肥胖
+                35+</span></div>
+            <p class="leg"><em>白線</em>＝現在　<strong>黃線</strong>＝目標（依衛福部成人 BMI 分級）</p>
+          </div>
+        </div>
+
+        <div id="warns"></div>
+
+        <style>
+          .tl {
+            display: grid;
+            gap: 6px
+          }
+
+          .row {
+            display: grid;
+            grid-template-columns: 4.5em minmax(0, 1fr) 4.5em;
+            gap: 10px;
+            align-items: center;
+            font-size: 15px
+          }
+
+          .row .tr {
+            height: 12px;
+            background: #05040a;
+            border: 1px solid var(--line)
+          }
+
+          .row .tr i {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, var(--pink), var(--cyan));
+            box-shadow: 0 0 10px rgba(255, 43, 214, .5)
+          }
+
+          .row b {
+            font-family: var(--hd);
+            font-size: 14px;
+            text-align: end
+          }
+
+          .macros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px
+          }
+
+          .macros div {
+            flex: 1 1 140px;
+            border: 1px solid var(--line);
+            padding: 10px 12px;
+            background: #05040a
+          }
+
+          .macros b {
+            font-family: var(--hd);
+            font-size: 20px
+          }
+        </style>
+        <div class="panel sec">
+          <h2 class="c">體重軌跡</h2>
+          <p class="sub" id="tlSub"></p>
+          <div class="tl" id="tl"></div>
+          <div class="macros" id="mac"></div>
+        </div>
+
+        <style>
+          .meals {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px
+          }
+
+          @media(max-width:700px) {
+            .meals {
+              grid-template-columns: minmax(0, 1fr)
+            }
+          }
+
+          .meal {
+            border: 1px solid var(--line);
+            border-top: 3px solid var(--pink);
+            padding: 14px;
+            background: #05040a
+          }
+
+          .meal h3 {
+            font-size: 16px;
+            color: var(--pink);
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap
+          }
+
+          .meal h3 span {
+            color: var(--yel);
+            font-size: 14px
+          }
+
+          .meal ul {
+            margin: 10px 0 0;
+            padding-left: 18px
+          }
+
+          .meal li {
+            margin-bottom: 4px
+          }
+
+          .meal p {
+            margin: 10px 0 0;
+            font-size: 14px;
+            color: var(--dim)
+          }
+
+          .snack {
+            margin-top: 12px;
+            border: 1px dashed var(--cyan);
+            padding: 12px 14px
+          }
+
+          .hdr {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap
+          }
+
+          .ghost {
+            min-height: 44px;
+            padding: 0 16px;
+            background: transparent;
+            color: var(--cyan);
+            border: 1px solid var(--cyan);
+            cursor: pointer;
+            font-weight: 700
+          }
+
+          .ghost:hover {
+            background: rgba(25, 240, 255, .12)
+          }
+
+          .mnav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 12px
+          }
+
+          .mnav .ghost {
+            min-width: 44px;
+            padding: 0 12px
+          }
+
+          .mnav span {
+            font-family: var(--hd);
+            font-size: 13px;
+            color: var(--dim)
+          }
+        </style>
+        <div class="panel sec">
+          <div class="hdr">
+            <div>
+              <h2 class="p" id="mealTitle">三餐建議</h2>
+              <p class="sub" id="mealSub"></p>
+            </div>
+            <button type="button" class="ghost" id="shuffle">換一組菜單 ⟳</button>
+          </div>
+          <div class="meals" id="meals"></div>
+          <div id="snack"></div>
+        </div>
+
+        <style>
+          .exTop {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            gap: 18px;
+            align-items: center;
+            margin-bottom: 16px
+          }
+
+          .ring {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            border: 3px solid var(--yel);
+            box-shadow: 0 0 24px rgba(249, 240, 2, .4), inset 0 0 18px rgba(249, 240, 2, .25)
+          }
+
+          .ring b {
+            font-family: var(--hd);
+            font-size: 34px;
+            color: var(--yel);
+            line-height: 1
+          }
+
+          .ring span {
+            font-size: 13px;
+            color: var(--dim)
+          }
+
+          .week {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 8px
+          }
+
+          @media(max-width:760px) {
+            .week {
+              grid-template-columns: minmax(0, 1fr)
+            }
+          }
+
+          .day {
+            border: 1px solid var(--line);
+            padding: 10px;
+            background: #05040a;
+            font-size: 15px
+          }
+
+          .day b {
+            display: block;
+            font-family: var(--hd);
+            font-size: 13px;
+            color: var(--cyan);
+            margin-bottom: 4px
+          }
+
+          .day.rest b {
+            color: var(--dim)
+          }
+
+          .day small {
+            display: block;
+            color: var(--yel);
+            margin-top: 4px;
+            font-size: 13px
+          }
+        </style>
+        <div class="panel sec">
+          <h2 class="y">每日運動</h2>
+          <div class="exTop">
+            <div class="ring">
+              <div><b id="exMin">–</b><br><span>分鐘 / 天</span></div>
+            </div>
+            <div>
+              <p class="sub" id="exSub" style="margin:0"></p>
+            </div>
+          </div>
+          <div class="week" id="week"></div>
+        </div>
+
+        <p style="color:var(--dim);font-size:14px;margin:0">計算採 Mifflin-St Jeor 公式與 1 公斤脂肪約 7700 kcal
+          的估算，食物熱量為概略值。結果僅供參考；未滿 18 歲、懷孕、有慢性病或正在服藥，請先諮詢醫師或營養師。</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    {
+      const $ = id => document.getElementById(id);
+      const st = { sex: 'm', diet: 'cook', ex: 'gym', seed: 0, ms: [0, 0, 0] };
+      const FOOD = {
+        cook: {
+          b: [{ n: ['燕麥片 40g 煮無糖豆漿', '香蕉 1 根', '水煮蛋 1 顆'], k: 380 }, { n: ['全麥吐司 2 片', '水煮蛋 2 顆', '番茄或小黃瓜'], k: 360 }, { n: ['蒸地瓜 150g', '茶葉蛋 1 顆', '無糖優格 1 杯'], k: 340 }, { n: ['蔬菜蛋捲（蛋 2 顆）', '全麥饅頭半顆', '無糖豆漿'], k: 400 },
+          { n: ['隔夜燕麥（燕麥 + 優格 + 奇亞籽）', '藍莓一小把'], k: 350 }, { n: ['蒸南瓜 150g', '荷包蛋 1 顆', '鮮奶 240ml'], k: 370 }, { n: ['全麥捲餅', '雞胸絲 + 生菜 + 番茄', '無糖黑咖啡'], k: 390 }, { n: ['小米粥 1 碗', '滷豆干 2 塊', '燙地瓜葉'], k: 330 }, { n: ['酪梨蛋吐司（全麥 1 片）', '無糖豆漿'], k: 410 }, { n: ['蔬菜烘蛋（蛋 2 顆）', '蒸芋頭 100g', '無糖紅茶'], k: 380 }],
+          l: [{ n: ['糙米飯 1 碗', '香煎雞胸 150g', '燙青菜 2 份'], k: 560 }, { n: ['藜麥飯 1 碗', '烤鮭魚 1 片', '蒜炒花椰菜'], k: 620 }, { n: ['五穀飯 1 碗', '番茄豆腐炒蛋', '炒菠菜'], k: 530 }, { n: ['蕎麥麵 1 份', '涮豬里肌 120g', '涼拌秋葵'], k: 550 },
+          { n: ['雞肉蔬菜咖哩（少油）', '糙米飯 1 碗'], k: 600 }, { n: ['全麥義大利麵 1 份', '番茄鮪魚醬', '烤櫛瓜'], k: 580 }, { n: ['味噌鯖魚', '白飯 1 碗', '涼拌小黃瓜'], k: 590 }, { n: ['牛肉炒青椒（牛肉 120g）', '地瓜飯 1 碗', '蛋花湯'], k: 610 }, { n: ['三杯雞（少油少糖）', '糙米飯 1 碗', '炒空心菜'], k: 620 }, { n: ['滷雞腿（去皮）', '五穀飯 1 碗', '清炒高麗菜 + 海帶湯'], k: 590 }],
+          d: [{ n: ['清蒸鱸魚', '白飯半碗', '蔬菜豆腐湯'], k: 440 }, { n: ['去皮雞腿排', '烤南瓜 150g', '生菜沙拉（油醋）'], k: 480 }, { n: ['牛肉蔬菜鍋（清湯）', '冬粉 1 小把', '菇類多放'], k: 500 }, { n: ['蝦仁炒蛋', '紫米飯半碗', '炒高麗菜'], k: 470 },
+          { n: ['鮭魚味噌湯', '板豆腐半盒', '燙青花菜'], k: 430 }, { n: ['香煎豬里肌 120g', '蒸玉米 1 根', '炒四季豆'], k: 490 }, { n: ['雞胸肉沙拉碗', '水煮蛋 1 顆', '和風醬少許'], k: 420 }, { n: ['蛤蜊絲瓜湯', '乾煎鯛魚片', '白飯半碗'], k: 460 }, { n: ['番茄牛肉湯（牛腱 100g）', '蒸地瓜 100g', '燙菠菜'], k: 470 }, { n: ['涼拌雞絲蒟蒻麵', '溏心蛋 1 顆', '味噌湯'], k: 410 }]
+        },
+        out: {
+          b: [{ n: ['超商鮪魚飯糰', '無糖豆漿', '茶葉蛋 1 顆'], k: 390 }, { n: ['早餐店原味蛋餅（醬少）', '無糖紅茶'], k: 300 }, { n: ['超商烤地瓜', '茶葉蛋 2 顆', '無糖拿鐵'], k: 400 }, { n: ['全麥三明治（不加美乃滋）', '無糖豆漿'], k: 360 },
+          { n: ['早餐店蘿蔔糕（煎少油）', '荷包蛋', '無糖豆漿'], k: 420 }, { n: ['超商雞胸肉三明治', '無糖綠茶'], k: 330 }, { n: ['傳統豆漿店：鹹豆漿', '飯糰半顆（不加油條）'], k: 400 }, { n: ['超商希臘優格', '香蕉 1 根', '茶葉蛋 1 顆'], k: 340 }, { n: ['早餐店鮪魚蛋吐司（不加美乃滋）', '無糖豆漿'], k: 410 }, { n: ['超商燕麥飲', '水煮蛋 2 顆', '小番茄一盒'], k: 350 }],
+          l: [{ n: ['自助餐：飯半碗', '1 份蒸/滷肉', '3 樣青菜（避開勾芡油炸）'], k: 580 }, { n: ['超商舒肥雞胸', '生菜沙拉', '烤地瓜'], k: 470 }, { n: ['健康餐盒（糙米、雞腿、時蔬）'], k: 600 }, { n: ['滷味：豆干、海帶、青菜多', '蛋 1 顆、冬粉 1 份', '不加辣油'], k: 500 },
+          { n: ['牛肉湯麵（湯不喝完）', '燙青菜 1 份'], k: 580 }, { n: ['水餃 8 顆', '酸辣湯換蛋花湯', '燙青菜'], k: 560 }, { n: ['日式定食：鹽烤鯖魚', '白飯半碗、味噌湯'], k: 590 }, { n: ['潛艇堡 6 吋（全麥、雞肉）', '醬料選芥末或油醋'], k: 450 }, { n: ['雞肉飯（小碗、不淋油）', '燙青菜 + 蛋花湯'], k: 520 }, { n: ['泰式涼拌海鮮', '打拋豬（飯半碗）'], k: 600 }],
+          d: [{ n: ['清湯小火鍋', '肉片換海鮮盤', '不加泡麵、醬料少'], k: 560 }, { n: ['越式河粉（湯不喝完）', '燙青菜'], k: 520 }, { n: ['便當店：飯半碗', '烤魚或滷雞腿（去皮）', '配菜選青菜'], k: 580 }, { n: ['超商關東煮：白蘿蔔、玉米、蛋、豆腐', '御飯糰 1 顆'], k: 450 },
+          { n: ['麵攤：陽春麵', '滷蛋 + 燙青菜', '海帶豆干小菜'], k: 520 }, { n: ['生魚片丼（飯少）', '味噌湯'], k: 540 }, { n: ['夜市：烤玉米（不刷醬）', '鹽水雞（多蔬菜、去皮）'], k: 480 }, { n: ['超商鮭魚飯糰', '關東煮蛋 + 白蘿蔔', '無糖茶'], k: 430 }, { n: ['韓式拌飯（醬少、飯半碗）', '海帶湯'], k: 560 }, { n: ['麻辣燙改清湯', '多蔬菜、豆腐、魚片', '不加王子麵'], k: 500 }]
+        }
+      };
+      const SNACK = [{ n: '無調味堅果一小把', k: 180 }, { n: '香蕉 + 鮮奶 240ml', k: 250 }, { n: '希臘優格 + 莓果', k: 170 }, { n: '乳清蛋白 1 匙 + 牛奶', k: 260 }, { n: '地瓜 + 茶葉蛋', k: 230 }];
+      const EX = {
+        gym: {
+          lose: [['重訓：腿 + 臀', 45, 5, '深蹲、硬舉、腿推'], ['有氧：飛輪間歇', 35, 8, '30 秒衝刺 / 90 秒輕踩'], ['重訓：胸 + 背', 45, 5, '臥推、划船、引體'], ['有氧：坡度快走', 40, 5.5, '坡度 8–12%'], ['重訓：肩 + 核心', 40, 5, '肩推、平板支撐'], ['有氧：划船機', 30, 7, '穩定配速'], null],
+          gain: [['重訓：腿', 55, 5, '深蹲、羅馬尼亞硬舉'], ['重訓：胸 + 三頭', 50, 5, '臥推、雙槓撐體'], null, ['重訓：背 + 二頭', 50, 5, '引體、划船'], ['重訓：肩 + 核心', 45, 5, '肩推、側平舉'], ['輕有氧：飛輪', 20, 5, '低強度恢復'], null],
+          keep: [['重訓：全身 A', 40, 5, '深蹲、臥推、划船'], ['有氧：跑步機', 30, 8, '可對話配速'], null, ['重訓：全身 B', 40, 5, '硬舉、肩推、引體'], ['有氧：飛輪', 30, 7, '穩定配速'], null, null]
+        },
+        easy: {
+          lose: [['快走', 50, 4.3, '微喘但能說話'], ['居家徒手循環', 30, 6, '深蹲、伏地挺身、開合跳'], ['快走 + 爬樓梯', 45, 5.5, '樓梯 10 分鐘'], ['跳繩間歇', 20, 10, '1 分鐘跳 / 30 秒休'], ['快走', 50, 4.3, '可分兩段完成'], ['騎腳踏車', 45, 6, '河濱或公園'], null],
+          gain: [['徒手肌力：下肢', 35, 5, '深蹲、弓箭步、橋式'], ['徒手肌力：上肢', 35, 5, '伏地挺身、椅子撐體'], ['散步', 30, 3, '恢復'], ['徒手肌力：下肢', 35, 5, '保加利亞分腿蹲'], ['徒手肌力：核心', 30, 4, '平板、捲腹'], ['散步', 30, 3, '恢復'], null],
+          keep: [['快走', 30, 4.3, '通勤多走一站'], ['徒手循環', 25, 6, '深蹲、伏地挺身'], ['快走', 30, 4.3, ''], null, ['騎腳踏車', 30, 6, ''], ['徒手循環', 25, 6, ''], null]
+        }
+      };
+      const DAYS = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
+
+      function seg(id, key) { const g = $(id); g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st[key] = b.dataset.v; for (const x of g.children) x.setAttribute('aria-pressed', x === b); run() }) }
+      seg('sex', 'sex'); seg('diet', 'diet'); seg('ex', 'ex');
+
+      function bmiCat(b) { return b < 18.5 ? ['過輕', '#3a7bff'] : b < 24 ? ['正常', 'var(--grn)'] : b < 27 ? ['過重', 'var(--yel)'] : ['肥胖', 'var(--red)'] }
+      const pos = b => Math.max(0, Math.min(100, (b - 15) / 20 * 100));
+      const r = n => Math.round(n);
+
+      function load() { try { const s = JSON.parse(localStorage.getItem('neonbody') || 'null'); if (!s) return; for (const k of ['h', 'w', 'a', 'tw', 'mo', 'act']) if (s[k] != null) $(k).value = s[k]; for (const k of ['sex', 'diet', 'ex']) if (s[k]) { st[k] = s[k]; for (const x of $(k).children) x.setAttribute('aria-pressed', x.dataset.v === s[k]) } } catch (e) { } }
+      function save(v) { try { localStorage.setItem('neonbody', JSON.stringify({ ...v, sex: st.sex, diet: st.diet, ex: st.ex })) } catch (e) { } }
+
+      function run() {
+        const v = { h: +$('h').value, w: +$('w').value, a: +$('a').value, tw: +$('tw').value, mo: +$('mo').value, act: +$('act').value };
+        const bad = (!v.h || v.h < 100 || v.h > 230) ? '身高請輸入 100–230 cm' : (!v.w || v.w < 25 || v.w > 250) ? '體重請輸入 25–250 kg' : (!v.a || v.a < 10 || v.a > 100) ? '年齡請輸入 10–100' : (!v.tw || v.tw < 25 || v.tw > 250) ? '目標體重請輸入 25–250 kg' : (!v.mo || v.mo < 1 || v.mo > 36) ? '月數請輸入 1–36' : '';
+        $('err').textContent = bad; if (bad) return;
+        save(v);
+        const hm = v.h / 100, bmi = v.w / hm / hm, tb = v.tw / hm / hm, [cat, col] = bmiCat(bmi);
+        const bmr = 10 * v.w + 6.25 * v.h - 5 * v.a + (st.sex === 'm' ? 5 : -161);
+        const base = bmr * v.act;
+        const diff = v.tw - v.w, goal = Math.abs(diff) < 0.5 ? 'keep' : diff < 0 ? 'lose' : 'gain';
+        const days = v.mo * 30.4, weekly = diff / (days / 7);
+
+        // exercise
+        const plan = EX[st.ex][goal];
+        let wkMin = 0, wkKcal = 0;
+        plan.forEach(p => { if (p) { wkMin += p[1]; wkKcal += p[2] * v.w * p[1] / 60 } });
+        const exDay = wkKcal / 7, tdee = base + exDay;
+
+        // intake
+        const floor = Math.max(bmr, st.sex === 'm' ? 1500 : 1200);
+        let need = tdee + diff * 7700 / days, clamped = false;
+        if (goal === 'keep') need = tdee;
+        if (need < floor) { need = floor; clamped = true }
+        const realDays = goal === 'keep' ? 0 : Math.abs(diff * 7700 / (need - tdee));
+        const realMo = realDays / 30.4;
+
+        $('oBmi').textContent = bmi.toFixed(1); $('oBmiT').textContent = cat; $('oBmiT').style.color = col;
+        $('oBmr').textContent = r(bmr); $('oTdee').textContent = r(tdee); $('oKcal').textContent = r(need);
+        $('oKcalT').textContent = goal === 'lose' ? `kcal / 天（每天少 ${r(tdee - need)}）` : goal === 'gain' ? `kcal / 天（每天多 ${r(need - tdee)}）` : 'kcal / 天（維持）';
+        $('pinNow').style.left = pos(bmi) + '%'; $('pinTgt').style.left = pos(tb) + '%';
+
+        // warnings
+        const W = [];
+        if (tb < 18.5) W.push(['bad', `目標體重的 BMI 是 ${tb.toFixed(1)}，低於 18.5（過輕）。建議把目標設在 ${(18.5 * hm * hm).toFixed(1)} kg 以上，或先和醫師或營養師討論。`]);
+        if (v.a < 18) W.push(['bad', '未滿 18 歲仍在發育，這些成人公式不一定適用，減重請先和醫師或家長討論。']);
+        if (goal === 'lose' && -weekly > v.w * 0.01) W.push(['', `照你設定的期限，每週要減 ${(-weekly).toFixed(2)} kg，超過安全建議（每週約體重的 0.5–1%）。`]);
+        if (goal === 'gain' && weekly > 0.5) W.push(['', `每週增重 ${weekly.toFixed(2)} kg 偏快，容易長脂肪；建議每週 0.25–0.5 kg。`]);
+        if (clamped) W.push(['', `為了不吃得比基礎代謝還少，每日熱量設在 ${r(need)} kcal 的下限，實際大約需要 <b>${realMo.toFixed(1)} 個月</b>（不是 ${v.mo} 個月）。`]);
+        $('warns').innerHTML = W.map(w => `<p class="warn ${w[0]}">⚠ ${w[1]}</p>`).join('');
+
+        // timeline
+        const span = goal === 'keep' ? v.mo : Math.max(v.mo, Math.ceil(realMo));
+        const steps = Math.min(span, 12), rate = goal === 'keep' ? 0 : (need - tdee) * 30.4 / 7700;
+        const lo = Math.min(v.w, v.tw) - 3, hi = Math.max(v.w, v.tw) + 1;
+        let rows = '';
+        for (let i = 0; i <= steps; i++) { const m = Math.round(i * span / steps); let x = v.w + rate * m; x = diff < 0 ? Math.max(x, v.tw) : Math.min(x, v.tw); if (goal === 'keep') x = v.w; rows += `<div class="row"><span>${i ? '第 ' + m + ' 月' : '現在'}</span><div class="tr"><i style="width:${((x - lo) / (hi - lo) * 100).toFixed(1)}%"></i></div><b>${x.toFixed(1)}</b></div>` }
+        $('tl').innerHTML = rows;
+        $('tlSub').textContent = goal === 'keep' ? '目標和現在體重差不多，以維持為主。' : `從 ${v.w} kg 到 ${v.tw} kg，預估每月${diff < 0 ? '減' : '增'} ${Math.abs(rate).toFixed(1)} kg。`;
+        const pro = v.w * (goal === 'keep' ? 1.2 : 1.6), fat = need * 0.27 / 9, carb = Math.max(0, (need - pro * 4 - fat * 9) / 4);
+        $('mac').innerHTML = [['蛋白質', pro, 'c'], ['脂肪', fat, 'p'], ['碳水', carb, 'y']].map(m => `<div>${m[0]}<br><b class="${m[2]}">${r(m[1])} g</b></div>`).join('');
+
+        // meals
+        const F = FOOD[st.diet], sp = [0.28, 0.4, 0.32], names = ['早餐', '午餐', '晚餐'];
+        const pick = (arr, i) => arr[(i + st.seed) % arr.length];
+        let sum = 0;
+        $('meals').innerHTML = ['b', 'l', 'd'].map((k, i) => {
+          const L = F[k], idx = ((i * 3 + st.ms[i]) % L.length + L.length) % L.length, o = L[idx]; sum += o.k; const t = r(need * sp[i]); const gap = t - o.k;
+          const tip = gap > 120 ? '份量偏少：主食多半碗，或多一份蛋白質' : gap < -120 ? '份量偏多：主食減半，油脂少一點' : '份量剛好';
+          return `<div class="meal"><h3>${names[i]}<span>目標 ${t} kcal</span></h3><ul>${o.n.map(x => `<li>${x}</li>`).join('')}</ul><p>約 ${o.k} kcal · ${tip}</p><div class="mnav"><button type="button" class="ghost" data-m="${i}" data-d="-1" aria-label="上一個${names[i]}">◀</button><span>${idx + 1} / ${L.length}</span><button type="button" class="ghost" data-m="${i}" data-d="1" aria-label="下一個${names[i]}">▶</button></div></div>`
+        }).join('');
+        const left = need - sum;
+        if (left > 150) { const s = [pick(SNACK, 0)]; if (left - s[0].k > 200) s.push(pick(SNACK, 2)); $('snack').innerHTML = `<div class="snack"><b class="c">＋ 點心</b>（還差約 ${r(left)} kcal）：${s.map(x => `${x.n}（${x.k}）`).join('、')}</div>` }
+        else $('snack').innerHTML = '';
+        $('mealTitle').textContent = st.diet === 'cook' ? '三餐建議 · 自己煮' : '三餐建議 · 外食族';
+        $('mealSub').textContent = st.diet === 'cook' ? '少油烹調（蒸、煮、煎、烤），每餐一掌心蛋白質、一拳主食、兩拳蔬菜。' : '避開油炸、勾芡、含糖飲料；醬料另外放，湯不喝完。';
+
+        // exercise
+        $('exMin').textContent = r(wkMin / 7);
+        const act = plan.filter(Boolean).length;
+        $('exSub').innerHTML = `每週運動 ${act} 天、共 ${wkMin} 分鐘，平均每天約 <b class="y">${r(exDay)} kcal</b>。${goal === 'lose' ? '重訓保留肌肉，有氧增加消耗。' : goal === 'gain' ? '以漸進式重訓為主，每週慢慢加重量。' : '維持每週 150 分鐘以上中等強度運動。'}`;
+        $('week').innerHTML = plan.map((p, i) => p ? `<div class="day"><b>${DAYS[i]}</b>${p[0]}<br><span style="color:var(--dim);font-size:13px">${p[3]}</span><small>${p[1]} 分 · ${r(p[2] * v.w * p[1] / 60)} kcal</small></div>` : `<div class="day rest"><b>${DAYS[i]}</b>休息日<br><span style="color:var(--dim);font-size:13px">伸展、散步</span></div>`).join('');
+      }
+
+      $('fm').addEventListener('submit', e => { e.preventDefault(); run() });
+      $('fm').addEventListener('input', () => run());
+      $('shuffle').addEventListener('click', () => { st.seed++; st.ms = st.ms.map(() => Math.floor(Math.random() * 10)); run() });
+      $('meals').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (!b) return; const i = +b.dataset.m; const n = FOOD[st.diet]['bld'[i]].length; st.ms[i] = ((st.ms[i] + (+b.dataset.d)) % n + n) % n; run() });
+      load(); run();
+    }
+  </script>
+</body>
+
+</html>

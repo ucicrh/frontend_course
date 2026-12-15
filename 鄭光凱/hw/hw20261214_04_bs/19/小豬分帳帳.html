@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小豬分帳本</title>
+  <meta name="claude:search"
+    content="可愛金錢風的分帳工具，分成三欄：先輸入成員名單，再從名單挑人組成群組並記下每筆消費的金額、服務費百分比、誰付款與誰分攤，最後產出誰要給誰多少錢的總表，可切換最簡化的最終結果或每筆明細。黃色金幣、綠色鈔票與小豬撲滿插圖，也稱拆帳、分攤計算機、Splitwise 類工具。">
+  <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;700;900&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fffbea;
+      --gold: #ffd23f;
+      --gold2: #f4b400;
+      --green: #22a06b;
+      --green2: #d7f5e6;
+      --pink: #ff8fab;
+      --ink: #3d3320;
+      --dim: #8a7d5c;
+      --line: #f1e2a8;
+      --card: #fff;
+      --red: #e5484d
+    }
+
+    * {
+      box-sizing: border-box;
+      min-width: 0
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 'Chiron GoRound TC', 'Noto Sans TC', system-ui, sans-serif;
+      overflow-x: clip
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-weight: 900;
+      line-height: 1.1;
+      margin: 0
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      font-size: 16px;
+      color: inherit
+    }
+
+    input,
+    select {
+      min-height: 44px;
+      width: 100%;
+      padding: 8px 14px;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      background: #fff
+    }
+
+    input:focus,
+    select:focus {
+      outline: 0;
+      border-color: var(--gold2);
+      box-shadow: 0 0 0 4px rgba(255, 210, 63, .35)
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--green);
+      outline-offset: 2px
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 0 18px;
+      border: 0;
+      border-radius: 999px;
+      font-weight: 900;
+      cursor: pointer;
+      background: var(--gold);
+      color: var(--ink);
+      box-shadow: 0 4px 0 var(--gold2);
+      white-space: nowrap
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--gold2)
+    }
+
+    .btn.g {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 4px 0 #17784f
+    }
+
+    .btn.ghost {
+      background: #fff;
+      box-shadow: none;
+      border: 2px solid var(--line)
+    }
+
+    .x {
+      border: 0;
+      background: none;
+      cursor: pointer;
+      color: var(--dim);
+      font-weight: 900;
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: 50%
+    }
+
+    .x:hover {
+      background: #ffe3e3;
+      color: var(--red)
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <style>
+    header {
+      background: var(--gold);
+      padding: 26px 18px 34px;
+      position: relative;
+      overflow: hidden
+    }
+
+    header .in {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap
+    }
+
+    header h1 {
+      font-size: clamp(32px, 5vw, 48px)
+    }
+
+    header p {
+      margin: 6px 0 0;
+      max-width: 36em
+    }
+
+    .pig {
+      width: 110px;
+      height: auto;
+      flex: none;
+      animation: wob 3s ease-in-out infinite
+    }
+
+    @keyframes wob {
+      50% {
+        transform: rotate(-4deg) translateY(-4px)
+      }
+    }
+
+    .coin {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #fff3b0;
+      border: 4px solid var(--gold2);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: var(--gold2);
+      font-size: 16px;
+      opacity: .8
+    }
+  </style>
+  <header>
+    <span class="coin" style="right:6%;top:18%">$</span><span class="coin"
+      style="right:16%;bottom:12%;transform:scale(.7)">$</span><span class="coin"
+      style="right:28%;top:10%;transform:scale(.55)">$</span>
+    <div class="in">
+      <svg class="pig" viewBox="0 0 120 100" role="img" aria-label="小豬撲滿">
+        <ellipse cx="60" cy="58" rx="46" ry="34" fill="#ff8fab" />
+        <rect x="50" y="20" width="22" height="6" rx="3" fill="#3d3320" />
+        <path d="M30 32l-6-16 16 8z" fill="#ff6f91" />
+        <ellipse cx="102" cy="58" rx="12" ry="10" fill="#ff6f91" />
+        <circle cx="99" cy="56" r="2.5" fill="#3d3320" />
+        <circle cx="106" cy="56" r="2.5" fill="#3d3320" />
+        <circle cx="82" cy="46" r="4" fill="#3d3320" />
+        <circle cx="84" cy="62" r="6" fill="#ffc2d1" />
+        <rect x="32" y="84" width="12" height="12" rx="4" fill="#ff6f91" />
+        <rect x="70" y="84" width="12" height="12" rx="4" fill="#ff6f91" />
+        <circle cx="61" cy="10" r="9" fill="#ffd23f" stroke="#f4b400" stroke-width="3" />
+      </svg>
+      <div>
+        <h1>小豬分帳本</h1>
+        <p>① 先建立成員　② 挑人組群組、記下每筆消費　③ 看誰該給誰多少錢</p>
+      </div>
+    </div>
+  </header>
+
+  <style>
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 22px 16px 40px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start
+    }
+
+    @media(max-width:1000px) {
+      main {
+        grid-template-columns: minmax(0, 1fr)
+      }
+    }
+
+    .col {
+      background: var(--card);
+      border: 3px solid var(--line);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 6px 0 var(--line)
+    }
+
+    .col>h2 {
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px
+    }
+
+    .num {
+      display: inline-grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 3px solid var(--gold2);
+      font-size: 17px;
+      flex: none
+    }
+
+    .row {
+      display: flex;
+      gap: 8px
+    }
+
+    .msg {
+      color: var(--red);
+      font-weight: 700;
+      font-size: 14px;
+      min-height: 1.3em;
+      margin: 6px 0
+    }
+
+    .sub {
+      font-size: 14px;
+      color: var(--dim);
+      margin: 0 0 8px;
+      font-weight: 700
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--green2);
+      color: #14613f;
+      border-radius: 999px;
+      padding: 4px 4px 4px 14px;
+      font-weight: 700
+    }
+
+    .empty {
+      color: var(--dim);
+      font-size: 15px
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--dim);
+      margin: 12px 0 0
+    }
+  </style>
+  <main>
+    <section class="col" aria-labelledby="h1s">
+      <h2 id="h1s"><span class="num">1</span>成員名單</h2>
+      <form id="pForm" class="row">
+        <label for="pIn" style="position:absolute;left:-9999px">名字</label>
+        <input id="pIn" placeholder="輸入名字（可用逗號一次多個）" maxlength="40" autocomplete="off">
+        <button class="btn g" type="submit">加入</button>
+      </form>
+      <p class="msg" id="pMsg" role="alert"></p>
+      <p class="sub" id="pCount"></p>
+      <div class="chips" id="people"></div>
+      <p class="note" id="sampleNote">已先放入範例資料，按右下「全部清空」即可重新開始。</p>
+    </section>
+
+    <style>
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 14px 0
+      }
+
+      .tab {
+        min-height: 40px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 2px solid var(--line);
+        background: #fff;
+        font-weight: 900;
+        cursor: pointer
+      }
+
+      .tab[aria-pressed=true] {
+        background: var(--gold);
+        border-color: var(--gold2)
+      }
+
+      .pick {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px
+      }
+
+      .pick label {
+        cursor: pointer
+      }
+
+      .pick input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px
+      }
+
+      .pick span {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: 2px solid var(--line);
+        background: #fff;
+        font-weight: 700;
+        font-size: 15px
+      }
+
+      .pick input:checked+span {
+        background: var(--green);
+        border-color: var(--green);
+        color: #fff
+      }
+
+      .pick input:focus-visible+span {
+        outline: 3px solid var(--gold2);
+        outline-offset: 2px
+      }
+
+      .box {
+        border: 2px dashed var(--line);
+        border-radius: 18px;
+        padding: 14px;
+        margin-top: 10px
+      }
+
+      .box h3 {
+        font-size: 16px;
+        margin-bottom: 10px
+      }
+
+      .f2 {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 10px
+      }
+
+      .f2 label,
+      .lab {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--dim);
+        display: block
+      }
+
+      .fee {
+        display: flex;
+        align-items: center;
+        gap: 8px
+      }
+
+      .fee input[type=checkbox] {
+        width: 22px;
+        height: 22px;
+        min-height: 0;
+        accent-color: var(--green)
+      }
+
+      .exp {
+        list-style: none;
+        padding: 0;
+        margin: 10px 0 0;
+        display: grid;
+        gap: 8px
+      }
+
+      .exp li.on {
+        border-color: var(--gold2);
+        background: #fff6cf
+      }
+
+      .box.editing {
+        border-style: solid;
+        border-color: var(--gold2);
+        background: #fffbe0
+      }
+
+      .exp li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto auto;
+        gap: 8px;
+        align-items: center;
+        background: #fffdf3;
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        padding: 8px 6px 8px 12px
+      }
+
+      .exp b {
+        font-size: 17px;
+        color: var(--green)
+      }
+
+      .exp small {
+        display: block;
+        color: var(--dim);
+        font-size: 13px
+      }
+
+      .ghead {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap
+      }
+    </style>
+    <section class="col" aria-labelledby="h2s">
+      <h2 id="h2s"><span class="num">2</span>群組與消費</h2>
+      <details id="newG">
+        <summary class="btn ghost" style="display:inline-flex;align-items:center;list-style:none">＋ 建立新群組</summary>
+        <div class="box">
+          <label class="lab" for="gName">群組名稱</label>
+          <input id="gName" placeholder="例如：烤肉聚餐" maxlength="30">
+          <p class="sub" style="margin-top:10px">挑選成員</p>
+          <div class="pick" id="gPick"></div>
+          <p class="msg" id="gMsg" role="alert"></p>
+          <button type="button" class="btn g" id="gAdd">建立群組</button>
+        </div>
+      </details>
+      <div class="tabs" id="gTabs"></div>
+      <div id="gPanel"></div>
+    </section>
+
+    <style>
+      .seg {
+        display: flex;
+        background: #fff6cf;
+        border-radius: 999px;
+        padding: 4px;
+        gap: 4px
+      }
+
+      .seg button {
+        flex: 1;
+        min-height: 40px;
+        border: 0;
+        border-radius: 999px;
+        background: none;
+        font-weight: 900;
+        cursor: pointer
+      }
+
+      .seg button[aria-pressed=true] {
+        background: #fff;
+        box-shadow: 0 2px 0 var(--line)
+      }
+
+      .bal {
+        display: grid;
+        gap: 8px;
+        margin: 14px 0
+      }
+
+      .bal .r {
+        display: grid;
+        grid-template-columns: 4.5em minmax(0, 1fr) 5.5em;
+        gap: 8px;
+        align-items: center;
+        font-weight: 700;
+        font-size: 15px
+      }
+
+      .bal .t {
+        height: 14px;
+        background: #f6efd2;
+        border-radius: 999px;
+        position: relative
+      }
+
+      .bal .t i {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border-radius: 999px
+      }
+
+      .bal .t:after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: -3px;
+        bottom: -3px;
+        width: 2px;
+        background: var(--dim)
+      }
+
+      .bal .v {
+        text-align: end
+      }
+
+      .pay {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 10px
+      }
+
+      .pay li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(90deg, #fff6cf, #e3f8ee);
+        border-radius: 18px;
+        padding: 12px 14px;
+        font-weight: 900
+      }
+
+      .pay li .m {
+        grid-column: 1/-1;
+        text-align: center;
+        font-size: 24px;
+        color: var(--green);
+        margin-top: -4px
+      }
+
+      .pay li span:nth-child(3) {
+        text-align: end
+      }
+
+      .pay .ar {
+        color: var(--gold2);
+        font-size: 20px
+      }
+
+      .det h3 {
+        font-size: 15px;
+        margin: 14px 0 6px;
+        color: var(--dim)
+      }
+
+      .det ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 6px
+      }
+
+      .det li {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        background: #fffdf3;
+        border-radius: 12px;
+        padding: 8px 12px;
+        font-size: 15px
+      }
+
+      .det li b {
+        color: var(--green)
+      }
+
+      .total {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        background: var(--gold);
+        border-radius: 18px;
+        padding: 12px 16px;
+        margin-top: 14px
+      }
+
+      .total b {
+        font-size: 28px
+      }
+
+      .done {
+        text-align: center;
+        padding: 20px;
+        color: var(--dim)
+      }
+
+      .done div {
+        font-size: 44px
+      }
+    </style>
+    <section class="col" aria-labelledby="h3s">
+      <h2 id="h3s"><span class="num">3</span>結算總表</h2>
+      <label class="lab" for="scope">要結算哪些群組</label>
+      <select id="scope"></select>
+      <div class="seg" style="margin-top:12px" role="group" aria-label="顯示方式">
+        <button type="button" data-v="final" aria-pressed="true">💰 最終結果</button>
+        <button type="button" data-v="detail" aria-pressed="false">🧾 每筆明細</button>
+      </div>
+      <div id="sum"></div>
+      <div class="row" style="margin-top:16px;flex-wrap:wrap">
+        <button type="button" class="btn g" id="copy">📋 複製結果</button>
+        <button type="button" class="btn ghost" id="reset">全部清空</button>
+      </div>
+      <p class="msg" id="sMsg" role="status" style="color:var(--green)"></p>
+    </section>
+  </main>
+
+  <script>
+    {
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const uid = () => Math.random().toString(36).slice(2, 9);
+      const money = n => '$' + Math.round(n).toLocaleString('zh-TW');
+      let S = { people: [], groups: [], sel: null, view: 'final', scope: 'all', sample: false };
+      let resetArm = false, editId = null;
+
+      function save() { try { localStorage.setItem('pigSplit', JSON.stringify(S)) } catch (e) { } }
+      function load() { try { const s = JSON.parse(localStorage.getItem('pigSplit') || 'null'); if (s && Array.isArray(s.people) && Array.isArray(s.groups)) { S = { ...S, ...s }; return true } } catch (e) { } return false }
+      function sample() {
+        const p = ['小明', '小美', '阿傑', '佩佩'].map(n => ({ id: uid(), name: n }));
+        const [a, b, c, d] = p.map(x => x.id);
+        S.people = p;
+        S.groups = [{ id: uid(), name: '週末燒肉', members: [a, b, c, d], exp: [{ id: uid(), desc: '燒肉吃到飽', amt: 2400, fee: 10, payer: a, split: [a, b, c, d] }, { id: uid(), desc: '飲料', amt: 360, fee: 0, payer: c, split: [b, c, d] }] },
+        { id: uid(), name: '墾丁旅行', members: [a, b], exp: [{ id: uid(), desc: '民宿', amt: 3200, fee: 0, payer: b, split: [a, b] }] }];
+        S.sel = S.groups[0].id; S.sample = true;
+      }
+      const nm = id => (S.people.find(p => p.id === id) || { name: '?' }).name;
+      const tot = e => e.amt * (1 + (e.fee || 0) / 100);
+
+      /* ---------- 1. people ---------- */
+      function renderPeople() {
+        $('pCount').textContent = `共 ${S.people.length} 人`;
+        $('people').innerHTML = S.people.length ? S.people.map(p => `<span class="chip">${esc(p.name)}<button type="button" class="x" data-del="${p.id}" aria-label="移除 ${esc(p.name)}">×</button></span>`).join('') : '<span class="empty">還沒有成員，先加幾個人吧！</span>';
+        $('gPick').innerHTML = S.people.map(p => `<label><input type="checkbox" value="${p.id}" checked><span>${esc(p.name)}</span></label>`).join('') || '<span class="empty">請先在 ① 加入成員</span>';
+        $('sampleNote').hidden = !S.sample;
+      }
+      $('pForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const list = $('pIn').value.split(/[,，、\n]+/).map(s => s.trim()).filter(Boolean), dup = [];
+        for (const n of list) { if (S.people.some(p => p.name === n)) dup.push(n); else S.people.push({ id: uid(), name: n }) }
+        $('pMsg').textContent = dup.length ? `「${dup.join('、')}」已經在名單裡了` : '';
+        $('pIn').value = ''; $('pIn').focus(); all();
+      });
+      $('people').addEventListener('click', e => {
+        const b = e.target.closest('[data-del]'); if (!b) return; const id = b.dataset.del;
+        const paid = S.groups.reduce((n, g) => n + g.exp.filter(x => x.payer === id).length, 0);
+        S.people = S.people.filter(p => p.id !== id);
+        for (const g of S.groups) { g.members = g.members.filter(m => m !== id); g.exp = g.exp.filter(x => x.payer !== id); for (const x of g.exp) x.split = x.split.filter(m => m !== id); g.exp = g.exp.filter(x => x.split.length) }
+        $('pMsg').textContent = paid ? `已移除，並刪掉他付款的 ${paid} 筆消費` : '';
+        all();
+      });
+
+      /* ---------- 2. groups ---------- */
+      function renderGroups() {
+        if (!S.groups.some(g => g.id === S.sel)) S.sel = S.groups[0]?.id || null;
+        $('gTabs').innerHTML = S.groups.map(g => `<button type="button" class="tab" data-g="${g.id}" aria-pressed="${g.id === S.sel}">${esc(g.name)}</button>`).join('');
+        const g = S.groups.find(x => x.id === S.sel);
+        if (!g) { $('gPanel').innerHTML = '<p class="empty">還沒有群組，按「＋ 建立新群組」開始。</p>'; return }
+        const ed = g.exp.find(x => x.id === editId); if (!ed) editId = null;
+        const opt = g.members.map(m => `<option value="${m}"${ed && ed.payer === m ? ' selected' : ''}>${esc(nm(m))}</option>`).join('');
+        const chk = g.members.map(m => `<label><input type="checkbox" name="sp" value="${m}"${!ed || ed.split.includes(m) ? ' checked' : ''}><span>${esc(nm(m))}</span></label>`).join('');
+        const sum = g.exp.reduce((s, e) => s + tot(e), 0);
+        $('gPanel').innerHTML = `
+   <div class="ghead"><h3 style="font-size:19px">${esc(g.name)}</h3><button type="button" class="btn ghost" data-delg="${g.id}" style="min-height:38px">刪除群組</button></div>
+   <p class="sub" style="margin-top:6px">成員：${g.members.map(m => esc(nm(m))).join('、') || '（沒有成員）'}</p>
+   ${g.members.length < 2 ? '<p class="msg">群組至少要有 2 位成員才能記帳</p>' : `
+   <form class="box${ed ? ' editing' : ''}" id="eForm">
+     <h3>${ed ? '✏️ 編輯這筆消費' : '💸 新增一筆消費'}</h3>
+     <div class="f2">
+       <label>項目<input name="desc" placeholder="例如：晚餐" maxlength="30" value="${ed ? esc(ed.desc) : ''}"></label>
+       <label>金額<input name="amt" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${ed ? ed.amt : ''}"></label>
+       <label>誰先付的<select name="payer">${opt}</select></label>
+       <div><span class="lab">服務費</span><div class="fee"><input type="checkbox" name="hasFee" id="hasFee" aria-label="含服務費"${ed && ed.fee ? ' checked' : ''}><input name="fee" type="number" inputmode="decimal" min="0" max="100" step="any" value="${ed && ed.fee ? ed.fee : 10}" aria-label="服務費百分比"${ed && ed.fee ? '' : ' disabled'}><span>%</span></div></div>
+     </div>
+     <p class="sub" style="margin:10px 0 6px">誰要一起分</p>
+     <div class="pick">${chk}</div>
+     <p class="msg" id="eMsg" role="alert"></p>
+     <div class="row" style="flex-wrap:wrap"><button class="btn g" type="submit">${ed ? '儲存修改' : '記一筆'}</button>${ed ? '<button type="button" class="btn ghost" data-cancel>取消</button>' : ''}</div>
+   </form>`}
+   <ul class="exp">${g.exp.map(e => `<li${e.id === editId ? ' class="on"' : ''}><div>${esc(e.desc || '未命名')}<small>${esc(nm(e.payer))} 付・${e.split.length} 人分${e.fee ? `・服務費 ${e.fee}%` : ''}</small></div><b>${money(tot(e))}</b><button type="button" class="x" data-edit="${e.id}" aria-label="編輯 ${esc(e.desc || '這筆')}">✏️</button><button type="button" class="x" data-dele="${e.id}" aria-label="刪除 ${esc(e.desc || '這筆')}">×</button></li>`).join('')}</ul>
+   ${g.exp.length ? `<p class="sub" style="text-align:end;margin-top:8px">群組合計 ${money(sum)}</p>` : '<p class="empty" style="margin-top:10px">還沒有消費紀錄</p>'}`;
+      }
+      $('gAdd').addEventListener('click', () => {
+        const name = $('gName').value.trim(), mem = [...$('gPick').querySelectorAll('input:checked')].map(i => i.value);
+        if (!name) { $('gMsg').textContent = '請輸入群組名稱'; return }
+        if (mem.length < 2) { $('gMsg').textContent = '至少要選 2 位成員'; return }
+        const g = { id: uid(), name, members: mem, exp: [] }; S.groups.push(g); S.sel = g.id;
+        $('gMsg').textContent = ''; $('gName').value = ''; $('newG').open = false; all();
+      });
+      $('gTabs').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { S.sel = b.dataset.g; editId = null; all() } });
+      $('gPanel').addEventListener('change', e => { if (e.target.name === 'hasFee') e.target.form.fee.disabled = !e.target.checked });
+      $('gPanel').addEventListener('click', e => {
+        const d = e.target.closest('[data-dele]'), dg = e.target.closest('[data-delg]'); const g = S.groups.find(x => x.id === S.sel);
+        const ed = e.target.closest('[data-edit]');
+        if (ed) { editId = editId === ed.dataset.edit ? null : ed.dataset.edit; all(); const f = $('eForm'); if (f && editId) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.amt.focus({ preventScroll: true }) } return }
+        if (e.target.closest('[data-cancel]')) { editId = null; all(); return }
+        if (d && g) { if (d.dataset.dele === editId) editId = null; g.exp = g.exp.filter(x => x.id !== d.dataset.dele); all() }
+        if (dg) { editId = null; S.groups = S.groups.filter(x => x.id !== dg.dataset.delg); all() }
+      });
+      $('gPanel').addEventListener('submit', e => {
+        e.preventDefault(); const f = e.target, g = S.groups.find(x => x.id === S.sel); if (!g) return;
+        const amt = parseFloat(f.amt.value), fee = f.hasFee.checked ? parseFloat(f.fee.value) || 0 : 0, split = [...f.querySelectorAll('input[name=sp]:checked')].map(i => i.value);
+        if (!(amt > 0)) { $('eMsg').textContent = '請輸入大於 0 的金額'; return }
+        if (fee < 0 || fee > 100) { $('eMsg').textContent = '服務費請輸入 0–100%'; return }
+        if (!split.length) { $('eMsg').textContent = '至少要選 1 個人分攤'; return }
+        const data = { desc: f.desc.value.trim(), amt, fee, payer: f.payer.value, split };
+        const old = g.exp.find(x => x.id === editId);
+        if (old) Object.assign(old, data); else g.exp.push({ id: uid(), ...data });
+        editId = null; all();
+      });
+
+      /* ---------- 3. summary ---------- */
+      function scoped() { return S.scope === 'all' ? S.groups : S.groups.filter(g => g.id === S.scope) }
+      function settle(gs) {
+        const bal = {}; for (const p of S.people) bal[p.id] = 0;
+        for (const g of gs) for (const e of g.exp) { const t = tot(e), sh = t / e.split.length; bal[e.payer] += t; for (const m of e.split) bal[m] -= sh }
+        const cr = [], db = [];
+        for (const id in bal) { const v = Math.round(bal[id] * 100) / 100; if (v > 0.5) cr.push([id, v]); else if (v < -0.5) db.push([id, -v]) }
+        cr.sort((a, b) => b[1] - a[1]); db.sort((a, b) => b[1] - a[1]);
+        const tx = []; let i = 0, j = 0;
+        while (i < db.length && j < cr.length) { const m = Math.min(db[i][1], cr[j][1]); tx.push([db[i][0], cr[j][0], m]); db[i][1] -= m; cr[j][1] -= m; if (db[i][1] < 0.5) i++; if (cr[j][1] < 0.5) j++ }
+        return { bal, tx };
+      }
+      function renderSum() {
+        if (S.scope !== 'all' && !S.groups.some(g => g.id === S.scope)) S.scope = 'all';
+        $('scope').innerHTML = `<option value="all">全部群組合併</option>` + S.groups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+        $('scope').value = S.scope;
+        for (const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed', b.dataset.v === S.view);
+        const gs = scoped(), grand = gs.reduce((s, g) => s + g.exp.reduce((t, e) => t + tot(e), 0), 0);
+        if (!gs.some(g => g.exp.length)) { $('sum').innerHTML = '<div class="done"><div>🐷</div>還沒有任何消費，先到 ② 記一筆吧</div>'; return }
+        const { bal, tx } = settle(gs);
+        if (S.view === 'final') {
+          const ids = S.people.map(p => p.id).filter(id => Math.abs(bal[id]) > 0.5 || gs.some(g => g.members.includes(id)));
+          const mx = Math.max(1, ...ids.map(id => Math.abs(bal[id])));
+          $('sum').innerHTML = `
+      <p class="sub" style="margin-top:14px">每人收支（右邊＝該收錢，左邊＝該付錢）</p>
+      <div class="bal">${ids.map(id => { const v = bal[id], w = Math.abs(v) / mx * 50; return `<div class="r"><span>${esc(nm(id))}</span><div class="t"><i style="${v >= 0 ? `left:50%;width:${w}%;background:var(--green)` : `right:50%;width:${w}%;background:var(--pink)`}"></i></div><span class="v" style="color:${v >= 0 ? 'var(--green)' : 'var(--red)'}">${v >= 0 ? '+' : '−'}${money(Math.abs(v))}</span></div>` }).join('')}</div>
+      ${tx.length ? `<p class="sub">只要轉 ${tx.length} 次就能結清</p><ul class="pay">${tx.map(([f, t, m]) => `<li><span>${esc(nm(f))}</span><span class="ar">➜</span><span>${esc(nm(t))}</span><span class="m">${money(m)}</span></li>`).join('')}</ul>` : '<div class="done"><div>🎉</div>大家都剛好打平！</div>'}
+      <div class="total"><span>總花費</span><b>${money(grand)}</b></div>`;
+        } else {
+          $('sum').innerHTML = `<div class="det">${gs.filter(g => g.exp.length).map(g => `
+      <h3>📁 ${esc(g.name)}</h3>${g.exp.map(e => {
+            const t = tot(e), sh = t / e.split.length; const lines = e.split.filter(m => m !== e.payer);
+            return `<ul style="margin-bottom:10px"><li style="background:#fff6cf"><span>${esc(e.desc || '未命名')}・${esc(nm(e.payer))} 先付${e.fee ? `（含服務費 ${e.fee}%）` : ''}</span><b>${money(t)}</b></li>${lines.map(m => `<li><span>${esc(nm(m))} ➜ ${esc(nm(e.payer))}</span><b>${money(sh)}</b></li>`).join('')}${lines.length ? '' : '<li><span>付款人自己吃，不用分</span></li>'}</ul>`
+          }).join('')}`).join('')}</div>
+      <div class="total"><span>總花費</span><b>${money(grand)}</b></div>`;
+        }
+      }
+      $('scope').addEventListener('change', e => { S.scope = e.target.value; all() });
+      document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.view = b.dataset.v; all() } });
+      $('copy').addEventListener('click', async () => {
+        const gs = scoped(); if (!gs.some(g => g.exp.length)) return;
+        let t = '🐷 小豬分帳本\n';
+        if (S.view === 'final') { const { tx } = settle(gs); t += tx.length ? tx.map(([f, to, m]) => `${nm(f)} → ${nm(to)}：${money(m)}`).join('\n') : '大家剛好打平！' }
+        else for (const g of gs) { if (!g.exp.length) continue; t += `\n【${g.name}】\n`; for (const e of g.exp) { const sh = tot(e) / e.split.length; t += `${e.desc || '未命名'}（${nm(e.payer)} 付 ${money(tot(e))}）\n`; for (const m of e.split) if (m !== e.payer) t += `  ${nm(m)} → ${nm(e.payer)}：${money(sh)}\n` } }
+        try { await navigator.clipboard.writeText(t); $('sMsg').textContent = '已複製，可以貼到 LINE 囉！' } catch (e) { $('sMsg').textContent = '無法複製，請手動選取結果' }
+        setTimeout(() => $('sMsg').textContent = '', 2500);
+      });
+      $('reset').addEventListener('click', () => {
+        if (!resetArm) { resetArm = true; $('reset').textContent = '再按一次確認清空'; setTimeout(() => { resetArm = false; $('reset').textContent = '全部清空' }, 3000); return }
+        resetArm = false; $('reset').textContent = '全部清空'; S = { people: [], groups: [], sel: null, view: S.view, scope: 'all', sample: false }; all();
+      });
+
+      function all() { if (S.sample && arguments.length === 0) { } renderPeople(); renderGroups(); renderSum(); save() }
+      if (!load()) sample();
+      all();
+    }
+  </script>
+</body>
+
+</html>

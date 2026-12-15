@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <!-- 1.引入bootstrap 樣式需要的檔案-->
+    <link rel="stylesheet" href="./css/bootstrap.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1>互動視窗 Modal</h1>
+        <div class="row">
+            <div class="col">
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#kaifu">使用按鈕觸發 Modal</button>
+                <a href="#kaifu" class="btn btn-primary" data-bs-toggle="modal">使用連結觸發 Modal</a>
+            </div>
+        </div>
+    </div>
+    <!--
+        [modal 主題結構]
+        .fade 淡入、淡出效果
+        data-bs-backdrop="static" 點擊背景不關閉視窗
+    -->
+    <div id="kaifu" class="modal fade" data-bs-backdrop="static">
+        <!--
+            .modal-dialog-scrollable 可以y在 modal 創建一個可滾動的捲動視窗
+            .modal-dialog-centered 垂直置中
+            .modal-sm(300px)、.modal-lg(800px)、.modal-xl(1140px) 控制 modal 尺寸，沒寫是 500px
+        -->
+        <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Modal title</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Omnis mollitia repellendus officiis, in ad similique animi impedit, perferendis doloribus libero minima, sit eos molestias eaque ex distinctio veniam aliquid nemo. A soluta nostrum optio odit amet, ex at inventore
+                        Lorem ipsum dolor sit amet consectetur adipisicing elit. Quidem cum veniam quo enim impedit in eaque quae, iure explicabo ipsa deserunt quaerat? Quibusdam distinctio incidunt illo eaque eos quo delectus impedit asperiores. Eos quia laboriosam dolorum officiis veritatis incidunt ea, reprehenderit quisquam in, aut perspiciatis aspernatur eveniet quo voluptate! Laborum quo vitae illo ipsam voluptatibus labore? Ab, sit? Enim laboriosam error, reiciendis reprehenderit obcaecati iste repellat modi eius rem quas voluptate vel molestias, repellendus eligendi sunt fuga ipsa! Quidem, iusto dicta rerum deserunt facilis nulla alias adipisci, non iure id laudantium nobis fuga nostrum voluptas ea. Aliquam dolore suscipit non.
+                        Lorem ipsum dolor sit amet consectetur adipisicing elit. Atque unde suscipit facere? Quod iusto quos ea officia, necessitatibus minima nemo esse voluptas numquam ipsam nesciunt iure harum dignissimos culpa obcaecati velit placeat ipsum et! Dolores atque, omnis dicta aspernatur aperiam ea a porro accusamus veritatis culpa nesciunt soluta fugit totam, repudiandae quo vel! Neque aliquid nam aperiam repudiandae blanditiis eos unde eius doloribus? Similique optio, possimus eaque sit quis odio eligendi. Et sapiente libero commodi quia optio veniam sint nostrum adipisci porro sunt eius odio facilis laboriosam ratione, alias laborum possimus debitis dolorem aliquam perspiciatis illo itaque quisquam. Vel quo laborum, dicta nostrum corporis quis corrupti adipisci culpa earum impedit blanditiis. Facilis beatae modi accusantium, placeat labore molestias ad cum ducimus voluptas quas excepturi eum ipsam maxime itaque saepe aperiam laboriosam voluptatem nesciunt impedit harum. Necessitatibus, quam perspiciatis saepe labore alias ut quod sunt maiores dolorem atque expedita consequatur commodi aut ex aliquid esse praesentium dolore pariatur libero recusandae rem consectetur omnis officiis. Saepe nisi doloremque qui vitae! Nihil, nostrum facere hic eum accusamus officia dolores, dolore quas recusandae laudantium quidem at, ipsum vitae dicta ad sed impedit sapiente accusantium fugit ullam? Sit, sapiente a dicta explicabo ab ullam hic?
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary">Save changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 2.引入bootstrap.bundle.js 元件主程式使用需要的檔案 -->
+    <script src="./js/bootstrap.bundle.js"></script>
+</body>
+
+</html>

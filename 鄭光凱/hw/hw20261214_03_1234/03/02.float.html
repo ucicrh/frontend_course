@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    *{
+      box-sizing: border-box;
+      padding: 0;
+      margin: 0;
+    }
+    .container{
+      width: 80%;
+      margin: 0 auto;
+      margin-bottom: 30px;
+    }
+    .box{
+      display: block;
+      text-align: center;
+      height: calc(100vh - 30px);
+    }
+    .box:nth-child(1){
+      background-color:LightBlue;
+    }
+    .box:nth-child(2){
+      background-color: pink;
+    }
+    .box:nth-child(3){
+      background-color: cornsilk;
+    }
+    .box:nth-child(4){
+      background-color: darkseagreen;
+    }
+    .w-50{
+      width: 50%;
+    }
+    .w-33{
+      width: 33%;
+    }
+    .w-25{
+      width: 25%;
+    }
+    .float-l{
+      float: left;
+    }
+    .float-r{
+      float: right;
+    }
+    .clear{
+      clear: both;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="box">11</div>
+  </div>
+  <div class="container">
+    <div class="box float-l w-50">21</div>
+    <div class="box float-r w-50">22</div>
+    <div class="clear"></div>
+  </div>
+  <div class="container">
+    <div class="box float-l w-33">31</div>
+    <div class="box float-l w-33">32</div>
+    <div class="box float-r w-33">33</div>
+    <div class="clear"></div>
+  </div>
+  <div class="container">
+    <div class="box float-l w-25">41</div>
+    <div class="box float-l w-25">42</div>
+    <div class="box float-l w-25">43</div>
+    <div class="box float-l w-25">44</div>
+    <div class="clear"></div>
+  </div>
+</body>
+</html>

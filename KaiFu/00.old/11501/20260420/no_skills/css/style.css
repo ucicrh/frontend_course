@@ -1,0 +1,368 @@
+/* 設定 html, body 抓到瀏覽器的高度 */
+html,
+body {
+	height: 100%;
+}
+
+body {
+	/* 設定文件的字型為 google font - Noto Sans */
+	font-family: 'Noto Sans', sans-serif;
+}
+
+.container {
+	width: 75%;
+	margin: auto;
+}
+
+/*
+讓高度滿版，讓子元素與父元素高度一致
+ */
+.h-100 {
+	height: 100%;
+}
+
+#section01,
+#section02,
+#section03 {
+	position: relative;
+}
+
+/* header 選單 -------------------------------------*/
+#header {
+	width: 75%;
+	height: 60px;
+	background: red;
+	position: fixed;
+	left: 50%;
+	transform: translateX(-50%);
+	filter: drop-shadow(0 0 5px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(0, 0, 0, 0.5));
+	top: 50px;
+	z-index: 9999;
+}
+
+#header .menu {
+	width: 100%;
+	height: 60px;
+	background: url('../images/nav-bg-full.jpg') repeat-x center center;
+	/* 處理 inline-block 產生空隙 */
+	font-size: 0;
+	/* 用背景顏色去知道有多少空間可以給子元素布局 */
+	/* background: blue; */
+	text-align: center;
+	position: absolute;
+	top: 0;
+}
+
+#header .menu li {
+	display: inline-block;
+	padding: 0.8rem 0;
+	/* background: yellow; */
+	font-size: 1rem;
+}
+
+#header .menu a {
+	/* 設定轉場初始樣式 */
+	/* background: green; */
+	display: block;
+	padding: 0.5rem 1.5rem;
+	text-decoration: none;
+	color: white;
+	transition: 0.5s;
+}
+
+#header .menu a:hover {
+	/* 設定轉場結束樣式 */
+	background: rgba(255, 60, 0, 0.3);
+}
+
+/* 第三個 li 右側推出 15% 空間，用來放 logo */
+#header .menu li:nth-child(3) {
+	margin-right: 15%;
+}
+
+#header .menu::before {
+	content: '';
+	width: 12px;
+	height: 60px;
+	/* 自動轉型 block，寬高才會有作用，因為 before、after 誕生是 inline */
+	position: absolute;
+	left: -10px;
+	background: url('../images/nav-bg-left.png') no-repeat left top/cover;
+}
+
+#header .menu::after {
+	content: '';
+	width: 12px;
+	height: 60px;
+	/* 自動轉型 block，寬高才會有作用，因為 before、after 誕生是 inline */
+	position: absolute;
+	right: -10px;
+	background: url('../images/nav-bg-right.png') no-repeat right top/cover;
+}
+
+#header .logo {
+	width: 15%;
+	position: absolute;
+	left: 50%;
+	top: -30px;
+	transform: translateX(-50%);
+	/* background: red; */
+	z-index: 1;
+}
+
+#header .logo img {
+	width: 100%;
+}
+
+/* section01 ---------------------------------------------------------- */
+/* #section01 {
+	background: url('../images/section01-bg.jpg') no-repeat center/cover;
+}
+
+.main-news {
+	position: absolute;
+	top: 75%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 100%;
+	text-align: center;
+}
+
+#section01 .main-news h1 {
+	font-size: 2.5rem;
+	font-style: italic;
+	color: yellow;
+	text-shadow:
+		0 0 5px rgba(0, 0, 0, 1),
+		0 0 10px rgba(0, 0, 0, 1),
+		0 0 15px rgba(0, 0, 0, 1);
+} */
+
+/*
+  原生 CSS 支援巢狀語法，效果與上方一致，可以避免撰寫選擇器時重複的工作
+*/
+#section01 {
+	/* background: red; */
+	background: url('../images/section01-bg.jpg') no-repeat center/cover;
+	.main-news {
+		position: absolute;
+		top: 75%;
+		left: 50%;
+		transform: translate(-50%, -50%);
+		/* background-color: red; */
+		width: 100%;
+		text-align: center;
+		h1 {
+			font-size: 2.5rem;
+			font-style: italic;
+			color: yellow;
+			text-shadow:
+				0 0 5px rgba(0, 0, 0, 1),
+				0 0 10px rgba(0, 0, 0, 1),
+				0 0 15px rgba(0, 0, 0, 1);
+		}
+	}
+}
+
+/* section02 ---------------------------------------------------------- */
+#section02 {
+	background: url('../images/section02-bg.jpg') no-repeat center/cover;
+}
+
+#section02 .container {
+	/* background: yellow; */
+	position: relative;
+}
+
+#section02 .row {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 100%;
+	/* background: blue; */
+	/* 解決 inline-block 產生的空隙 */
+	font-size: 0;
+}
+
+#section02 .row .col {
+	/* 將 box-model 寬度計算方式變為 border-box，padding、border 會計算在 width 裡面 */
+	box-sizing: border-box;
+	display: inline-block;
+	width: 50%;
+	font-size: 1rem;
+	padding: 5rem 1rem;
+	color: white;
+	/*
+    因為 .col 轉型成 inline-block，外在排版行為是 inline，可以用 vertical-align 去垂直對齊
+    vertical-align 無法用在 block
+  */
+	vertical-align: middle;
+	/* background: red; */
+}
+
+#section02 h1 {
+	font-size: 2rem;
+	margin-bottom: 1rem;
+}
+
+#section02 .row p {
+	line-height: 1.5;
+	text-indent: 2rem;
+	letter-spacing: 1px;
+	margin-bottom: 1rem;
+}
+
+/* 不要超過四層(維持最多三層)，但還是可以選擇到，越長的選擇器會影響閱讀 */
+/* 內嵌元素 iframe、img 雖然是 inline，但可以設定寬、高 */
+#section02 .container .row iframe {
+	width: 100%;
+	height: 300px;
+	border: 5px solid rgba(0, 0, 0, 0.5);
+	box-shadow: 0 0 10px 5px rgba(0, 0, 0, 0.8);
+}
+
+/* section03 ---------------------------------------------------------- */
+#section03 {
+	background: linear-gradient(45deg, #222 40%, #aaa 40%);
+}
+
+/* %65 的空間 */
+#section03 .col:nth-child(1) {
+	height: 65%;
+	/* background: lightblue; */
+}
+/* %35 的空間 */
+#section03 .col:nth-child(2) {
+	height: 35%;
+	/* background: lightgoldenrodyellow; */
+}
+
+/* 上方角色資料區 */
+/* 讓所有角色資訊隱藏起來 */
+#section03 .role_info > div {
+	display: none;
+	height: 100%;
+}
+
+/* 當 radio checked 時，觸發下面的 div 顯示 */
+#section03 .role_info input:checked + div {
+	display: block;
+}
+
+#section03 .role_info input {
+	display: none;
+}
+
+#section03 .role_info .role {
+	box-sizing: border-box;
+	width: 50%;
+	height: 100%;
+	padding: 5rem 1.5rem 0;
+	float: left;
+}
+
+#section03 .info h1 {
+	font-size: 2rem;
+	margin-bottom: 0.5rem;
+}
+
+#section03 .info p {
+	padding: 0.5rem 0;
+	line-height: 1.2;
+}
+
+#section03 .role img {
+	width: 100%;
+	height: 100%;
+}
+
+#section03 .role_info .info {
+	box-sizing: border-box;
+	width: 50%;
+	height: 100%;
+	padding: 8rem 1rem 5rem;
+	float: right;
+}
+
+/* 下方角色選單區 */
+#section03 .role_list {
+	font-size: 0;
+	text-align: center;
+}
+
+#section03 .role_list label {
+	width: 7%;
+	display: inline-block;
+	margin: 0 0 5px 0;
+	cursor: pointer;
+	transition: 0.3s;
+}
+
+#section03 .role_list img {
+	/* 不管圖片大小，強制塞滿整個父容器寬度 */
+	/* width: 100%; */
+	/* 圖片一定要比父容器還要寬，才會被限縮在父容器寬度 */
+	max-width: 100%;
+}
+
+#section03 .role_list label:hover {
+	filter: drop-shadow(0 0 5px rgb(255, 0, 0)) drop-shadow(0 0 10px rgb(255, 0, 0));
+}
+
+/* 同層全體選擇器 */
+#section03 .role_list label:nth-child(3) ~ label {
+	filter: brightness(0.4);
+	cursor: auto;
+}
+
+/* foonter -------------------------------------------------*/
+#footer {
+	background: #000;
+	color: white;
+	padding: 2rem 0;
+}
+
+#footer .row::after {
+	content: '';
+	display: block;
+	clear: both;
+}
+
+#footer .col {
+	width: 25%;
+	float: left;
+}
+
+#footer .card {
+	box-sizing: border-box;
+	padding: 1rem;
+}
+
+#footer h1 {
+	font-size: 1.2rem;
+	margin-bottom: 1rem;
+}
+
+#footer li {
+	line-height: 1.4;
+	padding-left: 1.5rem;
+}
+
+#footer h3 {
+	margin: 1rem 0;
+}
+
+#footer .copyright {
+	text-align: center;
+	padding: 2rem 0 0;
+}
+
+/*
+fontawesome 的 icon 是文字
+可以設定文字大小、文字顏色
+*/
+#footer i {
+	font-size: 1.5rem;
+	color: white;
+}

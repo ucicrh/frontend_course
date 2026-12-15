@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    body {
+      padding-bottom: 100px;
+    }
+
+    .box1 {
+      width: 300px;
+      height: 300px;
+      background: lightpink;
+    }
+
+    .box2 {
+      width: 300px;
+      background: lightsalmon;
+    }
+
+    .box3 {
+      width: 300px;
+      height: 300px;
+      background: lightgreen;
+      /* 可以設定 overflow 來處理溢出 */
+      /* auto 瀏覽器自動偵測，當超出範圍時自動變成捲動軸呈現的方式 */
+      overflow: auto;
+      /* scroll 水平、垂直捲動軸都會出現，只有超出範圍時，才可以使用 */
+      overflow: scroll;
+      /* hidden 隱藏超出範圍的部分，常用於隱藏動畫場景外的元素 */
+      overflow: hidden;
+      /* 可以針對特定方向設定 */
+      /* overflow-x: hidden; */
+      /* overflow-y: auto; */
+    }
+
+    .box4 {
+      width: 300px;
+      background: deepskyblue;
+      /* 外距、邊界 -> 盒子與其他盒子之間的距離 */
+      /* 各別指定 */
+      margin-top: 50px;
+      margin-right: 50px;
+      margin-bottom: 50px;
+      margin-left: 50px;
+
+      /* 縮寫 */
+      /* 四值，順時針 top, right, bottom, left， trbl */
+      margin: 0px 50px 50px 50px;
+      /* 雙值，第一個數字上下，第二個數字左右 */
+      margin: 50px 0px;
+      /* 單值，四個方向都一樣 */
+      margin: 50px;
+      /* 三值，最後一個值與第二值相同 */
+      margin: 50px 20px 50px;
+      /* margin 可為負值，往其他人方向靠近 */
+      /* margin: -50px 0 0 0; */
+
+      /* 四值，順時針 top, right, bottom, left， trbl */
+      padding: 50px 50px 50px 50px;
+      /* 雙值，第一個數字上下，第二個數字左右 */
+      padding: 50px 0px;
+      /* 單值，四個方向都一樣 */
+      padding: 50px;
+      /* 三值，最後一個值與第二值相同 */
+      padding: 50px 20px 50px;
+      /* padding 沒有負值 */
+
+      /* 邊框-> 粗細(border-width)、樣式(border-style)、顏色(border-color) */
+      /* 設定每一邊的各屬性 */
+      border-top-width: 5px;
+      /* solid、dashed、dotted、double... */
+      border-top-style: solid;
+      border-top-color: red;
+
+      border-right-width: 5px;
+      border-right-style: solid;
+      border-right-color: green;
+
+      border-bottom-width: 5px;
+      border-bottom-style: solid;
+      border-bottom-color: blue;
+
+      border-left-width: 5px;
+      border-left-style: solid;
+      border-left-color: #333;
+
+      /* 直接對四邊設定各屬性 */
+      border-width: 5px;
+      border-style: solid;
+      border-color: #333;
+
+      /* 單邊常用寫法，將三個屬性一起寫 */
+      border-top: 5px solid orange;
+      border-right: 5px solid green;
+      border-bottom: 5px solid blue;
+      border-left: 5px solid #333;
+
+      /*最常用，一次設定四邊 */
+      border: 5px solid #333;
+
+      /* 外框（不會影響布局，只作為呈現外觀） */
+      outline: 10px dashed rgb(0, 250, 0);
+    }
+
+    .box5 {
+      width: 300px;
+      height: 300px;
+      background: magenta;
+      margin-bottom: 50px;
+    }
+
+    .box6 {
+      width: 300px;
+      height: 300px;
+      background: deepskyblue;
+      margin-top: 20px;
+    }
+
+    .box7 {
+      background: orchid;
+      width: 300px;
+      padding-left: 10px;
+      padding-right: 10px;
+      margin-left: 10px;
+      margin-right: 10px;
+      border-left: 5px solid #000;
+      border-right: 5px solid #000;
+
+      /* 計算這個盒子占用的空間 */
+      /* 300 + 10 + 10 + 10 + 10 + 5 + 5 = 350 */
+
+      /* 例子：
+         有一個大盒子，
+         要放三個小盒子，每個小盒子佔空間 350px
+         請問大盒子至少要多寬才能放得下三個小盒子？
+         350 * 3 = 1050px
+      */
+    }
+
+    .box8 {
+      width: 300px;
+      height: 300px;
+      border: 10px solid #333;
+      /* 一次設定四個角 */
+      border-radius: 30px;
+      /* 第一個是左上、右下，第二是右上、左下 */
+      border-radius: 30px 200px;
+      /* 四個角分別設定，左上、右上、右下、左下 */
+      border-radius: 30px 200px 30px 200px;
+      /* 各別圓角 */
+      border-top-left-radius: 30px;
+      border-top-right-radius: 200px;
+      border-bottom-right-radius: 30px;
+      border-bottom-left-radius: 200px;
+    }
+
+    .box9 {
+      width: 300px;
+      height: 300px;
+      /* 將盒子設為圓形，50% 或一個超大的數字 9999px */
+      border-radius: 50%;
+      border-radius: 9999px;
+      background: lightcoral;
+      /* 水平置中 */
+      /* 鐵律：當盒子為塊級元素時，有設定寬度，margin: auto; 會將盒子水平置中 */
+      margin: auto;
+
+      /* 文字水平垂直置中，設定 text-align、line-height(與盒子高度一致) */
+      text-align: center;
+      line-height: 300px;
+      text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+      /* inset(內陰影)、水平位移、垂直位移、模糊半徑、擴散半徑、顏色 */
+      box-shadow: inset 0 0 30px 30px rgba(255, 0, 0, 0.5);
+    }
+  </style>
+</head>
+
+<body>
+  <h2>box1 畫一個盒子，設定寬、高、背景顏色</h2>
+  <div class="box1"></div>
+
+  <h2>box2 不設定高度，高度會以內容高度為主</h2>
+  <div class="box2">Lorem ipsum dolor sit amet consectetur adipisicing elit. At sapiente incidunt dignissimos tempora pariatur. Voluptatibus eaque reiciendis commodi illum corporis optio impedit quo eligendi, nam assumenda corrupti pariatur provident, voluptas unde magni nulla asperiores quaerat incidunt doloremque accusamus, similique odit. Magnam facere optio itaque dolorem impedit laboriosam aperiam perspiciatis nostrum? Corrupti perspiciatis eligendi debitis aut dignissimos nisi, illum, repellat laborum officia ea quidem quas dolorum quasi enim corporis molestiae ex dolor. Quasi sequi nostrum saepe, ipsam quas eaque corporis incidunt vitae modi possimus, minima rerum cum eos aliquid. Hic doloribus atque provident vero possimus, voluptas corrupti consequuntur reprehenderit cum illum? Lorem ipsum dolor sit amet consectetur adipisicing elit. Doloribus, accusamus?</div>
+
+  <h2>box3 設定高度，且內容太多超出高度，會產生溢出（overflow）</h2>
+  <div class="box3">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Dolores alias veritatis exercitationem rem, repellendus mollitia sit quaerat eaque accusantium vel consequatur numquam qui sequi veniam neque earum saepe. Cum dolore expedita, quo nulla corporis quas blanditiis ea veritatis tenetur quos non libero similique consectetur beatae delectus mollitia, asperiores nisi nam. Autem eius dicta iure modi saepe vitae et officiis veritatis. Harum dicta fuga aliquam impedit consequatur adipisci, magni labore tempore aliquid, sequi, ex expedita. Labore quasi quia cupiditate asperiores inventore amet, culpa, officia quae magni voluptatem minima nam. Sapiente nihil eveniet dolore facere excepturi perferendis pariatur a possimus? Nostrum, cupiditate!
+    Lorem ipsum dolor sit amet consectetur adipisicing elit. Corporis iste rerum maiores totam quis dignissimos dolore ab. Dignissimos tempore id, nobis fuga nam corrupti aliquid, tempora totam quis eaque repudiandae dolorem animi sapiente minima ipsa eligendi vel harum quia similique voluptatibus suscipit, ipsam officia inventore. Id nobis tempore consequatur rerum?
+  </div>
+
+  <h2>box4 設定盒子的 margin、padding、border</h2>
+  <div class="box4">Lorem ipsum dolor sit amet consectetur adipisicing elit. Pariatur maxime, quod iste quia at eligendi. Facere nam quibusdam explicabo? Autem facere voluptas labore, enim aliquam cupiditate voluptates sed eligendi officia?</div>
+  </div>
+
+  <h2>box5、box6 說明外距重疊現象（margin collapse）</h2>
+  <P>當兩個上下外距重疊時，外距會以較大的為主</P>
+  <p>左右不會有外距重疊的現象</p>
+  <div class="box5"></div>
+  <div class="box6"></div>
+
+  <h2>box7 計算一個盒子的寬度</h2>
+  <div class="box7">Lorem ipsum dolor sit amet consectetur adipisicing elit. Dolor saepe, perspiciatis harum ipsum et doloribus tempore unde ad! Minima, eum dolores qui distinctio eaque at neque vel autem fuga pariatur.</div>
+
+  <h2>box8 設定圓角</h2>
+  <div class="box8"></div>
+
+  <h2>box9 畫圓形、水平置中</h2>
+  <div class="box9">盒子</div>
+</body>
+
+</html>

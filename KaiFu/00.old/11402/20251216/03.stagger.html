@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/css/bootstrap.css' />
+
+  <title>Document</title>
+  <style>
+    body {
+      padding-bottom: 200px;
+    }
+
+    h3,
+    h4 {
+      margin-bottom: 20px;
+    }
+
+    .wrap {
+      width: 600px;
+      height: 300px;
+      display: flex;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      background: lightgrey;
+    }
+
+    .box1,
+    .box2,
+    .box3,
+    .box4,
+    .box5,
+    .box6,
+    .box7 {
+      width: 50px;
+      height: 50px;
+      background: black;
+      margin: 5px;
+    }
+  </style>
+
+</head>
+
+<body>
+  <div class="container">
+    <h3>Stagger 交錯動畫</h3>
+    <div class="wrap">
+      <div class="box1 rounded-circle"></div>
+      <div class="box1 rounded-circle"></div>
+      <div class="box1 rounded-circle"></div>
+      <div class="box1 rounded-circle"></div>
+      <div class="box1 rounded-circle"></div>
+      <div class="box1 rounded-circle"></div>
+      <div class="box1 rounded-circle"></div>
+      <div class="box1 rounded-circle"></div>
+      <div class="box1 rounded-circle"></div>
+      <div class="box1 rounded-circle"></div>
+    </div>
+
+    <h3>動畫狀態與事件函式</h3>
+    <div class="box2"></div>
+    <div class="progress mb-3">
+      <div class="progress-bar"></div>
+    </div>
+
+    <button id="btn1">PLAY 播放</button>
+    <button id="btn2">PAUSED 暫停狀態</button>
+    <button id="btn3">REVERSED 反向狀態</button>
+  </div>
+  <script src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.js'></script>
+  <script src="./gsap/gsap.js"></script>
+
+  <script>
+    // https://gsap.com/resources/getting-started/Staggers
+    gsap.to('.box1', {
+      y: 245,
+      duration: 1.5,
+      stagger: 0.1,
+      stagger: {
+        each: 0.1,
+        // from: 'random', // start、center、end、edges、random
+        from: 8, // 可以設定從第幾個 index 開始
+        // ease: 'elastic',
+        repeat: -1,
+        yoyo: true
+      },
+      ease: 'power1.in',
+    })
+
+    const tween = gsap.to('.box2', {
+      x: '80vw',
+      duration: 3,
+      paused: true,
+      reversed: false,
+      ease: 'none',
+      onStart: function (p1, p2) {
+        console.log(p1, p2)
+        console.log(this) // this 指向是現在這個補間動畫
+      },
+      onStartParams: ['動畫開始了', 'KaiFu'], // 指的是給 p1, p2
+      // onComplete: onComplete,
+      onComplete,
+      onCompleteParams: ['動畫結束了', 'KaiFu'],
+      onUpdate(p1, p2) {
+        console.log(p1, p2)
+        console.log(this.progress().toFixed(2))
+        $('.progress-bar').css({
+          width: `${this.progress().toFixed(2) * 100}%`
+        })
+      },
+      onUpdateParams: ['動畫更新中', 'KaiFu']
+    })
+
+    function onComplete(p1, p2) {
+      console.log(p1, p2)
+    }
+
+    // 正向播放
+    $('#btn1').on('click', function () {
+      tween.play()
+    })
+
+    $('#btn2').on('click', function () {
+      // tween.pause()
+      // console.log(tween.paused())
+      tween.paused(!(tween.paused()))
+    })
+
+    $('#btn3').on('click', function () {
+      tween.reversed(!(tween.reversed()))
+    })
+  </script>
+</body>
+
+</html>

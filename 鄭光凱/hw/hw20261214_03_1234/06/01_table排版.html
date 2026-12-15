@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>table</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    .row {
+      width: 80%;
+      height: 25vh;
+      margin: 0 auto 10px;
+    }
+
+    .x {
+      border: 5px solid #fff;
+    }
+
+    .x:nth-child(1) {
+      background: lightpink;
+    }
+
+    .x:nth-child(2) {
+      background: lightblue;
+    }
+
+    .x:nth-child(3) {
+      background: lightgreen;
+    }
+
+    .x:nth-child(4) {
+      background: lightyellow;
+    }
+
+    table {
+      table-layout: fixed;
+      border-spacing: 0;
+    }
+
+    td {
+      text-align: center;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+
+<body>
+  <table class="row">
+    <tr>
+      <td class="x">11</td>
+    </tr>
+  </table>
+  <table class="row">
+    <tr>
+      <td class="x">21</td>
+      <td class="x">22</td>
+    </tr>
+  </table>
+  <table class="row">
+    <tr>
+      <td class="x">31</td>
+      <td class="x">32</td>
+      <td class="x">33</td>
+    </tr>
+  </table>
+  <table class="row">
+    <tr>
+      <td class="x">41</td>
+      <td class="x">42</td>
+      <td class="x">43</td>
+      <td class="x">44</td>
+    </tr>
+  </table>
+</body>
+
+</html>

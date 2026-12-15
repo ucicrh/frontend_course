@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSS 盒模型 (Box Model) 視覺化互動實驗室</title>
+  <style>
+    /* 全域重設與基礎字體 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+    }
+
+    /* 頂部教學卡片 */
+    .header-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+      margin-bottom: 24px;
+      border-left: 6px solid #3b82f6;
+    }
+
+    .header-card h1 {
+      font-size: 24px;
+      color: #1e293b;
+      margin-bottom: 8px;
+    }
+
+    .header-card p {
+      font-size: 15px;
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    /* 比喻卡片 */
+    .metaphor-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: #2563eb;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    /* 盒模型視覺圖層展示區 */
+    .box-model-stage {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    /* 1. 外距層 Margin (最外層 - 橘色) */
+    .layer-margin {
+      background: #fed7aa;
+      border: 2px dashed #f97316;
+      border-radius: 10px;
+      padding: 28px;
+      position: relative;
+      width: 100%;
+      max-width: 650px;
+      transition: all 0.3s ease;
+    }
+
+    /* 2. 邊框層 Border (黃色) */
+    .layer-border {
+      background: #fef08a;
+      border: 3px solid #ca8a04;
+      border-radius: 8px;
+      padding: 24px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    /* 3. 內距層 Padding (綠色) */
+    .layer-padding {
+      background: #bbf7d0;
+      border: 2px dashed #16a34a;
+      border-radius: 6px;
+      padding: 24px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    /* 4. 內容層 Content (藍色 - 核心) */
+    .layer-content {
+      background: #bfdbfe;
+      border: 2px solid #2563eb;
+      border-radius: 4px;
+      padding: 20px;
+      text-align: center;
+      font-weight: bold;
+      color: #1e3a8a;
+      font-size: 16px;
+    }
+
+    /* 標籤徽章 */
+    .tag {
+      position: absolute;
+      top: 4px;
+      left: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .tag-margin {
+      color: #c2410c;
+    }
+
+    .tag-border {
+      color: #854d0e;
+    }
+
+    .tag-padding {
+      color: #15803d;
+    }
+
+    /* 控制面板 */
+    .control-panel {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+    }
+
+    .control-panel h2 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: #334155;
+    }
+
+    .slider-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-item label {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .slider-item input[type="range"] {
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .code-preview {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 16px;
+      border-radius: 8px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .code-keyword {
+      color: #38bdf8;
+    }
+
+    .code-val {
+      color: #fde047;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <!-- 頂部概念引導 -->
+    <div class="header-card">
+      <h1>📦 CSS 盒模型 (Box Model) 互動展示</h1>
+      <p>在 CSS 的世界裡，<strong>每一個 HTML 元素都是一個盒子</strong>！透過下方的四個同心圓層次，親手滑動拉桿，感受內容物、內襯海綿、外包裝紙箱與社交距離的差異。</p>
+      <div class="metaphor-badge">💡 生活比喻：禮物包裝盒（內容物 + 防撞泡泡紙 Padding + 外盒 Border + 與鄰桌間距 Margin）</div>
+    </div>
+
+    <!-- 視覺化盒模型舞台 -->
+    <div class="box-model-stage">
+      <div class="layer-margin" id="marginBox">
+        <span class="tag tag-margin">Margin (外距 / 社交距離)</span>
+
+        <div class="layer-border" id="borderBox">
+          <span class="tag tag-border">Border (邊框 / 紙箱厚度)</span>
+
+          <div class="layer-padding" id="paddingBox">
+            <span class="tag tag-padding">Padding (內距 / 防撞泡泡紙)</span>
+
+            <div class="layer-content">
+              Content (文字與內容物)
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 互動控制面板 -->
+    <div class="control-panel">
+      <h2>🎛️ 即時拉桿控制台 (拖動看看效果)</h2>
+
+      <div class="slider-group">
+        <div class="slider-item">
+          <label>內距 (Padding): <span id="paddingVal">24px</span></label>
+          <input type="range" id="paddingRange" min="5" max="50" value="24">
+        </div>
+
+        <div class="slider-item">
+          <label>邊框 (Border): <span id="borderVal">3px</span></label>
+          <input type="range" id="borderRange" min="1" max="15" value="3">
+        </div>
+
+        <div class="slider-item">
+          <label>外距 (Margin): <span id="marginVal">28px</span></label>
+          <input type="range" id="marginRange" min="5" max="50" value="28">
+        </div>
+      </div>
+
+      <!-- 即時 CSS 預覽 -->
+      <div class="code-preview" id="codeOutput">
+        <span class="code-keyword">.my-box</span> {<br>
+        &nbsp;&nbsp;<span class="code-keyword">padding</span>: <span class="code-val" id="cssPadding">24px</span>; /* 內容與邊框之間的距離 */<br>
+        &nbsp;&nbsp;<span class="code-keyword">border</span>: <span class="code-val" id="cssBorder">3px solid #ca8a04</span>; /* 元素的實體邊框 */<br>
+        &nbsp;&nbsp;<span class="code-keyword">margin</span>: <span class="code-val" id="cssMargin">28px</span>; /* 與其他元素保持的社交距離 */<br>
+        }
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 取得 DOM 節點
+    const paddingRange = document.getElementById('paddingRange');
+    const borderRange = document.getElementById('borderRange');
+    const marginRange = document.getElementById('marginRange');
+
+    const paddingBox = document.getElementById('paddingBox');
+    const borderBox = document.getElementById('borderBox');
+    const marginBox = document.getElementById('marginBox');
+
+    const paddingVal = document.getElementById('paddingVal');
+    const borderVal = document.getElementById('borderVal');
+    const marginVal = document.getElementById('marginVal');
+
+    const cssPadding = document.getElementById('cssPadding');
+    const cssBorder = document.getElementById('cssBorder');
+    const cssMargin = document.getElementById('cssMargin');
+
+    // 即時連動更新函式
+    function updateBoxModel() {
+      const p = paddingRange.value + 'px';
+      const b = borderRange.value + 'px';
+      const m = marginRange.value + 'px';
+
+      // 更新視覺區域
+      paddingBox.style.padding = p;
+      borderBox.style.borderWidth = b;
+      marginBox.style.padding = m; // 以 padding 視覺化外部留白
+
+      // 更新數字標籤
+      paddingVal.textContent = p;
+      borderVal.textContent = b;
+      marginVal.textContent = m;
+
+      // 更新程式碼展示
+      cssPadding.textContent = p;
+      cssBorder.textContent = `${b} solid #ca8a04`;
+      cssMargin.textContent = m;
+    }
+
+    paddingRange.addEventListener('input', updateBoxModel);
+    borderRange.addEventListener('input', updateBoxModel);
+    marginRange.addEventListener('input', updateBoxModel);
+  </script>
+</body>
+
+</html>

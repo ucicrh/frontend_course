@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        .container {
+            width: 80%;
+            margin: auto;
+        }
+
+        .box {
+            float: left;
+            /* width: 80%; */
+            height: 100vh;
+            background-color: lightblue;
+            margin: auto;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .box11 {
+            width: 100%;
+        }
+
+        .box21,
+        .box22 {
+            width: 50%
+        }
+
+        .box31,
+        .box32 {
+            width: 33%
+        }
+
+        .box33 {
+            float: right;
+            width: 33%
+        }
+
+        .box41,
+        .box42,
+        .box43,
+        .box44 {
+            width: 25%
+        }
+
+        .clear-both {
+            clear: both;
+        }
+
+        .bg-pink {
+            background-color: lightpink;
+        }
+
+        .bg-yellow {
+            background-color: lightyellow;
+        }
+
+        .bg-green {
+            background-color: lightgreen;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="clear-both">
+            <div class="box box11">第1格</div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="clear-both">
+            <div class="box box21 bg-pink">第2-1格</div>
+            <div class="box box22">第2-2格</div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="clear-both">
+            <div class="box box31 bg-pink">第3-1格</div>
+            <div class="box box32 bg-green">第3-2格</div>
+            <div class="box box33 bg-yellow">第3-3格</div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="clear-both">
+            <div class="box box41">第4-1格</div>
+            <div class="box box42 bg-pink">第4-2格</div>
+            <div class="box box43 bg-green">第4-3格</div>
+            <div class="box box44 bg-yellow">第4-4格</div>
+        </div>
+    </div>
+</body>
+
+</html>

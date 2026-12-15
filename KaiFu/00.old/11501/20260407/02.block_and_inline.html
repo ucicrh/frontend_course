@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    /* body 本身就是一個塊級元素，誕生預設自帶 8px 的 margin */
+    body {
+      margin: 0;
+      padding: 20px;
+    }
+
+    .menu {
+      background: #000;
+      padding: 0;
+      list-style: none;
+      text-align: center;
+      /* 消除 inline 或 inline-block 排版出現幽靈空白
+         1. 在父元素設定文字尺寸為 0 */
+      font-size: 0;
+    }
+
+    /* li 從塊級轉成 inline-block */
+    .menu li {
+      background: deeppink;
+      display: inline-block;
+      width: 20%;
+    }
+
+    .menu a {
+      color: #fff;
+      text-decoration: none;
+      /* 2. 在 a 元素設定文字尺寸 */
+      font-size: 1.5rem;
+      display: block;
+      padding: 1rem;
+    }
+
+    .menu a:hover {
+      background: yellow;
+      color: #000;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>塊級元素、行內（內聯）元素</h1>
+
+  <h3>說出以下兩這差異？</h3>
+  <div>Lorem ipsum dolor sit amet.</div>
+  <span>Lorem ipsum dolor sit amet.</span>
+
+  <h3>加上背景色</h3>
+  <div style="background-color: lightblue;">Lorem ipsum dolor sit amet.</div>
+  <span style="background-color: lightcoral;">Lorem ipsum dolor sit amet.</span>
+
+  <h2>塊級元素</h2>
+  <p style="background:lightblue;">它是一大家族，例子:div、h1~h6、p、ul、li、table...</p>
+  <p>html5 的語意標籤都是塊級元素，section、header、footer、article...</p>
+  <p>排版幾乎都是在佈局塊級元素的位置</p>
+  <p>會換行（預設）、佔滿父元素的一整行</p>
+  <p>可以正常使用 width、height、margin、padding 屬性</p>
+
+  <div style="background:gold">Lorem ipsum dolor sit amet.</div>
+  <div style="background:gold">Lorem ipsum dolor sit amet.</div>
+  <div style="background:gold;width:500px">Lorem ipsum dolor sit amet.</div>
+  <div style="background:gold;width:300px">Lorem ipsum dolor sit amet.</div>
+
+  <ul style="background:black;">
+    <li style="background:#ff0;">item</li>
+    <li>item</li>
+    <li>item</li>
+  </ul>
+
+  <h3>行內（內聯）元素</h3>
+  <p>也是一個大家族，例子:span、a、em、strong、del...</p>
+  <p>不會換行，後面有空間會接著排列</p>
+  <p>無法設定寬、高</p>
+
+  <span style="background:deepskyblue; width:10000px; height:10000px;">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deepskyblue">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deepskyblue">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deepskyblue">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deepskyblue">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deepskyblue">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deepskyblue">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deepskyblue">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deepskyblue">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deepskyblue">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deepskyblue">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deepskyblue">Lorem ipsum dolor sit amet.</span>
+
+  <hr style="width:90%;height:2px;border: 5px solid black;">
+
+  <h3>display 去轉盒子類型，例如：display: inline-block;</h3>
+  <p>inline-block 元素具有行內元素橫向排列，以及塊級元素設定寬高的特性</p>
+  <p>使用 display:inline-block 製作行向選單</p>
+  <ul class="menu">
+    <li><a href="#">LINK</a></li>
+    <li><a href="#">LINK</a></li>
+    <li><a href="#">LINK</a></li>
+    <li><a href="#">LINK</a></li>
+    <li><a href="#">LINK</a></li>
+  </ul>
+
+
+</body>
+
+</html>

@@ -1,0 +1,913 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" id="root" viewBox="0 0 1280 900" width="1280" height="900" style="max-width:100%;height:auto;display:block;margin:0 auto;font-family:'Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei','PingFang TC',sans-serif;background:#02020c">
+<defs>
+<linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#02020c"/>
+<stop offset="0.5" stop-color="#0a0630"/>
+<stop offset="0.82" stop-color="#2a0b4d"/>
+<stop offset="1" stop-color="#0d2d52"/>
+</linearGradient>
+<radialGradient id="gHaze" cx="0.5" cy="1" r="0.55">
+<stop offset="0" stop-color="#ff2e88" stop-opacity="0.6"/>
+<stop offset="0.45" stop-color="#7a2cff" stop-opacity="0.22"/>
+<stop offset="1" stop-color="#000000" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="gMoon" cx="0.35" cy="0.35" r="0.7">
+<stop offset="0" stop-color="#ffffff"/>
+<stop offset="0.6" stop-color="#d7ecff"/>
+<stop offset="1" stop-color="#7fa6d6"/>
+</radialGradient>
+<linearGradient id="gTitle" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#00f0ff"/>
+<stop offset="0.5" stop-color="#ffffff"/>
+<stop offset="1" stop-color="#ff4fd8"/>
+</linearGradient>
+<linearGradient id="gBtn" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#00e5ff"/>
+<stop offset="1" stop-color="#ff4fd8"/>
+</linearGradient>
+<linearGradient id="gNT" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ff4fd8" stop-opacity="0.2"/>
+<stop offset="1" stop-color="#7a2cff" stop-opacity="0.1"/>
+</linearGradient>
+<linearGradient id="gTP" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#00e5ff" stop-opacity="0.4"/>
+<stop offset="1" stop-color="#2a6bff" stop-opacity="0.26"/>
+</linearGradient>
+<linearGradient id="gGlass" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0c1040" stop-opacity="0.7"/>
+<stop offset="1" stop-color="#070922" stop-opacity="0.8"/>
+</linearGradient>
+<filter id="fGlow" x="-50%" y="-50%" width="200%" height="200%">
+<feGaussianBlur stdDeviation="2.5" result="b"/>
+<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+<filter id="fBlur" x="-50%" y="-50%" width="200%" height="200%">
+<feGaussianBlur stdDeviation="28"/>
+</filter>
+<clipPath id="cStage"><rect x="40" y="214" width="760" height="482" rx="14"/></clipPath>
+<clipPath id="cDetail"><rect x="820" y="214" width="420" height="482" rx="14"/></clipPath>
+</defs>
+<style>
+.tw{animation:tw 3.2s ease-in-out infinite}
+.bl{animation:bl 2.8s steps(2,start) infinite}
+.ring{transform-box:fill-box;transform-origin:center;animation:rg 2.2s ease-out infinite}
+.rot{animation:rt 26s linear infinite}
+.rev{animation-direction:reverse}
+.btn{cursor:pointer}
+.btn:hover{opacity:0.85}
+.pin{cursor:pointer}
+.card{cursor:pointer}
+.card:hover .cbg{stroke-opacity:1}
+@keyframes tw{0%,100%{opacity:0.2}50%{opacity:1}}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:0.15}}
+@keyframes rg{0%{transform:scale(0.4);opacity:0.9}100%{transform:scale(2.3);opacity:0}}
+@keyframes rt{to{transform:rotate(360deg)}}
+</style>
+<script><![CDATA[
+var CATS=['美術','當代藝術','媒體藝術','建築','攝影','沉浸式','古文物','陶藝'];
+var AREA_COL={'台北市':'#00e5ff','新北市':'#ff4fd8'};
+var STCOL={'展期中':'#2ee59d','即將開展':'#ffd166','已結束':'#8a8fb0','即將結束':'#ff4fd8'};
+var VEN={
+ bma:{n:'臺北市立美術館',s:'北美館',la:25.0729,ln:121.5248,dx:0,dy:0,ar:'台北市'},
+ fubon:{n:'富邦美術館',s:'富邦',la:25.0394,ln:121.5712,dx:0,dy:0,ar:'台北市'},
+ song:{n:'松山文化創意園區',s:'松菸',la:25.0437,ln:121.5600,dx:6,dy:10,ar:'台北市'},
+ sci:{n:'國立臺灣科學教育館',s:'科教館',la:25.0960,ln:121.5230,dx:0,dy:0,ar:'台北市'},
+ moca:{n:'臺北當代藝術館',s:'當代館',la:25.0506,ln:121.5195,dx:-18,dy:10,ar:'台北市'},
+ ntam:{n:'新北市美術館',s:'新美館',la:24.9504,ln:121.3500,dx:-8,dy:-4,ar:'新北市'},
+ zt:{n:'忠泰美術館',s:'忠泰',la:25.0437,ln:121.5400,dx:10,dy:8,ar:'台北市'},
+ jg:{n:'建國啤酒廠成品倉庫',s:'建國',la:25.0490,ln:121.5350,dx:-2,dy:-12,ar:'台北市'},
+ hs:{n:'華山1914文化創意產業園區',s:'華山',la:25.0442,ln:121.5293,dx:-14,dy:6,ar:'台北市'},
+ npm:{n:'國立故宮博物院北部院區',s:'故宮',la:25.1024,ln:121.5484,dx:0,dy:0,ar:'台北市'},
+ yg:{n:'新北市立鶯歌陶瓷博物館',s:'陶博館',la:24.9522,ln:121.3513,dx:8,dy:6,ar:'新北市'}
+};
+var VSET={bma:'bma',fubon:'song',song:'song',sci:'sci',moca:'moca',ntam:'yg',yg:'yg',zt:'zt',jg:'zt',hs:'hs',npm:'npm'};
+var SHOPSETS={
+ bma:[['CAFE ACME 北美館店','咖啡',4.4,25.0729,121.5248],['冰山五角','冰品',4.2,25.0705,121.5197],['雙妹嘜養生甜品','甜點',4.0,25.0641,121.5230],['樂美樹館','飲品',4.4,25.0569,121.5208],['SOMA 特調飲品','飲品',3.5,25.0537,121.5208],['MOJO 1921','飲品',4.7,25.0506,121.5195]],
+ song:[['福洱商行 松菸文創店','茶飲',4.7,null,null],['文創飯食中','餐食',4.4,25.0429,121.5630],["三徑就荒 Hermit's Hut",'飲品',4.5,25.0443,121.5636],['COMEBUYTEA 松菸文創店','茶飲',4.0,25.0446,121.5614]],
+ sci:[['埃及傳說','飲品',4.7,25.0972,121.5200],['All Day Brunch','餐食',4.6,25.0970,121.5213],['福聲號','飲品',3.9,25.0950,121.5263],['Coffee Alley','咖啡',3.8,25.0950,121.5250]],
+ moca:[['MOJO 1921','飲品',4.7,25.0506,121.5195],['樂美樹館','飲品',4.4,25.0569,121.5208],['冰山五角','冰品',4.2,25.0705,121.5197],['伊久右衛門','甜點',4.0,25.0512,121.5225]],
+ yg:[['老街下綿綿冰','冰品',4.6,24.9528,121.3516],['豆花の家','甜點',4.6,24.9506,121.3516],['Teaday 喝茶天','茶飲',4.3,24.9518,121.3497],['阿孔豆花','甜點',4.0,24.9511,121.3472]],
+ zt:[['ONIBUS COFFEE','咖啡',4.5,25.0442,121.5372],['PLOT','咖啡',5.0,25.0430,121.5396],['Slow Pace Cafe','咖啡',4.5,25.0421,121.5418],['TWATUTIAN Coffee & Co.','咖啡',4.5,25.0509,121.5364],['PH Coffee 胖虎咖啡','咖啡',4.9,25.0488,121.5359],['天晴咖啡','咖啡',5.0,25.0488,121.5361],['露徑 On The Road','咖啡',4.6,25.0529,121.5293],['Congrats Café','咖啡',4.4,25.0330,121.5506]],
+ hs:[['春水堂 華山店','茶飲',4.0,25.0442,121.5293],['一碗來 Taiwan Mama','小吃',4.3,25.0448,121.5295],['未來市','餐食',4.1,25.0442,121.5297]],
+ npm:[['鮮居福','餐食',4.0,25.1026,121.5486],['好奇營養豆花','甜點',4.2,25.1097,121.5348],['芋園 Yu Yu Yuan','甜點',4.4,25.1101,121.5340],['大茗本位製茶堂 士林店','茶飲',3.9,25.0943,121.5261]]
+};
+var MAP={
+ NT:[[25.292,121.555],[25.265,121.600],[25.220,121.640],[25.190,121.690],[25.150,121.690],[25.110,121.735],[25.080,121.790],[25.040,121.810],[24.995,121.835],[24.960,121.800],[24.930,121.740],[24.905,121.690],[24.880,121.640],[24.850,121.600],[24.840,121.540],[24.855,121.480],[24.890,121.430],[24.910,121.380],[24.935,121.350],[24.960,121.340],[24.990,121.345],[25.030,121.360],[25.060,121.395],[25.100,121.420],[25.140,121.420],[25.170,121.400],[25.190,121.430],[25.230,121.470],[25.265,121.510]],
+ TP:[[25.205,121.505],[25.200,121.540],[25.185,121.575],[25.150,121.600],[25.120,121.615],[25.090,121.625],[25.060,121.625],[25.035,121.610],[25.020,121.590],[25.000,121.570],[24.985,121.550],[24.975,121.520],[24.970,121.500],[24.985,121.480],[25.010,121.470],[25.040,121.465],[25.080,121.470],[25.115,121.475],[25.150,121.470],[25.170,121.490]],
+ KL:[[25.150,121.700],[25.165,121.735],[25.160,121.765],[25.135,121.775],[25.115,121.755],[25.110,121.720],[25.125,121.700]],
+ RT:[[24.975,121.545],[25.000,121.520],[25.030,121.495],[25.060,121.470],[25.100,121.455],[25.140,121.440],[25.170,121.415]],
+ RK:[[25.120,121.640],[25.105,121.600],[25.110,121.560],[25.095,121.520],[25.075,121.490]],
+ TR:[[24.9562,121.3531],[24.9810,121.3800],[25.0002,121.4300],[25.0138,121.4636]],
+ RED:[[25.1677,121.4459],[25.1322,121.5017],[25.0877,121.5256],[25.0768,121.5195],[25.0627,121.5203],[25.0526,121.5275],[25.0478,121.5170],[25.0323,121.5186],[25.0333,121.5290],[25.0330,121.5436],[25.0330,121.5654]],
+ BLUE:[[25.0138,121.4636],[25.0364,121.4998],[25.0421,121.5077],[25.0478,121.5170],[25.0430,121.5245],[25.0420,121.5286],[25.0418,121.5440],[25.0412,121.5511],[25.0408,121.5598],[25.0408,121.5684],[25.0418,121.5785],[25.0546,121.6165]],
+ ST:[['淡水',25.1677,121.4459,1],['北投',25.1322,121.5017,0],['士林',25.0877,121.5256,0],['圓山',25.0768,121.5195,0],['台北車站',25.0478,121.5170,0],['中正紀念堂',25.0323,121.5186,0],['台北101',25.0330,121.5654,0],['板橋',25.0138,121.4636,1],['西門',25.0421,121.5077,0],['忠孝復興',25.0418,121.5440,0],['南港展覽館',25.0546,121.6165,0]],
+ DL:[['臺北市',25.17,121.545,1],['新北市',24.945,121.440,1],['基隆市',25.137,121.735,0],['汐止',25.065,121.650,0],['鶯歌',24.952,121.352,0],['三峽',24.935,121.370,0]]
+};
+var EXH=[
+ {id:'e01',title:'坂本龍一｜觀音.聽時',sub:'坂本龍一 × 高谷史郎',area:'台北市',cat:'媒體藝術',kw:'坂本龍一 高谷史郎 聲音 音樂 影像 裝置 冥想 沉浸 Sakamoto',theme:'聲音與影像交織的冥想空間',venue:'bma',addr:'臺北市中山區中山北路三段181號',hall:'1樓 1A、1B展覽室',start:'2026-10-31',end:'2027-03-14',fee:'全票30元、優待15元；OPENTIX 線上預約，每日另有少量現場候補',hours:'請以北美館官網為準',org:'臺北市立美術館',
+  intro:'這是坂本龍一與高谷史郎合作的聲音與影像作品，2024年曾於東京都現代美術館展出。北美館以約18公尺長的影像牆呈現，讓聲音與畫面在空間裡緩緩流動，適合放慢腳步，安靜坐下來聆聽。',
+  hi:['約18公尺長的影像牆，尺度與氣勢十足','聲音與影像同步展開，適合安靜欣賞','坂本龍一與高谷史郎跨越音樂與影像的合作'],
+  tip:['OPENTIX 線上預約最穩定，現場僅有每日少量候補','作品以聲音與影像為主，建議安排較完整的時段慢慢體會'],art:0,c1:'#00e5ff',c2:'#3d5bff',seed:11},
+ {id:'e02',title:'現代藝術百年：莫內到馬諦斯',sub:'托雷多美術館珍藏展Ⅱ',area:'台北市',cat:'美術',kw:'莫內 梵谷 馬諦斯 印象派 後印象派 野獸派 油畫 畫 托雷多 富邦 百年 現代藝術',theme:'一百年的現代藝術脈絡',venue:'fubon',addr:'臺北市信義區松仁路79號',hall:'1樓水景廳',start:'2026-12-12',end:'2027-04-13',fee:'預售400元（原價500元）',hours:'每日 11:00–18:00（依地圖資訊，請再確認）',org:'富邦美術館（館藏來自美國托雷多美術館）',
+  intro:'從美國托雷多美術館（Toledo Museum of Art）的珍藏中精選57件作品，沿著印象派、後印象派到野獸派的脈絡，走過現代藝術的幾個關鍵轉折。',
+  hi:['梵谷《奧維的麥田與收割者》','從莫內到馬諦斯，一次看見現代藝術的轉折','57件館藏作品，串起約一世紀的脈絡'],
+  tip:['預售票價低於現場原價，行程確定後可先在官網購票','展期到2027年4月中，平日與假日都可以安排'],art:1,c1:'#ffd166',c2:'#ff7a59',seed:22},
+ {id:'e03',title:'1874那一夜：印象派在巴黎',sub:'以1874年巴黎首屆印象派展為時代背景',area:'台北市',cat:'美術',kw:'印象派 巴黎 1874 莫內 雷諾瓦 油畫 畫 松菸 松山文創 光復',theme:'回到印象派誕生的那一年',venue:'song',addr:'臺北市信義區光復南路133號',hall:'A7棟東向製菸工廠2樓',start:'2026-12-01',end:'2027-06-30',fee:'全票800元',hours:'請以松山文創園區官網為準',org:'松山文化創意園區（主辦細節請以官網公告為準）',
+  intro:'1874年，一群不被沙龍接受的畫家在巴黎舉辦了首屆印象派展。這檔展覽以那一年為時代背景，帶觀眾回到印象派誕生的現場，理解他們如何改寫繪畫看世界的方式。',
+  hi:['以1874年首屆印象派展為時間座標','老菸廠空間與印象派光影的對照','展期約七個月，行程彈性大'],
+  tip:['松菸周邊咖啡與茶飲店多，可順路安排','票價以全票800元為主，優惠資訊請查官網'],art:2,c1:'#a8e6ff',c2:'#ffb3e6',seed:33},
+ {id:'e04',title:'Gaudí: Back to the Origins｜高第逝世百年特展',sub:'Antoni Gaudí（1852–1926）',area:'台北市',cat:'建築',kw:'高第 建築 西班牙 巴塞隆納 科教館 士林 百年 Gaudi 有機 設計',theme:'回到高第設計的原點',venue:'sci',addr:'臺北市士林區士商路189號',hall:'7樓南側特展廳',start:'2026-12-23',end:'2027-04-06',fee:'單人520元、優惠480元',hours:'平日 09:00–17:00；假日及寒假 09:00–18:00（2025年報導資訊，請再確認）',org:'NAKED INC. 與高第基金會合作主辦',
+  intro:'紀念建築師高第逝世一百週年的特展。展覽以他的建築語彙為主軸，從自然形態與結構邏輯出發，讓人理解巴塞隆納那些曲線流動、充滿想像力的建築是怎麼來的。',
+  hi:['以高第的建築語彙與自然形態為主軸','由 NAKED 與高第基金會共同策劃','展場位於科教館7樓，可順道逛園區'],
+  tip:['平日人潮通常較少，假日與寒假開館時間較長','票價有優惠價，購票前可查官網'],art:3,c1:'#ffd166',c2:'#ff2e88',seed:44},
+ {id:'e05',title:'美術館之後',sub:'14位藝術家參展｜策展人 林映穎、劉怡均',area:'台北市',cat:'當代藝術',kw:'當代 藝術 美術館 北美 中山 大同 林映穎 劉怡均 李奧森 結束 整修 警衛',theme:'以「美術館之後」為題的當代藝術展',venue:'moca',addr:'臺北市大同區長安西路39號',hall:'',start:'2026-09-19',end:'2026-12-31',fee:'待確認（請以官網為準）',hours:'請以官網為準',org:'臺北當代藝術館',
+  intro:'以「美術館之後」為題，由策展人林映穎、劉怡均策劃，14位藝術家在臺北當代藝術館展出作品。展出中包括李奧森《美術館警衛》，作品置於警衛室之中。館舍預計於2027年1月起閉館整修，約三年。',
+  hi:['李奧森《美術館警衛》於警衛室展出','14位藝術家參與，形式多元','館舍預計2027年起閉館整修'],
+  tip:['2026/12/31 結束，時間相當接近','票價與開放時間尚未取得資料，請先查官網'],art:0,c1:'#8fffd0',c2:'#3d7bff',seed:55},
+ {id:'e06',title:'無主之歌（原暫名 Undo Planet）',sub:'策展人 金宣廷（Sunjung Kim）｜共同策展 黃香凝',area:'新北市',cat:'當代藝術',kw:'免費 當代 藝術 鶯歌 新美館 金宣廷 Bradford Suh Alÿs 國際 策展 無主',theme:'國際與本地藝術家的大型當代展',venue:'ntam',addr:'新北市鶯歌區館前路300號',hall:'3A/3B/4A/4B 展間',start:'2026-12-18',end:'2027-03-20',dnote:'不同來源日期有出入，請以官網為準',fee:'免費',hours:'請以新北市美術館官網為準',org:'新北市美術館',
+  intro:'由策展人金宣廷策劃的大型當代藝術展，陣容包含 Mark Bradford、Doho Suh、Francis Alÿs，以及金成桓、金泓錫、王佩瑄、黃迦、安聖惠等創作者。作品形式多元，展間規模大，適合花一段時間慢慢看。',
+  hi:['國際陣容：Mark Bradford、Doho Suh、Francis Alÿs','免費入場，適合整天規劃','同館另有林克恭個展可一併參觀'],
+  tip:['鶯歌老街與陶瓷博物館都在附近，可串成一日行程','展期日期來源不一，出發前請查官網'],art:0,c1:'#ffb3e6',c2:'#6a1bff',seed:66},
+ {id:'e07',title:'林克恭個展',sub:'家屬捐贈作品與文獻',area:'新北市',cat:'美術',kw:'林克恭 個展 繪畫 文獻 新美館 鶯歌 家屬 捐贈',theme:'藉原作與文獻，回看一位藝術家的創作歷程',venue:'ntam',addr:'新北市鶯歌區館前路300號',hall:'6樓展間',start:'2026-10-17',end:'2027-02-14',fee:'待確認（請以官網為準）',hours:'請以新北市美術館官網為準',org:'新北市美術館',
+  intro:'展出內容來自家屬捐贈的作品與文獻資料。透過原作與史料的並置，回看這位藝術家的創作脈絡。',
+  hi:['家屬捐贈的原作與文獻','與「無主之歌」同館，可一次安排'],
+  tip:['位於6樓展間，與其他展區分層參觀','票價與開放時間請以官網為準'],art:1,c1:'#c9b6ff',c2:'#2a6bff',seed:77},
+ {id:'e08',title:'藤本壯介建築展：原初．未來．森',sub:'Sou Fujimoto｜共同策展 近藤健一',area:'台北市',cat:'建築',kw:'藤本壯介 建築 模型 大阪萬博 忠泰 建國 啤酒 設計 日本 原初 未來 森 Fujimoto',theme:'從原初到未來，穿越森林般的建築思考',venue:'zt',venue2:'jg',addr:'臺北市大安區市民大道三段178號（忠泰美術館）；臺北市中山區松江路25巷40號（建國啤酒廠成品倉庫）',hall:'兩館同一張票',start:'2026-08-15',end:'2027-01-03',fee:'全票250元、優待200元（早鳥180元）',hours:'週二至週日 10:00–18:00，週一休館',org:'忠泰美術館',
+  intro:'展出建築師藤本壯介的設計世界，包含100多件模型與草圖，並以「原初．未來．森」三個關鍵字，整理他的建築思考。展覽分設兩處場地，一張票可以兩館參觀。',
+  hi:['100多件模型與草圖，近距離看設計過程','建國會場展出1:5大阪萬博環形大屋頂模型','一張票可參觀兩個展場'],
+  tip:['建議預留2.5至3小時，兩館之間需要移動','週一休館，安排行程前請留意日期'],art:2,c1:'#7fffd4',c2:'#0a6b5a',seed:88},
+ {id:'e09',title:'國家地理影像方舟20週年特展',sub:'National Geographic Photo Ark｜攝影師 Joel Sartore',area:'台北市',cat:'攝影',kw:'攝影 動物 自然 生態 瀕危 肖像 國家地理 華山 Joel Sartore 方舟 物種',theme:'為瀕危物種留下正面肖像',venue:'hs',addr:'臺北市中正區八德路一段1號',hall:'東2C、D館',start:'2026-12-25',end:'2027-04-06',fee:'展期單人450元、雙人880元；預售單人420元（至12/23）',hours:'請以官網為準',org:'攝影師 Joel Sartore（影像方舟計畫）',
+  intro:'攝影師 Joel Sartore 的「影像方舟」計畫，以工作室式的肖像攝影，為許多瀕危動植物留下正面而完整的影像。本次特展為計畫20週年，共展出153幅肖像作品。',
+  hi:['153幅肖像作品，每一幅都正面面對觀眾','以影像記錄瀕危物種','計畫邁入20週年'],
+  tip:['預售單人票420元，12/23前購買較便宜','華山園區範圍大，可以搭配其他展區安排'],art:1,c1:'#2ee59d',c2:'#0b5b6b',seed:99},
+ {id:'e10',title:'幾米沉浸式體驗（名稱暫定）',sub:'幾米 Jimmy Liao｜名稱與內容待官方確認',area:'台北市',cat:'沉浸式',kw:'幾米 繪本 插畫 沉浸 數位 華山 故事 親子 童話 Jimmy Liao',theme:'走進繪本裡的場景',venue:'hs',addr:'臺北市中正區八德路一段1號',hall:'東3A館 Magic Box 數位故事館',start:'2026-12-24',end:'2027-02-14',fee:'待確認（請以官網為準）',hours:'請以官網為準',org:'主辦資訊待確認',
+  intro:'以幾米繪本世界為主題的沉浸式體驗，在數位故事館的空間中，把繪本裡的場景延伸成可以走進去的畫面。名稱目前為暫定，細節請以官方公告為準。',
+  hi:['在數位故事館中走進繪本場景','與華山其他展覽可以串成一日行程'],
+  tip:['名稱與內容尚待官方確認','假期人潮可能較多，建議提早前往'],art:3,c1:'#ff9ad5',c2:'#5b2cff',seed:110},
+ {id:'e11',title:'故宮「數理乾坤：故宮古籍中的數學」',sub:'策展人 劉國威',area:'台北市',cat:'古文物',kw:'故宮 古籍 數學 數理 古書 科學史 北院 中國 文獻 劉國威',theme:'從古籍看中國古代的數學',venue:'npm',addr:'臺北市士林區至善路二段221號',hall:'第一展覽館 N104',start:'2026-11-25',end:'2027-06-06',dnote:'分兩階段：第一階段至2027/2/28，第二階段2027/3/5起',fee:'請以故宮官網為準',hours:'請以故宮官網為準',org:'國立故宮博物院',
+  intro:'展覽從故宮所藏古籍中，梳理古代數學的知識脈絡。展期分為兩個階段，第一階段到2027年2月底，第二階段自3月起至6月上旬。',
+  hi:['以故宮古籍為主要文本，理解古代數學的面貌','展期長，第二階段延續到2027年6月上旬'],
+  tip:['北院周邊有鮮居福、芋園等店家，可順道安排','票價與開放時間請以官網為準'],art:2,c1:'#ffe08a',c2:'#8a5a1f',seed:121},
+ {id:'e12',title:'故宮「梯航星集－大清國的涉外關係」',sub:'官書、地圖與外交部寄存文書',area:'台北市',cat:'古文物',kw:'故宮 清代 外交 地圖 官書 文獻 歷史 理藩 洋務 北院 大清 涉外',theme:'清代的對外關係與文獻',venue:'npm',addr:'臺北市士林區至善路二段221號',hall:'N103',start:'2026-11-21',end:'2027-02-21',fee:'請以故宮官網為準',hours:'請以故宮官網為準',org:'國立故宮博物院',
+  intro:'展覽以清代官書、地圖與外交部寄存的文書為主，呈現大清與外國往來的歷程。內容分為理藩、洋務、外務三個單元，從文獻中理解不同時期的對外關係。',
+  hi:['三個單元：理藩、洋務、外務','官書與地圖並陳，文獻脈絡清楚','偏文獻型展覽，適合慢慢讀'],
+  tip:['適合放慢速度閱讀展牆說明','可與同館的「數理乾坤」安排在同一天'],art:0,c1:'#9fd3ff',c2:'#1c3f7a',seed:132},
+ {id:'e13',title:'故宮「物華再現：文物保存修復」',sub:'文物保存與修復的過程',area:'台北市',cat:'古文物',kw:'故宮 文物 修復 保存 唐 象尊 倒流壺 X光 北院 仇英 保存修復',theme:'看見文物如何被修復與保存',venue:'npm',addr:'臺北市士林區至善路二段221號',hall:'N105、N107',start:'2026-10-08',end:'2027-01-03',fee:'請以故宮官網為準',hours:'請以故宮官網為準',org:'國立故宮博物院',
+  intro:'展覽呈現文物保存與修復的工作過程，包括唐代《象尊》的修復，以X光檢視倒流壺的內部結構，也展出仇英作品的修復案例，讓觀眾看見修復工作的細節。',
+  hi:['唐代《象尊》的修復過程','倒流壺的X光檢視','仇英作品的修復案例'],
+  tip:['2027/1/3 結束，檔期接近尾聲','可與北院其他展覽一起規劃'],art:2,c1:'#ffcf9f',c2:'#7a2c1f',seed:143},
+ {id:'e14',title:'2026臺灣國際陶藝雙年展「人與大地相會時」',sub:'策展人 大長智廣｜21國、59位藝術家、85件作品',area:'新北市',cat:'陶藝',kw:'陶藝 陶瓷 雙年展 鶯歌 國際 工藝 陶 泥 陶博館 大長智廣 大地',theme:'人與大地的相遇',venue:'yg',addr:'新北市鶯歌區（新北市立鶯歌陶瓷博物館，地址請見官網）',hall:'3F 特展室',start:null,end:'2026-12-27',fee:'待確認（請以官網為準）',hours:'請以官網為準',org:'新北市立鶯歌陶瓷博物館',
+  intro:'國際陶藝雙年展，共有21個國家、59位藝術家、85件作品參與，以「人與大地相會時」為題，分為四個單元：自然景觀、生命迴圈、神話故事、都市文明。',
+  hi:['21國、59位藝術家、85件作品','四大單元：自然景觀、生命迴圈、神話故事、都市文明'],
+  tip:['2026/12/27 結束，時間相當接近','鶯歌老街的綿綿冰、豆花店很近，可一起逛'],art:1,c1:'#ffb07a',c2:'#5a2e1a',seed:154}
+];
+var NS='http://www.w3.org/2000/svg';
+var XHTML='http://www.w3.org/1999/xhtml';
+var SVG=document.getElementById('root');
+var DAY=86400000;
+var TODAY=(function(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate());})();
+var WIN_END=new Date(2027,0,31);
+var P={x0:110,y0:238,kx:982,ky:1084,lng0:121.32,lat0:25.24};
+var TL={t0:new Date(2026,7,1),t1:new Date(2027,6,1),X0:330,X1:770};
+var FLT=[['all','全部'],['tpe','台北市'],['ntp','新北市'],['free','免費'],['end','即將結束'],['soon','即將開展']];
+var TABS=[['map','地圖'],['tl','時間軸'],['gal','展覽牆'],['spin','今天去哪']];
+var S={tab:'map',flt:'all',cat:'all',q:'',sel:null,selV:null,cOff:0,dScroll:0,dMax:0,gScroll:0,gMax:0,tlD:null,reelPick:null,spinning:false,drag:null,justDrag:false};
+var M={z:1,tx:0,ty:0};
+var G={};
+
+function el(t,a,p){
+ var e=document.createElementNS(NS,t);
+ if(a){for(var k in a){if(Object.prototype.hasOwnProperty.call(a,k)&&a[k]!==null&&a[k]!==undefined){e.setAttribute(k,a[k]);}}}
+ if(p){p.appendChild(e);}
+ return e;
+}
+function tx(p,x,y,s,a){
+ var t=el('text',{x:x,y:y},p);
+ if(a){for(var k in a){if(Object.prototype.hasOwnProperty.call(a,k)){t.setAttribute(k,a[k]);}}}
+ t.textContent=s;
+ return t;
+}
+function clr(g){while(g.firstChild){g.removeChild(g.firstChild);}}
+function units(ch){var c=ch.charCodeAt(0);if(c<128){return c===32?0.35:0.56;}return 1;}
+function ulen(s){var n=0;for(var i=0;i<s.length;i++){n+=units(s.charAt(i));}return n;}
+function wrap(s,maxU){
+ var lines=[],cur='',u=0;
+ for(var i=0;i<s.length;i++){
+  var ch=s.charAt(i);
+  if(ch==='\n'){lines.push(cur);cur='';u=0;continue;}
+  var cu=units(ch);
+  if(u+cu>maxU&&cur.length>0){lines.push(cur);cur='';u=0;if(ch===' '){continue;}}
+  cur+=ch;u+=cu;
+ }
+ lines.push(cur);
+ return lines;
+}
+function trunc(s,maxU){
+ var out='',u=0;
+ for(var i=0;i<s.length;i++){
+  var ch=s.charAt(i),cu=units(ch);
+  if(u+cu>maxU){return out+'…';}
+  out+=ch;u+=cu;
+ }
+ return out;
+}
+function proj(la,ln){return [P.x0+(ln-P.lng0)*P.kx,P.y0+(P.lat0-la)*P.ky];}
+function pathD(pts,close){
+ var d='';
+ for(var i=0;i<pts.length;i++){var q=proj(pts[i][0],pts[i][1]);d+=(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1);}
+ return d+(close?'Z':'');
+}
+function D(s){return s?new Date(s+'T00:00:00'):null;}
+function fmtD(d){return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate();}
+function md(d){return (d.getMonth()+1)+'/'+d.getDate();}
+function fmtR(e){var s=D(e.start),n=D(e.end);return (s?fmtD(s):'起始未確認')+' – '+fmtD(n)+(e.dnote?'（'+e.dnote+'）':'');}
+function fmtShort(e){var s=D(e.start),n=D(e.end);return (s?md(s):'起始未定')+' – '+md(n);}
+function statusOf(e){var s=D(e.start),n=D(e.end);if(n<TODAY){return '已結束';}if(s&&s>TODAY){return '即將開展';}return '展期中';}
+function daysLeft(e){return Math.round((D(e.end)-TODAY)/DAY);}
+function endSoon(e){var k=daysLeft(e);return k>=0&&k<=30;}
+function inWin(e){var s=D(e.start);return D(e.end)>=TODAY&&(!s||s<=WIN_END);}
+function venuesOf(e){return e.venue2?[e.venue,e.venue2]:[e.venue];}
+function inRange(e,d){var s=e.start?D(e.start):new Date(2000,0,1);return s<=d&&d<=D(e.end);}
+function passFlt(e){
+ if(S.flt==='tpe'){return e.area==='台北市';}
+ if(S.flt==='ntp'){return e.area==='新北市';}
+ if(S.flt==='free'){return /免費/.test(e.fee);}
+ if(S.flt==='end'){return endSoon(e);}
+ if(S.flt==='soon'){return statusOf(e)==='即將開展';}
+ return true;
+}
+function matchQ(e){
+ if(!S.q){return true;}
+ var hay=(e.title+' '+e.sub+' '+e.theme+' '+e.cat+' '+e.area+' '+e.kw+' '+VEN[e.venue].n+' '+e.intro).toLowerCase();
+ var toks=S.q.split(/\s+/);
+ for(var i=0;i<toks.length;i++){if(toks[i]&&hay.indexOf(toks[i])<0){return false;}}
+ return true;
+}
+function visibleList(){
+ var a=EXH.filter(function(e){return inWin(e)&&passFlt(e)&&(S.cat==='all'||e.cat===S.cat)&&matchQ(e);});
+ a.sort(function(x,y){var d=D(x.end)-D(y.end);if(d!==0){return d;}return x.id<y.id?-1:1;});
+ return a;
+}
+function byId(id){for(var i=0;i<EXH.length;i++){if(EXH[i].id===id){return EXH[i];}}return null;}
+function dist(la1,ln1,la2,ln2){
+ var R=6371000,r=Math.PI/180;
+ var a=(la2-la1)*r/2,b=(ln2-ln1)*r/2;
+ var h=Math.sin(a)*Math.sin(a)+Math.cos(la1*r)*Math.cos(la2*r)*Math.sin(b)*Math.sin(b);
+ return 2*R*Math.asin(Math.sqrt(h));
+}
+function fmtDist(m){return m<1000?'約'+(Math.round(m/10)*10)+' 公尺':'約'+(m/1000).toFixed(1)+' 公里';}
+function shopsOf(vk){
+ var base=VEN[vk];
+ var rows=SHOPSETS[VSET[vk]]||[];
+ var arr=rows.map(function(s){return {n:s[0],t:s[1],r:s[2],la:s[3],ln:s[4],d:s[3]===null?null:dist(base.la,base.ln,s[3],s[4])};});
+ arr.sort(function(a,b){var da=a.d===null?1e12:a.d,db=b.d===null?1e12:b.d;return da-db;});
+ return arr;
+}
+function mapsUrl(q){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);}
+function venueText(e){return venuesOf(e).map(function(k){return VEN[k].n;}).join('、')+(e.hall?'（'+e.hall+'）':'');}
+function pill(g,x,y,label,col,fg){
+ var w=ulen(label)*12+18;
+ el('rect',{x:x,y:y,width:w,height:20,rx:10,fill:col},g);
+ tx(g,x+w/2,y+14,label,{'text-anchor':'middle','font-size':11,'font-weight':700,fill:fg||'#06071a'});
+ return w;
+}
+function rng(seed){var s=seed%2147483647;if(s<=0){s+=2147483646;}return function(){s=s*16807%2147483647;return (s-1)/2147483646;};}
+function blk(g,y,text,o){
+ var size=o.size||13,lh=o.lh||Math.round(size*1.6),W=o.w||388,x=o.x||0;
+ var lines=wrap(text,Math.floor(W/size));
+ var t=el('text',{x:x,y:y+size,'font-size':size,fill:o.fill||'#dbe9ff','font-weight':o.bold?700:400},g);
+ for(var i=0;i<lines.length;i++){var ts=el('tspan',{x:x,dy:i===0?0:lh},t);ts.textContent=lines[i];}
+ return y+size+(lines.length-1)*lh+(o.gap===undefined?10:o.gap);
+}
+function sec(g,y,t){
+ tx(g,0,y+15,t,{'font-size':15,'font-weight':700,fill:'#00f0ff'});
+ el('line',{x1:0,y1:y+23,x2:388,y2:y+23,stroke:'rgba(0,229,255,0.35)','stroke-width':1},g);
+ return y+34;
+}
+function btn(g,x,y,w,h,label,fn,on){
+ var b=el('g',{class:'btn'},g);
+ el('rect',{x:x,y:y,width:w,height:h,rx:h/2,fill:on?'url(#gBtn)':'rgba(10,14,50,0.88)',stroke:on?'none':'rgba(0,229,255,0.4)','stroke-width':1},b);
+ tx(b,x+w/2,y+h/2+4.5,label,{'text-anchor':'middle','font-size':13,'font-weight':on?700:400,fill:on?'#05061a':'#cfe8ff'});
+ b.addEventListener('click',function(ev){ev.stopPropagation();fn();});
+ return b;
+}
+
+function buildBg(){
+ var g=G.bg;clr(g);
+ var R=rng(20261214);
+ var i,x,y,r,c,k;
+ el('rect',{x:0,y:0,width:1280,height:900,fill:'url(#gSky)'},g);
+ el('ellipse',{cx:640,cy:930,rx:780,ry:430,fill:'url(#gHaze)'},g);
+ el('ellipse',{cx:190,cy:140,rx:250,ry:110,fill:'#6a1bff',opacity:0.22,filter:'url(#fBlur)'},g);
+ el('ellipse',{cx:1090,cy:470,rx:290,ry:120,fill:'#ff2e88',opacity:0.15,filter:'url(#fBlur)'},g);
+ el('ellipse',{cx:640,cy:40,rx:420,ry:60,fill:'#00c2ff',opacity:0.13,filter:'url(#fBlur)'},g);
+ for(i=0;i<170;i++){
+  x=R()*1280;y=Math.pow(R(),1.6)*600;r=0.3+R()*1.5;
+  c=el('circle',{cx:x.toFixed(1),cy:y.toFixed(1),r:r.toFixed(2),fill:R()<0.2?'#9fe9ff':'#ffffff',opacity:(0.35+R()*0.6).toFixed(2)},g);
+  if(R()<0.3){c.setAttribute('class','tw');c.style.animationDelay=(-R()*3).toFixed(2)+'s';}
+ }
+ var mg=el('g',{transform:'translate(1190,92)'},g);
+ el('circle',{r:64,fill:'#9fdcff',opacity:0.12,filter:'url(#fBlur)'},mg);
+ el('circle',{r:30,fill:'url(#gMoon)'},mg);
+ el('circle',{cx:-9,cy:-6,r:5,fill:'#8fa9cc',opacity:0.35},mg);
+ el('circle',{cx:8,cy:9,r:7,fill:'#8fa9cc',opacity:0.25},mg);
+ el('circle',{cx:12,cy:-12,r:3.5,fill:'#8fa9cc',opacity:0.3},mg);
+ function layer(base,hMin,hMax,col,litP){
+  var lx=-20;
+  while(lx<1300){
+   var w=26+R()*40,h=hMin+R()*(hMax-hMin),top=base-h;
+   el('rect',{x:lx.toFixed(1),y:top.toFixed(1),width:w.toFixed(1),height:(h+4).toFixed(1),fill:col},g);
+   for(var wy=top+8;wy<base-6;wy+=9){
+    for(var wx=lx+5;wx<lx+w-6;wx+=7){
+     if(R()<litP){
+      var cc=['#ffd98a','#8ff7ff','#ff7ad9','#ffffff'][Math.floor(R()*4)];
+      var wn=el('rect',{x:wx.toFixed(1),y:wy.toFixed(1),width:3,height:4,fill:cc,opacity:(0.5+R()*0.5).toFixed(2)},g);
+      if(R()<0.12){wn.setAttribute('class','bl');}
+     }
+    }
+   }
+   lx+=w+(R()<0.3?R()*14:2);
+  }
+ }
+ layer(880,90,240,'#1b1450',0.10);
+ layer(892,120,300,'#120c3a',0.16);
+ var tcx=1118,tb=900,tt=520,nt=8,th=(tb-tt)/nt;
+ for(k=0;k<nt;k++){
+  var hw=30-k*2.3;
+  el('rect',{x:(tcx-hw).toFixed(1),y:(tb-(k+1)*th).toFixed(1),width:(hw*2).toFixed(1),height:(th+0.6).toFixed(1),fill:'#15104a',stroke:'#00e5ff','stroke-opacity':0.55,'stroke-width':0.8},g);
+ }
+ el('path',{d:'M'+(tcx-13)+' '+tt+' L'+tcx+' 430 L'+(tcx+13)+' '+tt+' Z',fill:'#15104a',stroke:'#00e5ff','stroke-opacity':0.6,'stroke-width':0.8},g);
+ el('line',{x1:tcx,y1:430,x2:tcx,y2:404,stroke:'#00e5ff',opacity:0.8},g);
+ el('circle',{cx:tcx,cy:404,r:2.4,fill:'#ff4fd8',class:'bl'},g);
+ layer(900,60,170,'#070520',0.22);
+ el('rect',{x:0,y:858,width:1280,height:42,fill:'#03030c',opacity:0.85},g);
+ for(i=0;i<6;i++){y=858+i*8;el('line',{x1:0,y1:y,x2:1280,y2:y,stroke:'#00e5ff','stroke-opacity':(0.06+i*0.03).toFixed(2)},g);}
+ var paths=['M-60,160 C260,60 620,300 1340,120','M1340,300 C980,380 520,220 -60,330','M-60,520 C300,470 700,560 1340,470'];
+ for(i=0;i<3;i++){
+  var dg=el('g',{},g);
+  el('circle',{r:2.2,fill:'#ffffff'},dg);
+  el('circle',{r:5.5,fill:i%2?'#ff3b6b':'#2ee59d',opacity:0.4,class:'bl'},dg);
+  el('animateMotion',{dur:(18+i*7)+'s',repeatCount:'indefinite',path:paths[i]},dg);
+ }
+}
+
+function drawExh(g,e){
+ var st=statusOf(e),y=0,bx=0,w;
+ w=pill(g,bx,y,st,STCOL[st]);bx+=w+6;
+ w=pill(g,bx,y,e.area,AREA_COL[e.area]||'#cccccc');bx+=w+6;
+ w=pill(g,bx,y,e.cat,'#7a5cff','#ffffff');bx+=w+6;
+ if(endSoon(e)){pill(g,bx,y,'即將結束',STCOL['即將結束']);}
+ y+=32;
+ y=blk(g,y,e.title,{size:21,bold:1,fill:'#ffffff',lh:29,gap:2});
+ y=blk(g,y,e.sub,{size:13,fill:'#9fd8ff',lh:19,gap:8});
+ y=blk(g,y,'「'+e.theme+'」',{size:14,fill:'#ffd166',lh:22,gap:14});
+ var rows=[['展期',fmtR(e)],['開放時間',e.hours],['票價',e.fee],['展場',venueText(e)],['地址',e.addr],['主辦',e.org]];
+ var VW=Math.floor((388-72)/13);
+ var hs=rows.map(function(r){return wrap(r[1],VW).length*19+10;});
+ var boxH=hs.reduce(function(a,b){return a+b;},0)+12;
+ el('rect',{x:0,y:y,width:388,height:boxH,rx:10,fill:'rgba(0,229,255,0.06)',stroke:'rgba(0,229,255,0.28)'},g);
+ var ry=y+6;
+ for(var i=0;i<rows.length;i++){
+  tx(g,14,ry+15,rows[i][0],{'font-size':12,'font-weight':700,fill:'#00e5ff'});
+  var lines=wrap(rows[i][1],VW);
+  var t=el('text',{x:72,y:ry+15,'font-size':13,fill:'#eaf4ff'},g);
+  for(var j=0;j<lines.length;j++){var ts=el('tspan',{x:72,dy:j===0?0:19},t);ts.textContent=lines[j];}
+  ry+=hs[i];
+ }
+ y+=boxH+16;
+ y=sec(g,y,'展覽介紹');
+ y=blk(g,y,e.intro,{size:13.5,fill:'#dbe9ff',lh:23,gap:12});
+ y=sec(g,y,'亮點');
+ e.hi.forEach(function(h){y=blk(g,y,'◆ '+h,{size:13,fill:'#ffffff',lh:20,gap:6});});
+ y+=6;
+ y=sec(g,y,'參觀小撇步');
+ e.tip.forEach(function(t2){y=blk(g,y,'▸ '+t2,{size:13,fill:'#cfe0ff',lh:20,gap:6});});
+ y+=8;
+ y=sec(g,y,'周邊小吃・飲料');
+ y=blk(g,y,'距離為直線估算；評分與店家資料來自搜尋結果，請以實際為準。',{size:11,fill:'#7f97d6',lh:16,gap:8});
+ var shops=shopsOf(e.venue).slice(0,6);
+ if(!shops.length){y=blk(g,y,'暫無周邊店家資料',{size:13,fill:'#9fb8ff'});}
+ shops.forEach(function(s){
+  var rg=el('g',{class:'btn'},g);
+  el('rect',{x:0,y:y,width:388,height:42,rx:8,fill:'rgba(255,209,102,0.06)',stroke:'rgba(255,209,102,0.22)'},rg);
+  tx(rg,12,y+18,trunc(s.n,20),{'font-size':13,'font-weight':700,fill:'#ffe9a8'});
+  tx(rg,12,y+35,s.t+'・'+(s.d===null?'距離未知':fmtDist(s.d)),{'font-size':11,fill:'#b9c7ff'});
+  if(s.r){tx(rg,376,y+18,'★ '+Number(s.r).toFixed(1),{'text-anchor':'end','font-size':13,'font-weight':700,fill:'#ffd166'});}
+  rg.addEventListener('click',function(){window.open(mapsUrl(s.n+' '+VEN[e.venue].n),'_blank');});
+  y+=48;
+ });
+ y+=6;
+ var sib=EXH.filter(function(x){return x.id!==e.id&&inWin(x)&&venuesOf(x).indexOf(e.venue)>=0;});
+ if(sib.length){y=sec(g,y,'同館展覽');sib.forEach(function(x){y=rowItem(g,y,x);});y+=4;}
+ btn(g,0,y,186,32,'Google 地圖導航',function(){window.open(mapsUrl(VEN[e.venue].n+' '+e.addr),'_blank');},true);
+ btn(g,198,y,190,32,'在地圖上定位',function(){locateOnMap(e);},false);
+ y+=46;
+ y=blk(g,y,'資料整理自各展覽官網與媒體報導，票價與時間可能異動，出發前請再確認。',{size:11,fill:'#7f97d6',lh:16,gap:0});
+ return y;
+}
+function rowItem(g,y,e){
+ var rg=el('g',{class:'btn'},g);
+ el('rect',{x:0,y:y,width:388,height:48,rx:8,fill:'rgba(0,229,255,0.05)',stroke:'rgba(0,229,255,0.2)'},rg);
+ tx(rg,12,y+20,trunc(e.title,22),{'font-size':13,'font-weight':700,fill:'#ffffff'});
+ tx(rg,12,y+37,VEN[e.venue].s+'・'+e.area+'・'+fmtShort(e),{'font-size':11,fill:'#9fd8ff'});
+ var st=statusOf(e),pw=ulen(st)*12+18;
+ pill(rg,388-pw,y+12,st,STCOL[st]);
+ rg.addEventListener('click',function(){S.sel=e.id;S.dScroll=0;render();});
+ return y+56;
+}
+function drawPlaceholder(g){
+ var y=0;
+ y=blk(g,y,'點選一檔展覽，查看完整介紹',{size:20,bold:1,fill:'#ffffff',lh:28,gap:6});
+ y=blk(g,y,'在地圖點標記、在展覽牆點卡片、在時間軸點長條，或用上方搜尋框輸入關鍵字。',{size:13,fill:'#a9bfff',lh:21,gap:14});
+ var list=visibleList();
+ y=sec(g,y,'目前符合的展覽（'+list.length+'）');
+ list.forEach(function(e){y=rowItem(g,y,e);});
+ if(!list.length){y=blk(g,y,'沒有符合條件的展覽，試試放寬篩選。',{size:13,fill:'#ffd166'});}
+ return y;
+}
+function drawDetail(){
+ clr(G.det);
+ el('rect',{x:820,y:214,width:420,height:482,rx:14,fill:'url(#gGlass)',stroke:'rgba(255,79,216,0.5)','stroke-width':1.2},G.det);
+ var cg=el('g',{'clip-path':'url(#cDetail)'},G.det);
+ var inn=el('g',{id:'dIn'},cg);
+ var e=S.sel?byId(S.sel):null;
+ var y=e?drawExh(inn,e):drawPlaceholder(inn);
+ S.dMax=Math.max(0,y-482+40);
+ if(S.dScroll>S.dMax){S.dScroll=S.dMax;}
+ inn.setAttribute('transform','translate(836,'+(226-S.dScroll)+')');
+}
+function locateOnMap(e){
+ var v=VEN[e.venue];
+ var p=proj(v.la,v.ln);
+ setView(p[0]+v.dx,p[1]+v.dy,2.3);
+ S.tab='map';S.selV=e.venue;S.dScroll=0;
+ render();
+}
+var MAPCFG_NOTE='示意';
+function mapT(){return 'translate('+M.tx.toFixed(1)+','+M.ty.toFixed(1)+') scale('+M.z.toFixed(3)+')';}
+function applyMap(){var mg=document.getElementById('mapG');if(mg){mg.setAttribute('transform',mapT());}drawOverlay();}
+function setView(bx,by,z){M.z=z;M.tx=420-z*bx;M.ty=455-z*by;}
+function setZoom(nz,cx,cy){
+ nz=Math.max(0.8,Math.min(4.5,nz));
+ var px=(cx-M.tx)/M.z,py=(cy-M.ty)/M.z;
+ M.tx=cx-px*nz;M.ty=cy-py*nz;M.z=nz;
+ applyMap();
+}
+function zoomAct(k){
+ if(k==='in'){setZoom(M.z*1.25,420,455);}
+ else if(k==='out'){setZoom(M.z/1.25,420,455);}
+ else if(k==='all'){setView(420,455,1);applyMap();}
+ else if(k==='tpe'){setView(331,412,1.9);applyMap();}
+ else if(k==='ntp'){setView(220,470,1.8);applyMap();}
+}
+function segD(a,b){var p=proj(a[0],a[1]),q=proj(b[0],b[1]);return 'M'+p[0].toFixed(1)+' '+p[1].toFixed(1)+'L'+q[0].toFixed(1)+' '+q[1].toFixed(1);}
+
+function venueMap(){
+ var byV={};
+ visibleList().forEach(function(e){venuesOf(e).forEach(function(k){(byV[k]=byV[k]||[]).push(e);});});
+ return byV;
+}
+function scr(bx,by){return [M.tx+M.z*bx,M.ty+M.z*by];}
+// Venue pins, leader rings and labels live in screen space so they never
+// stack on top of each other; pins closer than 30px are spread into a ring.
+function drawOverlay(){
+ var ov=G.ov;
+ if(!ov){return;}
+ clr(ov);
+ var byV=venueMap();
+ var items=Object.keys(byV).map(function(k){
+  var v=VEN[k],p=proj(v.la,v.ln),s=scr(p[0]+v.dx,p[1]+v.dy);
+  return {k:k,sx:s[0],sy:s[1],px:s[0],py:s[1],th:null};
+ });
+ var used=items.map(function(){return false;}),groups=[];
+ for(var i=0;i<items.length;i++){
+  if(used[i]){continue;}
+  used[i]=true;
+  var grp=[items[i]];
+  for(var q=0;q<grp.length;q++){
+   for(var j=0;j<items.length;j++){
+    if(used[j]){continue;}
+    var ddx=items[j].sx-grp[q].sx,ddy=items[j].sy-grp[q].sy;
+    if(Math.sqrt(ddx*ddx+ddy*ddy)<30){used[j]=true;grp.push(items[j]);}
+   }
+  }
+  groups.push(grp);
+ }
+ groups.forEach(function(mem){
+  if(mem.length<2){return;}
+  var cx=0,cy=0;
+  mem.forEach(function(m){cx+=m.sx;cy+=m.sy;});
+  cx/=mem.length;cy/=mem.length;
+  mem.sort(function(a,b){return Math.atan2(a.sy-cy,a.sx-cx)-Math.atan2(b.sy-cy,b.sx-cx);});
+  var R=34+4*mem.length;
+  mem.forEach(function(m,n){
+   var th=-Math.PI/2+n*2*Math.PI/mem.length;
+   m.th=th;m.px=cx+R*Math.cos(th);m.py=cy+R*Math.sin(th);
+   el('line',{x1:cx.toFixed(1),y1:cy.toFixed(1),x2:m.px.toFixed(1),y2:m.py.toFixed(1),stroke:'rgba(255,255,255,0.4)','stroke-width':1},ov);
+  });
+  el('circle',{cx:cx.toFixed(1),cy:cy.toFixed(1),r:3,fill:'rgba(255,255,255,0.7)'},ov);
+ });
+ var curV=null;
+ if(S.sel){var ce=byId(S.sel);if(ce){curV=ce.venue;}}
+ var cm=items.filter(function(m){return m.k===curV;})[0];
+ if(cm){
+  shopsOf(curV).forEach(function(s){
+   if(s.la===null){return;}
+   var q=proj(s.la,s.ln),qs=scr(q[0],q[1]);
+   el('line',{x1:cm.px.toFixed(1),y1:cm.py.toFixed(1),x2:qs[0].toFixed(1),y2:qs[1].toFixed(1),stroke:'#ffd166','stroke-opacity':0.5,'stroke-dasharray':'3 3'},ov);
+   var dot=el('circle',{cx:qs[0].toFixed(1),cy:qs[1].toFixed(1),r:4,fill:'#ffd166',filter:'url(#fGlow)'},ov);
+   var tt=el('title',{},dot);tt.textContent=s.n+'｜'+s.t+'｜★'+s.r;
+   if(M.z>=2.2){tx(ov,qs[0]+6,qs[1]+3,trunc(s.n,7),{'font-size':9.5,fill:'#ffe9a8'});}
+  });
+ }
+ items.forEach(function(m){
+  var v=VEN[m.k],col=AREA_COL[v.ar],n=byV[m.k].length;
+  var hasSel=!!(S.sel&&byV[m.k].some(function(e){return e.id===S.sel;}));
+  var pg=el('g',{class:'pin'},ov);
+  el('circle',{cx:m.px.toFixed(1),cy:m.py.toFixed(1),r:13,fill:'none',stroke:col,'stroke-width':1.3,class:'ring'},pg);
+  el('circle',{cx:m.px.toFixed(1),cy:m.py.toFixed(1),r:hasSel?9:7,fill:col,stroke:'#ffffff','stroke-width':hasSel?2.2:1,filter:'url(#fGlow)'},pg);
+  var lw=ulen(v.s)*11+12,lcx,lcy;
+  if(m.th===null){lcx=m.px+lw/2+10;lcy=m.py;}
+  else{lcx=m.px+Math.cos(m.th)*(lw/2+10);lcy=m.py+Math.sin(m.th)*18;}
+  el('rect',{x:(lcx-lw/2).toFixed(1),y:(lcy-8.5).toFixed(1),width:lw.toFixed(1),height:17,rx:5,fill:'rgba(3,5,22,0.86)',stroke:col,'stroke-opacity':0.6},pg);
+  tx(pg,lcx,lcy+4,v.s,{'text-anchor':'middle','font-size':11,fill:'#eaf6ff','font-weight':hasSel?700:400});
+  if(n>1){
+   var bxp=m.th===null?m.px+9:m.px-Math.cos(m.th)*13,byp=m.th===null?m.py-9:m.py-Math.sin(m.th)*13;
+   el('circle',{cx:bxp.toFixed(1),cy:byp.toFixed(1),r:6.5,fill:'#ff2e88'},pg);
+   tx(pg,bxp,byp+3.5,String(n),{'text-anchor':'middle','font-size':9,'font-weight':700,fill:'#ffffff'});
+  }
+  pg.addEventListener('click',function(ev){
+   ev.stopPropagation();
+   if(S.justDrag){return;}
+   if(!hasSel){S.sel=byV[m.k][0].id;}
+   S.selV=m.k;S.dScroll=0;
+   render();
+  });
+ });
+}
+
+function viewMap(g){
+ var cg=el('g',{'clip-path':'url(#cStage)'},g);
+ el('rect',{x:40,y:214,width:760,height:482,fill:'#040720'},cg);
+ var mg=el('g',{id:'mapG'},cg);
+ mg.setAttribute('transform',mapT());
+ var grid='',la,ln;
+ for(la=24.90;la<=25.26;la+=0.05){grid+=segD([la,121.2],[la,122.0]);}
+ for(ln=121.35;ln<=121.86;ln+=0.05){grid+=segD([24.8,ln],[25.3,ln]);}
+ el('path',{d:grid,fill:'none',stroke:'rgba(0,229,255,0.09)','stroke-width':1},mg);
+ el('path',{d:pathD(MAP.NT,true),fill:'url(#gNT)',stroke:'#ff4fd8','stroke-opacity':0.75,'stroke-width':1.3,'stroke-linejoin':'round'},mg);
+ el('path',{d:pathD(MAP.KL,true),fill:'rgba(140,160,220,0.28)',stroke:'#9db4ff','stroke-width':1},mg);
+ el('path',{d:pathD(MAP.TP,true),fill:'url(#gTP)',stroke:'#00e5ff','stroke-width':1.8,'stroke-linejoin':'round',filter:'url(#fGlow)'},mg);
+ el('path',{d:pathD(MAP.RT,false),fill:'none',stroke:'#2fd8ff','stroke-opacity':0.4,'stroke-width':4,'stroke-linecap':'round'},mg);
+ el('path',{d:pathD(MAP.RK,false),fill:'none',stroke:'#2fd8ff','stroke-opacity':0.4,'stroke-width':3,'stroke-linecap':'round'},mg);
+ el('path',{d:pathD(MAP.TR,false),fill:'none',stroke:'#9aa4ff','stroke-width':2,'stroke-dasharray':'6 5',opacity:0.85},mg);
+ el('path',{d:pathD(MAP.RED,false),fill:'none',stroke:'#ff3b6b','stroke-width':2.6,'stroke-linejoin':'round',filter:'url(#fGlow)'},mg);
+ el('path',{d:pathD(MAP.BLUE,false),fill:'none',stroke:'#3b8bff','stroke-width':2.6,'stroke-linejoin':'round',filter:'url(#fGlow)'},mg);
+ MAP.ST.forEach(function(s){
+  var p=proj(s[1],s[2]);
+  el('circle',{cx:p[0].toFixed(1),cy:p[1].toFixed(1),r:s[3]?3:2,fill:'#ffffff'},mg);
+  if(s[3]){tx(mg,p[0]+5,p[1]-5,s[0],{'font-size':10,fill:'#e6eeff'});}
+ });
+ MAP.DL.forEach(function(d){
+  var p=proj(d[1],d[2]);
+  tx(mg,p[0],p[1],d[0],{'text-anchor':'middle','font-size':d[3]?18:11,'font-weight':d[3]?700:400,'letter-spacing':d[3]?6:1,fill:d[3]?'rgba(0,229,255,0.22)':'rgba(255,255,255,0.45)'});
+ });
+ G.ov=el('g',{},cg);
+ drawOverlay();
+ // overlays (not transformed)
+ tx(g,56,234,'滾輪縮放・拖曳平移・點標記查看展覽與周邊店家',{'font-size':11,fill:'#8fb0ff'});
+ var zb=[['+','in'],['−','out'],['全','all'],['市','tpe'],['新','ntp']];
+ zb.forEach(function(z,i){
+  var b=el('g',{class:'btn'},g);
+  el('rect',{x:762,y:226+i*32,width:28,height:26,rx:7,fill:'rgba(10,14,50,0.92)',stroke:'rgba(0,229,255,0.5)'},b);
+  tx(b,776,226+i*32+18,z[0],{'text-anchor':'middle','font-size':14,fill:'#dff6ff'});
+  b.addEventListener('click',function(ev){ev.stopPropagation();zoomAct(z[1]);});
+ });
+ el('rect',{x:48,y:678,width:700,height:18,rx:6,fill:'rgba(3,5,20,0.75)'},g);
+ var lg=[['line','#ff3b6b','淡水信義線（示意）'],['line','#3b8bff','板南線（示意）'],['dash','#9aa4ff','三鶯線（施工中）'],['dot','#00e5ff','台北市展館'],['dot','#ff4fd8','新北市展館'],['dot','#ffd166','周邊店家']];
+ var lx=56;
+ lg.forEach(function(it){
+  if(it[0]==='dot'){el('circle',{cx:lx+5,cy:687,r:4,fill:it[1]},g);}
+  else{el('line',{x1:lx,y1:687,x2:lx+12,y2:687,stroke:it[1],'stroke-width':2.4,'stroke-dasharray':it[0]==='dash'?'3 3':null},g);}
+  tx(g,lx+18,691,it[2],{'font-size':10.5,fill:'#cfe0ff'});
+  lx+=18+ulen(it[2])*10.5+16;
+ });
+}
+
+function tlX(d){return TL.X0+(d-TL.t0)/(TL.t1-TL.t0)*(TL.X1-TL.X0);}
+function tlDate(x){
+ var f=(x-TL.X0)/(TL.X1-TL.X0);f=Math.max(0,Math.min(1,f));
+ return new Date(TL.t0.getTime()+f*(TL.t1.getTime()-TL.t0.getTime()));
+}
+function viewTl(g){
+ var list=visibleList().slice();
+ list.sort(function(a,b){
+  var sa=a.start?D(a.start):TL.t0,sb=b.start?D(b.start):TL.t0;
+  var d=sa-sb;if(d!==0){return d;}
+  return a.id<b.id?-1:1;
+ });
+ var cur=S.tlD||TODAY;
+ var RY=270,RH=28,rowsEnd=RY+Math.max(1,list.length)*RH;
+ var wx1=tlX(TODAY),wx2=tlX(WIN_END);
+ el('rect',{x:wx1.toFixed(1),y:246,width:(wx2-wx1).toFixed(1),height:rowsEnd-246,fill:'rgba(0,229,255,0.07)'},g);
+ for(var m=0;m<=11;m++){
+  var md0=new Date(2026,7+m,1),xm=tlX(md0);
+  el('line',{x1:xm.toFixed(1),y1:250,x2:xm.toFixed(1),y2:rowsEnd,stroke:'rgba(0,229,255,0.14)','stroke-width':1},g);
+  tx(g,xm+4,267,(md0.getMonth()+1)+'月',{'font-size':11,fill:'#9fb8ff'});
+ }
+ tx(g,tlX(new Date(2026,7,1))+4,250,'2026年',{'font-size':11,'font-weight':700,fill:'#00e5ff'});
+ tx(g,tlX(new Date(2027,0,1))+4,250,'2027年',{'font-size':11,'font-weight':700,fill:'#00e5ff'});
+ if(!list.length){tx(g,420,400,'沒有符合條件的展覽',{'text-anchor':'middle','font-size':15,fill:'#ffd166'});}
+ list.forEach(function(e,i){
+  var y=RY+i*RH,on=inRange(e,cur),col=AREA_COL[e.area]||'#ffffff';
+  var rg=el('g',{class:'btn'},g);
+  rg.addEventListener('click',function(){S.sel=e.id;S.dScroll=0;render();});
+  tx(rg,52,y+17,trunc(e.title,15),{'font-size':12,'font-weight':on?700:400,fill:on?'#ffffff':'rgba(200,220,255,0.45)'});
+  var s=e.start?D(e.start):TL.t0,n=D(e.end);
+  var x1=Math.max(tlX(s),TL.X0),x2=Math.min(tlX(n),TL.X1);
+  var w=Math.max(8,x2-x1);
+  el('rect',{x:x1.toFixed(1),y:y+7,width:w.toFixed(1),height:14,rx:7,fill:col,opacity:on?0.95:0.3,'stroke-dasharray':e.start?null:'3 2',stroke:e.start?'none':'#ffffff','stroke-width':e.start?0:1},rg);
+  tx(rg,Math.min(x2+6,796),y+18,md(n)+'結束',{'font-size':10,fill:on?col:'rgba(200,220,255,0.4)'});
+ });
+ var cx=tlX(cur);cx=Math.max(TL.X0,Math.min(TL.X1,cx));
+ el('line',{x1:cx.toFixed(1),y1:244,x2:cx.toFixed(1),y2:rowsEnd,stroke:'#ffd166','stroke-width':1.4,'stroke-dasharray':'4 3'},g);
+ var cnt=list.filter(function(e){return inRange(e,cur);}).length;
+ var lab=fmtD(cur)+'｜展出中 '+cnt+' 檔';
+ var lw=ulen(lab)*11+18,lxp=Math.max(44,Math.min(796-lw,cx-lw/2));
+ el('rect',{x:lxp.toFixed(1),y:218,width:lw.toFixed(1),height:20,rx:10,fill:'rgba(3,5,20,0.92)',stroke:'#ffd166'},g);
+ tx(g,lxp+lw/2,232,lab,{'text-anchor':'middle','font-size':11,fill:'#ffd166','font-weight':700});
+ tx(g,wx1,rowsEnd+14,'今天',{'text-anchor':'middle','font-size':10,fill:'#ff7aa0'});
+ tx(g,wx2,rowsEnd+14,'1/31',{'text-anchor':'middle','font-size':10,fill:'#00e5ff'});
+ tx(g,56,rowsEnd+14,'在時間軸上按住拖曳，查看某一天正在展出的展覽',{'font-size':10.5,fill:'#8fb0ff'});
+}
+
+function artBox(g,x,y,w,h,e){
+ var R=rng(e.seed);
+ var k,j,q,a,b;
+ el('rect',{x:x,y:y,width:w,height:h,rx:8,fill:'url(#gx_'+e.id+')'},g);
+ if(e.art===0){
+  for(k=0;k<5;k++){
+   var yy=y+h*(0.18+k*0.16);
+   var d='M'+x.toFixed(1)+' '+yy.toFixed(1);
+   for(j=1;j<=4;j++){
+    var xa=x+w*j/4,cxq=x+w*(j-0.5)/4,amp=(R()*2-1)*h*0.12;
+    d+=' Q'+cxq.toFixed(1)+' '+(yy+amp).toFixed(1)+' '+xa.toFixed(1)+' '+yy.toFixed(1);
+   }
+   el('path',{d:d,fill:'none',stroke:'#ffffff','stroke-opacity':(0.15+k*0.07).toFixed(2),'stroke-width':1.2},g);
+  }
+ } else if(e.art===1){
+  var ocx=x+w*(0.3+R()*0.4),ocy=y+h/2;
+  for(j=1;j<=4;j++){el('circle',{cx:ocx.toFixed(1),cy:ocy.toFixed(1),r:(h*0.13*j).toFixed(1),fill:'none',stroke:'#ffffff','stroke-opacity':(0.1+j*0.06).toFixed(2),'stroke-width':1},g);}
+  for(q=0;q<12;q++){el('circle',{cx:(x+R()*w).toFixed(1),cy:(y+R()*h).toFixed(1),r:(0.8+R()*1.6).toFixed(1),fill:'#ffffff',opacity:0.55},g);}
+ } else if(e.art===2){
+  for(a=0;a<12;a++){for(b=0;b<4;b++){
+   if(R()<0.35){el('rect',{x:(x+a*w/12+2).toFixed(1),y:(y+b*h/4+2).toFixed(1),width:(w/12-4).toFixed(1),height:(h/4-4).toFixed(1),rx:2,fill:'#ffffff',opacity:(0.1+R()*0.35).toFixed(2)},g);}
+  }}
+ } else {
+  for(k=0;k<4;k++){
+   var rr=h*0.3+k*h*0.12,ax=x+w*(0.25+k*0.18);
+   el('path',{d:'M'+(ax-rr).toFixed(1)+' '+(y+h).toFixed(1)+' A'+rr.toFixed(1)+' '+rr.toFixed(1)+' 0 0 1 '+(ax+rr).toFixed(1)+' '+(y+h).toFixed(1),fill:'none',stroke:'#ffffff','stroke-opacity':0.28,'stroke-width':1.2},g);
+  }
+ }
+}
+function drawCard(g,x,y,e){
+ var sel=S.sel===e.id;
+ var cg=el('g',{class:'card'},g);
+ el('rect',{x:x,y:y,width:232,height:150,rx:12,fill:'rgba(12,16,56,0.9)',stroke:sel?'#ffd166':'rgba(0,229,255,0.28)','stroke-width':sel?2:1,class:'cbg'},cg);
+ artBox(cg,x+8,y+8,216,74,e);
+ var st=statusOf(e),pw=ulen(st)*12+18;
+ pill(cg,x+224-pw,y+14,st,STCOL[st]);
+ tx(cg,x+12,y+102,trunc(e.title,15),{'font-size':13.5,'font-weight':700,fill:'#ffffff'});
+ tx(cg,x+12,y+120,VEN[e.venue].s+'・'+e.area,{'font-size':11,fill:'#9fd8ff'});
+ tx(cg,x+12,y+137,'展期 '+fmtShort(e),{'font-size':11,fill:'#b9c7ff'});
+ cg.addEventListener('click',function(){S.sel=e.id;S.dScroll=0;render();});
+}
+function viewGal(g){
+ var list=visibleList();
+ var cg=el('g',{'clip-path':'url(#cStage)'},g);
+ var cw=232,ch=150,gx=12,gy=12,cols=3;
+ var rows=Math.ceil(list.length/cols);
+ S.gMax=Math.max(0,rows*(ch+gy)-482+24);
+ if(S.gScroll>S.gMax){S.gScroll=S.gMax;}
+ if(!list.length){tx(cg,420,455,'沒有符合條件的展覽',{'text-anchor':'middle','font-size':16,fill:'#ffd166'});return;}
+ var x0=40+(760-(cols*cw+(cols-1)*gx))/2;
+ list.forEach(function(e,i){
+  var c=i%cols,r=Math.floor(i/cols);
+  drawCard(cg,x0+c*(cw+gx),226+r*(ch+gy)-S.gScroll,e);
+ });
+ if(S.gMax>0){
+  var total=rows*(ch+gy)+12;
+  var th=Math.max(40,470*482/total);
+  var ty=222+(S.gScroll/S.gMax)*(470-th);
+  el('rect',{x:792,y:222,width:4,height:470,rx:2,fill:'rgba(255,255,255,0.08)'},g);
+  el('rect',{x:792,y:ty.toFixed(1),width:4,height:th.toFixed(1),rx:2,fill:'#00e5ff','fill-opacity':0.6},g);
+ }
+}
+
+function showReel(e,spinning){
+ if(!G.rT){return;}
+ if(!e){
+  var n=visibleList().length;
+  G.rT.textContent=n?'按下「抽一檔」':'沒有符合條件的展覽';
+  G.rS.textContent=n?'從目前篩選結果中隨機挑一檔展覽':'';
+  G.rM.textContent='';
+  return;
+ }
+ G.rT.textContent=trunc(e.title,19);
+ G.rS.textContent=trunc(e.theme,30);
+ G.rM.textContent=VEN[e.venue].s+'・'+e.area+'・'+fmtShort(e)+(spinning?'':'　（可按「看詳細介紹」）');
+}
+function spinNow(){
+ if(S.spinning){return;}
+ var list=visibleList();
+ if(!list.length){return;}
+ S.spinning=true;
+ var n=0,total=24+Math.floor(Math.random()*10),idx=Math.floor(Math.random()*list.length);
+ function step(){
+  if(S.tab!=='spin'){S.spinning=false;return;}
+  n++;idx=(idx+1)%list.length;
+  showReel(list[idx],true);
+  if(n<total){setTimeout(step,45+Math.pow(n/total,3)*320);}
+  else{S.spinning=false;S.reelPick=list[idx].id;renderStage();}
+ }
+ step();
+}
+function viewSpin(g){
+ var list=visibleList(),cx=420,cy=352;
+ el('circle',{cx:cx,cy:cy,r:200,fill:'none',stroke:'rgba(0,229,255,0.28)','stroke-width':1.2,'stroke-dasharray':'4 12',class:'rot',style:'transform-origin:'+cx+'px '+cy+'px'},g);
+ el('circle',{cx:cx,cy:cy,r:236,fill:'none',stroke:'rgba(255,79,216,0.25)','stroke-width':1,'stroke-dasharray':'2 14',class:'rot rev',style:'transform-origin:'+cx+'px '+cy+'px'},g);
+ el('circle',{cx:cx,cy:cy,r:262,fill:'none',stroke:'rgba(255,255,255,0.08)','stroke-width':1},g);
+ el('rect',{x:170,y:270,width:500,height:164,rx:18,fill:'rgba(4,6,24,0.94)',stroke:'url(#gBtn)','stroke-width':2},g);
+ G.rT=tx(g,cx,322,'',{'text-anchor':'middle','font-size':25,'font-weight':700,fill:'#ffffff'});
+ G.rS=tx(g,cx,354,'',{'text-anchor':'middle','font-size':14,fill:'#ffd166'});
+ G.rM=tx(g,cx,384,'',{'text-anchor':'middle','font-size':12.5,fill:'#9fd8ff'});
+ var pick=S.reelPick?byId(S.reelPick):null;
+ if(pick&&list.indexOf(pick)<0){pick=null;}
+ showReel(pick,false);
+ btn(g,cx-172,468,160,40,S.spinning?'抽取中…':'抽一檔',spinNow,true);
+ btn(g,cx+12,468,160,40,'看詳細介紹',function(){if(pick){S.sel=pick.id;S.dScroll=0;render();}},false);
+ tx(g,cx,548,'目前候選 '+list.length+' 檔（會依上方的搜尋與篩選更新）',{'text-anchor':'middle','font-size':12,fill:'#9fb8ff'});
+}
+
+function cardMini(g,x,y,w,h,e){
+ var sel=S.sel===e.id;
+ var cg=el('g',{class:'card'},g);
+ el('rect',{x:x,y:y,width:w,height:h,rx:10,fill:'rgba(12,16,56,0.92)',stroke:sel?'#ffd166':'rgba(0,229,255,0.3)','stroke-width':sel?2:1,class:'cbg'},cg);
+ artBox(cg,x+6,y+6,w-12,32,e);
+ tx(cg,x+10,y+56,trunc(e.title,12),{'font-size':12.5,'font-weight':700,fill:'#ffffff'});
+ tx(cg,x+10,y+72,trunc(VEN[e.venue].s+'・'+e.area,14),{'font-size':10.5,fill:'#9fd8ff'});
+ tx(cg,x+10,y+88,fmtShort(e),{'font-size':10.5,fill:'#b9c7ff'});
+ cg.addEventListener('click',function(){S.sel=e.id;S.dScroll=0;render();});
+}
+function buildCarousel(){
+ var g=G.car;clr(g);
+ var list=visibleList(),VIS=6,cw=186,gap=12;
+ S.cOff=Math.max(0,Math.min(S.cOff,Math.max(0,list.length-VIS)));
+ el('rect',{x:40,y:706,width:1200,height:140,rx:14,fill:'url(#gGlass)',stroke:'rgba(0,229,255,0.35)'},g);
+ tx(g,64,728,'探索展覽・共 '+list.length+' 檔（滾輪或箭頭左右捲動）',{'font-size':13,fill:'#cfe8ff'});
+ btn(g,1150,712,34,22,'‹',function(){S.cOff-=1;buildCarousel();},false);
+ btn(g,1192,712,34,22,'›',function(){S.cOff+=1;buildCarousel();},false);
+ var total=VIS*cw+(VIS-1)*gap,x0=40+(1200-total)/2;
+ for(var i=0;i<VIS;i++){
+  var e=list[S.cOff+i];
+  if(!e){break;}
+  cardMini(g,x0+i*(cw+gap),742,cw,100,e);
+ }
+ if(!list.length){tx(g,640,790,'沒有符合條件的展覽',{'text-anchor':'middle','font-size':14,fill:'#ffd166'});}
+}
+function mkGrad(e){
+ var d=SVG.querySelector('defs');
+ var lg=el('linearGradient',{id:'gx_'+e.id,x1:0,y1:0,x2:1,y2:1},d);
+ el('stop',{offset:0,'stop-color':e.c1,'stop-opacity':0.9},lg);
+ el('stop',{offset:1,'stop-color':e.c2,'stop-opacity':0.55},lg);
+}
+function buildHeader(){
+ var g=G.head;
+ tx(g,640,40,'台北・新北　未來藝文夜行地圖',{'text-anchor':'middle','font-size':30,'font-weight':700,fill:'url(#gTitle)',filter:'url(#fGlow)'});
+ G.subT=tx(g,640,62,'',{'text-anchor':'middle','font-size':12.5,fill:'#9fb8ff'});
+ var fo=el('foreignObject',{x:400,y:70,width:480,height:34},g);
+ var inp=document.createElementNS(XHTML,'input');
+ inp.setAttribute('type','text');
+ inp.setAttribute('id','q');
+ inp.setAttribute('placeholder','搜尋：印象派、攝影、故宮、陶藝、免費、藤本壯介……');
+ inp.setAttribute('style','width:100%;height:34px;box-sizing:border-box;border-radius:17px;border:1px solid rgba(0,229,255,0.65);background:rgba(8,10,40,0.92);color:#e8f7ff;padding:0 16px;font-size:14px;outline:none;font-family:inherit');
+ inp.addEventListener('input',function(){S.q=inp.value.trim().toLowerCase();render();});
+ fo.appendChild(inp);
+}
+function buildFooter(){
+ tx(G.foot,640,884,'資料整理：各展覽官網、新聞稿與媒體報導（截至 2026/12/14）・地圖與捷運路線為示意圖・票價與開放時間請以官方公告為準',{'text-anchor':'middle','font-size':11,fill:'#8aa3e0'});
+}
+function drawTabs(){
+ clr(G.tabs);
+ var n=TABS.length,w=116,gap=12,total=n*w+(n-1)*gap,x0=640-total/2;
+ TABS.forEach(function(t,i){
+  btn(G.tabs,x0+i*(w+gap),114,w,26,t[1],function(){S.tab=t[0];S.dScroll=0;render();},S.tab===t[0]);
+ });
+}
+function chipRow(g,y,items,cur,key){
+ var ws=items.map(function(it){return Math.max(56,ulen(it[1])*13+26);});
+ var total=ws.reduce(function(a,b){return a+b;},0)+8*(items.length-1);
+ var x=640-total/2;
+ items.forEach(function(it,i){
+  btn(g,x,y,ws[i],26,it[1],function(){S[key]=it[0];render();},cur===it[0]);
+  x+=ws[i]+8;
+ });
+}
+function drawChips(){
+ clr(G.chips);
+ chipRow(G.chips,150,FLT,S.flt,'flt');
+ var cats=[['all','全部分類']].concat(CATS.map(function(c){return [c,c];}));
+ chipRow(G.chips,182,cats,S.cat,'cat');
+}
+function renderStage(){
+ clr(G.stage);
+ el('rect',{x:40,y:214,width:760,height:482,rx:14,fill:'url(#gGlass)',stroke:'rgba(0,229,255,0.45)','stroke-width':1.2},G.stage);
+ var g=el('g',{},G.stage);
+ if(S.tab==='map'){viewMap(g);}
+ else if(S.tab==='tl'){viewTl(g);}
+ else if(S.tab==='gal'){viewGal(g);}
+ else{viewSpin(g);}
+}
+function render(){
+ var list=visibleList();
+ G.subT.textContent='今日 '+fmtD(TODAY)+'・涵蓋至 2027/1/31 前後的展期・目前符合 '+list.length+' / '+EXH.length+' 檔';
+ drawTabs();
+ drawChips();
+ renderStage();
+ drawDetail();
+ buildCarousel();
+}
+function svgPt(ev){
+ var pt=SVG.createSVGPoint();
+ pt.x=ev.clientX;pt.y=ev.clientY;
+ var m=SVG.getScreenCTM();
+ if(!m){return {x:0,y:0};}
+ return pt.matrixTransform(m.inverse());
+}
+function inR(p,x,y,w,h){return p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h;}
+function bindEvents(){
+ SVG.addEventListener('mousedown',function(ev){
+  var p=svgPt(ev);
+  if(inR(p,40,214,760,482)){
+   if(S.tab==='map'){S.drag={type:'map',x0:p.x,y0:p.y,tx0:M.tx,ty0:M.ty,moved:false};}
+   else if(S.tab==='tl'&&p.y>=240&&p.x>=TL.X0&&p.x<=TL.X1){S.drag={type:'tl',moved:false};S.tlD=tlDate(p.x);}
+  }
+ });
+ window.addEventListener('mousemove',function(ev){
+  if(!S.drag){return;}
+  var p=svgPt(ev);
+  if(S.drag.type==='map'){
+   var dx=p.x-S.drag.x0,dy=p.y-S.drag.y0;
+   if(Math.abs(dx)+Math.abs(dy)>3){S.drag.moved=true;}
+   M.tx=S.drag.tx0+dx;M.ty=S.drag.ty0+dy;
+   applyMap();
+  } else if(S.drag.type==='tl'){
+   S.drag.moved=true;
+   S.tlD=tlDate(p.x);
+   renderStage();
+  }
+ });
+ window.addEventListener('mouseup',function(){
+  if(!S.drag){return;}
+  var mv=S.drag.moved;
+  S.drag=null;
+  if(mv){S.justDrag=true;setTimeout(function(){S.justDrag=false;},0);}
+ });
+ SVG.addEventListener('wheel',function(ev){
+  if(!ev.deltaY){return;}
+  var p=svgPt(ev),dir=ev.deltaY>0?1:-1;
+  if(inR(p,40,214,760,482)){
+   if(S.tab==='map'){ev.preventDefault();setZoom(M.z*(dir>0?1/1.12:1.12),p.x,p.y);}
+   else if(S.tab==='gal'){ev.preventDefault();S.gScroll=Math.max(0,Math.min(S.gMax,S.gScroll+dir*70));renderStage();}
+  } else if(inR(p,820,214,420,482)){
+   ev.preventDefault();
+   S.dScroll=Math.max(0,Math.min(S.dMax,S.dScroll+dir*40));
+   var n=document.getElementById('dIn');
+   if(n){n.setAttribute('transform','translate(836,'+(226-S.dScroll)+')');}
+  } else if(inR(p,40,706,1200,140)){
+   ev.preventDefault();
+   S.cOff+=dir;
+   buildCarousel();
+  }
+ },{passive:false});
+}
+function init(){
+ G.bg=el('g',{},SVG);
+ G.head=el('g',{},SVG);
+ G.tabs=el('g',{},SVG);
+ G.chips=el('g',{},SVG);
+ G.stage=el('g',{},SVG);
+ G.det=el('g',{},SVG);
+ G.car=el('g',{},SVG);
+ G.foot=el('g',{},SVG);
+ EXH.forEach(mkGrad);
+ buildBg();
+ buildHeader();
+ buildFooter();
+ bindEvents();
+ render();
+}
+init();
+]]></script>
+</svg>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <!-- 1.設定 bootstrap css -->
+  <link rel="stylesheet" href="./css/bootstrap.css">
+  <style>
+    body {
+      padding-bottom: 300px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="bg-primary p-2 p-lg-5">
+      <img src="https://picsum.photos/300/200/?random=10">
+    </div>
+    <!-- mt(top)、me(right)、mb(bottom)、ms(left) -->
+    <!-- mx(margin-left + margin-right) -->
+    <!-- my(margin-top + margin-bottom) -->
+    <!-- mt-sm-3 -->
+
+    <div class="bg-info p-2 p-lg-5 mt-3 mt-lg-5">
+      <img src="https://picsum.photos/300/200/?random=10">
+    </div>
+
+    <h2>圖片水平置中</h2>
+    <h3>第一種方法</h3>
+    <img class="d-block mx-auto" src="https://picsum.photos/300/200/?random=10">
+    <h3>第二種方法</h3>
+    <div class="text-center">
+      <img src="https://picsum.photos/300/200/?random=10">
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="d-flex align-items-center bg-transparent justify-content-between py-3 shadow bottom-0 position-fixed w-100" style="backdrop-filter: blur(5px);">
+    <div class=" logo bg-black text-white rounded-pill p-3">KaiFu's Website</div>
+    <ul class="nav">
+      <li class="nav-item">
+        <a class="nav-link active" href="#">Active</a>
+      </li>
+      <li class="vr"></li>
+      <li class="nav-item">
+        <a class="nav-link" href="#">Link</a>
+      </li>
+      <li class="vr"></li>
+      <li class="nav-item">
+        <a class="nav-link" href="#">Link</a>
+      </li>
+      <li class="vr"></li>
+      <li class="nav-item">
+        <a class="nav-link disabled">Disabled</a>
+      </li>
+    </ul>
+  </div>
+  <!-- 2.設定 bootstrap js -->
+  <script src="./js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

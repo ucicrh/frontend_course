@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>夜市地圖｜霓耀夜市</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .map-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dark);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      position: relative;
+      min-height: 480px;
+      overflow: hidden;
+    }
+    .map-wrap::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,.06) 1px, transparent 1px);
+      background-size: 40px 40px;
+      border-radius: var(--radius-lg);
+    }
+    .map-title {
+      position: absolute; top: 1rem; left: 50%; transform: translateX(-50%);
+      font-family: 'Orbitron', sans-serif;
+      font-size: .8rem; font-weight: 700; letter-spacing: 3px;
+      color: var(--neon-cyan); text-shadow: var(--glow-cyan);
+      white-space: nowrap; z-index: 2;
+    }
+    .map-entrance {
+      position: absolute; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+      background: var(--neon-cyan); color: #000;
+      font-size: .75rem; font-weight: 700; padding: .3rem 1rem;
+      border-radius: 50px; z-index: 2; white-space: nowrap;
+      box-shadow: var(--glow-cyan);
+    }
+    /* Zone blocks */
+    .mz {
+      position: absolute;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      border-radius: 10px;
+      font-size: .78rem; font-weight: 700;
+      cursor: pointer; transition: all .3s;
+      text-align: center; z-index: 2;
+    }
+    .mz:hover { transform: scale(1.06); z-index: 10; box-shadow: 0 0 20px currentColor; }
+    .mz-emoji { font-size: 1.6rem; margin-bottom: .2rem; }
+    .mz-name  { font-size: .68rem; line-height: 1.2; }
+
+    /* Road */
+    .mroad {
+      position: absolute; background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .zone-desc {
+      display: none;
+    }
+    .zone-desc.show { display: block; }
+
+    @media (max-width: 576px) {
+      .map-wrap { min-height: 340px; }
+      .mz { font-size: .65rem; }
+      .mz-emoji { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="announce-bar">
+  <span class="announce-inner">📍 台北市中山區霓耀路 88 號&emsp;|&emsp;🚇 捷運中山站 3 號出口步行 3 分鐘&emsp;|&emsp;🕐 今日營業：17:00–24:00&emsp;|&emsp;</span>
+</div>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">霓耀<span>夜市</span><small>NEON NIGHT MARKET</small></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto gap-1">
+        <li class="nav-item"><a class="nav-link" href="index.html">首頁</a></li>
+        <li class="nav-item"><a class="nav-link" href="food.html">美食探索</a></li>
+        <li class="nav-item"><a class="nav-link" href="events.html">主題活動</a></li>
+        <li class="nav-item"><a class="nav-link" href="entertainment.html">趣味遊樂</a></li>
+        <li class="nav-item"><a class="nav-link" href="tech.html">3C 潮流</a></li>
+        <li class="nav-item"><a class="nav-link" href="lifestyle.html">生活百貨</a></li>
+        <li class="nav-item"><a class="nav-link" href="deals.html">優惠情報</a></li>
+        <li class="nav-item"><a class="nav-link" href="map.html">夜市地圖</a></li>
+        <li class="nav-item"><a class="nav-link" href="news.html">最新消息</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container page-header-content">
+    <span class="section-eyebrow">夜市地圖</span>
+    <h1 class="page-header-title">攤位<span style="color:var(--neon-cyan);text-shadow:var(--glow-cyan);">地圖</span>導覽</h1>
+    <p style="color:var(--text-secondary);font-size:1rem;max-width:520px;">5 大主題區域，200+ 攤位，讓你輕鬆找到目標攤位！</p>
+  </div>
+</div>
+
+<!-- MAP -->
+<section>
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8 fade-up">
+        <div class="map-wrap" id="nightMap">
+          <div class="map-title">霓耀夜市 NEON NIGHT MARKET</div>
+
+          <!-- Roads -->
+          <div class="mroad" style="left:48%;top:8%;width:4%;height:84%;"></div>
+          <div class="mroad" style="left:5%;top:48%;width:90%;height:4%;"></div>
+
+          <!-- Zone A: 美食天地 (top-left) -->
+          <div class="mz" style="background:rgba(255,107,53,.18);border:2px solid rgba(255,107,53,.5);color:var(--neon-orange);left:5%;top:8%;width:40%;height:36%;"
+            onclick="showZone('zoneA')">
+            <div class="mz-emoji">🍜</div>
+            <div>A 區</div>
+            <div class="mz-name">美食天地</div>
+            <div style="font-size:.62rem;color:rgba(255,107,53,.7);margin-top:.2rem;">攤位 A01–A30</div>
+          </div>
+
+          <!-- Zone B: 飲料甜點 (top-right) -->
+          <div class="mz" style="background:rgba(0,229,255,.12);border:2px solid rgba(0,229,255,.4);color:var(--neon-cyan);right:5%;top:8%;width:40%;height:36%;"
+            onclick="showZone('zoneB')">
+            <div class="mz-emoji">🧋</div>
+            <div>B 區</div>
+            <div class="mz-name">飲料甜點</div>
+            <div style="font-size:.62rem;color:rgba(0,229,255,.7);margin-top:.2rem;">攤位 B01–B20</div>
+          </div>
+
+          <!-- Zone C: 趣味遊樂 (bottom-left) -->
+          <div class="mz" style="background:rgba(0,255,159,.12);border:2px solid rgba(0,255,159,.4);color:var(--neon-green);left:5%;bottom:8%;width:40%;height:36%;"
+            onclick="showZone('zoneC')">
+            <div class="mz-emoji">🎯</div>
+            <div>C 區</div>
+            <div class="mz-name">趣味遊樂</div>
+            <div style="font-size:.62rem;color:rgba(0,255,159,.7);margin-top:.2rem;">攤位 C01–C15</div>
+          </div>
+
+          <!-- Zone D: 3C + 生活百貨 (bottom-right) -->
+          <div class="mz" style="background:rgba(191,95,255,.12);border:2px solid rgba(191,95,255,.4);color:var(--neon-purple);right:5%;bottom:8%;width:40%;height:36%;"
+            onclick="showZone('zoneD')">
+            <div class="mz-emoji">🛍️</div>
+            <div>D 區</div>
+            <div class="mz-name">3C & 百貨</div>
+            <div style="font-size:.62rem;color:rgba(191,95,255,.7);margin-top:.2rem;">攤位 D01–D25</div>
+          </div>
+
+          <!-- Center: 舞台廣場 -->
+          <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+            background:rgba(255,230,0,.12);border:2px solid rgba(255,230,0,.5);border-radius:50%;
+            width:60px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+            font-size:.62rem;font-weight:700;color:var(--neon-yellow);text-align:center;cursor:pointer;z-index:3;
+            box-shadow:0 0 15px rgba(255,230,0,.3);">
+            🎵<br>主舞台
+          </div>
+
+          <div class="map-entrance">🚪 正門入口 / 捷運出口方向</div>
+        </div>
+      </div>
+
+      <div class="col-lg-4 fade-up">
+        <div id="zoneInfo" style="background:var(--bg-card);border:1px solid var(--border-dark);border-radius:var(--radius-lg);padding:1.5rem;height:100%;">
+          <div style="text-align:center;color:var(--text-muted);padding:3rem 1rem;">
+            <div style="font-size:3rem;margin-bottom:1rem;">🗺️</div>
+            <div style="font-weight:700;margin-bottom:.5rem;">點擊地圖區域</div>
+            <div style="font-size:.88rem;">查看該區域的攤位與詳細資訊</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zone legend -->
+    <div class="row g-3 mt-3">
+      <div class="col-6 col-md-3 fade-up">
+        <div style="background:var(--bg-card);border-left:3px solid var(--neon-orange);border-radius:var(--radius);padding:1rem;">
+          <div style="font-size:1.5rem;margin-bottom:.3rem;">🍜</div>
+          <div style="font-weight:700;color:var(--neon-orange);font-size:.9rem;">A 區 · 美食天地</div>
+          <div style="font-size:.8rem;color:var(--text-muted);">小吃・炸物・燒烤・主食<br>攤位 A01–A30</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 fade-up">
+        <div style="background:var(--bg-card);border-left:3px solid var(--neon-cyan);border-radius:var(--radius);padding:1rem;">
+          <div style="font-size:1.5rem;margin-bottom:.3rem;">🧋</div>
+          <div style="font-weight:700;color:var(--neon-cyan);font-size:.9rem;">B 區 · 飲料甜點</div>
+          <div style="font-size:.8rem;color:var(--text-muted);">飲料・冰品・甜點<br>攤位 B01–B20</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 fade-up">
+        <div style="background:var(--bg-card);border-left:3px solid var(--neon-green);border-radius:var(--radius);padding:1rem;">
+          <div style="font-size:1.5rem;margin-bottom:.3rem;">🎯</div>
+          <div style="font-weight:700;color:var(--neon-green);font-size:.9rem;">C 區 · 趣味遊樂</div>
+          <div style="font-size:.8rem;color:var(--text-muted);">射氣球・遊戲・表演<br>攤位 C01–C15</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 fade-up">
+        <div style="background:var(--bg-card);border-left:3px solid var(--neon-purple);border-radius:var(--radius);padding:1rem;">
+          <div style="font-size:1.5rem;margin-bottom:.3rem;">🛍️</div>
+          <div style="font-weight:700;color:var(--neon-purple);font-size:.9rem;">D 區 · 3C & 百貨</div>
+          <div style="font-size:.8rem;color:var(--text-muted);">3C・服飾・文創・生活<br>攤位 D01–D25</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRAFFIC INFO -->
+<section style="background:var(--bg-secondary);">
+  <div class="container">
+    <div class="text-center mb-4 fade-up">
+      <span class="section-eyebrow">交通資訊</span>
+      <h2 class="section-title" style="font-size:1.6rem;">如何<span class="accent">到達</span>夜市</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4 fade-up">
+        <div class="info-card">
+          <span class="info-icon">🚇</span>
+          <div class="info-title">捷運</div>
+          <div class="info-text">
+            <span class="info-hl">中山站</span> 3 號出口<br>
+            步行約 3 分鐘<br>
+            (松山新店線 / 淡水信義線)
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 fade-up">
+        <div class="info-card">
+          <span class="info-icon">🚌</span>
+          <div class="info-title">公車</div>
+          <div class="info-text">
+            <span class="info-hl">61路、62路、203路</span><br>
+            霓耀路口站下車<br>
+            步行約 1 分鐘
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 fade-up">
+        <div class="info-card">
+          <span class="info-icon">🚗</span>
+          <div class="info-title">開車 / 停車</div>
+          <div class="info-text">
+            附近停車場：<br>
+            <span class="info-hl">中山停車場</span> (步行 5 分鐘)<br>
+            建議搭乘大眾交通
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom">© 2026 霓耀夜市 NEON NIGHT MARKET · All Rights Reserved</div>
+  </div>
+</footer>
+<button id="scrollTop" aria-label="回頂部">▲</button>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+<script>
+const zoneData = {
+  zoneA: {
+    icon: '🍜', name: 'A 區 · 美食天地',
+    color: 'var(--neon-orange)',
+    desc: '夜市最大美食區，涵蓋炸物、燒烤、小吃、主食等多種品項。',
+    stalls: [
+      { id: 'A01', emoji: '🍗', name: '金脆炸雞攤',    hot: true  },
+      { id: 'A05', emoji: '🦑', name: '阿媽海鮮攤',    hot: false },
+      { id: 'A10', emoji: '🌭', name: '豪華熱狗堡',    hot: false },
+      { id: 'A12', emoji: '🍢', name: '暖胃關東煮',    hot: false },
+      { id: 'A15', emoji: '🦐', name: '海鮮燒烤攤',    hot: true  },
+      { id: 'A20', emoji: '🍜', name: '古早味麵線',    hot: false },
+      { id: 'A25', emoji: '🥟', name: '餃子皇后',      hot: true  },
+    ],
+  },
+  zoneB: {
+    icon: '🧋', name: 'B 區 · 飲料甜點',
+    color: 'var(--neon-cyan)',
+    desc: '飲料、冰品、甜點一條街，各種口味讓你滿足味蕾！',
+    stalls: [
+      { id: 'B05', emoji: '🧋', name: '嗨嗨飲料站',    hot: true  },
+      { id: 'B08', emoji: '🍡', name: '甜心糯米攤',    hot: false },
+      { id: 'B10', emoji: '🍦', name: '古早味冰品',    hot: true  },
+      { id: 'B12', emoji: '🧇', name: '歐式甜點舖',    hot: true  },
+      { id: 'B15', emoji: '🍰', name: '老師傅糕點',    hot: false },
+      { id: 'B18', emoji: '🍹', name: '鮮果飲料攤',    hot: false },
+    ],
+  },
+  zoneC: {
+    icon: '🎯', name: 'C 區 · 趣味遊樂',
+    color: 'var(--neon-green)',
+    desc: '各式趣味遊戲攤位，大人小孩都能玩得盡興！',
+    stalls: [
+      { id: 'C01', emoji: '🎯', name: '射氣球攤',      hot: true  },
+      { id: 'C03', emoji: '🎪', name: '套圈圈攤',      hot: false },
+      { id: 'C06', emoji: '🎮', name: '電玩遊戲攤',    hot: false },
+      { id: 'C09', emoji: '🎭', name: '捏麵人體驗',    hot: true  },
+      { id: 'C11', emoji: '🎲', name: '骰子大挑戰',    hot: false },
+      { id: 'C14', emoji: '🎠', name: '旋轉木馬',      hot: false },
+    ],
+  },
+  zoneD: {
+    icon: '🛍️', name: 'D 區 · 3C & 生活百貨',
+    color: 'var(--neon-purple)',
+    desc: '3C配件、流行服飾、文創小物、手作商品，讓你逛到停不下來！',
+    stalls: [
+      { id: 'D03', emoji: '🎧', name: '潮流 3C 攤',    hot: true  },
+      { id: 'D05', emoji: '📱', name: '手機配件站',    hot: false },
+      { id: 'D08', emoji: '👗', name: '潮流衣飾攤',    hot: true  },
+      { id: 'D11', emoji: '🌮', name: '台式刈包坊',    hot: false },
+      { id: 'D15', emoji: '🏮', name: '台灣文創攤',    hot: false },
+      { id: 'D20', emoji: '💍', name: '銀河飾品攤',    hot: false },
+    ],
+  },
+};
+
+function showZone(id) {
+  const z = zoneData[id];
+  if (!z) return;
+  const el = document.getElementById('zoneInfo');
+  el.innerHTML = `
+    <div style="border-bottom:1px solid var(--border-dark);padding-bottom:1rem;margin-bottom:1rem;">
+      <div style="font-size:2rem;margin-bottom:.4rem;">${z.icon}</div>
+      <div style="font-weight:900;font-size:1.1rem;color:${z.color};margin-bottom:.3rem;">${z.name}</div>
+      <div style="font-size:.85rem;color:var(--text-muted);">${z.desc}</div>
+    </div>
+    <div style="font-size:.82rem;font-weight:700;color:var(--text-secondary);margin-bottom:.8rem;letter-spacing:1px;">主要攤位</div>
+    ${z.stalls.map(s => `
+      <div style="display:flex;align-items:center;gap:.7rem;padding:.5rem .2rem;border-bottom:1px solid var(--border-dark);">
+        <span style="font-size:1.3rem;">${s.emoji}</span>
+        <span style="flex:1;font-size:.88rem;font-weight:600;">${s.name}</span>
+        <span style="font-size:.7rem;color:var(--text-muted);">${s.id}</span>
+        ${s.hot ? '<span style="background:var(--neon-orange);color:#fff;font-size:.65rem;font-weight:700;padding:.1rem .4rem;border-radius:4px;">熱</span>' : ''}
+      </div>`).join('')}
+  `;
+}
+</script>
+</body>
+</html>

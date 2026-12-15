@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>猜數字小遊戲</title>
+<style>
+  :root{
+    --bg:#e9e9e6;
+    --paper:#f6f6f3;
+    --paper-2:#efefeb;
+    --ink:#2f3136;
+    --ink-soft:#5d6068;
+    --muted:#8d9097;
+    --line:#cfcfca;
+    --accent:#7a2e2e;       /* 暗紅：印章、重點 */
+    --accent-soft:#b0605a;
+    --cool:#3d5a73;          /* 冷藍：太小 */
+    --warm:#8a5a2b;          /* 褐橙：太大 */
+    --ok:#3f6b4a;            /* 墨綠：正確 */
+    --shadow:0 1px 0 rgba(255,255,255,.8) inset, 0 10px 30px -18px rgba(30,30,40,.35);
+    --serif:"Noto Serif TC","Source Han Serif TC","PMingLiU","MingLiU",Georgia,serif;
+    --mono:"Courier New",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh;
+    font-family:var(--serif);
+    color:var(--ink);
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(255,255,255,.7), transparent 55%),
+      radial-gradient(ellipse at 100% 100%, rgba(120,120,130,.12), transparent 50%),
+      repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,.012) 3px 4px),
+      var(--bg);
+    padding:32px 20px 48px;
+  }
+
+  /* ---------- 頁首 ---------- */
+  header{
+    max-width:1120px;margin:0 auto 26px;
+    display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    border-bottom:1px solid var(--line);padding-bottom:16px;
+  }
+  .brand{display:flex;align-items:center;gap:14px}
+  .lens{
+    width:48px;height:48px;flex:none;
+  }
+  h1{
+    margin:0;font-size:30px;letter-spacing:.18em;font-weight:700;
+  }
+  .subtitle{
+    margin:4px 0 0;font-size:13px;color:var(--muted);letter-spacing:.2em;font-family:var(--mono);
+  }
+  .case-no{
+    font-family:var(--mono);font-size:13px;color:var(--ink-soft);letter-spacing:.12em;text-align:right;
+  }
+  .case-no b{color:var(--accent);font-weight:700}
+
+  /* ---------- 版面 ---------- */
+  main{
+    max-width:1120px;margin:0 auto;
+    display:grid;grid-template-columns:minmax(300px,400px) 1fr;gap:24px;align-items:start;
+  }
+  @media (max-width:820px){ main{grid-template-columns:1fr} }
+
+  .panel{
+    background:linear-gradient(180deg,var(--paper),var(--paper-2));
+    border:1px solid var(--line);
+    border-radius:6px;
+    box-shadow:var(--shadow);
+    padding:24px 24px 22px;
+    position:relative;
+  }
+  .panel::before{ /* 檔案夾標籤 */
+    content:attr(data-tab);
+    position:absolute;top:-13px;left:20px;
+    background:var(--paper);border:1px solid var(--line);border-bottom:none;
+    padding:3px 14px 2px;border-radius:5px 5px 0 0;
+    font-size:12px;letter-spacing:.25em;color:var(--ink-soft);font-family:var(--mono);
+  }
+  h2{
+    margin:0 0 16px;font-size:18px;letter-spacing:.15em;
+    display:flex;align-items:center;gap:10px;
+  }
+  h2::after{content:"";flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 10px)}
+
+  .field{margin-bottom:18px}
+  .label{display:block;font-size:13px;color:var(--ink-soft);letter-spacing:.12em;margin-bottom:8px}
+
+  /* 難度 */
+  .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .levels input{position:absolute;opacity:0;pointer-events:none}
+  .levels label{
+    display:block;text-align:center;cursor:pointer;
+    border:1px solid var(--line);border-radius:4px;padding:10px 4px 8px;background:#fafaf8;
+    transition:.2s;
+  }
+  .levels label strong{display:block;font-size:15px;letter-spacing:.1em}
+  .levels label small{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:3px}
+  .levels input:checked + label{
+    border-color:var(--ink);background:var(--ink);color:#f3f3f0;
+  }
+  .levels input:checked + label small{color:#c9cacd}
+  .levels input:focus-visible + label{outline:2px solid var(--accent-soft);outline-offset:2px}
+
+  .custom{display:none;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-top:10px}
+  .custom.show{display:grid}
+  .custom span{color:var(--muted);font-family:var(--mono)}
+
+  input[type=number]{
+    width:100%;font-family:var(--mono);font-size:16px;color:var(--ink);
+    background:#fbfbf9;border:1px solid var(--line);border-radius:4px;padding:9px 10px;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input[type=number]:focus{outline:none;border-color:var(--ink-soft);box-shadow:0 0 0 3px rgba(93,96,104,.12)}
+
+  .guess-box{
+    border:1px dashed var(--ink-soft);border-radius:6px;padding:16px;background:#fbfbf9;
+  }
+  #guess{
+    font-size:34px;text-align:center;letter-spacing:.15em;padding:12px;font-weight:700;
+    border-color:var(--ink-soft);
+  }
+  #guess:disabled{opacity:.5}
+  .hint-range{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+
+  .btn{
+    font-family:var(--serif);font-size:15px;letter-spacing:.2em;cursor:pointer;
+    border-radius:4px;padding:11px 14px;border:1px solid var(--ink);transition:.18s;
+  }
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn-primary{width:100%;margin-top:12px;background:var(--ink);color:#f4f4f1}
+  .btn-primary:not(:disabled):hover{background:#1f2024}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .btn-ghost{background:transparent;color:var(--ink)}
+  .btn-ghost:not(:disabled):hover{background:rgba(47,49,54,.06)}
+  .btn-danger{background:transparent;color:var(--accent);border-color:var(--accent-soft)}
+  .btn-danger:not(:disabled):hover{background:rgba(122,46,46,.06)}
+
+  .toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);cursor:pointer;user-select:none}
+  .toggle input{accent-color:var(--ink)}
+
+  .rules{
+    margin-top:20px;padding-top:14px;border-top:1px solid var(--line);
+    font-size:12.5px;line-height:1.85;color:var(--ink-soft);
+  }
+  .rules ol{margin:6px 0 0;padding-left:20px}
+
+  /* ---------- 右側輸出 ---------- */
+  .verdict{
+    position:relative;overflow:hidden;
+    border:1px solid var(--line);border-radius:6px;background:#fbfbf9;
+    padding:22px 24px;min-height:150px;
+    display:flex;align-items:center;gap:20px;
+  }
+  .verdict .icon{
+    width:76px;height:76px;flex:none;border-radius:50%;
+    display:grid;place-items:center;font-size:34px;font-weight:700;
+    border:2px solid var(--line);color:var(--muted);background:var(--paper);
+    transition:.3s;
+  }
+  .verdict .msg{font-size:26px;letter-spacing:.12em;font-weight:700;margin:0 0 6px}
+  .verdict .sub{font-size:14px;color:var(--ink-soft);margin:0;line-height:1.7}
+  .verdict.high .icon{border-color:var(--warm);color:var(--warm)}
+  .verdict.high .msg{color:var(--warm)}
+  .verdict.low .icon{border-color:var(--cool);color:var(--cool)}
+  .verdict.low .msg{color:var(--cool)}
+  .verdict.win .icon{border-color:var(--ok);color:var(--ok)}
+  .verdict.win .msg{color:var(--ok)}
+  .verdict.lose .icon, .verdict.warn .icon{border-color:var(--accent-soft);color:var(--accent)}
+  .verdict.lose .msg, .verdict.warn .msg{color:var(--accent)}
+  .verdict.pop{animation:pop .35s ease}
+  @keyframes pop{0%{transform:translateY(4px);opacity:.4}100%{transform:none;opacity:1}}
+  .verdict.shake{animation:shake .35s ease}
+  @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+
+  .stamp{
+    position:absolute;right:22px;top:50%;transform:translateY(-50%) rotate(-12deg) scale(1.6);
+    font-size:22px;letter-spacing:.3em;font-weight:900;padding:6px 14px 6px 20px;
+    border:3px double currentColor;border-radius:6px;opacity:0;pointer-events:none;
+    transition:opacity .25s, transform .35s cubic-bezier(.2,1.6,.4,1);
+  }
+  .stamp.on{opacity:.85;transform:translateY(-50%) rotate(-12deg) scale(1)}
+  .stamp.solved{color:var(--ok)}
+  .stamp.cold{color:var(--accent)}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+  @media (max-width:560px){ .stats{grid-template-columns:repeat(2,1fr)} }
+  .stat{
+    border:1px solid var(--line);border-radius:4px;background:#fbfbf9;padding:12px 12px 10px;
+  }
+  .stat .k{font-size:12px;color:var(--muted);letter-spacing:.15em}
+  .stat .v{font-family:var(--mono);font-size:26px;font-weight:700;margin-top:4px}
+  .stat .v small{font-size:13px;color:var(--muted);font-weight:400}
+
+  .block{margin-top:18px}
+  .block-title{font-size:13px;color:var(--ink-soft);letter-spacing:.15em;margin-bottom:8px;display:flex;justify-content:space-between}
+  .block-title span:last-child{font-family:var(--mono);color:var(--muted)}
+
+  /* 範圍條 */
+  .range-bar{
+    position:relative;height:34px;border:1px solid var(--line);border-radius:4px;
+    background:repeating-linear-gradient(135deg,#e2e2de 0 6px,#ebebe7 6px 12px);
+    overflow:hidden;
+  }
+  .range-live{
+    position:absolute;top:0;bottom:0;background:#fbfbf9;
+    border-left:2px solid var(--ink);border-right:2px solid var(--ink);
+    transition:left .45s ease,width .45s ease;
+  }
+  .range-marks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:5px}
+  .pin{
+    position:absolute;top:-1px;bottom:-1px;width:2px;background:var(--accent-soft);opacity:.55;
+  }
+
+  /* 溫度計 */
+  .heat{display:flex;gap:4px}
+  .heat i{flex:1;height:10px;border-radius:2px;background:#e0e0dc;transition:background .3s}
+  .heat-text{font-size:13px;color:var(--ink-soft);margin-top:6px}
+
+  /* 紀錄 */
+  .log{
+    list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;
+    border:1px solid var(--line);border-radius:4px;background:#fbfbf9;
+  }
+  .log li{
+    display:grid;grid-template-columns:52px 80px 1fr auto;align-items:center;gap:8px;
+    padding:9px 14px;border-bottom:1px dashed var(--line);font-size:14px;
+    animation:pop .3s ease;
+  }
+  .log li:last-child{border-bottom:none}
+  .log .n{font-family:var(--mono);color:var(--muted);font-size:12px}
+  .log .g{font-family:var(--mono);font-weight:700;font-size:17px}
+  .log .r{color:var(--ink-soft)}
+  .log .t{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .log .tag{
+    display:inline-block;font-size:12px;padding:1px 8px;border-radius:3px;margin-right:6px;
+    border:1px solid currentColor;letter-spacing:.1em;
+  }
+  .tag.high{color:var(--warm)} .tag.low{color:var(--cool)} .tag.win{color:var(--ok)}
+  .log .empty{display:block;text-align:center;color:var(--muted);font-size:13px;padding:22px;border:none;grid-template-columns:none}
+
+  .footer-note{
+    max-width:1120px;margin:26px auto 0;text-align:center;font-size:12px;color:var(--muted);letter-spacing:.15em;font-family:var(--mono);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg class="lens" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="20" cy="20" r="13" fill="none" stroke="#2f3136" stroke-width="3"/>
+      <circle cx="20" cy="20" r="9" fill="rgba(122,46,46,.08)"/>
+      <path d="M14 16a7 7 0 0 1 6-4" stroke="#8d9097" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <line x1="30" y1="30" x2="43" y2="43" stroke="#2f3136" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h1>猜數字小遊戲</h1>
+      <p class="subtitle">THE CASE OF THE HIDDEN NUMBER</p>
+    </div>
+  </div>
+  <div class="case-no">案件編號 <b id="caseNo">#0001</b><br>偵探紀錄：已結案 <b id="solvedCount">0</b> 件</div>
+</header>
+
+<main>
+  <!-- ================= 左側：輸入端 ================= -->
+  <section class="panel" data-tab="INPUT · 偵查輸入">
+    <h2>偵查設定</h2>
+
+    <div class="field">
+      <span class="label">案件難度</span>
+      <div class="levels" role="radiogroup">
+        <input type="radio" name="level" id="lv-easy" value="easy">
+        <label for="lv-easy"><strong>見習</strong><small>1–50 · 8次</small></label>
+        <input type="radio" name="level" id="lv-normal" value="normal" checked>
+        <label for="lv-normal"><strong>刑警</strong><small>1–100 · 7次</small></label>
+        <input type="radio" name="level" id="lv-hard" value="hard">
+        <label for="lv-hard"><strong>名偵探</strong><small>1–500 · 9次</small></label>
+      </div>
+      <label class="toggle" style="margin-top:12px">
+        <input type="checkbox" id="useCustom"> 自訂範圍（不限次數）
+      </label>
+      <div class="custom" id="customBox">
+        <input type="number" id="cMin" value="1" aria-label="最小值">
+        <span>~</span>
+        <input type="number" id="cMax" value="1000" aria-label="最大值">
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="label">提出你的推理</span>
+      <div class="guess-box">
+        <input type="number" id="guess" placeholder="?" inputmode="numeric" aria-label="輸入猜測的數字">
+        <div class="hint-range" id="hintRange">請輸入 1 ~ 100 之間的整數</div>
+        <button class="btn btn-primary" id="submitBtn">提 交 推 理</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="newBtn">重新開案</button>
+        <button class="btn btn-danger" id="giveUpBtn">放棄・揭曉</button>
+      </div>
+    </div>
+
+    <label class="toggle"><input type="checkbox" id="showHeat" checked> 顯示「線索溫度」（距離提示）</label>
+
+    <div class="rules">
+      <strong>偵查守則</strong>
+      <ol>
+        <li>嫌疑數字藏在指定範圍內，為整數。</li>
+        <li>每次推理後，報告會告訴你「太大」或「太小」。</li>
+        <li>在次數用盡前找出答案即可結案。</li>
+        <li>按 <kbd>Enter</kbd> 可快速提交。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ================= 右側：輸出端 ================= -->
+  <section class="panel" data-tab="OUTPUT · 案情報告">
+    <h2>案情報告</h2>
+
+    <div class="verdict" id="verdict">
+      <div class="icon" id="vIcon">?</div>
+      <div>
+        <p class="msg" id="vMsg">案件已開啟</p>
+        <p class="sub" id="vSub">一個數字藏身於迷霧之中。請在左側輸入你的第一個推理。</p>
+      </div>
+      <div class="stamp" id="stamp">結案</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="k">已猜次數</div><div class="v" id="sCount">0</div></div>
+      <div class="stat"><div class="k">剩餘機會</div><div class="v" id="sLeft">7</div></div>
+      <div class="stat"><div class="k">偵查時間</div><div class="v" id="sTime">00:00</div></div>
+      <div class="stat"><div class="k">最佳紀錄</div><div class="v" id="sBest">—</div></div>
+    </div>
+
+    <div class="block">
+      <div class="block-title"><span>嫌疑範圍（已排除區域以斜線標示）</span><span id="rangeText">1 ~ 100</span></div>
+      <div class="range-bar" id="rangeBar"><div class="range-live" id="rangeLive" style="left:0;width:100%"></div></div>
+      <div class="range-marks"><span id="markMin">1</span><span id="markMax">100</span></div>
+    </div>
+
+    <div class="block" id="heatBlock">
+      <div class="block-title"><span>線索溫度</span><span id="heatLabel">—</span></div>
+      <div class="heat" id="heat"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="heat-text" id="heatText">尚無線索。</div>
+    </div>
+
+    <div class="block">
+      <div class="block-title"><span>推理紀錄</span><span id="logCount">0 筆</span></div>
+      <ul class="log" id="log"><li class="empty">尚未提出任何推理。</li></ul>
+    </div>
+  </section>
+</main>
+
+<p class="footer-note">— 真相永遠只有一個 —</p>
+
+<script>
+(() => {
+  const LEVELS = {
+    easy:   { min: 1, max: 50,  tries: 8, name: '見習' },
+    normal: { min: 1, max: 100, tries: 7, name: '刑警' },
+    hard:   { min: 1, max: 500, tries: 9, name: '名偵探' }
+  };
+  const $ = id => document.getElementById(id);
+
+  // 安全讀寫 localStorage（不可用時就只保留在記憶體）
+  const store = {
+    get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+    set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  };
+
+  let state = {};
+  let timer = null;
+  let caseNo = store.get('gn_case', 0);
+  let solved = store.get('gn_solved', 0);
+  let best = store.get('gn_best', {});
+
+  function currentConfig(){
+    if ($('useCustom').checked){
+      let a = parseInt($('cMin').value, 10), b = parseInt($('cMax').value, 10);
+      if (isNaN(a)) a = 1; if (isNaN(b)) b = 100;
+      if (a > b) [a, b] = [b, a];
+      if (b - a < 1) b = a + 1;
+      $('cMin').value = a; $('cMax').value = b;
+      return { min: a, max: b, tries: Infinity, name: '自訂', key: `custom_${a}_${b}` };
+    }
+    const key = document.querySelector('input[name=level]:checked').value;
+    return { ...LEVELS[key], key };
+  }
+
+  function newGame(){
+    const cfg = currentConfig();
+    clearInterval(timer);
+    state = {
+      cfg,
+      answer: Math.floor(Math.random() * (cfg.max - cfg.min + 1)) + cfg.min,
+      lo: cfg.min, hi: cfg.max,
+      count: 0, history: [], over: false,
+      start: null, elapsed: 0
+    };
+    caseNo++; store.set('gn_case', caseNo);
+    $('caseNo').textContent = '#' + String(caseNo).padStart(4, '0');
+    $('solvedCount').textContent = solved;
+
+    $('guess').disabled = false; $('submitBtn').disabled = false; $('giveUpBtn').disabled = false;
+    $('guess').value = ''; $('guess').min = cfg.min; $('guess').max = cfg.max;
+    $('hintRange').textContent = `請輸入 ${cfg.min} ~ ${cfg.max} 之間的整數`;
+    $('markMin').textContent = cfg.min; $('markMax').textContent = cfg.max;
+    $('rangeBar').querySelectorAll('.pin').forEach(p => p.remove());
+    $('stamp').className = 'stamp';
+
+    setVerdict('', '?', '案件已開啟',
+      `【${cfg.name}】一個 ${cfg.min} ~ ${cfg.max} 的數字藏身於迷霧之中。` +
+      (cfg.tries === Infinity ? '本案不限次數。' : `你有 ${cfg.tries} 次推理機會。`));
+    $('sTime').textContent = '00:00';
+    updateHeat(null);
+    renderAll();
+    $('guess').focus();
+  }
+
+  function setVerdict(cls, icon, msg, sub, anim = 'pop'){
+    const v = $('verdict');
+    v.className = 'verdict ' + cls;
+    void v.offsetWidth; // 重新觸發動畫
+    v.classList.add(anim);
+    $('vIcon').textContent = icon;
+    $('vMsg').textContent = msg;
+    $('vSub').textContent = sub;
+  }
+
+  function fmtTime(ms){
+    const s = Math.floor(ms / 1000);
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function tick(){ $('sTime').textContent = fmtTime(Date.now() - state.start); }
+
+  function renderAll(){
+    const { cfg, lo, hi, count } = state;
+    $('sCount').textContent = count;
+    $('sLeft').innerHTML = cfg.tries === Infinity ? '∞' : Math.max(cfg.tries - count, 0);
+    const b = best[cfg.key];
+    $('sBest').innerHTML = b ? `${b.count}<small> 次</small>` : '—';
+
+    const span = cfg.max - cfg.min + 1;
+    const left = (lo - cfg.min) / span * 100;
+    const width = (hi - lo + 1) / span * 100;
+    $('rangeLive').style.left = left + '%';
+    $('rangeLive').style.width = width + '%';
+    $('rangeText').textContent = lo === hi ? `僅剩 ${lo}` : `${lo} ~ ${hi}（剩 ${hi - lo + 1} 個可能）`;
+
+    const log = $('log');
+    $('logCount').textContent = state.history.length + ' 筆';
+    if (!state.history.length){
+      log.innerHTML = '<li class="empty">尚未提出任何推理。</li>';
+      return;
+    }
+    log.innerHTML = state.history.slice().reverse().map(h => {
+      const tag = h.res === 'high' ? '<span class="tag high">太大</span>'
+                : h.res === 'low'  ? '<span class="tag low">太小</span>'
+                : '<span class="tag win">正確</span>';
+      const note = h.res === 'high' ? '答案更小' : h.res === 'low' ? '答案更大' : '真相大白';
+      return `<li><span class="n">#${String(h.n).padStart(2,'0')}</span><span class="g">${h.g}</span><span class="r">${tag}${note}</span><span class="t">${h.t}</span></li>`;
+    }).join('');
+  }
+
+  function updateHeat(diff){
+    const cells = $('heat').children;
+    if (diff === null){
+      [...cells].forEach(c => c.style.background = '');
+      $('heatLabel').textContent = '—';
+      $('heatText').textContent = '尚無線索。';
+      return;
+    }
+    const span = state.cfg.max - state.cfg.min;
+    const ratio = 1 - Math.min(diff / span, 1);        // 1 = 非常接近
+    const level = Math.max(1, Math.round(Math.pow(ratio, 3) * 10));
+    const palette = ['#9aa7b3','#8c9bab','#7f8fa1','#8f8a8a','#a08470','#a97a5c','#a8684d','#9c5143','#8a3c38','#7a2e2e'];
+    [...cells].forEach((c, i) => c.style.background = i < level ? palette[i] : '');
+    let label, text;
+    const pct = diff / span;
+    if (diff === 0){ label = '命中'; text = '真相就在眼前。'; }
+    else if (pct <= 0.02 || diff <= 2){ label = '灼熱'; text = '嫌犯就在隔壁房間——近在咫尺！'; }
+    else if (pct <= 0.07){ label = '溫熱'; text = '腳印還是新的，已經很接近了。'; }
+    else if (pct <= 0.18){ label = '微溫'; text = '線索有些關聯，方向大致正確。'; }
+    else if (pct <= 0.35){ label = '偏冷'; text = '線索模糊，還有一段距離。'; }
+    else { label = '冰冷'; text = '完全不在現場附近。'; }
+    $('heatLabel').textContent = label;
+    $('heatText').textContent = text;
+  }
+
+  function addPin(g){
+    const { cfg } = state;
+    const p = document.createElement('div');
+    p.className = 'pin';
+    p.style.left = ((g - cfg.min + 0.5) / (cfg.max - cfg.min + 1) * 100) + '%';
+    $('rangeBar').appendChild(p);
+  }
+
+  function submit(){
+    if (state.over) return;
+    const raw = $('guess').value.trim();
+    const { cfg } = state;
+
+    if (raw === ''){ return setVerdict('warn', '!', '沒有輸入', '請先輸入一個數字再提交推理。', 'shake'); }
+    const g = Number(raw);
+    if (!Number.isInteger(g)){ return setVerdict('warn', '!', '證據無效', '只接受整數，請重新輸入。', 'shake'); }
+    if (g < cfg.min || g > cfg.max){ return setVerdict('warn', '!', '超出範圍', `嫌疑數字只會在 ${cfg.min} ~ ${cfg.max} 之間。`, 'shake'); }
+    if (state.history.some(h => h.g === g)){ return setVerdict('warn', '!', '重複推理', `你已經猜過 ${g} 了，換個方向吧。（不計次數）`, 'shake'); }
+
+    if (state.start === null){ state.start = Date.now(); timer = setInterval(tick, 1000); }
+    state.count++;
+    const t = fmtTime(Date.now() - state.start);
+    const diff = Math.abs(g - state.answer);
+    const showHeat = $('showHeat').checked;
+    let outOfNarrow = g < state.lo || g > state.hi;
+
+    if (g === state.answer){
+      state.history.push({ n: state.count, g, res: 'win', t });
+      state.lo = state.hi = g;
+      finish(true);
+    } else {
+      const res = g > state.answer ? 'high' : 'low';
+      state.history.push({ n: state.count, g, res, t });
+      addPin(g);
+      if (res === 'high') state.hi = Math.min(state.hi, g - 1);
+      else state.lo = Math.max(state.lo, g + 1);
+
+      const left = cfg.tries - state.count;
+      const extra = outOfNarrow ? '（提醒：這個數字其實早已被排除了。）' : '';
+      if (left <= 0){
+        finish(false, res);
+      } else {
+        if (res === 'high')
+          setVerdict('high', '↓', '太大了！', `${g} 比答案大。真相藏在 ${state.lo} ~ ${state.hi} 之間。${extra}`);
+        else
+          setVerdict('low', '↑', '太小了！', `${g} 比答案小。真相藏在 ${state.lo} ~ ${state.hi} 之間。${extra}`);
+        if (left === 1) $('vSub').textContent += ' ⚠ 最後一次機會！';
+      }
+    }
+    updateHeat(showHeat ? diff : null);
+    renderAll();
+    $('guess').value = '';
+    if (!state.over) $('guess').focus();
+  }
+
+  function finish(win, lastRes){
+    state.over = true;
+    clearInterval(timer);
+    const elapsed = state.start ? fmtTime(Date.now() - state.start) : '00:00';
+    $('sTime').textContent = elapsed;
+    $('guess').disabled = true; $('submitBtn').disabled = true; $('giveUpBtn').disabled = true;
+
+    const stamp = $('stamp');
+    if (win){
+      solved++; store.set('gn_solved', solved);
+      $('solvedCount').textContent = solved;
+      const key = state.cfg.key;
+      const prev = best[key];
+      let rec = '';
+      if (!prev || state.count < prev.count){
+        best[key] = { count: state.count, time: elapsed };
+        store.set('gn_best', best);
+        rec = prev ? ' ★ 刷新最佳紀錄！' : ' ★ 首次結案紀錄！';
+      }
+      const rank = state.count <= 3 ? '神來一筆的推理' : state.count <= 6 ? '縝密而俐落的推理' : '鍥而不捨的追查';
+      setVerdict('win', '✓', '真相大白！', `答案正是 ${state.answer}。共推理 ${state.count} 次、耗時 ${elapsed}——${rank}。${rec}`);
+      stamp.textContent = '結案'; stamp.className = 'stamp solved';
+    } else {
+      const lastHint = lastRes === 'high' ? '最後一次猜得太大。' : lastRes === 'low' ? '最後一次猜得太小。' : '';
+      setVerdict('lose', '✕', '線索中斷', `${lastHint}真相是 ${state.answer}。案件暫列懸案，按「重新開案」再挑戰一次。`);
+      stamp.textContent = '懸案'; stamp.className = 'stamp cold';
+    }
+    requestAnimationFrame(() => stamp.classList.add('on'));
+    $('newBtn').focus();
+  }
+
+  function giveUp(){
+    if (state.over) return;
+    state.lo = state.hi = state.answer;
+    finish(false, null);
+    $('vMsg').textContent = '放棄偵查';
+    $('vSub').textContent = `真相是 ${state.answer}。共推理 ${state.count} 次。休息一下，再開新案吧。`;
+    updateHeat(null);
+    renderAll();
+  }
+
+  // 事件
+  $('submitBtn').addEventListener('click', submit);
+  $('guess').addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+  $('newBtn').addEventListener('click', newGame);
+  $('giveUpBtn').addEventListener('click', giveUp);
+  document.querySelectorAll('input[name=level]').forEach(r => r.addEventListener('change', () => {
+    $('useCustom').checked = false; $('customBox').classList.remove('show'); newGame();
+  }));
+  $('useCustom').addEventListener('change', e => {
+    $('customBox').classList.toggle('show', e.target.checked); newGame();
+  });
+  ['cMin','cMax'].forEach(id => $(id).addEventListener('change', newGame));
+  $('showHeat').addEventListener('change', e => {
+    $('heatBlock').style.display = e.target.checked ? '' : 'none';
+  });
+
+  newGame();
+})();
+</script>
+</body>
+</html>

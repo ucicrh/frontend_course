@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今天聽什麼？心情選歌器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: linear-gradient(135deg, #f8edff, #e4f4ff);
+            color: #333047;
+            font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+        }
+
+        main {
+            width: min(100%, 520px);
+            padding: clamp(24px, 6vw, 42px);
+            border-radius: 24px;
+            background: #fff;
+            box-shadow: 0 16px 50px #37345b1a;
+        }
+
+        h1 {
+            margin: 0;
+            color: #7856a8;
+            text-align: center;
+            font-size: clamp(1.8rem, 6vw, 2.4rem);
+        }
+
+        .intro {
+            margin: 12px 0 30px;
+            color: #777487;
+            text-align: center;
+            line-height: 1.7;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            font-weight: 700;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e8def2;
+            border-radius: 12px;
+            color: inherit;
+            font: inherit;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #9c7bc5;
+        }
+
+        .hint {
+            margin: 8px 0 18px;
+            color: #858292;
+            font-size: 0.9rem;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: 0;
+            border-radius: 12px;
+            background: #7856a8;
+            color: #fff;
+            font: inherit;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #66458f;
+        }
+
+        output {
+            display: block;
+            min-height: 88px;
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 14px;
+            background: #f7f2fc;
+            color: #514763;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        output strong {
+            display: block;
+            color: #7856a8;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>今天聽什麼？</h1>
+        <p class="intro">告訴我你現在的心情，讓我幫你挑一首歌 🎵</p>
+
+        <form id="mood-form">
+            <label for="mood">輸入你的心情</label>
+            <input id="mood" name="mood" type="text" placeholder="例如：開心、難過、放鬆、疲累" required>
+            <p class="hint">也可以輸入「興奮」、「低落」、「煩躁」或「平靜」。</p>
+            <button type="submit">幫我挑一首歌</button>
+        </form>
+
+        <output id="result" aria-live="polite">推薦歌曲會出現在這裡</output>
+    </main>
+
+    <script>
+        const recommendations = [
+            {
+                keywords: ["開心", "快樂", "興奮", "幸福"],
+                songs: [
+                    { title: "Happy", artist: "Pharrell Williams" },
+                    { title: "Can't Stop the Feeling!", artist: "Justin Timberlake" },
+                    { title: "好不容易", artist: "告五人" }
+                ]
+            },
+            {
+                keywords: ["難過", "傷心", "低落", "失落", "沮喪"],
+                songs: [
+                    { title: "如果可以", artist: "韋禮安" },
+                    { title: "可惜不是你", artist: "梁靜茹" },
+                    { title: "刻在我心底的名字", artist: "盧廣仲" }
+                ]
+            },
+            {
+                keywords: ["生氣", "煩躁", "壓力", "疲累", "累"],
+                songs: [
+                    { title: "稻香", artist: "周杰倫" },
+                    { title: "旅行的意義", artist: "陳綺貞" },
+                    { title: "倔強", artist: "五月天" }
+                ]
+            },
+            {
+                keywords: ["放鬆", "平靜", "平淡", "焦慮", "緊張"],
+                songs: [
+                    { title: "River Flows in You", artist: "Yiruma" },
+                    { title: "Weightless", artist: "Marconi Union" },
+                    { title: "小幸運", artist: "田馥甄" }
+                ]
+            }
+        ];
+
+        const form = document.querySelector("#mood-form");
+        const moodInput = document.querySelector("#mood");
+        const result = document.querySelector("#result");
+
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+            const mood = moodInput.value.trim().toLowerCase();
+
+            if (!mood) {
+                result.textContent = "請先輸入你的心情，再來挑歌喔！";
+                moodInput.focus();
+                return;
+            }
+
+            const match = recommendations.find(category =>
+                category.keywords.some(keyword => mood.includes(keyword))
+            );
+
+            if (!match) {
+                result.textContent = "還不太認識這種心情，試試「開心」、「難過」、「放鬆」或「疲累」吧！";
+                return;
+            }
+
+            const song = match.songs[Math.floor(Math.random() * match.songs.length)];
+            result.replaceChildren();
+            result.append("這首歌可能適合現在的你：");
+            const recommendation = document.createElement("strong");
+            recommendation.textContent = `${song.title} — ${song.artist}`;
+            result.append(recommendation);
+        });
+    </script>
+</body>
+
+</html>

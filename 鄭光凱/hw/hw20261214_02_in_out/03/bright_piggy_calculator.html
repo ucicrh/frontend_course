@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>閃亮小豬金錢計算機</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    color: #5a3e4a;
+    background:
+      radial-gradient(circle at 12% 8%, #ffe3ee 0, transparent 38%),
+      radial-gradient(circle at 88% 18%, #fff1cc 0, transparent 34%),
+      linear-gradient(180deg, #fff8fb 0%, #fff4ea 100%);
+    background-attachment: fixed;
+    padding: 40px 16px 60px;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* 閃爍的星星 */
+  .sparkle {
+    position: fixed;
+    pointer-events: none;
+    color: #ffb3cc;
+    text-shadow: 0 0 6px #ffd0e0;
+    animation: twinkle 2.6s ease-in-out infinite;
+    z-index: 0;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(0.7) rotate(0deg); }
+    50%      { opacity: 1;   transform: scale(1.15) rotate(20deg); }
+  }
+
+  /* 飄落的金幣 */
+  .coin-fall {
+    position: fixed;
+    top: -40px;
+    pointer-events: none;
+    font-size: 22px;
+    opacity: 0.55;
+    animation: fall linear infinite;
+    z-index: 0;
+  }
+  @keyframes fall {
+    from { transform: translateY(0) rotate(0deg); }
+    to   { transform: translateY(115vh) rotate(360deg); }
+  }
+
+  .wrap { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 26px; }
+  h1 {
+    font-size: 30px;
+    font-weight: 800;
+    margin: 0 0 8px;
+    background: linear-gradient(90deg, #ff7aa6, #ffb347, #ff7aa6, #ffb347);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shine 5s linear infinite;
+  }
+  @keyframes shine {
+    to { background-position: 200% center; }
+  }
+  .subtitle { font-size: 14px; color: #b07a8c; }
+
+  /* 分頁 */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    margin: 0 auto 26px;
+    background: #fff;
+    border-radius: 999px;
+    padding: 6px;
+    width: fit-content;
+    max-width: 100%;
+    box-shadow: 0 6px 18px rgba(255, 122, 166, 0.15);
+  }
+  .tab {
+    width: auto;
+    margin: 0;
+    padding: 10px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    color: #b07a8c;
+    background: transparent;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: none;
+    transition: all 0.2s;
+  }
+  .tab:hover { color: #ff5f92; }
+  .tab.active {
+    background: linear-gradient(135deg, #ff7aa6, #ffa36b);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(255, 122, 166, 0.4);
+  }
+
+  .layout { display: grid; grid-template-columns: 1fr; gap: 22px; align-items: start; }
+  @media (min-width: 620px) { .layout { grid-template-columns: 1fr 1fr; } }
+
+  .card {
+    background: #fff;
+    border: 2px solid #ffd6e4;
+    border-radius: 24px;
+    padding: 28px;
+    box-shadow: 0 12px 30px rgba(255, 122, 166, 0.14);
+  }
+  .card h2 {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 0 0 20px;
+    color: #ff5f92;
+    letter-spacing: 0.5px;
+  }
+
+  .field { margin-bottom: 16px; }
+  label { display: block; font-size: 13px; color: #a86b82; margin-bottom: 6px; font-weight: 700; }
+  .hint { font-size: 12px; color: #c4a0ae; margin-top: 5px; }
+  input, select {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-family: inherit;
+    color: #5a3e4a;
+    background: #fff9fc;
+    border: 2px solid #ffe0ec;
+    border-radius: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus, select:focus {
+    border-color: #ff9ab8;
+    box-shadow: 0 0 0 4px rgba(255, 154, 184, 0.2);
+  }
+
+  button.calc {
+    width: 100%;
+    margin-top: 10px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 800;
+    font-family: inherit;
+    color: #fff;
+    background: linear-gradient(135deg, #ff7aa6, #ffa36b);
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #e2557f;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  button.calc:hover { background: linear-gradient(135deg, #ff8fb3, #ffb07a); }
+  button.calc:active { transform: translateY(4px); box-shadow: 0 2px 0 #e2557f; }
+
+  /* 中央的小豬 */
+  .stage {
+    position: relative;
+    height: 150px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .hero {
+    font-size: 96px;
+    line-height: 1;
+    display: inline-block;
+    filter: drop-shadow(0 8px 12px rgba(255, 122, 166, 0.3));
+    animation: bounce 2.4s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50%      { transform: translateY(-10px) scale(1.04); }
+  }
+  .coin-drop {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    margin-left: -14px;
+    font-size: 28px;
+    opacity: 0;
+  }
+  .coin-drop.drop { animation: drop 1.1s ease-in forwards; }
+  @keyframes drop {
+    0%   { opacity: 1; transform: translateY(0) rotate(0deg); }
+    80%  { opacity: 1; transform: translateY(110px) rotate(200deg); }
+    100% { opacity: 0; transform: translateY(130px) rotate(260deg); }
+  }
+
+  .placeholder { text-align: center; color: #b07a8c; font-size: 14px; padding: 8px 0 16px; line-height: 1.8; }
+  .alert {
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: #a4546e;
+    background: #fff0f5;
+    border: 1px solid #ffc4d8;
+    border-radius: 12px;
+  }
+
+  .metric {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 12px 4px;
+    border-bottom: 2px dashed #ffe0ec;
+    font-size: 14px;
+    color: #a86b82;
+    font-weight: 700;
+  }
+  .metric strong { font-size: 17px; color: #5a3e4a; font-weight: 800; }
+  .metric.main {
+    background: linear-gradient(135deg, #fff0f6, #fff6ea);
+    border: 2px solid #ffd6e4;
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 8px;
+  }
+  .metric.main strong {
+    font-size: 28px;
+    background: linear-gradient(90deg, #ff5f92, #ffa36b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .chart { margin-top: 18px; }
+  .chart-title { font-size: 13px; color: #a86b82; font-weight: 700; margin-bottom: 10px; }
+  .bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 150px;
+    border-bottom: 2px solid #ffd6e4;
+  }
+  .bar {
+    flex: 1;
+    border-radius: 8px 8px 0 0;
+    background: linear-gradient(180deg, #ffc2d6, #ff8fb3);
+    min-height: 4px;
+    transition: opacity 0.2s;
+  }
+  .bar:hover { opacity: 0.7; }
+  .bar-labels { display: flex; justify-content: space-between; font-size: 11px; color: #c4a0ae; margin-top: 6px; }
+
+  .note { font-size: 12px; color: #c4a0ae; line-height: 1.8; text-align: center; margin-top: 26px; }
+  .hidden { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sparkle, .coin-fall, h1, .hero, .coin-drop.drop { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="decor"></div>
+
+<div class="wrap">
+  <header>
+    <h1>閃亮小豬金錢計算機</h1>
+    <div class="subtitle">複利、年化報酬率與投資報酬率，讓你的小豬存款越存越多</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="compound">複利計算</button>
+    <button class="tab" data-tab="cagr">年化報酬率</button>
+    <button class="tab" data-tab="roi">投資報酬率</button>
+  </div>
+
+  <!-- 複利 -->
+  <div id="tab-compound" class="layout">
+    <div class="card">
+      <h2>✨ 輸入條件</h2>
+      <div class="field"><label for="c-principal">期初本金</label><input type="number" id="c-principal" min="0" step="any" value="100000"></div>
+      <div class="field"><label for="c-rate">年利率（%）</label><input type="number" id="c-rate" min="0" step="any" value="5"></div>
+      <div class="field"><label for="c-years">投資年數</label><input type="number" id="c-years" min="0" step="any" value="10"><div class="hint">可輸入小數，例如 2.5 年</div></div>
+      <div class="field">
+        <label for="c-freq">複利頻率</label>
+        <select id="c-freq">
+          <option value="1">每年</option>
+          <option value="2">每半年</option>
+          <option value="4">每季</option>
+          <option value="12" selected>每月</option>
+          <option value="365">每日</option>
+        </select>
+      </div>
+      <div class="field"><label for="c-monthly">每月定期投入（選填）</label><input type="number" id="c-monthly" min="0" step="any" value="0"></div>
+      <button class="calc" data-calc="compound">存進去 💰</button>
+    </div>
+
+    <div class="card">
+      <h2>✨ 你的存款</h2>
+      <div class="stage">
+        <span class="hero">🐷</span>
+        <span id="coinDrop" class="coin-drop">🪙</span>
+      </div>
+
+      <div id="c-alert" class="alert hidden"></div>
+      <div id="c-placeholder" class="placeholder">輸入條件後按下「存進去」<br>小豬會幫你把錢存好 🐷</div>
+      <div id="c-result" class="hidden">
+        <div class="metric main"><span>期末總額</span><strong id="c-end"></strong></div>
+        <div class="metric"><span>總投入本金</span><strong id="c-principalOut"></strong></div>
+        <div class="metric"><span>累積利息收益</span><strong id="c-interest"></strong></div>
+        <div class="chart">
+          <div class="chart-title">每年年底資產成長</div>
+          <div id="c-bars" class="bars"></div>
+          <div class="bar-labels"><span>第 0 年</span><span id="c-lastYear"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 年化報酬率 -->
+  <div id="tab-cagr" class="layout hidden">
+    <div class="card">
+      <h2>✨ 輸入條件</h2>
+      <div class="field"><label for="a-begin">期初金額</label><input type="number" id="a-begin" min="0" step="any" value="100000"></div>
+      <div class="field"><label for="a-end">期末金額</label><input type="number" id="a-end" min="0" step="any" value="180000"></div>
+      <div class="field"><label for="a-years">持有年數</label><input type="number" id="a-years" min="0" step="any" value="7"><div class="hint">可輸入小數，例如 1.5 年</div></div>
+      <button class="calc" data-calc="cagr">算一下 ✨</button>
+    </div>
+    <div class="card">
+      <h2>✨ 計算結果</h2>
+      <div id="a-alert" class="alert hidden"></div>
+      <div id="a-placeholder" class="placeholder">輸入條件後按下「算一下」</div>
+      <div id="a-result" class="hidden">
+        <div class="metric main"><span>年化報酬率</span><strong id="a-cagr"></strong></div>
+        <div class="metric"><span>期間總報酬率</span><strong id="a-total"></strong></div>
+        <div class="metric"><span>獲利金額</span><strong id="a-profit"></strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 投資報酬率 -->
+  <div id="tab-roi" class="layout hidden">
+    <div class="card">
+      <h2>✨ 輸入條件</h2>
+      <div class="field"><label for="r-cost">投入成本</label><input type="number" id="r-cost" min="0" step="any" value="100000"></div>
+      <div class="field"><label for="r-value">期末價值（賣出或目前市值）</label><input type="number" id="r-value" min="0" step="any" value="130000"></div>
+      <div class="field"><label for="r-income">其他收益（股息、利息等，選填）</label><input type="number" id="r-income" min="0" step="any" value="0"></div>
+      <button class="calc" data-calc="roi">算一下 ✨</button>
+    </div>
+    <div class="card">
+      <h2>✨ 計算結果</h2>
+      <div id="r-alert" class="alert hidden"></div>
+      <div id="r-placeholder" class="placeholder">輸入條件後按下「算一下」</div>
+      <div id="r-result" class="hidden">
+        <div class="metric main"><span>投資報酬率（ROI）</span><strong id="r-roi"></strong></div>
+        <div class="metric"><span>獲利金額</span><strong id="r-profit"></strong></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">
+    計算結果僅供參考，未考慮稅負、手續費、通膨與投資風險。過去的報酬不代表未來的表現。
+  </p>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const fmt = v => v.toLocaleString('zh-TW', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  const pct = v => (v * 100).toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+
+  // 裝飾：閃爍星星與飄落金幣
+  (function makeDecor() {
+    const box = $('decor');
+    const sparkles = ['✦', '✧', '✨', '⭐'];
+    for (let i = 0; i < 14; i++) {
+      const s = document.createElement('span');
+      s.className = 'sparkle';
+      s.textContent = sparkles[i % sparkles.length];
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.top = Math.random() * 100 + 'vh';
+      s.style.fontSize = (10 + Math.random() * 14) + 'px';
+      s.style.animationDelay = (-Math.random() * 3) + 's';
+      box.appendChild(s);
+    }
+    const coins = ['🪙', '💰', '💵'];
+    for (let i = 0; i < 6; i++) {
+      const c = document.createElement('span');
+      c.className = 'coin-fall';
+      c.textContent = coins[i % coins.length];
+      c.style.left = (5 + Math.random() * 90) + 'vw';
+      c.style.animationDuration = (16 + Math.random() * 12) + 's';
+      c.style.animationDelay = (-Math.random() * 20) + 's';
+      box.appendChild(c);
+    }
+  })();
+
+  // 分頁切換
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+      ['compound', 'cagr', 'roi'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab));
+    };
+  });
+
+  function alertBox(prefix, msg) {
+    $(prefix + '-alert').textContent = msg;
+    $(prefix + '-alert').classList.remove('hidden');
+    $(prefix + '-placeholder').classList.add('hidden');
+    $(prefix + '-result').classList.add('hidden');
+  }
+  function showResult(prefix) {
+    $(prefix + '-alert').classList.add('hidden');
+    $(prefix + '-placeholder').classList.add('hidden');
+    $(prefix + '-result').classList.remove('hidden');
+  }
+
+  function dropCoin() {
+    const c = $('coinDrop');
+    c.classList.remove('drop');
+    void c.offsetWidth;
+    c.classList.add('drop');
+  }
+
+  // 複利：逐月模擬，支援每月定期投入與不同複利頻率
+  function compound(P, annualRate, years, n, monthly) {
+    const months = Math.round(years * 12);
+    const monthlyRate = Math.pow(1 + annualRate / n, n / 12) - 1;
+    let bal = P;
+    const yearEnd = [P];
+    for (let m = 1; m <= months; m++) {
+      bal = bal * (1 + monthlyRate) + monthly;
+      if (m % 12 === 0) yearEnd.push(bal);
+    }
+    if (months % 12 !== 0) yearEnd.push(bal);
+    const principal = P + monthly * months;
+    return { end: bal, principal, interest: bal - principal, yearEnd };
+  }
+
+  function drawBars(values) {
+    const box = $('c-bars');
+    box.innerHTML = '';
+    const max = Math.max(...values, 1);
+    values.forEach((v, i) => {
+      const b = document.createElement('div');
+      b.className = 'bar';
+      b.style.height = (v / max * 100) + '%';
+      b.title = `第 ${i} 年：${fmt(v)} 元`;
+      box.appendChild(b);
+    });
+    $('c-lastYear').textContent = `第 ${values.length - 1} 年`;
+  }
+
+  // 年化報酬率（CAGR）
+  function cagr(begin, end, years) {
+    return Math.pow(end / begin, 1 / years) - 1;
+  }
+
+  $('tab-compound').querySelector('[data-calc]').onclick = () => {
+    const P = parseFloat($('c-principal').value);
+    const rate = parseFloat($('c-rate').value) / 100;
+    const years = parseFloat($('c-years').value);
+    const n = parseInt($('c-freq').value, 10);
+    const monthly = parseFloat($('c-monthly').value) || 0;
+
+    if (isNaN(P) || P < 0 || isNaN(rate) || isNaN(years) || years <= 0) return alertBox('c', '請輸入正確的本金、利率與投資年數。');
+
+    const r = compound(P, rate, years, n, monthly);
+    $('c-end').textContent = fmt(r.end) + ' 元';
+    $('c-principalOut').textContent = fmt(r.principal) + ' 元';
+    $('c-interest').textContent = fmt(r.interest) + ' 元';
+    drawBars(r.yearEnd);
+    showResult('c');
+    dropCoin();
+  };
+
+  $('tab-cagr').querySelector('[data-calc]').onclick = () => {
+    const begin = parseFloat($('a-begin').value);
+    const end = parseFloat($('a-end').value);
+    const years = parseFloat($('a-years').value);
+
+    if (!(begin > 0) || isNaN(end) || end < 0 || !(years > 0)) return alertBox('a', '期初金額需大於 0，期末金額不可為負，持有年數需大於 0。');
+
+    $('a-cagr').textContent = pct(cagr(begin, end, years));
+    $('a-total').textContent = pct((end - begin) / begin);
+    $('a-profit').textContent = fmt(end - begin) + ' 元';
+    showResult('a');
+  };
+
+  $('tab-roi').querySelector('[data-calc]').onclick = () => {
+    const cost = parseFloat($('r-cost').value);
+    const value = parseFloat($('r-value').value);
+    const income = parseFloat($('r-income').value) || 0;
+
+    if (!(cost > 0) || isNaN(value) || value < 0) return alertBox('r', '投入成本需大於 0，期末價值不可為負。');
+
+    const profit = value + income - cost;
+    $('r-roi').textContent = pct(profit / cost);
+    $('r-profit').textContent = fmt(profit) + ' 元';
+    showResult('r');
+  };
+</script>
+</body>
+</html>

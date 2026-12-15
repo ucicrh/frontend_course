@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Investment Simulator V0.1.2</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#172338;--muted:#718096;--line:#e6ebf2;--blue:#2864dc;--blue2:#eaf1ff;--green:#15966b;--red:#d94b5b;--shadow:0 8px 28px rgba(30,50,90,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 15px;font-weight:650}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}.sidebar{background:#111d32;color:#fff;padding:26px 17px;display:flex;flex-direction:column;gap:26px}.brand{padding:0 10px}.brand b{display:block;font-size:17px;letter-spacing:.2px}.brand span{font-size:11px;color:#a9b8d0;letter-spacing:1.3px}.account-box{background:#1d2c45;border:1px solid #34435b;border-radius:12px;padding:12px}.account-box label{font-size:11px;color:#a9b8d0;display:block;margin-bottom:6px}.account-box select{width:100%;background:#263750;color:white;border:1px solid #43536b;border-radius:8px;padding:9px}.nav{display:grid;gap:7px}.nav button{background:transparent;color:#c5d0df;text-align:left;padding:11px 13px;font-weight:550}.nav button.active,.nav button:hover{background:#263b5d;color:#fff}.nav .ico{display:inline-block;width:25px}.side-note{margin-top:auto;color:#8494ad;font-size:11px;padding:10px}
+main{padding:30px clamp(18px,3vw,42px);max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:25px}.eyebrow{color:var(--blue);font-size:11px;font-weight:800;letter-spacing:1.5px}.top h1{font-size:25px;margin:4px 0 0}.top-actions{display:flex;gap:8px;flex-wrap:wrap}.btn-primary{background:var(--blue);color:#fff}.btn-light{background:#fff;color:#40516a;border:1px solid var(--line)}.btn-danger{background:#fff0f1;color:var(--red)}.btn-outline{display:inline-block;cursor:pointer;border:1px solid var(--blue);border-radius:10px;padding:9px 14px;font-weight:650;line-height:inherit;background:#fff;color:var(--blue)}.btn-outline:hover{background:var(--blue2)}.view{display:none}.view.active{display:block}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}.metric{padding:18px}.metric .label{color:var(--muted);font-size:12px}.metric .value{font-size:25px;font-weight:760;margin:8px 0 2px;letter-spacing:-.5px}.metric small{color:var(--muted);font-size:11px}.green{color:var(--green)!important}.red{color:var(--red)!important}.panel{padding:20px;margin-bottom:17px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.panel h2{font-size:16px;margin:0}.muted{color:var(--muted)}.sub{font-size:12px;color:var(--muted);margin-top:4px}.two{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:right;font-size:13px}th{font-size:11px;color:var(--muted);font-weight:700;background:#fafbfd}th:first-child,td:first-child{text-align:left}.empty{text-align:center;color:var(--muted);padding:28px 10px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:grid;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:#596a80;font-weight:650}.field input,.field select{width:100%;border:1px solid #dce3ed;border-radius:9px;padding:10px 11px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2864dc18}.help{font-size:11px;color:var(--muted)}.form-actions{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}.notice{background:#f0f5ff;border:1px solid #dce8ff;color:#405b87;padding:12px 14px;border-radius:10px;font-size:12px;margin-bottom:15px}.pill{font-size:11px;padding:4px 8px;border-radius:99px;background:#edf2f8;color:#53647a}.pill.stock{background:#eaf1ff;color:#2864dc}.pill.fund{background:#e9f8f1;color:#16865f}.positive{color:var(--green);font-weight:700}.negative{color:var(--red);font-weight:700}.bar{height:9px;border-radius:20px;background:#edf1f6;overflow:hidden}.bar span{display:block;height:100%;background:var(--blue);border-radius:20px}.allocation{display:grid;gap:13px}.alloc-row{display:grid;grid-template-columns:65px 1fr 90px;gap:10px;align-items:center;font-size:12px}.hidden{display:none!important}.toast{position:fixed;right:22px;bottom:22px;background:#172338;color:#fff;padding:12px 17px;border-radius:10px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:10}.toast.show{opacity:1;transform:translateY(0)}.modal-back{position:fixed;inset:0;background:#0b1527a8;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-back.show{display:flex}.modal{background:white;border-radius:16px;padding:22px;width:min(460px,100%);box-shadow:0 20px 70px #0003}.modal h2{margin:0 0 16px;font-size:18px}.modal .field{margin-bottom:12px}.footer-note{font-size:11px;color:var(--muted);padding:8px 2px}
+@media(max-width:950px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:680px){.app{grid-template-columns:1fr}.sidebar{padding:14px;gap:13px}.brand{display:flex;align-items:baseline;gap:10px}.account-box{max-width:100%}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 11px}.side-note{display:none}main{padding:20px 13px}.top{align-items:flex-start;flex-direction:column}.top h1{font-size:22px}.cards{gap:9px}.metric{padding:13px}.metric .value{font-size:20px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:15px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><b>◈ Smart Investment</b><span>SIMULATOR · V0.1.2</span></div>
+  <div class="account-box"><label>目前模擬帳戶</label><select id="accountSelect"></select></div>
+  <nav class="nav">
+    <button class="active" data-view="dashboard"><span class="ico">▦</span>投資總覽</button>
+    <button data-view="trade"><span class="ico">⇄</span>模擬交易</button>
+    <button data-view="holdings"><span class="ico">▤</span>我的持倉</button>
+    <button data-view="history"><span class="ico">◷</span>交易紀錄</button>
+    <button data-view="assets"><span class="ico">◎</span>標的與行情</button>
+    <button data-view="settings"><span class="ico">⚙</span>帳戶設定</button>
+  </nav>
+  <div class="side-note">純模擬用途 · 不連接券商<br>資料保存在目前瀏覽器</div>
+</aside>
+<main>
+  <header class="top">
+    <div><div class="eyebrow">PERSONAL INVESTMENT LAB</div><h1 id="pageTitle">投資總覽</h1></div>
+    <div class="top-actions"><button class="btn-light" id="exportBtn">匯出備份</button><button class="btn-primary" id="quickTrade">＋ 新增交易</button></div>
+  </header>
+
+  <section class="view active" id="view-dashboard">
+    <div class="cards">
+      <div class="card metric"><div class="label">投資總資產</div><div class="value" id="mTotal">NT$ 1,000,000</div><small>現金＋持有市值</small></div>
+      <div class="card metric"><div class="label">可用現金</div><div class="value" id="mCash">NT$ 1,000,000</div><small>目前帳戶可用餘額</small></div>
+      <div class="card metric"><div class="label">投資總損益</div><div class="value" id="mPnl">NT$ 0</div><small id="mPnlSub">含已實現及未實現損益</small></div>
+      <div class="card metric"><div class="label">投資報酬率</div><div class="value" id="mReturn">0.00%</div><small>以初始資金為基準</small></div>
+    </div>
+    <div class="two">
+      <div class="panel"><div class="panel-head"><div><h2>投資組合</h2><div class="sub">目前持有標的市值與損益</div></div><span class="pill" id="holdingCount">0 項標的</span></div><div class="table-wrap"><table><thead><tr><th>標的</th><th>持有數量</th><th>市值</th><th>未實現損益</th></tr></thead><tbody id="dashHoldings"></tbody></table></div></div>
+      <div class="panel"><div class="panel-head"><div><h2>資產配置</h2><div class="sub">依目前持有市值分類</div></div></div><div class="allocation" id="allocation"></div></div>
+    </div>
+    <div class="panel"><div class="panel-head"><div><h2>最近交易</h2><div class="sub">最新五筆交易紀錄</div></div><button class="btn-light" data-goto="history">查看全部</button></div><div class="table-wrap"><table><thead><tr><th>日期</th><th>標的</th><th>類型</th><th>數量</th><th>成交價格</th><th>交易金額</th></tr></thead><tbody id="recentTrades"></tbody></table></div></div>
+    <div class="footer-note">行情價格由使用者自行維護；總資產及損益依目前輸入資料即時計算。</div>
+  </section>
+
+  <section class="view" id="view-trade">
+    <div class="panel">
+      <div class="panel-head"><div><h2>新增模擬交易</h2><div class="sub">請選擇投資標的並輸入成交資訊</div></div><span class="pill">模擬交易</span></div>
+      <div class="notice">買進／申購會扣除交易金額及費用；賣出／贖回會增加扣除費用後的收入。交易送出後會更新帳戶現金與持倉。</div>
+      <form id="tradeForm">
+        <div class="form-grid">
+          <div class="field"><label>交易方向</label><select id="tradeType"><option value="BUY">買進／申購</option><option value="SELL">賣出／贖回</option></select></div>
+          <div class="field"><label>交易日期</label><input type="date" id="tradeDate" required></div>
+          <div class="field full"><label>投資標的</label><select id="tradeAsset" required></select></div>
+          <div class="field"><label>交易金額（元）</label><input type="number" id="tradeAmount" min="0.01" step="0.01" required placeholder="例如 60000"><span class="help">輸入本次買進或賣出的交易總金額，不含手續費及交易稅。</span></div>
+          <div class="field"><label>交易數量／基金單位數</label><input type="number" id="tradeQty" min="0.000001" step="0.000001" required placeholder="例如 1000"></div>
+          <div class="field full"><label>成交價格／基金淨值（元）</label><input type="number" id="tradePrice" min="0.0000001" step="0.0000001" readonly placeholder="依交易金額 ÷ 數量自動計算"><span class="help">自動計算：交易金額 ÷ 交易數量；此欄位不可直接修改。</span></div>
+          <div class="field"><label>手續費率（%）</label><input type="number" id="tradeFeeRate" min="0" step="0.0001" value="0.1425"></div>
+          <div class="field"><label>交易稅率（%）</label><input type="number" id="tradeTaxRate" min="0" step="0.0001" value="0"></div>
+          <div class="field full"><label>交易備註（選填）</label><input type="text" id="tradeNote" placeholder="例如：定期定額、逢低加碼、策略練習"></div>
+        </div>
+        <div class="notice" style="margin-top:16px;margin-bottom:0" id="tradeEstimate">請輸入交易金額及數量，系統將自動計算成交價格，並顯示手續費、交易稅及預估現金變動。</div>
+        <div class="form-actions"><button class="btn-primary" type="submit">確認模擬交易</button><button class="btn-light" type="reset">清除欄位</button><span class="help" id="cashHint"></span></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="view" id="view-holdings">
+    <div class="panel"><div class="panel-head"><div><h2>目前持有部位</h2><div class="sub">依交易紀錄計算平均成本與目前損益</div></div><span class="pill" id="holdingCount2">0 項標的</span></div><div class="table-wrap"><table><thead><tr><th>標的</th><th>類型</th><th>持有數量</th><th>平均成本</th><th>目前價格</th><th>持有成本</th><th>目前市值</th><th>未實現損益</th><th>報酬率</th></tr></thead><tbody id="holdingsTable"></tbody></table></div></div>
+  </section>
+
+  <section class="view" id="view-history">
+    <div class="panel"><div class="panel-head"><div><h2>交易紀錄</h2><div class="sub">此帳戶所有模擬交易</div></div><button class="btn-light" id="exportCsv">匯出 CSV</button></div><div class="table-wrap"><table><thead><tr><th>日期</th><th>標的</th><th>方向</th><th>數量</th><th>價格</th><th>手續費</th><th>交易稅</th><th>現金變動</th><th>備註</th><th>操作</th></tr></thead><tbody id="historyTable"></tbody></table></div></div>
+  </section>
+
+  <section class="view" id="view-assets">
+    <div class="two">
+      <div class="panel"><div class="panel-head"><div><h2>投資標的清單</h2><div class="sub">管理股票、ETF 及基金</div></div><button class="btn-primary" id="addAssetBtn">＋ 新增標的</button></div><div class="table-wrap"><table><thead><tr><th>代碼</th><th>名稱</th><th>類型</th><th>目前價格／淨值</th><th>報價日期</th><th>操作</th></tr></thead><tbody id="assetsTable"></tbody></table></div></div>
+      <div class="panel"><div class="panel-head"><div><h2>更新行情</h2><div class="sub">手動輸入最新價格或基金淨值</div></div></div>
+        <form id="quoteForm"><div class="field"><label>投資標的</label><select id="quoteAsset"></select></div><div class="field" style="margin-top:12px"><label>最新價格／淨值</label><input type="number" id="quotePrice" min="0.0001" step="0.0001" required></div><div class="field" style="margin-top:12px"><label>報價日期</label><input type="date" id="quoteDate" required></div><div class="form-actions"><button class="btn-primary" type="submit">更新行情</button></div></form>
+      </div>
+    </div>
+    <div class="notice">新增標的只建立可交易的商品資料，不會自動建立持倉。價格為手動輸入，請留意報價日期與資料正確性。</div>
+  </section>
+
+  <section class="view" id="view-settings">
+    <div class="two">
+      <div class="panel"><div class="panel-head"><div><h2>投資帳戶管理</h2><div class="sub">每個帳戶擁有獨立的現金及交易紀錄</div></div><button class="btn-primary" id="newAccountBtn">＋ 新增帳戶</button></div><div class="table-wrap"><table><thead><tr><th>帳戶名稱</th><th>初始資金</th><th>建立日期</th><th>操作</th></tr></thead><tbody id="accountsTable"></tbody></table></div></div>
+      <div class="panel"><h2>資料備份與還原</h2><p class="sub">資料儲存在目前瀏覽器的 LocalStorage。清除瀏覽器資料可能造成紀錄遺失，請定期匯出備份。</p><div class="form-actions"><button class="btn-primary" id="exportBtn2">下載 JSON 備份</button><label class="btn-outline" for="importFile">匯入 JSON 備份</label><input class="hidden" type="file" id="importFile" accept=".json,application/json"></div><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h2>重設目前帳戶</h2><p class="sub">刪除目前帳戶的交易紀錄並恢復初始現金。此操作無法復原。</p><button class="btn-danger" id="resetAccountBtn">重設目前帳戶</button></div>
+    </div>
+    <div class="panel"><h2>模擬費率與計算規則</h2><p class="sub">股票／ETF 預設買賣手續費 0.1425%；一般股票賣出交易稅 0.3%；ETF 賣出交易稅 0.1%。基金費率於交易時自行輸入。此原型不處理最低手續費、券商折扣、基金申購贖回級距及配息稅務。</p></div>
+  </section>
+</main>
+</div>
+
+<div class="modal-back" id="modalBack"><div class="modal"><h2 id="modalTitle">新增標的</h2><form id="assetForm">
+  <div class="field"><label>商品代碼</label><input id="assetCode" required maxlength="20" placeholder="例如 0050、2330"></div>
+  <div class="field"><label>商品名稱</label><input id="assetName" required placeholder="例如 元大台灣50"></div>
+  <div class="field"><label>商品類型</label><select id="assetType"><option value="STOCK">股票</option><option value="ETF">ETF</option><option value="FUND">基金</option></select></div>
+  <div class="field"><label>目前價格／淨值（元）</label><input id="assetInitialPrice" type="number" min="0" step="0.0001" value="0" required></div>
+  <div class="field"><label>報價日期</label><input id="assetInitialDate" type="date" required></div>
+  <div class="form-actions"><button class="btn-primary" type="submit">儲存標的</button><button class="btn-light" type="button" id="cancelModal">取消</button></div>
+</form></div></div>
+<div class="modal-back" id="editBack"><div class="modal" style="width:min(640px,100%);max-height:92vh;overflow:auto"><h2>修改交易紀錄</h2><form id="editForm">
+  <div class="form-grid">
+   <div class="field"><label>交易日期</label><input type="date" id="editDate" required></div>
+   <div class="field"><label>交易類型</label><select id="editType"><option value="BUY">買進／申購</option><option value="SELL">賣出／贖回</option></select></div>
+   <div class="field full"><label>投資標的</label><select id="editAsset" required></select></div>
+   <div class="field"><label>交易金額（元）</label><input type="number" id="editAmount" min="0.01" step="0.01" required></div>
+   <div class="field"><label>交易數量／基金單位數</label><input type="number" id="editQty" min="0.000001" step="0.000001" required></div>
+   <div class="field full"><label>成交價格／基金淨值（元）</label><input type="number" id="editPrice" min="0.0000001" step="0.0000001" required><span class="help">修改金額或數量會自動換算價格；直接修改價格則以「價格 × 數量」換算交易金額。</span></div>
+   <div class="field"><label>手續費（元）</label><input type="number" id="editFee" min="0" step="0.01" required></div>
+   <div class="field"><label>交易稅（元）</label><input type="number" id="editTax" min="0" step="0.01" required></div>
+   <div class="field full"><button class="btn-light" type="button" id="editAutoFee" style="justify-self:start">依預設費率重算手續費／交易稅</button></div>
+   <div class="field full"><label>交易備註（選填）</label><input type="text" id="editNote"></div>
+  </div>
+  <div class="notice" style="margin-top:14px;margin-bottom:0" id="editEstimate"></div>
+  <div class="form-actions"><button class="btn-primary" type="submit">儲存修改</button><button class="btn-light" type="button" id="cancelEdit">取消</button></div>
+</form></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "smartInvestmentSimulator_v01";
+const today = () => new Date().toISOString().slice(0,10);
+const uid = prefix => prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const money = n => "NT$ " + Number(n||0).toLocaleString("zh-TW",{minimumFractionDigits:2,maximumFractionDigits:2});
+const num = n => Number(n||0).toLocaleString("zh-TW",{maximumFractionDigits:4});
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const seed = {
+ version:"0.1.2", activeAccountId:"account_default",
+ accounts:[{id:"account_default",name:"我的投資帳戶",initialCapital:1000000,createdAt:today()}],
+ assets:[
+  {id:"a0050",code:"0050",name:"元大台灣50",type:"ETF",price:0,priceDate:today()},
+  {id:"a0056",code:"0056",name:"元大高股息",type:"ETF",price:0,priceDate:today()},
+  {id:"a2330",code:"2330",name:"台積電",type:"STOCK",price:0,priceDate:today()},
+  {id:"afund",code:"FUND001",name:"我的基金範例",type:"FUND",price:0,priceDate:today()}
+ ],transactions:[]
+};
+let db = load();
+function load(){try{const x=JSON.parse(localStorage.getItem(STORAGE_KEY));if(x&&Array.isArray(x.accounts)&&Array.isArray(x.assets)&&Array.isArray(x.transactions))return x;}catch(e){}return structuredClone(seed);}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(db));}
+function account(){return db.accounts.find(a=>a.id===db.activeAccountId)||db.accounts[0];}
+function asset(id){return db.assets.find(a=>a.id===id);}
+const txCmp=(a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0);
+function txs(){return db.transactions.filter(t=>t.accountId===account().id).sort(txCmp);}
+// 依時間順序重播交易，檢查任何時點現金與持股數量是否為負；有問題時回傳訊息，否則回傳 null
+function validateTxs(list){
+ let cash=account().initialCapital;const q={};
+ for(const t of list.slice().sort(txCmp)){
+  const a=asset(t.assetId),nm=a?a.code:"標的";
+  if(t.type==="BUY"){cash-=t.gross+t.fee+t.tax;q[t.assetId]=(q[t.assetId]||0)+t.quantity;if(cash<-1e-7)return `修改後 ${t.date} 的買進 ${nm} 會造成現金不足（缺 ${money(-cash)}）。`;}
+  else if(t.type==="SELL"){if((q[t.assetId]||0)<t.quantity-1e-8)return `修改後 ${t.date} 賣出 ${nm} 的數量超過當時持有數量。`;q[t.assetId]-=t.quantity;cash+=t.gross-t.fee-t.tax;}
+  else cash+=t.netAmount||0;
+ }
+ return null;
+}
+function calculate(txList=txs()){
+ const positions={};let realized=0,fees=0,taxes=0,dividends=0;
+ for(const t of txList){
+  const a=asset(t.assetId);if(!a)continue;
+  const p=positions[t.assetId] ||= {asset:a,qty:0,cost:0,realized:0};
+  fees+=t.fee;taxes+=t.tax;
+  if(t.type==="BUY"){
+   p.qty+=t.quantity;p.cost+=t.gross+t.fee+t.tax;
+  }else if(t.type==="SELL"){
+   const avg=p.qty>0?p.cost/p.qty:0;const soldCost=avg*t.quantity;
+   const gain=t.gross-t.fee-t.tax-soldCost;
+   p.qty-=t.quantity;p.cost-=soldCost;p.realized+=gain;realized+=gain;
+  }else if(t.type==="DIVIDEND"){dividends+=t.netAmount||0;}
+ }
+ const list=Object.values(positions).filter(p=>p.qty>1e-8).map(p=>{
+  const price=Number(p.asset.price)||0,market=p.qty*price,unrealized=market-p.cost;
+  return {...p,market,unrealized,avg:p.qty?p.cost/p.qty:0,returnPct:p.cost?unrealized/p.cost*100:0};
+ });
+ const cash=account().initialCapital+txList.reduce((s,t)=>s+(t.type==="BUY"?-(t.gross+t.fee+t.tax):t.type==="SELL"?(t.gross-t.fee-t.tax):t.netAmount||0),0);
+ const market=list.reduce((s,p)=>s+p.market,0),cost=list.reduce((s,p)=>s+p.cost,0);
+ const total=cash+market, totalPnl=realized+list.reduce((s,p)=>s+p.unrealized,0)+dividends;
+ return {list,cash,market,total,cost,realized,unrealized:market-cost,totalPnl,dividends,fees,taxes,returnPct:account().initialCapital?totalPnl/account().initialCapital*100:0};
+}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2500);}
+function typeName(t){return ({STOCK:"股票",ETF:"ETF",FUND:"基金"})[t]||t;}
+function signClass(n){return n>=0?"positive":"negative";}
+function render(){
+ const a=account(),c=calculate();
+ document.getElementById("accountSelect").innerHTML=db.accounts.map(x=>`<option value="${x.id}" ${x.id===a.id?"selected":""}>${esc(x.name)}</option>`).join("");
+ document.getElementById("mTotal").textContent=money(c.total);document.getElementById("mCash").textContent=money(c.cash);
+ const pnl=document.getElementById("mPnl");pnl.textContent=(c.totalPnl>=0?"+":"")+money(c.totalPnl);pnl.className="value "+(c.totalPnl>=0?"green":"red");
+ document.getElementById("mPnlSub").textContent=`已實現 ${money(c.realized)} · 未實現 ${money(c.unrealized)}`;
+ const ret=document.getElementById("mReturn");ret.textContent=c.returnPct.toFixed(2)+"%";ret.className="value "+(c.returnPct>=0?"green":"red");
+ document.getElementById("holdingCount").textContent=c.list.length+" 項標的";document.getElementById("holdingCount2").textContent=c.list.length+" 項標的";
+ const rows=c.list.map(p=>`<tr><td><b>${esc(p.asset.code)}</b><div class="sub">${esc(p.asset.name)}</div></td><td>${num(p.qty)}</td><td>${money(p.market)}</td><td class="${signClass(p.unrealized)}">${money(p.unrealized)}</td></tr>`).join("");
+ document.getElementById("dashHoldings").innerHTML=rows||`<tr><td colspan="4" class="empty">尚無持倉，請前往「模擬交易」新增第一筆投資。</td></tr>`;
+ document.getElementById("holdingsTable").innerHTML=c.list.map(p=>`<tr><td><b>${esc(p.asset.code)}</b><div class="sub">${esc(p.asset.name)}</div></td><td>${typeName(p.asset.type)}</td><td>${num(p.qty)}</td><td>${money(p.avg)}</td><td>${money(p.asset.price)}</td><td>${money(p.cost)}</td><td>${money(p.market)}</td><td class="${signClass(p.unrealized)}">${money(p.unrealized)}</td><td class="${signClass(p.returnPct)}">${p.returnPct.toFixed(2)}%</td></tr>`).join("")||`<tr><td colspan="9" class="empty">目前沒有持倉資料。</td></tr>`;
+ const groups={STOCK:0,ETF:0,FUND:0};c.list.forEach(p=>groups[p.asset.type]=(groups[p.asset.type]||0)+p.market);
+ document.getElementById("allocation").innerHTML=Object.entries(groups).map(([k,v])=>`<div><div class="alloc-row"><span>${typeName(k)}</span><div class="bar"><span style="width:${c.market?v/c.market*100:0}%"></span></div><b style="text-align:right">${c.market?(v/c.market*100).toFixed(1):"0.0"}%</b></div><div class="sub" style="margin-left:75px">${money(v)}</div></div>`).join("");
+ const all=txs().slice().reverse();
+ document.getElementById("recentTrades").innerHTML=all.slice(0,5).map(t=>tradeRow(t,false)).join("")||`<tr><td colspan="6" class="empty">尚無交易紀錄。</td></tr>`;
+ document.getElementById("historyTable").innerHTML=all.map(t=>tradeRow(t,true)).join("")||`<tr><td colspan="10" class="empty">尚無交易紀錄。</td></tr>`;
+ document.getElementById("assetsTable").innerHTML=db.assets.map(x=>`<tr><td><b>${esc(x.code)}</b></td><td>${esc(x.name)}</td><td><span class="pill ${x.type==="FUND"?"fund":"stock"}">${typeName(x.type)}</span></td><td>${money(x.price)}</td><td>${esc(x.priceDate||"—")}</td><td><button class="btn-light" style="padding:6px 9px" onclick="editQuote('${x.id}')">更新</button> <button class="btn-danger" style="padding:6px 9px" onclick="deleteAsset('${x.id}')">刪除</button></td></tr>`).join("");
+ document.getElementById("accountsTable").innerHTML=db.accounts.map(x=>`<tr><td><b>${esc(x.name)}</b>${x.id===a.id?' <span class="pill">目前使用</span>':""}</td><td>${money(x.initialCapital)}</td><td>${esc(x.createdAt)}</td><td>${db.accounts.length>1?`<button class="btn-danger" style="padding:6px 9px" onclick="deleteAccount('${x.id}')">刪除</button>`:"—"}</td></tr>`).join("");
+ const options=db.assets.map(x=>`<option value="${x.id}">${esc(x.code)} · ${esc(x.name)}</option>`).join("");
+ document.getElementById("tradeAsset").innerHTML=options;document.getElementById("quoteAsset").innerHTML=options;
+ document.getElementById("cashHint").textContent="目前可用現金："+money(c.cash);
+ updateEstimate();
+}
+function tradeRow(t,full){
+ const a=asset(t.assetId),name=a?`${a.code} ${a.name}`:"已刪除標的",isBuy=t.type==="BUY";
+ const direction=isBuy?"買進／申購":t.type==="SELL"?"賣出／贖回":t.type;
+ const cashChange=isBuy?-(t.gross+t.fee+t.tax):(t.gross-t.fee-t.tax);
+ if(!full)return `<tr><td>${esc(t.date)}</td><td>${esc(name)}</td><td>${direction}</td><td>${num(t.quantity)}</td><td>${money(t.price)}</td><td>${money(t.gross)}</td></tr>`;
+ return `<tr><td>${esc(t.date)}</td><td>${esc(name)}</td><td><span class="pill ${isBuy?"stock":"fund"}">${direction}</span></td><td>${num(t.quantity)}</td><td>${money(t.price)}</td><td>${money(t.fee)}</td><td>${money(t.tax)}</td><td class="${cashChange<0?"negative":"positive"}">${money(cashChange)}</td><td>${esc(t.note||"—")}</td><td style="white-space:nowrap">${t.type==="BUY"||t.type==="SELL"?`<button class="btn-light" style="padding:5px 8px;margin-right:4px" onclick="editTrade('${t.id}')">修改</button>`:""}<button class="btn-danger" style="padding:5px 8px" onclick="deleteTrade('${t.id}')">刪除</button></td></tr>`;
+}
+function updateEstimate(){
+ const amount=Number(document.getElementById("tradeAmount").value),qty=Number(document.getElementById("tradeQty").value),fr=Number(document.getElementById("tradeFeeRate").value)/100,tr=Number(document.getElementById("tradeTaxRate").value)/100;
+ const valid=amount>0&&qty>0,price=valid?amount/qty:0,gross=valid?amount:0,fee=gross*fr,tax=gross*tr,buy=document.getElementById("tradeType").value==="BUY";
+ document.getElementById("tradePrice").value=valid?price.toFixed(7).replace(/\.?0+$/,""):"";
+ document.getElementById("tradeEstimate").textContent=valid?`交易金額 ${money(gross)}｜自動成交價格 ${price.toLocaleString("zh-TW",{maximumFractionDigits:7})} 元｜手續費 ${money(fee)}｜交易稅 ${money(tax)}｜${buy?"預計扣款":"預計入帳"} ${money(buy?gross+fee+tax:gross-fee-tax)}`:"請輸入交易金額及數量，系統將自動計算成交價格。";
+}
+function showView(v){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+v));document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===v));document.getElementById("pageTitle").textContent=({dashboard:"投資總覽",trade:"模擬交易",holdings:"我的持倉",history:"交易紀錄",assets:"標的與行情",settings:"帳戶設定"})[v];}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.goto)));
+document.getElementById("quickTrade").onclick=()=>showView("trade");
+document.getElementById("accountSelect").onchange=e=>{db.activeAccountId=e.target.value;save();render();};
+["tradeAmount","tradeQty","tradeFeeRate","tradeTaxRate","tradeType"].forEach(id=>document.getElementById(id).addEventListener("input",updateEstimate));
+document.getElementById("tradeAsset").onchange=()=>updateEstimate();
+document.getElementById("tradeForm").addEventListener("submit",e=>{
+ e.preventDefault();const type=document.getElementById("tradeType").value,aid=document.getElementById("tradeAsset").value,a=asset(aid),date=document.getElementById("tradeDate").value,gross=Number(document.getElementById("tradeAmount").value),quantity=Number(document.getElementById("tradeQty").value);
+ if(!a||!date||gross<=0||quantity<=0)return toast("請確認交易金額及數量。");
+ const price=gross/quantity,fee=gross*Number(document.getElementById("tradeFeeRate").value)/100,tax=gross*Number(document.getElementById("tradeTaxRate").value)/100,c=calculate();
+ if(type==="BUY"&&gross+fee+tax>c.cash+1e-7)return toast("可用現金不足，無法完成買進。");
+ if(type==="SELL"){const pos=c.list.find(p=>p.asset.id===aid);if(!pos||quantity>pos.qty+1e-8)return toast("賣出數量不可超過目前持有數量。");}
+ db.transactions.push({id:uid("trade"),accountId:account().id,assetId:aid,type,date,quantity,price,gross,fee,tax,note:document.getElementById("tradeNote").value.trim(),createdAt:Date.now()});
+ save();e.target.reset();document.getElementById("tradeDate").value=today();document.getElementById("tradeFeeRate").value="0.1425";document.getElementById("tradeTaxRate").value="0";document.getElementById("tradePrice").value="";updateEstimate();render();toast("模擬交易已完成。");showView("dashboard");
+});
+document.getElementById("tradeDate").value=today();document.getElementById("quoteDate").value=today();document.getElementById("assetInitialDate").value=today();
+document.getElementById("tradeType").onchange=()=>{const a=asset(document.getElementById("tradeAsset").value);document.getElementById("tradeTaxRate").value=a?.type==="ETF"&&document.getElementById("tradeType").value==="SELL"?"0.1":a?.type==="STOCK"&&document.getElementById("tradeType").value==="SELL"?"0.3":"0";updateEstimate();};
+document.getElementById("tradeAsset").addEventListener("change",()=>document.getElementById("tradeType").dispatchEvent(new Event("change")));
+document.getElementById("quoteForm").addEventListener("submit",e=>{e.preventDefault();const a=asset(document.getElementById("quoteAsset").value);if(!a)return;a.price=Number(document.getElementById("quotePrice").value);a.priceDate=document.getElementById("quoteDate").value;save();render();toast("行情已更新。");});
+window.editQuote=id=>{const a=asset(id);document.getElementById("quoteAsset").value=id;document.getElementById("quotePrice").value=a.price;document.getElementById("quoteDate").value=today();document.getElementById("quotePrice").focus();};
+const modal=document.getElementById("modalBack");
+document.getElementById("addAssetBtn").onclick=()=>{document.getElementById("assetForm").reset();document.getElementById("assetInitialDate").value=today();modal.classList.add("show");};
+document.getElementById("cancelModal").onclick=()=>modal.classList.remove("show");
+document.getElementById("assetForm").onsubmit=e=>{e.preventDefault();const code=document.getElementById("assetCode").value.trim().toUpperCase();if(db.assets.some(a=>a.code===code))return toast("此商品代碼已存在。");db.assets.push({id:uid("asset"),code,name:document.getElementById("assetName").value.trim(),type:document.getElementById("assetType").value,price:Number(document.getElementById("assetInitialPrice").value),priceDate:document.getElementById("assetInitialDate").value});save();render();modal.classList.remove("show");toast("投資標的已新增。");};
+document.getElementById("newAccountBtn").onclick=()=>{const name=prompt("請輸入新投資帳戶名稱：");if(!name||!name.trim())return;const cap=prompt("請輸入此帳戶初始虛擬資金（元）：","1000000");if(cap===null)return;const n=Number(cap);if(!Number.isFinite(n)||n<0)return toast("初始資金格式錯誤。");const a={id:uid("account"),name:name.trim(),initialCapital:n,createdAt:today()};db.accounts.push(a);db.activeAccountId=a.id;save();render();toast("新投資帳戶已建立。");};
+window.deleteAccount=id=>{const a=db.accounts.find(x=>x.id===id);if(!a||!confirm(`確定刪除「${a.name}」及其所有交易紀錄？此操作無法復原。`))return;db.accounts=db.accounts.filter(x=>x.id!==id);db.transactions=db.transactions.filter(t=>t.accountId!==id);if(db.activeAccountId===id)db.activeAccountId=db.accounts[0].id;save();render();toast("帳戶已刪除。");};
+let editingId=null;
+const $=id=>document.getElementById(id);
+function editEstimate(){
+ const g=Number($("editAmount").value),f=Number($("editFee").value)||0,x=Number($("editTax").value)||0,buy=$("editType").value==="BUY";
+ $("editEstimate").textContent=g>0?`${buy?"預計扣款":"預計入帳"} ${money(buy?g+f+x:g-f-x)}（交易金額 ${money(g)}｜手續費 ${money(f)}｜交易稅 ${money(x)}）`:"請輸入交易金額。";
+}
+function editSyncPrice(){const g=Number($("editAmount").value),q=Number($("editQty").value);$("editPrice").value=g>0&&q>0?(g/q).toFixed(7).replace(/\.?0+$/,""):"";}
+["editAmount","editQty"].forEach(id=>$(id).addEventListener("input",()=>{editSyncPrice();editEstimate();}));
+$("editPrice").addEventListener("input",()=>{const p=Number($("editPrice").value),q=Number($("editQty").value);if(p>0&&q>0)$("editAmount").value=(Math.round(p*q*100)/100).toString();editEstimate();});
+["editFee","editTax","editType"].forEach(id=>$(id).addEventListener("input",editEstimate));
+$("editAutoFee").onclick=()=>{
+ const g=Number($("editAmount").value)||0,a=asset($("editAsset").value),sell=$("editType").value==="SELL";
+ $("editFee").value=(Math.round(g*0.001425*100)/100).toString();
+ $("editTax").value=(Math.round(g*(sell?(a?.type==="ETF"?0.001:a?.type==="STOCK"?0.003:0):0)*100)/100).toString();editEstimate();
+};
+window.editTrade=id=>{
+ const t=db.transactions.find(x=>x.id===id);if(!t)return;editingId=id;
+ $("editAsset").innerHTML=db.assets.map(x=>`<option value="${x.id}">${esc(x.code)} · ${esc(x.name)}</option>`).join("");
+ if(!asset(t.assetId))$("editAsset").insertAdjacentHTML("afterbegin",`<option value="${esc(t.assetId)}">（已刪除標的）</option>`);
+ $("editAsset").value=t.assetId;$("editDate").value=t.date;$("editType").value=t.type;
+ $("editAmount").value=t.gross;$("editQty").value=t.quantity;$("editPrice").value=t.price;
+ $("editFee").value=t.fee;$("editTax").value=t.tax;$("editNote").value=t.note||"";
+ editEstimate();$("editBack").classList.add("show");
+};
+function closeEdit(){editingId=null;$("editBack").classList.remove("show");}
+$("cancelEdit").onclick=closeEdit;
+$("editForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const idx=db.transactions.findIndex(x=>x.id===editingId);if(idx<0)return closeEdit();
+ const old=db.transactions[idx],gross=Number($("editAmount").value),quantity=Number($("editQty").value),fee=Number($("editFee").value),tax=Number($("editTax").value),date=$("editDate").value,assetId=$("editAsset").value;
+ if(!asset(assetId)||!date)return toast("請確認日期及投資標的。");
+ if(!(gross>0)||!(quantity>0))return toast("交易金額及數量必須大於 0。");
+ if(!(fee>=0)||!(tax>=0))return toast("手續費及交易稅不可為負數。");
+ const updated={...old,assetId,type:$("editType").value,date,quantity,gross,price:gross/quantity,fee,tax,note:$("editNote").value.trim(),updatedAt:Date.now()};
+ const err=validateTxs(db.transactions.filter(t=>t.accountId===old.accountId).map(t=>t.id===old.id?updated:t));
+ if(err)return toast(err);
+ db.transactions[idx]=updated;save();closeEdit();render();toast("交易紀錄已修改，現金與持倉已重新計算。");
+});
+window.deleteAsset=id=>{
+ const a=asset(id);if(!a)return;
+ const used=db.transactions.filter(t=>t.assetId===id).length;
+ if(used)return toast(`「${a.code} ${a.name}」已有 ${used} 筆交易紀錄，無法刪除。請先刪除相關交易。`);
+ if(!confirm(`確定刪除標的「${a.code} ${a.name}」？`))return;
+ db.assets=db.assets.filter(x=>x.id!==id);save();render();toast("投資標的已刪除。");
+};
+window.deleteTrade=id=>{if(!confirm("確定刪除這筆交易？刪除後現金及持倉將重新計算。"))return;db.transactions=db.transactions.filter(t=>t.id!==id);save();render();toast("交易紀錄已刪除。");};
+document.getElementById("resetAccountBtn").onclick=()=>{if(!confirm("確定重設目前帳戶？所有交易紀錄將永久刪除。"))return;db.transactions=db.transactions.filter(t=>t.accountId!==account().id);save();render();toast("目前帳戶已重設。");};
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+function exportJson(){download("smart-investment-backup-"+today()+".json",JSON.stringify(db,null,2),"application/json");}
+document.getElementById("exportBtn").onclick=exportJson;document.getElementById("exportBtn2").onclick=exportJson;
+document.getElementById("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.accounts)||!Array.isArray(x.assets)||!Array.isArray(x.transactions))throw Error();if(!confirm("匯入將覆蓋目前所有模擬投資資料，確定繼續？"))return;db=x;if(!db.accounts.some(a=>a.id===db.activeAccountId))db.activeAccountId=db.accounts[0].id;save();render();toast("資料匯入成功。");}catch(err){toast("檔案格式不正確，無法匯入。");}e.target.value="";};
+document.getElementById("exportCsv").onclick=()=>{const lines=[["日期","商品代碼","商品名稱","方向","數量","價格","交易金額","手續費","交易稅","備註"],...txs().map(t=>{const a=asset(t.assetId)||{};return[t.date,a.code||"",a.name||"",t.type,t.quantity,t.price,t.gross,t.fee,t.tax,t.note||""];})];const csv="\uFEFF"+lines.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");download("investment-transactions-"+today()+".csv",csv,"text/csv;charset=utf-8");};
+// 點選日期欄位任何位置即開啟日期選擇器
+document.querySelectorAll('input[type="date"]').forEach(el=>el.addEventListener("click",()=>{try{el.showPicker();}catch(e){}}));
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聲之殿堂 · 樂器介紹 Hall of Sound</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Noto+Serif+TC:wght@300;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        :root {
+            --gold: #c9a55c;
+            --gold-soft: #e8d5a3;
+            --wine: #5b0f20;
+            --wine-deep: #2a060e;
+            --ink: #0e0a0b;
+            --ink-2: #150e10;
+            --ivory: #f4ecd8;
+            --serif: 'Cormorant Garamond', 'Noto Serif TC', 'Songti TC', serif;
+            --serif-tc: 'Noto Serif TC', 'Cormorant Garamond', 'Songti TC', serif;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--ink);
+            color: var(--ivory);
+            font-family: var(--serif-tc);
+            font-weight: 300;
+            line-height: 1.9;
+        }
+
+        section[id] { scroll-margin-top: 64px; }
+
+        /* ===== nav ===== */
+        .navbar {
+            background: rgba(10, 6, 7, .96) !important;
+            border-bottom: 1px solid rgba(201, 165, 92, .35);
+            backdrop-filter: blur(6px);
+        }
+        .navbar-brand {
+            font-family: var(--serif);
+            font-size: 1.5rem;
+            letter-spacing: .12em;
+            color: var(--gold-soft) !important;
+        }
+        .navbar-brand small {
+            font-style: italic;
+            font-size: .8rem;
+            letter-spacing: .08em;
+            color: var(--gold);
+            margin-left: .5rem;
+        }
+        .navbar .nav-link {
+            letter-spacing: .18em;
+            font-size: .9rem;
+            color: rgba(244, 236, 216, .7);
+            transition: color .25s;
+        }
+        .navbar .nav-link:hover,
+        .navbar .nav-link.active { color: var(--gold-soft); }
+        .navbar .form-control {
+            background: transparent;
+            border: 0;
+            border-bottom: 1px solid rgba(201, 165, 92, .5);
+            border-radius: 0;
+            color: var(--ivory);
+            font-size: .9rem;
+        }
+        .navbar .form-control::placeholder { color: rgba(244, 236, 216, .4); }
+        .navbar .form-control:focus { box-shadow: none; border-color: var(--gold-soft); background: transparent; color: var(--ivory); }
+        .btn-gold {
+            background: transparent;
+            color: var(--gold-soft);
+            border: 1px solid var(--gold);
+            border-radius: 0;
+            letter-spacing: .2em;
+            font-size: .85rem;
+            padding: .4rem 1.1rem;
+            transition: all .25s;
+        }
+        .btn-gold:hover { background: var(--gold); color: var(--ink); }
+
+        /* ===== carousel / hero ===== */
+        .hero-slide {
+            position: relative;
+            height: 78vh;
+            min-height: 460px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse 45% 70% at 50% 0%, rgba(232, 213, 163, .28), transparent 70%),
+                radial-gradient(ellipse at 50% 120%, rgba(201, 165, 92, .18), transparent 60%),
+                linear-gradient(180deg, var(--wine-deep), #100508 70%, #0a0506);
+        }
+        .hero-slide.s2 { background:
+                radial-gradient(ellipse 45% 70% at 50% 0%, rgba(232, 213, 163, .25), transparent 70%),
+                linear-gradient(180deg, #1c0a14, #0d0609 75%); }
+        .hero-slide.s3 { background:
+                radial-gradient(ellipse 45% 70% at 50% 0%, rgba(232, 213, 163, .3), transparent 70%),
+                linear-gradient(180deg, #2b1308, #0f0706 75%); }
+        /* stage curtains */
+        .hero-slide::before,
+        .hero-slide::after {
+            content: "";
+            position: absolute;
+            top: 0; bottom: 0;
+            width: 20%;
+            z-index: 1;
+            background: repeating-linear-gradient(90deg, #6a1226 0 16px, #3f0915 16px 34px, #55101f 34px 46px);
+            opacity: .75;
+        }
+        .hero-slide::before { left: 0; -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent); mask-image: linear-gradient(90deg, #000 30%, transparent); }
+        .hero-slide::after { right: 0; -webkit-mask-image: linear-gradient(270deg, #000 30%, transparent); mask-image: linear-gradient(270deg, #000 30%, transparent); }
+        .hero-scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+        .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; object-fit: cover; filter: brightness(.5) saturate(.95); }
+        .hero-inner { position: relative; z-index: 2; padding: 0 12%; }
+        .eyebrow {
+            font-family: var(--serif);
+            font-style: italic;
+            color: var(--gold);
+            letter-spacing: .3em;
+            font-size: 1.05rem;
+            text-transform: uppercase;
+        }
+        .hero-inner h1 {
+            font-weight: 700;
+            font-size: clamp(2rem, 5.2vw, 4rem);
+            letter-spacing: .12em;
+            color: var(--ivory);
+            margin: .6rem 0 1rem;
+            text-shadow: 0 4px 30px rgba(0, 0, 0, .6);
+        }
+        .hero-inner p { color: rgba(244, 236, 216, .75); letter-spacing: .12em; max-width: 36rem; margin: 0 auto 1.8rem; }
+        .ornament { display: inline-flex; align-items: center; gap: .8rem; color: var(--gold); }
+        .ornament::before, .ornament::after { content: ""; width: 60px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+        .ornament::after { transform: scaleX(-1); }
+        .carousel-indicators [data-bs-target] { background-color: var(--gold); height: 2px; width: 30px; }
+
+        /* ===== section header ===== */
+        .sec { padding: 5.5rem 0 4rem; }
+        .sec.alt { background: linear-gradient(180deg, #170b0f, #0e0809); }
+        .sec-head { text-align: center; margin-bottom: 1.5rem; }
+        .sec-head .roman { font-family: var(--serif); font-style: italic; color: var(--gold); font-size: 1.2rem; letter-spacing: .3em; }
+        .sec-head h2 { font-weight: 700; letter-spacing: .25em; font-size: clamp(1.7rem, 3.4vw, 2.5rem); margin: .3rem 0 .6rem; color: var(--ivory); }
+        .sec-head p { color: rgba(244, 236, 216, .6); letter-spacing: .1em; max-width: 38rem; margin: .8rem auto 0; }
+
+        /* ===== instrument card (.box) ===== */
+        .col > .box, [class*="col-"] > .box { height: 100%; }
+        .box {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            padding: 1.8rem 1.7rem 1.5rem;
+            background: linear-gradient(160deg, #1d1215 0%, #120b0d 60%, #0d0809 100%);
+            border: 1px solid rgba(201, 165, 92, .25);
+            outline: 1px solid rgba(201, 165, 92, .1);
+            outline-offset: 5px;
+            overflow: hidden;
+            transition: transform .35s ease, border-color .35s, box-shadow .35s;
+        }
+        .box:hover { transform: translateY(-4px); border-color: rgba(201, 165, 92, .6); }
+        .box.playing { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(201, 165, 92, .3), 0 0 40px rgba(201, 165, 92, .22); }
+        .box.flash { animation: flash 1.6s ease; }
+        @keyframes flash { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 2px var(--gold), 0 0 50px rgba(201, 165, 92, .5); } }
+        .mark {
+            position: absolute;
+            right: 1.1rem; bottom: .6rem;
+            font-family: var(--serif);
+            font-style: italic;
+            font-weight: 600;
+            font-size: clamp(2.4rem, 4.2vw, 3.4rem);
+            color: #e9c46a;
+            text-shadow: 0 0 14px rgba(233, 196, 106, .55), 0 1px 0 #000;
+            pointer-events: none;
+            white-space: nowrap;
+            line-height: 1;
+        }
+        /* 右下角英文名專屬一條空間，不與上方文字重疊 */
+        .box { padding-bottom: 4.8rem; }
+        .numeral { font-family: var(--serif); font-style: italic; color: var(--gold); font-size: 1.4rem; letter-spacing: .1em; }
+        .tag { font-size: .72rem; letter-spacing: .2em; color: var(--gold-soft); border: 1px solid rgba(201, 165, 92, .4); padding: .1rem .7rem; }
+        .box h3 { font-weight: 700; font-size: 1.9rem; letter-spacing: .2em; margin: .9rem 0 .2rem; color: var(--ivory); }
+        .box h3 small { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.15rem; letter-spacing: .08em; color: var(--gold); margin-left: .5rem; }
+        .box p { font-size: .95rem; color: rgba(244, 236, 216, .78); }
+        .spec { margin: .4rem 0 1.2rem; font-size: .84rem; border-top: 1px solid rgba(201, 165, 92, .2); }
+        .spec div { display: flex; gap: 1rem; padding: .35rem 0; border-bottom: 1px solid rgba(201, 165, 92, .12); }
+        .spec dt { flex: 0 0 3.2rem; color: var(--gold); font-weight: 500; letter-spacing: .15em; }
+        .spec dd { margin: 0; color: rgba(244, 236, 216, .7); }
+        canvas.wave { width: 100%; height: 56px; display: block; margin-top: auto; opacity: .95; }
+        .play-row { display: flex; align-items: center; gap: 1rem; margin-top: .8rem; position: relative; z-index: 2; }
+        .btn-play {
+            display: inline-flex; align-items: center; gap: .6rem;
+            background: transparent;
+            color: var(--gold-soft);
+            border: 1px solid var(--gold);
+            border-radius: 50px;
+            padding: .4rem 1.3rem .4rem 1rem;
+            letter-spacing: .25em;
+            font-size: .85rem;
+            transition: all .25s;
+            white-space: nowrap;
+        }
+        .btn-play:hover { background: rgba(201, 165, 92, .15); color: var(--ivory); }
+        .btn-play .ico { font-size: .8rem; }
+        .playing .btn-play { background: var(--gold); color: var(--ink); }
+        .piece { font-size: .76rem; color: rgba(244, 236, 216, .5); letter-spacing: .08em; line-height: 1.5; }
+
+        /* piano feature */
+        .box.feature { padding: 2.4rem 2.2rem 4.8rem; }
+        .box.feature h3 { font-size: 2.4rem; }
+        #keys { position: relative; height: 150px; display: flex; margin-top: .4rem; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+        #keys .wk {
+            flex: 1;
+            background: linear-gradient(180deg, #f6efdc, #e0d4b4);
+            border: 1px solid #1a1112;
+            border-radius: 0 0 5px 5px;
+            cursor: pointer;
+            transition: background .1s, transform .1s;
+        }
+        #keys .wk:active, #keys .wk.down { background: linear-gradient(180deg, #e8d5a3, #c9a55c); transform: translateY(2px); }
+        #keys .bk {
+            position: absolute; top: 0; width: 6%; height: 62%;
+            background: linear-gradient(180deg, #2a1c1e, #000);
+            border-radius: 0 0 4px 4px;
+            cursor: pointer;
+            z-index: 2;
+            transition: background .1s;
+        }
+        #keys .bk:active, #keys .bk.down { background: linear-gradient(180deg, #7a5d24, #2a1c1e); }
+        .hint { font-size: .78rem; letter-spacing: .15em; color: var(--gold); text-align: center; margin-top: .6rem; font-style: italic; font-family: var(--serif); }
+
+        /* ===== programme (paper) ===== */
+        .paper {
+            background: var(--ivory);
+            color: #26181a;
+            background-image: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, .6), transparent 60%);
+        }
+        .paper .sec-head h2 { color: #2a0f16; }
+        .paper .sec-head .roman { color: #8a6a28; }
+        .paper .sec-head p { color: rgba(38, 24, 26, .65); }
+        .prog {
+            position: relative;
+            height: 100%;
+            display: flex; flex-direction: column;
+            padding: 1.8rem 1.6rem;
+            background: #fbf6e8;
+            border: 1px solid rgba(138, 106, 40, .45);
+            outline: 1px solid rgba(138, 106, 40, .2);
+            outline-offset: 5px;
+        }
+        .prog .when { font-family: var(--serif); color: var(--wine); line-height: 1.1; }
+        .prog .when .d { font-size: 3rem; font-weight: 600; }
+        .prog .when .m { font-size: 1.1rem; font-style: italic; letter-spacing: .15em; margin-left: .4rem; }
+        .prog .where { font-size: .8rem; letter-spacing: .15em; color: #8a6a28; margin: .3rem 0 .9rem; }
+        .prog h4 { font-weight: 700; font-size: 1.2rem; letter-spacing: .08em; line-height: 1.6; color: #2a0f16; }
+        .prog p { font-size: .88rem; color: rgba(38, 24, 26, .75); }
+        .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 1.2rem; }
+        .chips span { font-size: .72rem; letter-spacing: .15em; padding: .05rem .6rem; border: 1px solid rgba(91, 15, 32, .4); color: var(--wine); }
+        .btn-wine {
+            margin-top: auto; align-self: flex-start;
+            background: var(--wine); color: var(--gold-soft);
+            border: 1px solid var(--wine); border-radius: 0;
+            letter-spacing: .2em; font-size: .82rem; padding: .45rem 1.2rem;
+            text-decoration: none; transition: all .25s;
+        }
+        .btn-wine:hover { background: transparent; color: var(--wine); }
+        .portal {
+            display: block; padding: 1.1rem 1.3rem;
+            border-top: 1px solid rgba(138, 106, 40, .5);
+            border-bottom: 1px solid rgba(138, 106, 40, .5);
+            color: #2a0f16; text-decoration: none; letter-spacing: .12em; transition: background .25s;
+        }
+        .portal:hover { background: rgba(91, 15, 32, .06); color: var(--wine); }
+        .portal b { font-family: var(--serif); font-size: 1.3rem; letter-spacing: .1em; display: block; }
+        .portal span { font-size: .82rem; opacity: .7; }
+        .note { font-size: .78rem; color: rgba(38, 24, 26, .55); text-align: center; letter-spacing: .08em; margin-top: 2rem; }
+
+        footer { background: #070405; border-top: 1px solid rgba(201, 165, 92, .3); text-align: center; padding: 2.4rem 1rem; color: rgba(244, 236, 216, .45); font-size: .8rem; letter-spacing: .15em; }
+        footer .brand { font-family: var(--serif); font-size: 1.3rem; color: var(--gold); letter-spacing: .3em; }
+
+        @media (max-width: 575.98px) {
+            .hero-slide::before, .hero-slide::after { width: 10%; }
+            .box.feature { padding: 1.8rem 1.3rem 4.8rem; }
+            .piece { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .box, .box:hover { transition: none; transform: none; }
+        }
+    </style>
+</head>
+
+<body data-bs-spy="scroll" data-bs-target="#mynavbar" data-bs-root-margin="0px 0px -65%" data-bs-smooth-scroll="true" tabindex="0">
+    <!-- nav -->
+    <nav class="navbar navbar-expand-sm navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#top">聲之殿堂<small>Hall of Sound</small></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mynavbar" aria-label="開啟選單">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mynavbar">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="#c1">鍵盤</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#c2">弦樂</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#c3">木管</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#c4">銅管與打擊</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#c5">近期演出</a></li>
+                </ul>
+                <form class="d-flex" id="searchForm">
+                    <input class="form-control me-2" type="text" id="searchInput" placeholder="搜尋樂器，如：小提琴" autocomplete="off">
+                    <button class="btn btn-gold" type="submit">搜尋</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+    <!-- nav end -->
+
+    <!-- carousel -->
+    <div id="demo" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="7000">
+
+        <!-- Indicators/dots -->
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#demo" data-bs-slide-to="0" class="active" aria-label="第 1 張"></button>
+            <button type="button" data-bs-target="#demo" data-bs-slide-to="1" aria-label="第 2 張"></button>
+            <button type="button" data-bs-target="#demo" data-bs-slide-to="2" aria-label="第 3 張"></button>
+        </div>
+
+        <!-- The slideshow/carousel -->
+        <div class="carousel-inner" id="top">
+            <div class="carousel-item active">
+                <div class="hero-slide s1">
+                    <svg class="hero-scene" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="gold0" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="520"><stop offset="0" stop-color="#f1e2b4"/><stop offset="1" stop-color="#9a7a34"/></linearGradient>
+<linearGradient id="pipe0" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9a55c" stop-opacity=".05"/><stop offset=".5" stop-color="#e8d5a3" stop-opacity=".22"/><stop offset="1" stop-color="#c9a55c" stop-opacity=".05"/></linearGradient>
+<linearGradient id="beam0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d0" stop-opacity=".34"/><stop offset="1" stop-color="#fff3d0" stop-opacity=".04"/></linearGradient>
+<linearGradient id="floor0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1a14"/><stop offset="1" stop-color="#120807"/></linearGradient>
+<filter id="glow0" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M0 330 Q800 190 1600 330" fill="none" stroke="#c9a55c" stroke-opacity="0.22" stroke-width="2"/><path d="M0 385 Q800 240 1600 385" fill="none" stroke="#c9a55c" stroke-opacity="0.17" stroke-width="2"/><path d="M0 440 Q800 290 1600 440" fill="none" stroke="#c9a55c" stroke-opacity="0.12" stroke-width="2"/><rect x="60" y="405" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="170" y="376" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="280" y="352" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="1270" y="342" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="1380" y="364" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="1490" y="391" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/>
+<rect x="560" y="103" width="22" height="267" rx="11" fill="url(#pipe0)"/><rect x="594" y="94" width="22" height="276" rx="11" fill="url(#pipe0)"/><rect x="628" y="85" width="22" height="285" rx="11" fill="url(#pipe0)"/><rect x="662" y="76" width="22" height="294" rx="11" fill="url(#pipe0)"/><rect x="696" y="67" width="22" height="303" rx="11" fill="url(#pipe0)"/><rect x="730" y="58" width="22" height="312" rx="11" fill="url(#pipe0)"/><rect x="764" y="49" width="22" height="321" rx="11" fill="url(#pipe0)"/><rect x="798" y="40" width="22" height="330" rx="11" fill="url(#pipe0)"/><rect x="832" y="49" width="22" height="321" rx="11" fill="url(#pipe0)"/><rect x="866" y="58" width="22" height="312" rx="11" fill="url(#pipe0)"/><rect x="900" y="67" width="22" height="303" rx="11" fill="url(#pipe0)"/><rect x="934" y="76" width="22" height="294" rx="11" fill="url(#pipe0)"/><rect x="968" y="85" width="22" height="285" rx="11" fill="url(#pipe0)"/><rect x="1002" y="94" width="22" height="276" rx="11" fill="url(#pipe0)"/><rect x="1036" y="103" width="22" height="267" rx="11" fill="url(#pipe0)"/>
+<polygon points="735,0 865,0 1190,490 410,490" fill="url(#beam0)"/>
+<polygon points="0,480 1600,480 1600,600 0,600" fill="url(#floor0)"/>
+<line x1="0" y1="480" x2="1600" y2="480" stroke="#c9a55c" stroke-opacity=".35"/>
+<ellipse cx="800" cy="492" rx="400" ry="30" fill="#f1e2b4" fill-opacity=".22"/>
+<g opacity=".5" filter="url(#glow0)" fill="url(#gold0)" stroke="url(#gold0)"><path d="M520 340 H1030 C1105 340 1125 385 1070 402 L1030 408 H520 Z" stroke="none"/>
+<path d="M545 334 L1015 330 L1100 205 L700 232 Z" stroke="none" fill-opacity=".75"/>
+<rect x="585" y="408" width="20" height="72" stroke="none"/><rect x="990" y="408" width="20" height="72" stroke="none"/>
+<rect x="760" y="408" width="18" height="40" stroke="none"/>
+<rect x="450" y="438" width="110" height="14" stroke="none"/><rect x="470" y="452" width="10" height="28" stroke="none"/><rect x="530" y="452" width="10" height="28" stroke="none"/>
+<rect x="520" y="344" width="110" height="20" fill="#f6efdc" fill-opacity=".8" stroke="none"/>
+<g stroke="#0e0a0b" stroke-width="3" stroke-opacity=".7"><line x1="540" y1="344" x2="540" y2="364"/><line x1="560" y1="344" x2="560" y2="364"/><line x1="580" y1="344" x2="580" y2="364"/><line x1="600" y1="344" x2="600" y2="364"/><line x1="620" y1="344" x2="620" y2="364"/></g></g>
+</svg>
+                    <img class="hero-photo" src="https://cdn.jsdelivr.net/gh/andruo11/midi-pictures@master/000.jpg" style="object-position:center 58%" alt="Piano · 鋼琴" onerror="this.remove()">
+                    <div class="hero-inner">
+                        <div class="eyebrow">Piano · 鋼琴</div>
+                        <h1>舞台中央的三角鋼琴</h1>
+                        <p>燈光落下，一架鋼琴靜候指尖的第一個音。</p>
+                        <a href="#c1" class="btn btn-gold">聆聽鋼琴</a>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <div class="hero-slide s2">
+                    <svg class="hero-scene" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="gold1" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="520"><stop offset="0" stop-color="#f1e2b4"/><stop offset="1" stop-color="#9a7a34"/></linearGradient>
+<linearGradient id="pipe1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9a55c" stop-opacity=".05"/><stop offset=".5" stop-color="#e8d5a3" stop-opacity=".22"/><stop offset="1" stop-color="#c9a55c" stop-opacity=".05"/></linearGradient>
+<linearGradient id="beam1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d0" stop-opacity=".34"/><stop offset="1" stop-color="#fff3d0" stop-opacity=".04"/></linearGradient>
+<linearGradient id="floor1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1a14"/><stop offset="1" stop-color="#120807"/></linearGradient>
+<filter id="glow1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M0 330 Q800 190 1600 330" fill="none" stroke="#c9a55c" stroke-opacity="0.22" stroke-width="2"/><path d="M0 385 Q800 240 1600 385" fill="none" stroke="#c9a55c" stroke-opacity="0.17" stroke-width="2"/><path d="M0 440 Q800 290 1600 440" fill="none" stroke="#c9a55c" stroke-opacity="0.12" stroke-width="2"/><rect x="60" y="405" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="170" y="376" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="280" y="352" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="1270" y="342" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="1380" y="364" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="1490" y="391" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/>
+<rect x="560" y="103" width="22" height="267" rx="11" fill="url(#pipe1)"/><rect x="594" y="94" width="22" height="276" rx="11" fill="url(#pipe1)"/><rect x="628" y="85" width="22" height="285" rx="11" fill="url(#pipe1)"/><rect x="662" y="76" width="22" height="294" rx="11" fill="url(#pipe1)"/><rect x="696" y="67" width="22" height="303" rx="11" fill="url(#pipe1)"/><rect x="730" y="58" width="22" height="312" rx="11" fill="url(#pipe1)"/><rect x="764" y="49" width="22" height="321" rx="11" fill="url(#pipe1)"/><rect x="798" y="40" width="22" height="330" rx="11" fill="url(#pipe1)"/><rect x="832" y="49" width="22" height="321" rx="11" fill="url(#pipe1)"/><rect x="866" y="58" width="22" height="312" rx="11" fill="url(#pipe1)"/><rect x="900" y="67" width="22" height="303" rx="11" fill="url(#pipe1)"/><rect x="934" y="76" width="22" height="294" rx="11" fill="url(#pipe1)"/><rect x="968" y="85" width="22" height="285" rx="11" fill="url(#pipe1)"/><rect x="1002" y="94" width="22" height="276" rx="11" fill="url(#pipe1)"/><rect x="1036" y="103" width="22" height="267" rx="11" fill="url(#pipe1)"/>
+<polygon points="735,0 865,0 1190,490 410,490" fill="url(#beam1)"/>
+<polygon points="0,480 1600,480 1600,600 0,600" fill="url(#floor1)"/>
+<line x1="0" y1="480" x2="1600" y2="480" stroke="#c9a55c" stroke-opacity=".35"/>
+<ellipse cx="800" cy="492" rx="400" ry="30" fill="#f1e2b4" fill-opacity=".22"/>
+<g opacity=".5" filter="url(#glow1)" fill="url(#gold1)" stroke="url(#gold1)"><g transform="translate(-160 -76) scale(1.2)"><path d="M800 250 C750 250 735 300 760 335 C730 345 705 385 722 430 C740 480 860 480 878 430 C895 385 870 345 840 335 C865 300 850 250 800 250 Z" stroke="none"/>
+<rect x="791" y="100" width="18" height="160" rx="4" stroke="none"/><circle cx="800" cy="88" r="16" stroke="none"/>
+<g stroke="#0e0a0b" stroke-opacity=".75" stroke-width="3" fill="none"><path d="M770 360 q-8 20 0 40"/><path d="M830 360 q8 20 0 40"/><line x1="780" y1="418" x2="820" y2="418" stroke-width="5"/><path d="M796 108 V420 M804 108 V420" stroke-width="1"/></g></g><line x1="800" y1="498" x2="800" y2="540" stroke-width="5" stroke-linecap="round"/><line x1="480" y1="500" x2="1120" y2="230" stroke-width="6" stroke-linecap="round" fill="none"/></g>
+</svg>
+                    <img class="hero-photo" src="https://cdn.jsdelivr.net/gh/andruo11/midi-pictures@master/042.jpg" style="object-position:center 35%" alt="Cello · 大提琴" onerror="this.remove()">
+                    <div class="hero-inner">
+                        <div class="eyebrow">Cello · 大提琴</div>
+                        <h1>低吟的胸腔共鳴</h1>
+                        <p>一把大提琴，一次呼吸，便足以填滿整個空間。</p>
+                        <a href="#c2" class="btn btn-gold">聆聽大提琴</a>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <div class="hero-slide s3">
+                    <svg class="hero-scene" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="gold2" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="520"><stop offset="0" stop-color="#f1e2b4"/><stop offset="1" stop-color="#9a7a34"/></linearGradient>
+<linearGradient id="pipe2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9a55c" stop-opacity=".05"/><stop offset=".5" stop-color="#e8d5a3" stop-opacity=".22"/><stop offset="1" stop-color="#c9a55c" stop-opacity=".05"/></linearGradient>
+<linearGradient id="beam2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d0" stop-opacity=".34"/><stop offset="1" stop-color="#fff3d0" stop-opacity=".04"/></linearGradient>
+<linearGradient id="floor2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1a14"/><stop offset="1" stop-color="#120807"/></linearGradient>
+<filter id="glow2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M0 330 Q800 190 1600 330" fill="none" stroke="#c9a55c" stroke-opacity="0.22" stroke-width="2"/><path d="M0 385 Q800 240 1600 385" fill="none" stroke="#c9a55c" stroke-opacity="0.17" stroke-width="2"/><path d="M0 440 Q800 290 1600 440" fill="none" stroke="#c9a55c" stroke-opacity="0.12" stroke-width="2"/><rect x="60" y="405" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="170" y="376" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="280" y="352" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="1270" y="342" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="1380" y="364" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="1490" y="391" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/>
+<rect x="560" y="103" width="22" height="267" rx="11" fill="url(#pipe2)"/><rect x="594" y="94" width="22" height="276" rx="11" fill="url(#pipe2)"/><rect x="628" y="85" width="22" height="285" rx="11" fill="url(#pipe2)"/><rect x="662" y="76" width="22" height="294" rx="11" fill="url(#pipe2)"/><rect x="696" y="67" width="22" height="303" rx="11" fill="url(#pipe2)"/><rect x="730" y="58" width="22" height="312" rx="11" fill="url(#pipe2)"/><rect x="764" y="49" width="22" height="321" rx="11" fill="url(#pipe2)"/><rect x="798" y="40" width="22" height="330" rx="11" fill="url(#pipe2)"/><rect x="832" y="49" width="22" height="321" rx="11" fill="url(#pipe2)"/><rect x="866" y="58" width="22" height="312" rx="11" fill="url(#pipe2)"/><rect x="900" y="67" width="22" height="303" rx="11" fill="url(#pipe2)"/><rect x="934" y="76" width="22" height="294" rx="11" fill="url(#pipe2)"/><rect x="968" y="85" width="22" height="285" rx="11" fill="url(#pipe2)"/><rect x="1002" y="94" width="22" height="276" rx="11" fill="url(#pipe2)"/><rect x="1036" y="103" width="22" height="267" rx="11" fill="url(#pipe2)"/>
+<polygon points="735,0 865,0 1190,490 410,490" fill="url(#beam2)"/>
+<polygon points="0,480 1600,480 1600,600 0,600" fill="url(#floor2)"/>
+<line x1="0" y1="480" x2="1600" y2="480" stroke="#c9a55c" stroke-opacity=".35"/>
+<ellipse cx="800" cy="492" rx="400" ry="30" fill="#f1e2b4" fill-opacity=".22"/>
+<g opacity=".5" filter="url(#glow2)" fill="url(#gold2)" stroke="url(#gold2)"><g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+<path d="M470 360 H950"/>
+<path d="M950 360 C1015 360 1015 450 950 450 H640 C575 450 575 400 640 400 H900"/>
+<path d="M700 360 V310"/><path d="M750 360 V310"/><path d="M800 360 V310"/></g>
+<circle cx="700" cy="302" r="12" stroke="none"/><circle cx="750" cy="302" r="12" stroke="none"/><circle cx="800" cy="302" r="12" stroke="none"/>
+<path d="M900 400 H1070 C1130 400 1170 350 1205 290 L1205 510 C1170 450 1130 400 1070 400 Z" stroke="none" fill-opacity=".9"/>
+<rect x="440" y="352" width="34" height="16" rx="8" stroke="none"/></g>
+</svg>
+                    <img class="hero-photo" src="https://cdn.jsdelivr.net/gh/andruo11/midi-pictures@master/056.jpg" style="object-position:center 40%" alt="Trumpet · 小號" onerror="this.remove()">
+                    <div class="hero-inner">
+                        <div class="eyebrow">Trumpet · 小號</div>
+                        <h1>輝煌的號角</h1>
+                        <p>銅管齊鳴，為整場音樂會揭開序幕。</p>
+                        <a href="#c4" class="btn btn-gold">聆聽小號</a>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <div class="hero-slide s2">
+                    <svg class="hero-scene" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="gold3" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="520"><stop offset="0" stop-color="#f1e2b4"/><stop offset="1" stop-color="#9a7a34"/></linearGradient>
+<linearGradient id="pipe3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9a55c" stop-opacity=".05"/><stop offset=".5" stop-color="#e8d5a3" stop-opacity=".22"/><stop offset="1" stop-color="#c9a55c" stop-opacity=".05"/></linearGradient>
+<linearGradient id="beam3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d0" stop-opacity=".34"/><stop offset="1" stop-color="#fff3d0" stop-opacity=".04"/></linearGradient>
+<linearGradient id="floor3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1a14"/><stop offset="1" stop-color="#120807"/></linearGradient>
+<filter id="glow3" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M0 330 Q800 190 1600 330" fill="none" stroke="#c9a55c" stroke-opacity="0.22" stroke-width="2"/><path d="M0 385 Q800 240 1600 385" fill="none" stroke="#c9a55c" stroke-opacity="0.17" stroke-width="2"/><path d="M0 440 Q800 290 1600 440" fill="none" stroke="#c9a55c" stroke-opacity="0.12" stroke-width="2"/><rect x="60" y="405" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="170" y="376" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="280" y="352" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="1270" y="342" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="1380" y="364" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="1490" y="391" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/>
+<rect x="560" y="103" width="22" height="267" rx="11" fill="url(#pipe3)"/><rect x="594" y="94" width="22" height="276" rx="11" fill="url(#pipe3)"/><rect x="628" y="85" width="22" height="285" rx="11" fill="url(#pipe3)"/><rect x="662" y="76" width="22" height="294" rx="11" fill="url(#pipe3)"/><rect x="696" y="67" width="22" height="303" rx="11" fill="url(#pipe3)"/><rect x="730" y="58" width="22" height="312" rx="11" fill="url(#pipe3)"/><rect x="764" y="49" width="22" height="321" rx="11" fill="url(#pipe3)"/><rect x="798" y="40" width="22" height="330" rx="11" fill="url(#pipe3)"/><rect x="832" y="49" width="22" height="321" rx="11" fill="url(#pipe3)"/><rect x="866" y="58" width="22" height="312" rx="11" fill="url(#pipe3)"/><rect x="900" y="67" width="22" height="303" rx="11" fill="url(#pipe3)"/><rect x="934" y="76" width="22" height="294" rx="11" fill="url(#pipe3)"/><rect x="968" y="85" width="22" height="285" rx="11" fill="url(#pipe3)"/><rect x="1002" y="94" width="22" height="276" rx="11" fill="url(#pipe3)"/><rect x="1036" y="103" width="22" height="267" rx="11" fill="url(#pipe3)"/>
+<polygon points="735,0 865,0 1190,490 410,490" fill="url(#beam3)"/>
+<polygon points="0,480 1600,480 1600,600 0,600" fill="url(#floor3)"/>
+<line x1="0" y1="480" x2="1600" y2="480" stroke="#c9a55c" stroke-opacity=".35"/>
+<ellipse cx="800" cy="492" rx="400" ry="30" fill="#f1e2b4" fill-opacity=".22"/>
+<g opacity=".5" filter="url(#glow3)" fill="url(#gold3)" stroke="url(#gold3)"><g transform="rotate(-9 800 380)"><rect x="380" y="372" width="840" height="20" rx="10" stroke="none"/>
+<g stroke="none"><circle cx="520" cy="360" r="11"/><circle cx="590" cy="360" r="11"/><circle cx="660" cy="360" r="11"/><circle cx="780" cy="360" r="11"/><circle cx="850" cy="360" r="11"/><circle cx="920" cy="360" r="11"/><circle cx="1010" cy="360" r="11"/><circle cx="1080" cy="360" r="11"/></g>
+<ellipse cx="450" cy="372" rx="14" ry="9" fill="#0e0a0b" fill-opacity=".6" stroke="none"/></g></g>
+</svg>
+                    <img class="hero-photo" src="https://cdn.jsdelivr.net/gh/andruo11/midi-pictures@master/073.jpg" style="object-position:center 38%" alt="Flute · 長笛" onerror="this.remove()">
+                    <div class="hero-inner">
+                        <div class="eyebrow">Flute · 長笛</div>
+                        <h1>如晨光穿透薄霧</h1>
+                        <p>一縷氣息，在穹頂之下輕盈迴旋。</p>
+                        <a href="#c3" class="btn btn-gold">聆聽長笛</a>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <div class="hero-slide s3">
+                    <svg class="hero-scene" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="gold4" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="520"><stop offset="0" stop-color="#f1e2b4"/><stop offset="1" stop-color="#9a7a34"/></linearGradient>
+<linearGradient id="pipe4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9a55c" stop-opacity=".05"/><stop offset=".5" stop-color="#e8d5a3" stop-opacity=".22"/><stop offset="1" stop-color="#c9a55c" stop-opacity=".05"/></linearGradient>
+<linearGradient id="beam4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d0" stop-opacity=".34"/><stop offset="1" stop-color="#fff3d0" stop-opacity=".04"/></linearGradient>
+<linearGradient id="floor4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1a14"/><stop offset="1" stop-color="#120807"/></linearGradient>
+<filter id="glow4" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M0 330 Q800 190 1600 330" fill="none" stroke="#c9a55c" stroke-opacity="0.22" stroke-width="2"/><path d="M0 385 Q800 240 1600 385" fill="none" stroke="#c9a55c" stroke-opacity="0.17" stroke-width="2"/><path d="M0 440 Q800 290 1600 440" fill="none" stroke="#c9a55c" stroke-opacity="0.12" stroke-width="2"/><rect x="60" y="405" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="170" y="376" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="280" y="352" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="1270" y="342" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="1380" y="364" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/><rect x="1490" y="391" width="46" height="26" fill="#c9a55c" fill-opacity=".07"/>
+<rect x="560" y="103" width="22" height="267" rx="11" fill="url(#pipe4)"/><rect x="594" y="94" width="22" height="276" rx="11" fill="url(#pipe4)"/><rect x="628" y="85" width="22" height="285" rx="11" fill="url(#pipe4)"/><rect x="662" y="76" width="22" height="294" rx="11" fill="url(#pipe4)"/><rect x="696" y="67" width="22" height="303" rx="11" fill="url(#pipe4)"/><rect x="730" y="58" width="22" height="312" rx="11" fill="url(#pipe4)"/><rect x="764" y="49" width="22" height="321" rx="11" fill="url(#pipe4)"/><rect x="798" y="40" width="22" height="330" rx="11" fill="url(#pipe4)"/><rect x="832" y="49" width="22" height="321" rx="11" fill="url(#pipe4)"/><rect x="866" y="58" width="22" height="312" rx="11" fill="url(#pipe4)"/><rect x="900" y="67" width="22" height="303" rx="11" fill="url(#pipe4)"/><rect x="934" y="76" width="22" height="294" rx="11" fill="url(#pipe4)"/><rect x="968" y="85" width="22" height="285" rx="11" fill="url(#pipe4)"/><rect x="1002" y="94" width="22" height="276" rx="11" fill="url(#pipe4)"/><rect x="1036" y="103" width="22" height="267" rx="11" fill="url(#pipe4)"/>
+<polygon points="735,0 865,0 1190,490 410,490" fill="url(#beam4)"/>
+<polygon points="0,480 1600,480 1600,600 0,600" fill="url(#floor4)"/>
+<line x1="0" y1="480" x2="1600" y2="480" stroke="#c9a55c" stroke-opacity=".35"/>
+<ellipse cx="800" cy="492" rx="400" ry="30" fill="#f1e2b4" fill-opacity=".22"/>
+<g opacity=".5" filter="url(#glow4)" fill="url(#gold4)" stroke="url(#gold4)"></g>
+</svg>
+                    <img class="hero-photo" src="https://cdn.jsdelivr.net/gh/andruo11/midi-pictures@master/047.jpg" style="object-position:center 60%" alt="Timpani · 定音鼓" onerror="this.remove()">
+                    <div class="hero-inner">
+                        <div class="eyebrow">Timpani · 定音鼓</div>
+                        <h1>大地的心跳</h1>
+                        <p>一陣滾奏漸強，足以讓整座音樂廳屏息。</p>
+                        <a href="#c4" class="btn btn-gold">聆聽定音鼓</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Left and right controls/icons -->
+        <button class="carousel-control-prev" type="button" data-bs-target="#demo" data-bs-slide="prev" aria-label="上一張">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#demo" data-bs-slide="next" aria-label="下一張">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+    <!-- carousel end -->
+
+    <!-- c1 鍵盤：單欄 -->
+    <section id="c1" class="sec">
+        <div class="container">
+            <div class="sec-head">
+                <div class="roman">Movement I</div>
+                <h2>鍵 盤</h2>
+                <div class="ornament">♪</div>
+                <p>樂器之王，一人即是一座樂團。</p>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <article class="box box11 feature" data-card data-search="鋼琴 piano 鍵盤 keyboard">
+                        <span class="mark">Piano</span>
+                        <div class="row g-4 align-items-center">
+                            <div class="col-12 col-md-5">
+                                <span class="numeral">i.</span>
+                                <h3>鋼琴 <small>Piano</small></h3>
+                                <p>琴槌敲擊琴弦而發聲，力道的輕重決定音色的明暗。從細語般的輕觸到雷霆萬鈞的和弦，八十八個鍵橫跨七個多八度，是作曲家最信賴的畫布。</p>
+                                <dl class="spec">
+                                    <div><dt>音域</dt><dd>A0 – C8（88 鍵）</dd></div>
+                                    <div><dt>誕生</dt><dd>約 1700 年，義大利</dd></div>
+                                    <div><dt>名家</dt><dd>蕭邦、李斯特、拉赫曼尼諾夫</dd></div>
+                                </dl>
+                            </div>
+                            <div class="col-12 col-md-7">
+                                <div id="keys" aria-label="可點擊的鋼琴鍵盤"></div>
+                                <div class="hint">— 點一點琴鍵，彈一段屬於你的旋律 —</div>
+                                <canvas class="wave mt-3"></canvas>
+                                <div class="play-row">
+                                    <button class="btn btn-play" data-play="piano" aria-pressed="false"><span class="ico">▶</span><span class="lbl">聆聽</span></button>
+                                    <span class="piece">示範：巴赫《C 大調前奏曲》BWV 846 開頭</span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- c2 弦樂：兩欄 -->
+    <section id="c2" class="sec alt">
+        <div class="container">
+            <div class="sec-head">
+                <div class="roman">Movement II</div>
+                <h2>弦 樂</h2>
+                <div class="ornament">♪</div>
+                <p>以弓毛摩擦琴弦，最接近人聲的一族，是管弦樂團的靈魂。</p>
+            </div>
+            <div class="row">
+                <div class="col-12 col-sm-6 mt-3">
+                    <article class="box box21" data-card data-search="小提琴 violin 弦樂 strings">
+                        <span class="mark">Violin</span>
+                        <div class="d-flex justify-content-between align-items-start"><span class="numeral">ii.</span><span class="tag">弦樂 · Strings</span></div>
+                        <h3>小提琴 <small>Violin</small></h3>
+                        <p>琴身小巧，音色明亮歌唱。它能夠炫技奔馳，也能低訴深情，自巴洛克時代以來便是樂團中的主角。</p>
+                        <dl class="spec">
+                            <div><dt>定弦</dt><dd>G – D – A – E（四根弦）</dd></div>
+                            <div><dt>誕生</dt><dd>16 世紀，義大利北部</dd></div>
+                            <div><dt>名琴</dt><dd>史特拉底瓦里（Stradivari）</dd></div>
+                        </dl>
+                        <canvas class="wave"></canvas>
+                        <div class="play-row">
+                            <button class="btn btn-play" data-play="violin" aria-pressed="false"><span class="ico">▶</span><span class="lbl">聆聽</span></button>
+                            <span class="piece">示範：貝多芬〈快樂頌〉主題</span>
+                        </div>
+                    </article>
+                </div>
+                <div class="col-12 col-sm-6 mt-3">
+                    <article class="box box22" data-card data-search="大提琴 cello 弦樂 strings">
+                        <span class="mark">Cello</span>
+                        <div class="d-flex justify-content-between align-items-start"><span class="numeral">iii.</span><span class="tag">弦樂 · Strings</span></div>
+                        <h3>大提琴 <small>Cello</small></h3>
+                        <p>演奏者將它夾在雙膝之間，音色溫厚如人的胸腔共鳴。既能撐起低音的根基，也能唱出最纏綿的旋律。</p>
+                        <dl class="spec">
+                            <div><dt>定弦</dt><dd>C – G – D – A（比中提琴低八度）</dd></div>
+                            <div><dt>音域</dt><dd>約 C2 – A5</dd></div>
+                            <div><dt>名作</dt><dd>巴赫《無伴奏大提琴組曲》</dd></div>
+                        </dl>
+                        <canvas class="wave"></canvas>
+                        <div class="play-row">
+                            <button class="btn btn-play" data-play="cello" aria-pressed="false"><span class="ico">▶</span><span class="lbl">聆聽</span></button>
+                            <span class="piece">示範：帕海貝爾《卡農》低音與旋律</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- c3 木管：三欄 -->
+    <section id="c3" class="sec">
+        <div class="container">
+            <div class="sec-head">
+                <div class="roman">Movement III</div>
+                <h2>木 管</h2>
+                <div class="ornament">♪</div>
+                <p>以氣息為源，或藉簧片震動，色彩斑斕的田園之聲。</p>
+            </div>
+            <div class="row">
+                <div class="col-12 col-sm-4 mt-3">
+                    <article class="box box31" data-card data-search="長笛 flute 木管 woodwind">
+                        <span class="mark">Flute</span>
+                        <div class="d-flex justify-content-between align-items-start"><span class="numeral">iv.</span><span class="tag">木管 · Woodwind</span></div>
+                        <h3>長笛 <small>Flute</small></h3>
+                        <p>沒有簧片，氣流劃過吹口邊緣而成音。清亮、輕盈，如晨光穿透薄霧。現代長笛多為金屬製成，卻仍歸入木管家族。</p>
+                        <dl class="spec">
+                            <div><dt>音域</dt><dd>C4 – C7</dd></div>
+                            <div><dt>改良</dt><dd>1847，波姆（Boehm）</dd></div>
+                        </dl>
+                        <canvas class="wave"></canvas>
+                        <div class="play-row">
+                            <button class="btn btn-play" data-play="flute" aria-pressed="false"><span class="ico">▶</span><span class="lbl">聆聽</span></button>
+                            <span class="piece">貝多芬《給愛麗絲》</span>
+                        </div>
+                    </article>
+                </div>
+                <div class="col-12 col-sm-4 mt-3">
+                    <article class="box box32" data-card data-search="單簧管 豎笛 clarinet 木管 woodwind">
+                        <span class="mark">Clarinet</span>
+                        <div class="d-flex justify-content-between align-items-start"><span class="numeral">v.</span><span class="tag">木管 · Woodwind</span></div>
+                        <h3>單簧管 <small>Clarinet</small></h3>
+                        <p>單片簧片賦予它圓潤溫暖的音色，低音沉郁、高音明亮，音域寬廣。莫札特晚年為它寫下了不朽的協奏曲。</p>
+                        <dl class="spec">
+                            <div><dt>簧片</dt><dd>單簧片</dd></div>
+                            <div><dt>名作</dt><dd>莫札特《單簧管協奏曲》K.622</dd></div>
+                        </dl>
+                        <canvas class="wave"></canvas>
+                        <div class="play-row">
+                            <button class="btn btn-play" data-play="clarinet" aria-pressed="false"><span class="ico">▶</span><span class="lbl">聆聽</span></button>
+                            <span class="piece">莫札特《小夜曲》動機</span>
+                        </div>
+                    </article>
+                </div>
+                <div class="col-12 col-sm-4 mt-3">
+                    <article class="box box33" data-card data-search="雙簧管 oboe 木管 woodwind">
+                        <span class="mark">Oboe</span>
+                        <div class="d-flex justify-content-between align-items-start"><span class="numeral">vi.</span><span class="tag">木管 · Woodwind</span></div>
+                        <h3>雙簧管 <small>Oboe</small></h3>
+                        <p>雙片簧片發出帶鼻腔共鳴的清澈聲音，穿透力極強。演出前，全團都以它吹出的 A 音為準來調音。</p>
+                        <dl class="spec">
+                            <div><dt>簧片</dt><dd>雙簧片</dd></div>
+                            <div><dt>調音</dt><dd>A4 ≈ 440 – 442 Hz</dd></div>
+                        </dl>
+                        <canvas class="wave"></canvas>
+                        <div class="play-row">
+                            <button class="btn btn-play" data-play="oboe" aria-pressed="false"><span class="ico">▶</span><span class="lbl">聆聽</span></button>
+                            <span class="piece">蘇格蘭民謠〈友誼萬歲〉</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- c4 銅管與打擊：四欄 -->
+    <section id="c4" class="sec alt">
+        <div class="container">
+            <div class="sec-head">
+                <div class="roman">Movement IV</div>
+                <h2>銅管與打擊</h2>
+                <div class="ornament">♪</div>
+                <p>輝煌的號角與大地的心跳，為交響樂注入力量與莊嚴。</p>
+            </div>
+            <div class="row">
+                <div class="col-12 col-sm-6 col-lg-3 mt-3">
+                    <article class="box box41" data-card data-search="小號 trumpet 銅管 brass">
+                        <span class="mark">Trumpet</span>
+                        <div class="d-flex justify-content-between align-items-start"><span class="numeral">vii.</span><span class="tag">銅管</span></div>
+                        <h3>小號 <small>Trumpet</small></h3>
+                        <p>三個活塞鍵，換來明亮耀眼的音色，自古便是宣告與慶典的聲音。</p>
+                        <dl class="spec">
+                            <div><dt>構造</dt><dd>三個活塞鍵</dd></div>
+                            <div><dt>常見</dt><dd>降 B 調</dd></div>
+                        </dl>
+                        <canvas class="wave"></canvas>
+                        <div class="play-row">
+                            <button class="btn btn-play" data-play="trumpet" aria-pressed="false"><span class="ico">▶</span><span class="lbl">聆聽</span></button>
+                            <span class="piece">號角風格樂句</span>
+                        </div>
+                    </article>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3 mt-3">
+                    <article class="box box42" data-card data-search="法國號 圓號 horn french 銅管 brass">
+                        <span class="mark">Horn</span>
+                        <div class="d-flex justify-content-between align-items-start"><span class="numeral">viii.</span><span class="tag">銅管</span></div>
+                        <h3>法國號 <small>Horn</small></h3>
+                        <p>管身盤繞展開約 3.7 公尺。演奏者右手伸入喇叭口調整音色，聲音渾厚如遠山迴響。</p>
+                        <dl class="spec">
+                            <div><dt>管長</dt><dd>約 3.7 公尺</dd></div>
+                            <div><dt>名作</dt><dd>莫札特《法國號協奏曲》</dd></div>
+                        </dl>
+                        <canvas class="wave"></canvas>
+                        <div class="play-row">
+                            <button class="btn btn-play" data-play="horn" aria-pressed="false"><span class="ico">▶</span><span class="lbl">聆聽</span></button>
+                            <span class="piece">狩獵號角風格</span>
+                        </div>
+                    </article>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3 mt-3">
+                    <article class="box box43" data-card data-search="長號 伸縮號 trombone 銅管 brass">
+                        <span class="mark">Trombone</span>
+                        <div class="d-flex justify-content-between align-items-start"><span class="numeral">ix.</span><span class="tag">銅管</span></div>
+                        <h3>長號 <small>Trombone</small></h3>
+                        <p>以伸縮滑管改變音高，共有七個把位，是銅管中少數能奏出連續滑音的樂器。</p>
+                        <dl class="spec">
+                            <div><dt>構造</dt><dd>伸縮滑管</dd></div>
+                            <div><dt>把位</dt><dd>七個</dd></div>
+                        </dl>
+                        <canvas class="wave"></canvas>
+                        <div class="play-row">
+                            <button class="btn btn-play" data-play="trombone" aria-pressed="false"><span class="ico">▶</span><span class="lbl">聆聽</span></button>
+                            <span class="piece">滑音示範</span>
+                        </div>
+                    </article>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3 mt-3">
+                    <article class="box box44" data-card data-search="定音鼓 timpani 打擊 percussion 鼓">
+                        <span class="mark">Timpani</span>
+                        <div class="d-flex justify-content-between align-items-start"><span class="numeral">x.</span><span class="tag">打擊</span></div>
+                        <h3>定音鼓 <small>Timpani</small></h3>
+                        <p>透過踏板調整鼓皮張力，能敲出確切的音高。一陣滾奏漸強，便足以讓整座音樂廳屏息。</p>
+                        <dl class="spec">
+                            <div><dt>編制</dt><dd>一組常為 2 – 5 顆</dd></div>
+                            <div><dt>調音</dt><dd>踏板調整鼓皮</dd></div>
+                        </dl>
+                        <canvas class="wave"></canvas>
+                        <div class="play-row">
+                            <button class="btn btn-play" data-play="timpani" aria-pressed="false"><span class="ico">▶</span><span class="lbl">聆聽</span></button>
+                            <span class="piece">漸強滾奏與重擊</span>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- c5 近期演出 -->
+    <section id="c5" class="sec paper">
+        <div class="container">
+            <div class="sec-head">
+                <div class="roman">Programme</div>
+                <h2>近 期 演 出</h2>
+                <div class="ornament">♪</div>
+                <p>聽過了合成的聲音，接下來，請走進真正的音樂廳。以下為臺北近期與本站樂器相關的演出。</p>
+            </div>
+            <div class="row">
+                <div class="col-12 col-md-4 mt-3">
+                    <div class="prog">
+                        <div class="when"><span class="d">20</span><span class="m">Dec 2026</span></div>
+                        <div class="where">週日 14:30　·　國家演奏廳</div>
+                        <h4>NSO 室內樂音樂會<br>Echoes of Forty, Interwoven Years</h4>
+                        <p>國家交響樂團（Taiwan Philharmonic）團員演出，曲目從巴赫、貝多芬到皮亞佐拉，最後以馬替努的四重奏收束。</p>
+                        <div class="chips"><span>單簧管</span><span>法國號</span><span>大提琴</span><span>打擊</span></div>
+                        <a class="btn-wine" href="https://bachtrack.com/concert-event/nso-chamber-concerts--echoes-of-forty-interwoven-years-national-recital-hall-20-december-2026/445610" target="_blank" rel="noopener">節目資訊 ↗</a>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4 mt-3">
+                    <div class="prog">
+                        <div class="when"><span class="d">24 · 26</span><span class="m">Dec 2026</span></div>
+                        <div class="where">週四、週六　·　國家音樂廳</div>
+                        <h4>郎朗鋼琴獨奏會</h4>
+                        <p>牛耳藝術主辦，兩場獨奏會帶來全新世界巡演曲目，涵蓋莫札特、貝多芬、阿爾班尼士、葛拉納多斯與李斯特。</p>
+                        <div class="chips"><span>鋼琴</span></div>
+                        <a class="btn-wine" href="https://www.ctee.com.tw/news/20261006701543-431207" target="_blank" rel="noopener">節目資訊 ↗</a>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4 mt-3">
+                    <div class="prog">
+                        <div class="when"><span class="d">09</span><span class="m">Jan 2027</span></div>
+                        <div class="where">週六 19:30　·　國家音樂廳</div>
+                        <h4>國家音樂廳 室內樂音樂會</h4>
+                        <p>Bachtrack 列出的演出陣容包括小提琴家黃俊文（Paul Huang）、中提琴 Cynthia Phelps、大提琴 Julian Steckel 與國家交響樂團團員。</p>
+                        <div class="chips"><span>小提琴</span><span>中提琴</span><span>大提琴</span><span>單簧管</span><span>打擊</span><span>鋼琴</span></div>
+                        <a class="btn-wine" href="https://bachtrack.com/22/291/view/445707" target="_blank" rel="noopener">節目資訊 ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-5">
+                <div class="col-12 text-center mb-2"><span class="eyebrow" style="color:#8a6a28">More · 更多節目與購票</span></div>
+                <div class="col-12 col-sm-4 mt-3">
+                    <a class="portal" href="https://www.opentix.life/" target="_blank" rel="noopener"><b>OPENTIX 兩廳院文化生活</b><span>最完整的表演藝術節目與售票平台 ↗</span></a>
+                </div>
+                <div class="col-12 col-sm-4 mt-3">
+                    <a class="portal" href="https://www.npac-ntch.org/" target="_blank" rel="noopener"><b>國家兩廳院</b><span>國家音樂廳與國家演奏廳的節目 ↗</span></a>
+                </div>
+                <div class="col-12 col-sm-4 mt-3">
+                    <a class="portal" href="https://www.npac-nso.org/" target="_blank" rel="noopener"><b>NSO 國家交響樂團</b><span>樂季音樂會、室內樂與教育推廣 ↗</span></a>
+                </div>
+            </div>
+            <p class="note">演出資料整理自公開網頁（2026 年 12 月 14 日）。場次、時間與票務請以各連結及主辦單位公告為準。</p>
+        </div>
+    </section>
+
+    <footer>
+        <div class="brand">聲之殿堂</div>
+        <div class="mt-2">頁面中的樂器聲音為瀏覽器即時合成之示範，並非真實錄音。真正的音色，請親臨音樂廳。</div>
+        <div class="mt-2" style="font-size:.72rem;opacity:.8">輪播照片取自 <a style="color:inherit" href="https://github.com/andruo11/midi-pictures" target="_blank" rel="noopener">andruo11/midi-pictures</a>（Wikimedia Commons，CC 授權）：<a style="color:inherit" href="https://commons.wikimedia.org/wiki/File:Steinway_grand_piano_and_logo.jpg" target="_blank" rel="noopener">鋼琴</a>、<a style="color:inherit" href="https://commons.wikimedia.org/wiki/File:NW_Folklife_2008_-_Ashraf_Hakim_01.jpg" target="_blank" rel="noopener">大提琴</a>、<a style="color:inherit" href="https://commons.wikimedia.org/wiki/File:Trumpet_imgp8944crop.jpg" target="_blank" rel="noopener">小號</a>、<a style="color:inherit" href="https://commons.wikimedia.org/wiki/File:Hans-Martin_M%C3%BCller_(Rhenania_140105)_(Annamarie_Ursula)_P1120356.JPG" target="_blank" rel="noopener">長笛</a>、<a style="color:inherit" href="https://commons.wikimedia.org/wiki/File:Lefima_Timpani.jpg" target="_blank" rel="noopener">定音鼓</a></div>
+    </footer>
+
+    <script>
+    (function () {
+        'use strict';
+
+        /* ---------- Web Audio：即時合成各樂器 ---------- */
+        var ctx, bus, analyser, tdata, noiseBuffer, current = null, raf = null;
+        var waveCache = {};
+        var P = {
+            sine: [1],
+            piano: [1, .6, .4, .25, .16, .1, .07, .04],
+            saw: Array.apply(null, Array(20)).map(function (_, i) { return 1 / (i + 1); }),
+            flute: [1, .3, .1, .04, .02],
+            clar: [1, 0, .5, 0, .28, 0, .14, 0, .07, 0, .03],
+            oboe: [.7, 1, .85, .6, .45, .3, .2, .12, .08, .05],
+            brass: Array.apply(null, Array(14)).map(function (_, i) { return 1 / Math.pow(i + 1, .85); }),
+            horn: [1, .7, .45, .28, .16, .09, .05, .03]
+        };
+        function mf(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+        function init() {
+            if (ctx) return;
+            var AC = window.AudioContext || window.webkitAudioContext;
+            ctx = new AC();
+            bus = ctx.createGain();
+            var dry = ctx.createGain(); dry.gain.value = .78;
+            var wet = ctx.createGain(); wet.gain.value = .42;
+            var conv = ctx.createConvolver(); conv.buffer = impulse(2.8, 2.6);
+            var damp = ctx.createBiquadFilter(); damp.type = 'lowpass'; damp.frequency.value = 4800;
+            var comp = ctx.createDynamicsCompressor();
+            var out = ctx.createGain(); out.gain.value = .9;
+            analyser = ctx.createAnalyser(); analyser.fftSize = 1024;
+            tdata = new Uint8Array(analyser.fftSize);
+            bus.connect(dry); dry.connect(comp);
+            bus.connect(conv); conv.connect(damp); damp.connect(wet); wet.connect(comp);
+            comp.connect(out); out.connect(analyser); analyser.connect(ctx.destination);
+        }
+        /* 以衰減雜訊產生音樂廳殘響 */
+        function impulse(sec, decay) {
+            var n = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(2, n, ctx.sampleRate);
+            for (var c = 0; c < 2; c++) {
+                var d = b.getChannelData(c);
+                for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, decay);
+            }
+            return b;
+        }
+        function wave(name) {
+            if (!waveCache[name]) {
+                var a = P[name], im = new Float32Array(a.length + 1), re = new Float32Array(a.length + 1);
+                im.set(a, 1);
+                waveCache[name] = ctx.createPeriodicWave(re, im);
+            }
+            return waveCache[name];
+        }
+        function noiseBuf() {
+            if (!noiseBuffer) {
+                noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+                var d = noiseBuffer.getChannelData(0);
+                for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+            }
+            return noiseBuffer;
+        }
+        function newSession() {
+            var g = ctx.createGain(); g.connect(bus);
+            return { out: g, nodes: [] };
+        }
+        function stopSession(s) {
+            var n = ctx.currentTime;
+            s.out.gain.cancelScheduledValues(n);
+            s.out.gain.setTargetAtTime(0, n, .04);
+            s.nodes.forEach(function (x) { try { x.stop(n + .3); } catch (e) { } });
+            setTimeout(function () { try { s.out.disconnect(); } catch (e) { } }, 500);
+        }
+
+        /* 單一聲部：o = {f,t,d,a,r,vol,wave,decay,lp:[from,to],lpT,q,vib:{rate,cents,delay},from,glide,det} */
+        function voice(s, o) {
+            var t = o.t, a = o.a == null ? .02 : o.a, r = o.r == null ? .15 : o.r, vol = o.vol == null ? .25 : o.vol;
+            var end = o.decay ? t + a + o.decay + .05 : t + Math.max(o.d, a + .01) + r + .05;
+            var osc = ctx.createOscillator();
+            osc.setPeriodicWave(wave(o.wave || 'sine'));
+            if (o.from) {
+                osc.frequency.setValueAtTime(o.from, t);
+                osc.frequency.exponentialRampToValueAtTime(o.f, t + (o.glide || .1));
+            } else osc.frequency.setValueAtTime(o.f, t);
+            if (o.det) osc.detune.value = o.det;
+            var node = osc;
+            if (o.lp) {
+                var fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.Q.value = o.q || .7;
+                fl.frequency.setValueAtTime(o.lp[0], t);
+                if (o.lp[1]) fl.frequency.linearRampToValueAtTime(o.lp[1], t + (o.lpT || .15));
+                osc.connect(fl); node = fl;
+            }
+            var g = ctx.createGain();
+            g.gain.setValueAtTime(.0001, t);
+            g.gain.linearRampToValueAtTime(vol, t + a);
+            if (o.decay) g.gain.exponentialRampToValueAtTime(.0001, t + a + o.decay);
+            else {
+                g.gain.setValueAtTime(vol, t + Math.max(a + .001, o.d));
+                g.gain.linearRampToValueAtTime(.0001, t + o.d + r);
+            }
+            node.connect(g); g.connect(s.out);
+            if (o.vib) {
+                var lfo = ctx.createOscillator(), lg = ctx.createGain(), dl = o.vib.delay || .2;
+                lfo.frequency.value = o.vib.rate;
+                lg.gain.setValueAtTime(0, t); lg.gain.setValueAtTime(0, t + dl);
+                lg.gain.linearRampToValueAtTime(o.vib.cents, t + dl + .3);
+                lfo.connect(lg); lg.connect(osc.detune);
+                lfo.start(t); lfo.stop(end); s.nodes.push(lfo);
+            }
+            osc.start(t); osc.stop(end); s.nodes.push(osc);
+        }
+        function noise(s, o) {
+            var src = ctx.createBufferSource(); src.buffer = noiseBuf(); src.loop = true;
+            var f = ctx.createBiquadFilter(); f.type = o.type || 'bandpass'; f.frequency.value = o.freq || 3000; f.Q.value = o.q || 1;
+            var g = ctx.createGain(), a = o.a || .01, r = o.r || .05, t = o.t;
+            g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(o.vol, t + a);
+            g.gain.setValueAtTime(o.vol, t + Math.max(a, o.d)); g.gain.exponentialRampToValueAtTime(.0001, t + o.d + r);
+            src.connect(f); f.connect(g); g.connect(s.out);
+            src.start(t); src.stop(t + o.d + r + .05); s.nodes.push(src);
+        }
+        /* 依序排程：list=[[midi,beats],...]，midi=0 為休止 */
+        function seq(t0, beat, list, fn) {
+            var t = t0;
+            list.forEach(function (n) { if (n[0]) fn(n[0], t, n[1] * beat, n[1]); t += n[1] * beat; });
+            return t - t0;
+        }
+
+        /* ---- 各樂器 ---- */
+        function pianoNote(s, m, t, vol, dec) {
+            var f = mf(m), d = dec || Math.max(1, 3.4 - (m - 36) * .03);
+            voice(s, { f: f, t: t, d: .01, a: .004, wave: 'piano', decay: d, vol: vol, lp: [Math.min(f * 10, 9000), f * 2.5], lpT: .9 });
+            voice(s, { f: f, t: t, d: .01, a: .004, wave: 'piano', decay: d * .9, vol: vol * .55, det: 5, lp: [Math.min(f * 8, 8000), f * 2.2], lpT: .9 });
+        }
+        var PLAYERS = {
+            piano: function (s, t0) {
+                var bars = [[60, 64, 67, 72, 76], [60, 62, 69, 74, 77], [59, 62, 67, 74, 77], [60, 64, 67, 72, 76]];
+                var pat = [0, 1, 2, 3, 4, 2, 3, 4], u = .15;
+                bars.forEach(function (b, i) {
+                    var bt = t0 + i * 8 * u;
+                    pianoNote(s, b[0] - 12, bt, .2, 3);
+                    pat.forEach(function (p, k) { pianoNote(s, b[p], bt + k * u, .15); });
+                });
+                var ft = t0 + 4 * 8 * u;
+                [36, 48, 55, 64, 72, 79].forEach(function (m, i) { pianoNote(s, m, ft + i * .02, .13, 3.4); });
+                return ft - t0 + 3.2;
+            },
+            violin: function (s, t0) {
+                var list = [[78, 1], [78, 1], [79, 1], [81, 1], [81, 1], [79, 1], [78, 1], [76, 1], [74, 1], [74, 1], [76, 1], [78, 1], [78, 1.5], [76, .5], [76, 2]];
+                return seq(t0, .42, list, function (m, t, d) {
+                    var f = mf(m);
+                    voice(s, { f: f, t: t, d: d * .98, a: .07, r: .1, vol: .17, wave: 'saw', lp: [1800, 3600], lpT: .25, q: .8, vib: { rate: 5.6, cents: 14, delay: .25 } });
+                    voice(s, { f: f, t: t, d: d * .98, a: .09, r: .1, vol: .09, wave: 'saw', det: 7, lp: [1600, 3000], lpT: .25, vib: { rate: 5.4, cents: 12, delay: .3 } });
+                });
+            },
+            cello: function (s, t0) {
+                var bass = [50, 45, 47, 42, 43, 38, 43, 45], mel = [66, 64, 62, 61, 59, 57, 59, 61], b = .95;
+                bass.forEach(function (m, i) {
+                    voice(s, { f: mf(m), t: t0 + i * b, d: b * .97, a: .1, r: .15, vol: .26, wave: 'saw', lp: [700, 1400], lpT: .3, q: .9, vib: { rate: 5, cents: 11, delay: .35 } });
+                });
+                mel.forEach(function (m, i) {
+                    voice(s, { f: mf(m), t: t0 + i * b, d: b * .97, a: .12, r: .15, vol: .2, wave: 'saw', lp: [900, 1800], lpT: .3, q: .9, vib: { rate: 5.2, cents: 13, delay: .3 } });
+                });
+                return 8 * b + .3;
+            },
+            flute: function (s, t0) {
+                var list = [[76, 1], [75, 1], [76, 1], [75, 1], [76, 1], [71, 1], [74, 1], [72, 1], [69, 3], [0, 1], [60, 1], [64, 1], [69, 1], [71, 3], [0, 1], [64, 1], [68, 1], [71, 1], [72, 3]];
+                return seq(t0, .21, list, function (m, t, d) {
+                    var f = mf(m);
+                    voice(s, { f: f, t: t, d: Math.max(d * .9, .1), a: .05, r: .1, vol: .3, wave: 'flute', vib: { rate: 5.2, cents: 8, delay: .3 } });
+                    noise(s, { t: t, d: Math.max(d * .9, .1), freq: Math.min(f * 3, 6000), q: .8, vol: .018, a: .04, r: .08 });
+                });
+            },
+            clarinet: function (s, t0) {
+                var list = [[67, 1], [62, .5], [67, .5], [62, .5], [67, .5], [62, .5], [67, .5], [71, .5], [74, 1.5], [0, .5], [72, 1], [69, .5], [66, .5], [67, 2.5]];
+                return seq(t0, .46, list, function (m, t, d) {
+                    voice(s, { f: mf(m), t: t, d: d * .92, a: .04, r: .1, vol: .3, wave: 'clar', lp: [2400, 2800], vib: { rate: 4.6, cents: 5, delay: .5 } });
+                }) + .2;
+            },
+            oboe: function (s, t0) {
+                var list = [[62, 1], [67, 1.5], [67, .5], [67, 1], [71, 1], [69, 1.5], [67, .5], [69, 1], [71, 1], [67, 1.5], [67, .5], [71, 1], [74, 1], [76, 3]];
+                return seq(t0, .5, list, function (m, t, d) {
+                    voice(s, { f: mf(m), t: t, d: d * .94, a: .04, r: .1, vol: .24, wave: 'oboe', lp: [3800, 3800], q: 1.2, vib: { rate: 5.4, cents: 9, delay: .3 } });
+                }) + .2;
+            },
+            trumpet: function (s, t0) {
+                var list = [[60, .5], [64, .5], [67, .5], [72, 1.5], [0, .25], [67, .5], [72, .5], [76, 2.5]];
+                return seq(t0, .38, list, function (m, t, d) {
+                    var f = mf(m);
+                    voice(s, { f: f, t: t, d: d * .9, a: .03, r: .09, vol: .2, wave: 'brass', lp: [700, Math.min(f * 7, 5500)], lpT: .09, q: 1.4, vib: { rate: 5.5, cents: 6, delay: .6 } });
+                    noise(s, { t: t, d: .02, freq: 2500, q: .7, vol: .02, a: .003, r: .03 });
+                }) + .2;
+            },
+            horn: function (s, t0) {
+                var list = [[55, 1], [60, 1], [64, 1], [67, 2], [64, 1], [60, 1], [55, 2.5]];
+                return seq(t0, .6, list, function (m, t, d) {
+                    voice(s, { f: mf(m), t: t, d: d * .95, a: .12, r: .18, vol: .3, wave: 'horn', lp: [500, 1500], lpT: .2, q: .8, vib: { rate: 4.8, cents: 5, delay: .5 } });
+                }) + .4;
+            },
+            trombone: function (s, t0) {
+                var list = [[46, 2], [53, 1.5], [58, 1.5], [62, 1], [65, 3]], prev = 0;
+                return seq(t0, .5, list, function (m, t, d) {
+                    var f = mf(m), o = { f: f, t: t, d: d * .96, a: .08, r: .15, vol: .24, wave: 'brass', lp: [450, 1900], lpT: .25, q: 1, vib: { rate: 5, cents: 8, delay: .6 } };
+                    if (prev) { o.from = prev; o.glide = .22; o.a = .03; }
+                    prev = f; voice(s, o);
+                }) + .3;
+            },
+            timpani: function (s, t0) {
+                function hit(f, t, vol, dec) {
+                    [[1, 1], [1.5, .45], [2, .3], [2.44, .15]].forEach(function (p, i) {
+                        voice(s, { f: f * p[0], from: i === 0 ? f * 1.35 : 0, glide: .06, t: t, d: .01, a: .002, wave: 'sine', decay: dec * (i ? .7 : 1), vol: vol * p[1] });
+                    });
+                    noise(s, { t: t, d: .02, type: 'lowpass', freq: 600, vol: vol * .8, a: .002, r: .06 });
+                }
+                var i, n = 30;
+                for (i = 0; i < n; i++) hit(i % 2 ? 82.4 : 110, t0 + i * .075, .05 + .2 * Math.pow(i / n, 1.5), .5);
+                hit(110, t0 + 2.5, .4, 2.4); hit(82.4, t0 + 2.5, .4, 2.4);
+                hit(82.4, t0 + 3.8, .32, 2); hit(110, t0 + 4.4, .32, 2);
+                return 6.4;
+            }
+        };
+
+        /* ---------- 播放控制與 UI ---------- */
+        var dpr = window.devicePixelRatio || 1;
+        function setUI(btn, on) {
+            var card = btn.closest('[data-card]');
+            btn.setAttribute('aria-pressed', on);
+            btn.querySelector('.ico').textContent = on ? '■' : '▶';
+            btn.querySelector('.lbl').textContent = on ? '停止' : '聆聽';
+            if (card) card.classList.toggle('playing', on);
+            var cv = card && card.querySelector('canvas.wave');
+            if (cv && !on) { var g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); }
+        }
+        function stopCurrent() {
+            if (!current) return;
+            clearTimeout(current.timer);
+            stopSession(current.s);
+            setUI(current.btn, false);
+            cancelAnimationFrame(raf);
+            current = null;
+        }
+        function toggle(key, btn) {
+            init();
+            if (ctx.state === 'suspended') ctx.resume();
+            if (current && current.key === key) { stopCurrent(); return; }
+            stopCurrent();
+            var s = newSession();
+            var dur = PLAYERS[key](s, ctx.currentTime + .08);
+            var card = btn.closest('[data-card]');
+            current = { key: key, s: s, btn: btn, canvas: card.querySelector('canvas.wave'), timer: setTimeout(stopCurrent, (dur + 1.4) * 1000) };
+            setUI(btn, true);
+            draw();
+        }
+        function draw() {
+            if (!current) return;
+            var c = current.canvas, w = c.clientWidth, h = c.clientHeight;
+            if (c.width !== Math.floor(w * dpr)) { c.width = Math.floor(w * dpr); c.height = Math.floor(h * dpr); }
+            var g = c.getContext('2d');
+            g.clearRect(0, 0, c.width, c.height);
+            analyser.getByteTimeDomainData(tdata);
+            var grad = g.createLinearGradient(0, 0, c.width, 0);
+            grad.addColorStop(0, 'rgba(201,165,92,0)'); grad.addColorStop(.2, '#c9a55c'); grad.addColorStop(.8, '#e8d5a3'); grad.addColorStop(1, 'rgba(232,213,163,0)');
+            g.strokeStyle = grad; g.lineWidth = 1.6 * dpr; g.beginPath();
+            for (var i = 0; i < tdata.length; i++) {
+                var x = i / (tdata.length - 1) * c.width;
+                var v = Math.max(-1, Math.min(1, (tdata[i] - 128) / 128 * 2.4));
+                var y = c.height / 2 + v * c.height * .45;
+                if (i) g.lineTo(x, y); else g.moveTo(x, y);
+            }
+            g.stroke();
+            raf = requestAnimationFrame(draw);
+        }
+        document.querySelectorAll('[data-play]').forEach(function (b) {
+            b.addEventListener('click', function () { toggle(b.dataset.play, b); });
+        });
+
+        /* ---------- 可彈奏的鋼琴鍵盤（C4 – E5） ---------- */
+        var keysEl = document.getElementById('keys');
+        var whites = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76];
+        var blacks = [[61, 0], [63, 1], [66, 3], [68, 4], [70, 5], [73, 7], [75, 8]];
+        function keyDown(m, el) {
+            init();
+            if (ctx.state === 'suspended') ctx.resume();
+            var s = newSession();
+            pianoNote(s, m, ctx.currentTime + .01, .26);
+            el.classList.add('down');
+            setTimeout(function () { el.classList.remove('down'); }, 160);
+        }
+        whites.forEach(function (m) {
+            var k = document.createElement('div'); k.className = 'wk'; k.setAttribute('role', 'button');
+            k.addEventListener('pointerdown', function (e) { e.preventDefault(); keyDown(m, k); });
+            keysEl.appendChild(k);
+        });
+        blacks.forEach(function (b) {
+            var k = document.createElement('div'); k.className = 'bk'; k.setAttribute('role', 'button');
+            k.style.left = ((b[1] + 1) / whites.length * 100 - 3) + '%';
+            k.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); keyDown(b[0], k); });
+            keysEl.appendChild(k);
+        });
+
+        /* ---------- 搜尋樂器 ---------- */
+        var form = document.getElementById('searchForm'), input = document.getElementById('searchInput');
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var q = input.value.trim().toLowerCase();
+            if (!q) return;
+            var hit = null;
+            document.querySelectorAll('[data-card]').forEach(function (c) {
+                if (!hit && c.dataset.search.toLowerCase().indexOf(q) > -1) hit = c;
+            });
+            if (hit) {
+                hit.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                hit.classList.remove('flash'); void hit.offsetWidth; hit.classList.add('flash');
+                var nav = document.getElementById('mynavbar');
+                if (nav.classList.contains('show')) bootstrap.Collapse.getOrCreateInstance(nav).hide();
+            } else {
+                var old = input.placeholder; input.value = ''; input.placeholder = '找不到這件樂器';
+                setTimeout(function () { input.placeholder = old; }, 1600);
+            }
+        });
+    })();
+    </script>
+</body>
+
+</html>

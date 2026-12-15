@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/css/bootstrap.css' />
+  <title>Document</title>
+
+  <style>
+    .container-fluid {
+      perspective: 300px;
+    }
+  </style>
+</head>
+
+<body class="overflow-hidden">
+  <div class="container-fluid vh-100 p-0 bg-dark overflow-hidden">
+
+  </div>
+  <script src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.js'></script>
+  <script src="./gsap/gsap.js"></script>
+
+  <script>
+    // 建立星星(數量自訂)
+    function createStar(starCount) {
+      for (let i = 0; i < starCount; i++) {
+        $('.container-fluid').append(`<div class="star animate">★</div>`)
+      }
+
+      // gsap.set() 讓捕間動畫擁有預設值
+      // 設定每一個星星的起始絕對位置
+      gsap.set('.star', {
+        position: 'absolute',
+        transformOrigin: 'center',
+        left: function (index, target, targets) {
+          return gsap.utils.random(0, 100) + '%'
+        },
+        top: function (index, target, targets) {
+          return gsap.utils.random(0, 100) + '%'
+        },
+        color: 'yellow'
+      })
+    }
+
+    createStar(50)
+
+    gsap.to('.star', {
+      fontSize: 'random(12, 50)',
+      // filter: 'drop-shadow(0 0 30px rgba(255, 255, 0, 1))',
+      left: '+=random(-10, 10)%',
+      x: 'random(-50, 50)',
+      y: 'random(-50, 50)',
+      rotationY: '-=180',
+      scale: 'random(1, 2)',
+      duration: 'random(5, 10)',
+      delay: 'random(0, 5)',
+      repeat: -1,
+      repeatRefresh: true,
+      ease: 'back',
+    })
+
+    gsap.to('.star', {
+      filter: `
+        drop-shadow(0 0 3px rgba(255, 255, 255, 0.5))
+        drop-shadow(0 0 5px rgba(255, 255, 0, 1))
+        drop-shadow(0 0 7px rgba(255, 255, 0, 1))
+      `,
+      duration: function () {
+        return gsap.utils.random(0.5, 1)
+      },
+      delay: function () {
+        return gsap.utils.random(0.5, 1)
+      },
+      yoyo: true,
+      ease: 'back',
+      repeat: -1
+    })
+
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A.2 Interaction Performance 互動效能工程 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-base: 16px;
+      --font-md: 18px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+    .ctrl { display: flex; flex-direction: column; gap: 6px; font-size: var(--font-sm); }
+    .ctrl-title { font-weight: 700; }
+    .radio-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .radio-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .radio-row input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+    .radio-row label.disabled { opacity: 0.4; cursor: not-allowed; }
+    select {
+      font-family: inherit; font-size: var(--font-sm); padding: 8px 12px;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+    }
+
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+    .metric { padding: 16px; border-radius: 10px; border: 1px solid var(--border); background: #f8fafc; }
+    .metric-label { font-size: var(--font-xs); color: var(--text-secondary); }
+    .metric-val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .good { color: var(--success); }
+    .warn { color: var(--warning); }
+    .bad { color: var(--danger); }
+
+    .note {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: var(--font-xs);
+    }
+
+    .plot-wrap { position: relative; width: 100%; aspect-ratio: 900 / 520; cursor: crosshair; }
+    .plot-wrap canvas, .plot-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .plot-wrap svg { pointer-events: none; }
+
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; fill: #475569; }
+    .tip-text { font-weight: 700; fill: #0f172a; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">附錄 · A.2 Interaction Performance</span>
+        <h1>互動效能實驗室：SVG vs. Canvas、四元樹 vs. 線性掃描</h1>
+        <p class="subtitle">切換資料量、渲染器與最近點查找演算法，移動滑鼠觀察下方即時效能指標。互動的黃金門檻是 <strong>100ms 內回應</strong>、<strong>每幀 16ms 內完成</strong>（60fps）。</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <section class="card controls">
+      <label class="ctrl"><span class="ctrl-title">資料點數量</span>
+        <select id="countSel">
+          <option value="1000">1,000 點</option>
+          <option value="10000" selected>10,000 點</option>
+          <option value="50000">50,000 點</option>
+          <option value="200000">200,000 點</option>
+        </select>
+      </label>
+      <div class="ctrl">
+        <span class="ctrl-title">渲染器</span>
+        <div class="radio-row">
+          <label id="svgLabel"><input type="radio" name="renderer" value="svg" /> SVG（每點一個 DOM）</label>
+          <label><input type="radio" name="renderer" value="canvas" checked /> Canvas（點陣繪製）</label>
+        </div>
+      </div>
+      <div class="ctrl">
+        <span class="ctrl-title">最近點查找</span>
+        <div class="radio-row">
+          <label><input type="radio" name="lookup" value="quadtree" checked /> d3.quadtree（O(log n)）</label>
+          <label><input type="radio" name="lookup" value="linear" /> 線性掃描（O(n)）</label>
+        </div>
+      </div>
+      <div class="ctrl">
+        <span class="ctrl-title">滑鼠事件節流</span>
+        <div class="radio-row">
+          <label><input type="radio" name="throttle" value="raf" checked /> requestAnimationFrame</label>
+          <label><input type="radio" name="throttle" value="none" /> 不節流（每個事件都處理）</label>
+        </div>
+      </div>
+    </section>
+
+    <div class="note" id="svgNote">⚠️ SVG 模式在超過 20,000 點時會讓瀏覽器嚴重卡頓甚至無回應，因此已停用。這正是大量資料必須改用 Canvas / WebGL 的原因。</div>
+
+    <section class="metrics">
+      <div class="metric"><div class="metric-label">渲染到畫面更新</div><div class="metric-val" id="mRender">--</div></div>
+      <div class="metric"><div class="metric-label">建立四元樹索引</div><div class="metric-val" id="mIndex">--</div></div>
+      <div class="metric"><div class="metric-label">最近點查找（近 30 次平均）</div><div class="metric-val" id="mLookup">--</div></div>
+      <div class="metric"><div class="metric-label">滑鼠事件：收到 / 實際處理（每秒）</div><div class="metric-val" id="mEvents">-- / --</div></div>
+      <div class="metric"><div class="metric-label">頁面 DOM 節點總數</div><div class="metric-val" id="mDom">--</div></div>
+    </section>
+
+    <section class="card">
+      <div class="plot-wrap" id="plotWrap">
+        <canvas id="canvas"></canvas>
+        <svg id="overlay"></svg>
+      </div>
+      <p style="font-size:14px; color:var(--text-secondary); margin-top:8px;">提示：視窗縮放（resize）事件已以 debounce 200ms 處理，停止拖曳視窗後才重新繪製 Canvas。</p>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 基本設定（以 viewBox 座標作為統一的繪圖單位）
+    // =========================================================
+    const W = 900, H = 520, M = { top: 16, right: 16, bottom: 40, left: 56 };
+    const innerW = W - M.left - M.right;
+    const innerH = H - M.top - M.bottom;
+    const colors = ['#2563eb', '#f97316', '#10b981', '#8b5cf6'];
+
+    const x = d3.scaleLinear().domain([-4, 4]).range([M.left, M.left + innerW]);
+    const y = d3.scaleLinear().domain([-3, 3]).range([M.top + innerH, M.top]);
+
+    const state = { count: 10000, renderer: 'canvas', lookup: 'quadtree', throttle: 'raf' };
+    let points = [];
+    let tree = null;
+
+    // =========================================================
+    // 2. 產生資料（4 群高斯分布）
+    // =========================================================
+    function generate(n) {
+      const centers = [[-1.8, 1], [1.5, 1.4], [0.4, -1.3], [-2, -1.6]];
+      const normal = d3.randomNormal.source(d3.randomLcg(42));
+      const gens = centers.map(([cx, cy]) => [normal(cx, 0.7), normal(cy, 0.55)]);
+      return d3.range(n).map(i => {
+        const c = i % 4;
+        const vx = gens[c][0]();
+        const vy = gens[c][1]();
+        return { id: i, c, vx, vy, px: x(vx), py: y(vy) };
+      });
+    }
+
+    // =========================================================
+    // 3. 圖層：Canvas（資料點）+ SVG Overlay（座標軸、SVG 模式點、高亮）
+    // =========================================================
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const overlay = d3.select('#overlay').attr('viewBox', `0 0 ${W} ${H}`).attr('preserveAspectRatio', 'none');
+    overlay.append('g').attr('transform', `translate(0,${M.top + innerH})`).call(d3.axisBottom(x).ticks(8));
+    overlay.append('g').attr('transform', `translate(${M.left},0)`).call(d3.axisLeft(y).ticks(6));
+    const svgPointsG = overlay.append('g');
+    const hl = overlay.append('g').style('display', 'none');
+    hl.append('circle').attr('r', 9).attr('fill', 'none').attr('stroke', '#0f172a').attr('stroke-width', 2.5);
+    const hlText = hl.append('text').attr('class', 'tip-text').attr('x', 14).attr('y', -10);
+
+    function drawCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      // 把 viewBox 座標映射到實體像素（同時處理高解析度螢幕）
+      ctx.setTransform((rect.width * dpr) / W, 0, 0, (rect.height * dpr) / H, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (state.renderer !== 'canvas') return;
+      ctx.globalAlpha = state.count > 50000 ? 0.35 : 0.6;
+      // 依顏色分批繪製：減少 fillStyle 切換次數
+      colors.forEach((col, c) => {
+        ctx.fillStyle = col;
+        for (let i = c; i < points.length; i += 4) {
+          const p = points[i];
+          ctx.fillRect(p.px - 1.2, p.py - 1.2, 2.4, 2.4);
+        }
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function renderPoints() {
+      const t0 = performance.now();
+      if (state.renderer === 'canvas') {
+        svgPointsG.selectAll('circle').remove();
+        drawCanvas();
+      } else {
+        drawCanvas(); // 清空 Canvas
+        svgPointsG.selectAll('circle')
+          .data(points, d => d.id)
+          .join('circle')
+          .attr('cx', d => d.px)
+          .attr('cy', d => d.py)
+          .attr('r', 1.6)
+          .attr('fill', d => colors[d.c])
+          .attr('fill-opacity', 0.6);
+      }
+      // 兩次 rAF：確保量到的是「瀏覽器實際完成繪製」的時間，而不只是 JS 執行時間
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const ms = performance.now() - t0;
+        setMetric('#mRender', `${ms.toFixed(1)} ms`, ms < 100 ? 'good' : ms < 500 ? 'warn' : 'bad');
+        d3.select('#mDom').text(document.getElementsByTagName('*').length.toLocaleString());
+      }));
+    }
+
+    function buildIndex() {
+      const t0 = performance.now();
+      tree = d3.quadtree().x(d => d.px).y(d => d.py).addAll(points);
+      const ms = performance.now() - t0;
+      setMetric('#mIndex', `${ms.toFixed(1)} ms`, ms < 50 ? 'good' : 'warn');
+    }
+
+    function setMetric(sel, text, level) {
+      d3.select(sel).text(text).attr('class', `metric-val ${level || ''}`);
+    }
+
+    // =========================================================
+    // 4. 最近點查找與 Hover（可切換演算法與節流策略）
+    // =========================================================
+    const lookupTimes = [];
+    let received = 0, processed = 0;
+    let pending = null, rafId = null;
+
+    function findNearest(mx, my) {
+      const RADIUS = 20;
+      if (state.lookup === 'quadtree') return tree.find(mx, my, RADIUS);
+      let best = null, bestD = RADIUS * RADIUS;
+      for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        const d2 = (p.px - mx) ** 2 + (p.py - my) ** 2;
+        if (d2 < bestD) { bestD = d2; best = p; }
+      }
+      return best;
+    }
+
+    function handleHover(mx, my) {
+      processed++;
+      const t0 = performance.now();
+      const p = findNearest(mx, my);
+      lookupTimes.push(performance.now() - t0);
+      if (lookupTimes.length > 30) lookupTimes.shift();
+      const avg = d3.mean(lookupTimes);
+      setMetric('#mLookup', avg < 1 ? `${(avg * 1000).toFixed(0)} µs` : `${avg.toFixed(2)} ms`, avg < 2 ? 'good' : avg < 16 ? 'warn' : 'bad');
+
+      if (!p) { hl.style('display', 'none'); return; }
+      hl.style('display', null).attr('transform', `translate(${p.px},${p.py})`);
+      hlText.text(`#${p.id}（第 ${p.c + 1} 群）`);
+    }
+
+    const wrap = document.getElementById('plotWrap');
+    wrap.addEventListener('mousemove', (event) => {
+      received++;
+      const r = wrap.getBoundingClientRect();
+      const mx = ((event.clientX - r.left) * W) / r.width;
+      const my = ((event.clientY - r.top) * H) / r.height;
+      if (state.throttle === 'none') {
+        handleHover(mx, my);
+        return;
+      }
+      // rAF 節流：一幀只處理最後一個事件，多餘的事件直接丟棄
+      pending = [mx, my];
+      if (rafId === null) {
+        rafId = requestAnimationFrame(() => {
+          rafId = null;
+          if (pending) handleHover(pending[0], pending[1]);
+        });
+      }
+    });
+    wrap.addEventListener('mouseleave', () => hl.style('display', 'none'));
+
+    setInterval(() => {
+      d3.select('#mEvents').text(`${received} / ${processed}`);
+      received = 0;
+      processed = 0;
+    }, 1000);
+
+    // =========================================================
+    // 5. 控制項
+    // =========================================================
+    function refreshSvgAvailability() {
+      const tooMany = state.count > 20000;
+      d3.select('#svgLabel').classed('disabled', tooMany).select('input').property('disabled', tooMany);
+      d3.select('#svgNote').style('display', tooMany ? 'block' : 'none');
+      if (tooMany && state.renderer === 'svg') {
+        state.renderer = 'canvas';
+        d3.select('input[name="renderer"][value="canvas"]').property('checked', true);
+      }
+    }
+
+    function rebuildAll() {
+      points = generate(state.count);
+      buildIndex();
+      refreshSvgAvailability();
+      renderPoints();
+    }
+
+    d3.select('#countSel').on('change', function() { state.count = +this.value; rebuildAll(); });
+    d3.selectAll('input[name="renderer"]').on('change', function() { state.renderer = this.value; renderPoints(); });
+    d3.selectAll('input[name="lookup"]').on('change', function() { state.lookup = this.value; lookupTimes.length = 0; });
+    d3.selectAll('input[name="throttle"]').on('change', function() { state.throttle = this.value; });
+
+    // Debounce：視窗縮放停止 200ms 後才重繪
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(drawCanvas, 200);
+    });
+
+    rebuildAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <!-- 01. 連結 google fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@100;300;400;900&display=swap" rel="stylesheet">
+  <style>
+    /* :root => html 根元素 */
+    /* html 預設字體大小是 16px */
+    :root {
+      font-size: 20px;
+    }
+
+    body {
+      /* 對文件設定字型家族 */
+      /* 對方電腦如果有微軟正黑體，就會使用微軟正黑體，沒有就使用其他字體 */
+      font-family: '微軟正黑體', Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+    }
+
+    .font-style {
+      font-family: Verdana, Geneva, Tahoma, sans-serif;
+      /* 字體大小 px、em、rem */
+      font-size: 30px;
+      /* 斜體 */
+      font-style: italic;
+      /* 粗體 */
+      /* bold、bolder、lighter */
+      /* 100~900 */
+      font-weight: bolder;
+      /* 句子字體變成大寫，第一個字母較大 */
+      font-variant: small-caps;
+    }
+
+    /* 自訂字型 */
+    @font-face {
+      /* 1.自訂字型名稱 */
+      font-family: 'myfont';
+      /* 2.字型來源 */
+      src:
+        url('./font/waltograph42.otf'),
+        url('./font/Adine\ Kirnberg.ttf'),
+        url('./font/Antro_Vectra_Bolder.otf');
+    }
+
+    /* 3.使用自訂字型 */
+    .font-set {
+      font-family: 'myfont';
+      font-size: 50px;
+    }
+
+    /* 02.使用 google fonts */
+    .google-font {
+      font-family: "Londrina Solid", sans-serif;
+      font-size: 40px;
+    }
+
+    .text-style {
+      font-size: 20px;
+      /* 文字對齊 left、center、right */
+      text-align: left;
+      /* 對文字產生 none、underline、overline、line-through */
+      text-decoration: underline;
+      /* 縮排 */
+      text-indent: 32px;
+      /* 文字陰影 */
+      /* 水平位移、垂直位移，模糊程度、顏色 */
+      /* 可用 F12 去查看屬性值各部分 */
+      text-shadow: 5px 5px 5px rgba(0, 0, 0, 0.5);
+      /* 字母或中文字間隔 */
+      letter-spacing: 32px;
+      /* 單字之間間隔 */
+      word-spacing: 100px;
+      /* 行高，每行之間的距離 */
+      /* line-height: 32px; */
+      /* 倍數是參考該元素的 font-size，例如 16px，2倍行高就會是 32px  */
+      line-height: 2;
+    }
+
+    /* :link、:visited、:hover、:active 有 : 稱為虛擬類別(偽類) */
+    /* 連結樣式，有 href 會使用該樣式 */
+    a:link {
+      color: green;
+      text-decoration: none;
+    }
+
+    /* 連結點擊拜訪過後的樣式 */
+    a:visited {
+      color: gray;
+    }
+
+    /* 滑鼠移到連結上的樣式 */
+    a:hover {
+      color: darkorange;
+      background-color: black;
+      text-decoration: underline;
+    }
+
+    /* 點擊時連結的樣式 */
+    a:active {
+      color: red;
+    }
+
+    /* :hover 也可以用在其他元素身上 */
+    .img-hover img {
+      /* 轉場 */
+      transition: 0.5s
+    }
+
+    .img-hover img:hover {
+      /* 變形 */
+      transform: scale(1.5);
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <h1>1.Font 樣式設定</h1>
+  <p class="font-style">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Et ab velit voluptate possimus accusantium, expedita officia maxime pariatur omnis odio id saepe quis fuga optio nisi, ut placeat, earum aliquid.</p>
+
+  <h1>2.自訂字型</h1>
+  <p class="font-set">Lorem ipsum dolor sit amet.</p>
+
+  <h1>3.google fonts</h1>
+  <p class="google-font">Lorem ipsum dolor sit amet consectetur adipisicing elit. Earum, esse.</p>
+
+  <hr>
+
+  <h1>4.Text 樣式設定</h1>
+  <p class="text-style">Lorem ipsum dolor sit amet, consectetur adipisicing elit. Et ab velit voluptate possimus accusantium, expedita officia maxime pariatur omnis odio id saepe quis fuga optio nisi, ut placeat, earum aliquid.</p>
+
+  <h3>刪除線</h3>
+  <s>lorem</s>
+  <del>lorem</del>
+  <span style="text-decoration: line-through;">lorem</span>
+
+  <hr>
+
+  <h1>5.hover 效果</h1>
+  <a href="#">Google</a>
+
+  <div class="img-hover">
+    <img src="https://picsum.photos/300/200/?random=10">
+  </div>
+
+  <hr>
+
+  <h1>6.rem 與 em 差異</h1>
+
+  <h2>rem</h2>
+  <p>為 root(html)(根元素) 預設 font-size 的倍數，預設是 16px</p>
+  <div style="font-size:1rem;">
+    font
+    <div style="font-size:2rem;">
+      font
+      <div style="font-size:3rem;">font</div>
+    </div>
+  </div>
+
+  <h2>em</h2>
+  <p>父層有設定文字尺寸以它為準去乘倍數，若沒有會往外面找，有找到就會以它為基準，若全部都沒有，就會以 html(root) 為主</p>
+  <div style="font-size:1em;">
+    font
+    <div style="font-size:2em;">
+      font
+      <div style="font-size:3em;">font</div>
+    </div>
+  </div>
+
+</body>
+
+</html>

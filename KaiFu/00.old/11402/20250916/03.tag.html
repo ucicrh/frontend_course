@@ -1,0 +1,423 @@
+<!-- !可以產生 html5 的結構 -->
+<!-- !DOCTYPE html 宣告此文件是 html 5 版本 -->
+<!DOCTYPE html>
+<!-- 標籤裡面會有屬性，例如 lang、charset、name 等等 -->
+<html lang="zh-TW">
+
+<!-- head 紀錄網頁的基本資訊以及給爬蟲看的內容，這些資訊不會出現在網頁內容裡面 -->
+
+<head>
+  <!-- meta 紀錄文件的資訊 -->
+  <!-- UTF-8 字元編碼，確保使用者瀏覽網頁時可以正常顯示-->
+  <meta charset="UTF-8">
+  <!-- 響應式設計(RWD)，確保網頁在各種裝置上都能正常顯示 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- 給搜尋引擎看的文件描述 -->
+  <meta name="description" content="這是一個 HTML 標籤使用的範例">
+  <!-- 文件標題，出現瀏覽器的頁籤上 -->
+  <title>HTML 標籤使用</title>
+  <style>
+    body {
+      padding-bottom: 300px;
+    }
+
+    table,
+    td,
+    th {
+      border: 1px solid black;
+    }
+  </style>
+</head>
+
+<body>
+  <hr>
+  <h1>常用的標籤</h1>
+  <!-- 標題 h1 ~ h6 -->
+  <h1>標題1</h1>
+  <h2>標題2</h2>
+  <h3>標題3</h3>
+  <h4>標題4</h4>
+  <h5>標題5</h5>
+  <h6>標題6</h6>
+
+  <!-- 水平線-沒有結束標籤 -->
+  <hr>
+
+  <h2>段落</h2>
+  <!-- p 是 block 元素，由上往下垂直排列 -->
+  <p>我是段落文字</p>
+  <!-- ctlorem + 數字，例如 ctlorem10 -->
+  <p>不太網絡，更新圖像。</p>
+  <!-- lorem + 數字，例如 lorem10 -->
+  <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Quia, neque.</p>
+
+  <hr>
+
+  <h2 id="hyperlink">超連結 a</h2>
+  <!-- href => 前往的連結位置， HyperText Reference -->
+  <a href="http://www.google.com">前往 Google</a>
+  <!-- 屬性名稱="屬性值" -->
+  <!-- _blank 是開啟一個新的分頁 -->
+  <a href="http://www.google.com" target="_blank">前往 Google</a>
+  <a href="#abc">跳到錨點位置</a>
+  <hr>
+
+  <h2>換行 br</h2>
+  鬼滅之刃<br>
+  我妻善逸<br>
+  炭治郎<br>
+  彌豆子<br>
+
+  <hr>
+
+  <!-- unordered list -->
+  <h2>無序清單 ul</h2>
+  <!-- ul 是父元素， li 是子元素 -->
+  <ul>
+    <li>JOJO 的奇妙冒險</li>
+    <li>神奇寶貝</li>
+    <li>鬼滅之刃</li>
+    <li>進擊的巨人</li>
+  </ul>
+
+  <hr>
+
+  <!-- ordered list -->
+  <h2>有序清單 ol</h2>
+  <!-- emmet 語法: ol>li*4 -->
+  <ol>
+    <li>JOJO 的奇妙冒險</li>
+    <li>神奇寶貝</li>
+    <li>鬼滅之刃</li>
+    <li>進擊的巨人</li>
+  </ol>
+
+  <hr>
+
+  <h2>HTML 巢狀概念</h2>
+  <ul>
+    <li>
+      <h3>前端技能</h3>
+      <ol>
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+        <li>Vue</li>
+        <li>SCSS</li>
+      </ol>
+    </li>
+    <li>
+      <h3>後端技能</h3>
+      <ol>
+        <li>Node.js</li>
+        <li>express</li>
+        <li>MongoDB</li>
+      </ol>
+    </li>
+  </ul>
+
+  <hr>
+
+  <h2 id="kaifu">圖片 img</h2>
+  <h3>絕對路徑</h3>
+  <!-- 網域位置+資源路徑 -->
+  <!--
+1.設定圖片寬度(width)或高度(height)即可(另一個瀏覽器會自動調整)，兩者設定比例可能會跑掉
+2.alt 是圖片的替代文字，當圖片無法找到時會出現
+3.title 圖片的提示文字，滑鼠移到圖片上會出現
+-->
+  <img src="https://ws.wda.gov.tw/Download.ashx?u=LzAwMS9VcGxvYWQvMzA4L2NrZmlsZS9iYTlhMGViZS05YjhkLTQ5OGMtYjlhYS1iNjUxYjYzN2ExODIuanBn&n=dGFpbG9nby5KUEc%3d&icon=.JPG" alt="泰山職訓局圖片" width="300">
+  <img src="https://static.jojowiki.com/images/thumb/6/69/latest/20201130220440/Jotaro_SC_Infobox_Manga.png/400px-Jotaro_SC_Infobox_Manga.png" alt="JOJO角色圖片" height="300">
+
+  <h3>相對路徑</h3>
+  <!-- ./ 指的是當前文件所在資料夾的位置 -->
+  <!-- ../ 指的是回去上一層資料夾的位置 -->
+  <img src="./images/pikachu.png" title="皮卡丘" width="300">
+  <img src="./images/view.jpg" title="風景" width="300">
+
+  <hr>
+
+  <h2>頁框 iframe</h2>
+  <!-- 替 iframe 取名字 myframe，然後 a 使用 target 去指定到 myframe，建立關聯 -->
+  <!-- a 是一個 inline 元素，會由左至右排列 -->
+  <a href="./others/hello.html" target="myframe">載入 hello.html 到一個 name 叫 myframe 的頁框裡面</a>
+  <br>
+  <!-- 預設頁面是 main.html -->
+  <iframe src="./others/main.html" frameborder="1" width="800" height="400" name="myframe"></iframe>
+
+  <hr>
+
+  <h2>表格 table(完整結構)</h2>
+  <!-- border 顏色與其他人不同是建議用 CSS 設定 -->
+  <table border="1" width="600">
+    <!-- 表格標題 -->
+    <caption>前端班級成績表</caption>
+    <!-- 頭 -->
+    <thead>
+      <!-- tr(table row) 表示 一列，th、td 表示一欄 -->
+      <!-- 一列三欄 -->
+      <tr>
+        <!-- th 的內容預設水平置中、粗體 -->
+        <th>姓名</th>
+        <th>網頁排版</th>
+        <th>程式設計</th>
+      </tr>
+    </thead>
+    <!-- 身體 -->
+    <tbody>
+      <tr>
+        <td>大寶</td>
+        <td>100</td>
+        <td>100</td>
+      </tr>
+      <tr>
+        <td>二寶</td>
+        <td>100</td>
+        <td>100</td>
+      </tr>
+      <tr>
+        <td>小寶</td>
+        <td>100</td>
+        <td>100</td>
+      </tr>
+    </tbody>
+    <!-- 腳 -->
+    <tfoot>
+      <tr>
+        <td>共 3 人</td>
+        <td>總平均:100</td>
+        <td>總平均:100</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <!-- <table border="1" width="600">
+    <tr>
+      <th>姓名</th>
+      <th>網頁排版</th>
+      <th>程式設計</th>
+    </tr>
+    <tr>
+      <td>大寶</td>
+      <td>100</td>
+      <td>100</td>
+    </tr>
+    <tr>
+      <td>二寶</td>
+      <td>100</td>
+      <td>100</td>
+    </tr>
+    <tr>
+      <td>小寶</td>
+      <td>100</td>
+      <td>100</td>
+    </tr>
+    <tr>
+      <td>共 3 人</td>
+      <td>總平均:100</td>
+      <td>總平均:100</td>
+    </tr>
+  </table> -->
+
+  <h2>表格合併</h2>
+  <!-- table>tr*6>td{$}*6 -->
+  <!--
+    cellspacing 表格儲存格之間的間距
+    cellpadding 表格儲存格內文字與邊框的距離
+    align="center" 置中，可用於 table
+  -->
+  <!-- 可以按住 alt + 滑鼠左鍵點選去增加輸入的位置  -->
+  <p>colspan(欄合併):左吃右，右消失，colspan="吃幾個+自己的數字"</p>
+  <p>rowspan(列合併):上吃下，下消失，rowspan="吃幾個+自己的數字"</p>
+  <table border="1" align="center" width="600" cellspacing="5" cellpadding="5">
+    <!-- 第一列 -->
+    <tr align="center">
+      <td colspan="3">1</td>
+      <td>4</td>
+      <td colspan="2">5</td>
+    </tr>
+    <!-- 第二列 -->
+    <tr align="center">
+      <td rowspan="4">1</td>
+      <td>2</td>
+      <td colspan="3">3</td>
+      <td rowspan="3">6</td>
+    </tr>
+    <!-- 第三列 -->
+    <tr align="center">
+      <td>2</td>
+      <td>3</td>
+      <td>4</td>
+      <td>5</td>
+    </tr>
+    <!-- 第四列 -->
+    <tr align="center">
+      <td rowspan="3">2</td>
+      <td>3</td>
+      <td>4</td>
+      <td>5</td>
+    </tr>
+    <!-- 第五列 -->
+    <tr align="center">
+      <td>3</td>
+      <td>4</td>
+      <td>5</td>
+      <td>6</td>
+    </tr>
+    <!-- 第六列 -->
+    <tr align="center">
+      <td>1</td>
+      <td>3</td>
+      <td>4</td>
+      <td>5</td>
+      <td>6</td>
+    </tr>
+  </table>
+
+  <hr>
+
+  <h2>常用表單</h2>
+  <form>
+    <!-- 做一個 10(列) x 2(欄) 的表格 -->
+    <table width="600" cellspacing="5" cellpadding="5">
+      <tr>
+        <!-- label 的值要與 input 的 id 相同，這樣可以點選文字也可以選取輸入框 -->
+        <td width="100"><label for="account">帳號</label></td>
+        <!-- maxlength 最大字元數 -->
+        <!-- placeholder 佔位文字 -->
+        <!-- name 程式會依據名稱去取值、傳值  -->
+        <!-- size 欄位的寬度 -->
+        <!-- 設定 disabled 可以禁止使用 -->
+        <!-- type="text " 單行文字 -->
+        <td><input id="account" type="text" size="30" maxlength="10" placeholder="請輸入帳號" name="account"></td>
+      </tr>
+      <tr>
+        <td>密碼</td>
+        <!-- input 有多種 type，text、password、radio、checkbox... -->
+        <td><input type="password" placeholder="請輸入密碼" name="pwd"></td>
+      </tr>
+      <tr>
+        <td>性別</td>
+        <td>
+          <!-- radio 單選，name 需相同，表示同一組 -->
+          <input type="radio" value="男" name="gender">男
+          <input type="radio" value="女" name="gender" checked>女
+        </td>
+      </tr>
+      <tr>
+        <td>興趣</td>
+        <td>
+          <!-- checkbox 為複選，name 要相同，表示同一組(資料結構會是陣列表示) -->
+          <!-- ['寫程式', '追劇', '看電影'] -->
+          <input type="checkbox" name="hobby" value="寫程式">寫程式
+          <input type="checkbox" name="hobby" value="追劇">追劇
+          <input type="checkbox" name="hobby" value="打球">打球
+          <input type="checkbox" name="hobby" value="看電影">看電影
+        </td>
+      </tr>
+      <tr>
+        <td>出生年份:</td>
+        <td>
+          <select name="birth_year">
+            <option value="1980">1980</option>
+            <option value="1990">1990</option>
+            <option value="2000">2000</option>
+            <option value="2010">2010</option>
+          </select>
+          年
+        </td>
+      </tr>
+      <tr>
+        <td>上傳檔案</td>
+        <td><input type="file" name="upload"></td>
+      </tr>
+      <tr>
+        <td>留言訊息</td>
+        <!-- textarea 多行文字 -->
+        <!-- rows 預設可以輸入幾列文字 -->
+        <!-- cols 預設可以輸入幾個字 -->
+        <td><textarea name="message" cols="30" rows="10"></textarea></td>
+      </tr>
+      <tr>
+        <td></td>
+        <td>
+          <input type="submit" value="送出">
+          <input type="reset" value="重置">
+        </td>
+      </tr>
+      <tr>
+        <td></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td></td>
+        <td></td>
+      </tr>
+    </table>
+  </form>
+
+  <hr>
+
+  <!-- html5 強調是語意化 -->
+  <h2>各種字體標籤</h2>
+  <b>粗體</b>
+  <strong>粗體</strong>
+
+  <br>
+
+  <i>斜體</i>
+  <em>斜體</em>
+
+  <br>
+
+  <s>刪除線</s>
+  <del>刪除線</del>
+
+  <br>
+
+  <u>底線</u>
+  <ins>底線</ins>
+
+  <br>
+  <!-- 上標 -->
+  X<sup>2</sup>
+  <!-- 下標 -->
+  CO<sub>2</sub>
+
+  <br>
+
+  <h2>pre 保留空白</h2>
+  <!-- pre 保留空白，維持程式碼的排版 -->
+  <pre>
+    <code>
+    function test() {
+      alert("Hello")
+    }
+    </code>
+  </pre>
+
+  <hr>
+
+  <h2>特殊字元</h2>
+  <p>lorem</p>
+  &lt;p&gt;lorem&lt;/p&gt;<br>
+  &copy; 2025 KaiFu<br>
+  &star;<br>
+  &dollar;<br>
+
+  <hr>
+
+  <h2 id="abc">錨點</h2>
+  <!-- # 錨點:回到頂端 -->
+  <a href="#">回到頂端</a>
+  <a href="#kaifu">跳到圖片的位置</a>
+  <a href="#hyperlink">跳到超連結的位置</a>
+  <!-- script 寫 JS 程式的地方 -->
+  <script>
+    function test() {
+      alert("Hello")
+    }
+  </script>
+</body>
+
+</html>

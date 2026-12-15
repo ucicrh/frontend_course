@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>作業 - Clock</title>
+  <style>
+    .container {
+      display: flex;
+      justify-content: center;
+    }
+
+    .clock {
+      width: 330px;
+      height: 330px;
+      border-radius: 50%;
+      background-color: black;
+      position: relative;
+      margin: 0 20px;
+    }
+
+    .hour {
+      width: 25%;
+      height: 7px;
+      border-radius: 5px;
+      position: absolute;
+      transform-origin: right center;
+      left: 25%;
+      top: calc(45% + 7px);
+      z-index: 10;
+    }
+
+    .minute {
+      width: 33%;
+      height: 5px;
+      border-radius: 4px;
+      position: absolute;
+      transform-origin: right center;
+      left: 17%;
+      top: calc(45% + 8px);
+      z-index: 5;
+    }
+
+    .second {
+      width: 43%;
+      height: 3px;
+      border-radius: 2px;
+      position: absolute;
+      transform-origin: right center;
+      left: 7%;
+      top: calc(45% + 9px);
+    }
+
+    /* 配色 - 科技未來風(預設) */
+    .default-hour {
+      background-color: #00b0ff;
+    }
+
+    .default-minute {
+      background-color: #00e676;
+    }
+
+    .default-second {
+      background-color: #b0bec5;
+    }
+
+    /* 配色 - 高級極簡風 */
+    .minimalist-hour {
+      background-color: #d4af37;
+    }
+
+    .minimalist-minute {
+      background-color: #78909c;
+    }
+
+    .minimalist-second {
+      background-color: #f5f5f5;
+    }
+
+    /* 配色 - 經典復古風 */
+    .retro-hour {
+      background-color: #ff9100;
+    }
+
+    .retro-minute {
+      background-color: #ff3d00;
+    }
+
+    .retro-second {
+      background-color: #e0d4be;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div id="clock" class="clock">
+      <div id="hour" class="hour default-hour"></div>
+      <div id="minute" class="minute default-minute"></div>
+      <div id="second" class="second default-second"></div>
+    </div>
+    <div class="style-selector">
+      <h3>給時鐘選擇一個你喜歡的配色風格吧！</h3>
+      <input id="radio-default" type="radio" name="color-style" value="default" checked />
+      <label for="radio-default">科技未來風</label>
+      <input id="radio-minimalist" type="radio" name="color-style" value="minimalist" />
+      <label for="radio-minimalist">高級極簡風</label>
+      <input id="radio-retro" type="radio" name="color-style" value="retro" />
+      <label for="radio-retro">經典復古風</label>
+    </div>
+  </div>
+
+  <script>
+    // 時間節點
+    const hour = document.getElementById("hour");
+    const minute = document.getElementById("minute");
+    const second = document.getElementById("second");
+
+    // 配色選項節點
+    const futuristic = document.getElementById("radio-default");
+    const minimalist = document.getElementById("radio-minimalist");
+    const retro = document.getElementById("radio-retro");
+
+    // 時鐘的走動
+    function clockMoving() {
+      const date = new Date();
+      const h = date.getHours();
+      const m = date.getMinutes();
+      const s = date.getSeconds();
+
+      // 360 / 12 = 30
+      // 360 / 60 = 6
+      hour.style.transform = `rotate(${h * 30 + 90}deg)`;
+      minute.style.transform = `rotate(${m * 6 + 90}deg)`;
+      second.style.transform = `rotate(${s * 6 + 90}deg)`;
+    }
+
+    setInterval(clockMoving, 1000);
+
+    // 監聽選項動作
+    // 科技未來風(預設)
+    futuristic.addEventListener("click", (event) => {
+      const value = event.target.defaultValue;
+
+      hour.classList.remove(hour.classList[1]);
+      minute.classList.remove(minute.classList[1]);
+      second.classList.remove(second.classList[1]);
+
+      hour.classList.add(`${value}-hour`);
+      minute.classList.add(`${value}-minute`);
+      second.classList.add(`${value}-second`);
+    });
+
+    // 高級極簡風
+    minimalist.addEventListener("click", (event) => {
+      const value = event.target.defaultValue;
+
+      hour.classList.remove(hour.classList[1]);
+      minute.classList.remove(minute.classList[1]);
+      second.classList.remove(second.classList[1]);
+
+      hour.classList.add(`${value}-hour`);
+      minute.classList.add(`${value}-minute`);
+      second.classList.add(`${value}-second`);
+    });
+
+    // 經典復古風
+    retro.addEventListener("click", (event) => {
+      const value = event.target.defaultValue;
+
+      hour.classList.remove(hour.classList[1]);
+      minute.classList.remove(minute.classList[1]);
+      second.classList.remove(second.classList[1]);
+
+      hour.classList.add(`${value}-hour`);
+      minute.classList.add(`${value}-minute`);
+      second.classList.add(`${value}-second`);
+    });
+
+    clockMoving();
+  </script>
+</body>
+
+</html>

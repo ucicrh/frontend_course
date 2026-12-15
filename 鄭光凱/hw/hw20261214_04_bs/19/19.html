@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的前端作品集</title>
+  <meta name="claude:search"
+    content="前端學習者的個人作品集網站：頂部導覽列與可篩選作品的搜尋框，輪播展示三個作品，接著依序是一欄的自我介紹、兩欄的技能與學習歷程、三欄的作品卡片、四欄的聯絡方式。白底黑字配暖黃色重點，作品包含健康計算器、交換禮物抽籤與分帳工具。也可稱為個人網站、portfolio、履歷網頁。">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #101418;
+      --dim: #5b6470;
+      --yel: #ffd84a;
+      --line: #e6e8eb;
+      --soft: #f5f6f7
+    }
+
+    * {
+      min-width: 0
+    }
+
+    body {
+      background: #fff;
+      color: var(--ink);
+      font: 16px/1.65 'Manrope', 'Noto Sans TC', system-ui, sans-serif;
+      overflow-x: clip
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -.01em
+    }
+
+    section {
+      scroll-margin-top: 72px
+    }
+
+    .sec-t {
+      font-size: clamp(28px, 4vw, 40px);
+      margin-bottom: 8px
+    }
+
+    .sec-s {
+      color: var(--dim);
+      max-width: 40em;
+      margin-bottom: 28px
+    }
+
+    .btn {
+      min-height: 44px;
+      border-radius: 999px;
+      font-weight: 700;
+      padding-inline: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .btn-ink {
+      background: var(--ink);
+      color: #fff
+    }
+
+    .btn-ink:hover,
+    .btn-ink:focus {
+      background: #2a3038;
+      color: #fff
+    }
+
+    .btn-yel {
+      background: var(--yel);
+      color: var(--ink);
+      border: 0
+    }
+
+    .btn-yel:hover {
+      background: #ffcd1a
+    }
+
+    .form-control {
+      font-size: 16px;
+      min-height: 44px;
+      border-radius: 999px
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--yel);
+      outline-offset: 2px
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- nav -->
+  <style>
+    .navbar {
+      background: var(--ink) !important
+    }
+
+    .navbar-brand {
+      font-weight: 800
+    }
+
+    .navbar-brand span {
+      background: var(--yel);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 0 8px;
+      margin-right: 6px
+    }
+
+    .nav-link {
+      font-weight: 700
+    }
+
+    .nav-link.active {
+      color: var(--yel) !important
+    }
+  </style>
+  <nav class="navbar navbar-expand-md navbar-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="#top">瑞瑞的作品集</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mynavbar"
+        aria-controls="mynavbar" aria-expanded="false" aria-label="切換選單">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mynavbar">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="#c1">關於我</a></li>
+          <li class="nav-item"><a class="nav-link" href="#c2">技能</a></li>
+          <li class="nav-item"><a class="nav-link" href="#c3">作品</a></li>
+          <li class="nav-item"><a class="nav-link" href="#c4">聯絡</a></li>
+        </ul>
+        <form class="d-flex gap-2 py-2 py-md-0" id="searchForm" role="search">
+          <label for="q" class="visually-hidden">搜尋作品</label>
+          <input class="form-control" type="search" id="q" placeholder="搜尋作品，例如：計算">
+          <button class="btn btn-yel" type="submit">搜尋</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+  <!-- nav end -->
+
+  <!-- carousel -->
+  <style>
+    #top {
+      scroll-margin-top: 0
+    }
+
+    .slide {
+      height: 480px;
+      display: flex;
+      align-items: center;
+      padding: 40px 0 60px;
+      overflow: hidden
+    }
+
+    @media(max-width:767px) {
+      .slide {
+        height: 620px
+      }
+    }
+
+    .slide h2 {
+      font-size: clamp(30px, 5vw, 50px)
+    }
+
+    .slide p {
+      max-width: 30em;
+      font-size: 17px
+    }
+
+    .s1 {
+      background: #07060d;
+      color: #eae6ff;
+      background-image: linear-gradient(rgba(25, 240, 255, .08) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 43, 214, .08) 1px, transparent 1px);
+      background-size: 32px 32px
+    }
+
+    .s1 h2 {
+      color: #19f0ff;
+      text-shadow: 3px 3px 0 #ff2bd6
+    }
+
+    .s2 {
+      background: #e5484d;
+      color: #fff
+    }
+
+    .s3 {
+      background: #ffd23f;
+      color: #3d3320
+    }
+
+    .mock {
+      border-radius: 20px;
+      padding: 18px;
+      display: grid;
+      gap: 10px;
+      height: 240px;
+      align-content: stretch
+    }
+
+    @media(max-width:767px) {
+      .mock {
+        height: 200px
+      }
+    }
+
+    .s1 .mock {
+      border: 1px solid #2b2448;
+      background: #110e1f;
+      grid-template-columns: 1fr 1fr
+    }
+
+    .s1 .mock div {
+      border: 1px solid #2b2448;
+      padding: 12px;
+      background: #05040a
+    }
+
+    .s1 .mock b {
+      display: block;
+      font-size: 28px;
+      font-family: monospace
+    }
+
+    .s2 .mock {
+      grid-template-columns: repeat(3, 1fr)
+    }
+
+    .s2 .mock div {
+      border-radius: 18px;
+      background: #fff;
+      color: #e5484d;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, .15);
+      font-size: 15px;
+      text-align: center
+    }
+
+    .s2 .mock div:nth-child(even) {
+      background: #2e8b62;
+      color: #fff
+    }
+
+    .s3 .mock {
+      background: #fff;
+      box-shadow: 0 6px 0 #f1e2a8
+    }
+
+    .s3 .mock div {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(90deg, #fff6cf, #e3f8ee);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-weight: 900
+    }
+
+    .s3 .mock div b {
+      color: #22a06b;
+      font-size: 20px
+    }
+
+    .carousel-indicators [data-bs-target] {
+      width: 28px;
+      height: 6px;
+      border-radius: 3px
+    }
+  </style>
+  <div id="top" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000" aria-label="精選作品">
+    <div class="carousel-indicators">
+      <button type="button" data-bs-target="#top" data-bs-slide-to="0" class="active" aria-current="true"
+        aria-label="作品 1"></button>
+      <button type="button" data-bs-target="#top" data-bs-slide-to="1" aria-label="作品 2"></button>
+      <button type="button" data-bs-target="#top" data-bs-slide-to="2" aria-label="作品 3"></button>
+    </div>
+    <div class="carousel-inner">
+      <div class="carousel-item active">
+        <div class="slide s1">
+          <div class="container">
+            <div class="row align-items-center g-4">
+              <div class="col-md-6">
+                <p class="mb-2" style="color:#ff2bd6;font-weight:700">作品 01 · 賽博龐克</p>
+                <h2>NEON BODY 健康計算器</h2>
+                <p class="mt-3">輸入身體數據與目標，算出 BMI、基礎代謝與每日熱量，並排好三餐和一週運動課表。</p><a class="btn btn-yel mt-2"
+                  href="#w1">看作品介紹</a>
+              </div>
+              <div class="col-md-6">
+                <div class="mock" aria-hidden="true">
+                  <div>BMI<b style="color:#19f0ff">24.9</b></div>
+                  <div>BMR<b style="color:#ff2bd6">1,662</b></div>
+                  <div>TDEE<b style="color:#19f0ff">2,410</b></div>
+                  <div>攝取<b style="color:#f9f002">1,980</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="carousel-item">
+        <div class="slide s2">
+          <div class="container">
+            <div class="row align-items-center g-4">
+              <div class="col-md-6">
+                <p class="mb-2" style="font-weight:700;opacity:.9">作品 02 · 可愛聖誕</p>
+                <h2>聖誕交換禮物抽籤</h2>
+                <p class="mt-3">輸入名單一鍵配對，保證不會抽到自己，每人一張禮物卡翻開揭曉。</p><a class="btn btn-light mt-2" href="#w2">看作品介紹</a>
+              </div>
+              <div class="col-md-6">
+                <div class="mock" aria-hidden="true">
+                  <div>小明</div>
+                  <div>小美</div>
+                  <div>阿傑</div>
+                  <div>佩佩</div>
+                  <div>大雄</div>
+                  <div>🎁</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="carousel-item">
+        <div class="slide s3">
+          <div class="container">
+            <div class="row align-items-center g-4">
+              <div class="col-md-6">
+                <p class="mb-2" style="font-weight:700">作品 03 · 可愛金錢</p>
+                <h2>小豬分帳本</h2>
+                <p class="mt-3">建立成員與群組、記下每筆消費和服務費，自動算出最少次數的轉帳。</p><a class="btn btn-ink mt-2" href="#w3">看作品介紹</a>
+              </div>
+              <div class="col-md-6">
+                <div class="mock" aria-hidden="true">
+                  <div>阿傑 ➜ 小美 <b>$420</b></div>
+                  <div>佩佩 ➜ 小美 <b>$400</b></div>
+                  <div>佩佩 ➜ 小明 <b>$380</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#top" data-bs-slide="prev"><span
+        class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">上一張</span></button>
+    <button class="carousel-control-next" type="button" data-bs-target="#top" data-bs-slide="next"><span
+        class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">下一張</span></button>
+  </div>
+  <!-- carousel end -->
+
+  <!-- c1：1 欄 關於我 -->
+  <style>
+    .about {
+      background: var(--soft);
+      border-radius: 28px;
+      padding: clamp(24px, 5vw, 56px)
+    }
+
+    .avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: var(--yel);
+      display: grid;
+      place-items: center;
+      font-size: 44px;
+      font-weight: 800;
+      flex: none
+    }
+
+    .about h2 {
+      font-size: clamp(30px, 5vw, 46px)
+    }
+
+    .about .lead {
+      font-size: 19px;
+      max-width: 36em
+    }
+
+    .stat b {
+      display: block;
+      font-size: 36px;
+      line-height: 1
+    }
+
+    .stat span {
+      color: var(--dim);
+      font-size: 15px
+    }
+
+    .tip {
+      font-size: 13px;
+      color: var(--dim)
+    }
+  </style>
+  <section id="c1" class="container mt-5">
+    <div class="row">
+      <div class="col">
+        <div class="about">
+          <div class="d-flex flex-column flex-md-row gap-4 align-items-md-center">
+            <img src="./S__61562883.jpg" class="avatar" aria-hidden="true">
+            <div>
+              <h2>嗨，我是<mark style="background:var(--yel);padding:0 6px">瑞瑞Ray</mark></h2>
+              <p class="lead mt-3 mb-0">正在學前端的新手，喜歡把生活中的小麻煩做成網頁工具，像是算熱量、抽交換禮物、分帳。每個作品都是一頁 HTML、CSS、JS，打開就能用。</p>
+            </div>
+          </div>
+          <div class="row g-3 mt-4">
+            <div class="col-4 stat"><b>3</b><span>完成作品</span></div>
+            <div class="col-4 stat"><b>4</b><span>使用技術</span></div>
+            <div class="col-4 stat"><b>1</b><span>天做完</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- c2：2 欄 技能 + 學習歷程 -->
+  <style>
+    .panel {
+      border: 2px solid var(--line);
+      border-radius: 24px;
+      padding: 28px;
+      height: 100%
+    }
+
+    .panel h3 {
+      font-size: 22px;
+      margin-bottom: 18px
+    }
+
+    .skill {
+      margin-bottom: 16px
+    }
+
+    .skill .top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700
+    }
+
+    .skill .bar {
+      height: 12px;
+      background: var(--soft);
+      border-radius: 999px;
+      margin-top: 6px;
+      overflow: hidden
+    }
+
+    .skill .bar i {
+      display: block;
+      height: 100%;
+      background: var(--ink);
+      border-radius: 999px
+    }
+
+    .skill:first-child .bar i {
+      background: var(--yel)
+    }
+
+    .tl {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      position: relative
+    }
+
+    .tl::before {
+      content: "";
+      position: absolute;
+      left: 9px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: var(--line)
+    }
+
+    .tl li {
+      position: relative;
+      padding-left: 36px;
+      padding-bottom: 18px
+    }
+
+    .tl li::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 5px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--ink)
+    }
+
+    .tl li.now::before {
+      background: var(--yel)
+    }
+
+    .tl b {
+      display: block
+    }
+
+    .tl span {
+      color: var(--dim);
+      font-size: 15px
+    }
+  </style>
+  <section id="c2" class="container mt-5">
+    <h2 class="sec-t">技能與學習歷程</h2>
+    <p class="sec-s">從排版開始，一步步學到能做出會計算、會互動的小工具。</p>
+    <div class="row g-4">
+      <div class="col-12 col-md-6">
+        <div class="panel">
+          <h3>會用的技術</h3>
+          <div id="skills"></div>
+        </div>
+      </div>
+      <div class="col-12 col-md-6">
+        <div class="panel">
+          <h3>學習歷程</h3>
+          <ul class="tl">
+            <li><b>HTML 結構</b><span>標題、段落、表單、語意標籤</span></li>
+            <li><b>CSS 與 Bootstrap 5</b><span>格線系統、導覽列、輪播、響應式排版</span></li>
+            <li><b>JavaScript 計算</b><span>讀取表單、公式計算、即時更新畫面</span></li>
+            <li class="now"><b>JavaScript 資料與互動（進行中）</b><span>陣列、物件、localStorage、事件委派</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- c3：3 欄 作品 -->
+  <style>
+    .work {
+      border: 2px solid var(--line);
+      border-radius: 24px;
+      overflow: hidden;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      transition: transform .2s, box-shadow .2s
+    }
+
+    .work:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 0 var(--line)
+    }
+
+    .work .cover {
+      height: 150px;
+      display: grid;
+      place-items: center;
+      font-size: 56px
+    }
+
+    .work .body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1
+    }
+
+    .work h3 {
+      font-size: 20px;
+      margin: 0
+    }
+
+    .work p {
+      color: var(--dim);
+      margin: 0;
+      flex: 1
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px
+    }
+
+    .tags span {
+      background: var(--soft);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 13px;
+      font-weight: 700
+    }
+
+    .noresult {
+      background: var(--soft);
+      border-radius: 20px;
+      padding: 28px;
+      text-align: center;
+      color: var(--dim)
+    }
+
+    mark.hit {
+      background: var(--yel);
+      padding: 0
+    }
+  </style>
+  <section id="c3" class="container mt-5">
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-2">
+      <div>
+        <h2 class="sec-t">作品</h2>
+        <p class="sec-s mb-4" id="workSub">三個單頁小工具，點按鈕就能打開試用。</p>
+      </div>
+      <button type="button" class="btn btn-outline-dark mb-4" id="clearQ" hidden>清除搜尋</button>
+    </div>
+    <div class="row g-4" id="works"></div>
+  </section>
+
+  <!-- c4：4 欄 聯絡 -->
+  <style>
+    .contact {
+      border-radius: 22px;
+      padding: 24px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-decoration: none;
+      color: inherit;
+      border: 2px solid var(--line)
+    }
+
+    a.contact:hover {
+      border-color: var(--ink)
+    }
+
+    .contact .ic {
+      font-size: 30px
+    }
+
+    .contact b {
+      font-size: 18px
+    }
+
+    .contact span {
+      color: var(--dim);
+      font-size: 15px;
+      overflow-wrap: anywhere
+    }
+
+    .contact.hl {
+      background: var(--yel);
+      border-color: var(--yel)
+    }
+
+    footer {
+      border-top: 2px solid var(--line);
+      color: var(--dim);
+      font-size: 14px
+    }
+  </style>
+  <section id="c4" class="container mt-5">
+    <h2 class="sec-t">聯絡我</h2>
+    <p class="sec-s">想合作、給建議，或只是想聊聊，都歡迎。<span class="tip"></span></p>
+    <div class="row g-3">
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="contact "><span class="ic">✉️</span><b>Email</b><span>@example.com</span></div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3"><a class="contact" href="https://github.com/"><span
+            class="ic">💻</span><b>GitHub</b><span>github.com/</span></a></div>
+      <div class="col-12 col-sm-6 col-lg-3"><a class="contact" href="https://www.instagram.com/"><span
+            class="ic">📷</span><b>Instagram</b><span>@</span></a></div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="contact"><span class="ic">📍</span><b>所在地</b><span>台灣</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="container mt-5 py-4 d-flex justify-content-between flex-wrap gap-2">
+    <span>© <span id="yr"></span> 瑞瑞 · 用 HTML、CSS、JS、Bootstrap 5 製作</span>
+    <a href="#top" class="text-reset fw-bold">回到頂部 ↑</a>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    {
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      const SKILLS = [['HTML', 85], ['CSS', 75], ['JavaScript', 60], ['Bootstrap 5', 70]];
+      $('skills').innerHTML = SKILLS.map(([n, v]) => `<div class="skill"><div class="top"><span>${n}</span><span>${v}%</span></div><div class="bar"><i style="width:${v}%"></i></div></div>`).join('');
+
+      const WORKS = [
+        { id: 'w1', title: 'NEON BODY 健康計算器', icon: '💪', bg: '#07060d', desc: '輸入身高、體重、年齡和目標，算出 BMI、基礎代謝、每日熱量，附自煮 / 外食三餐建議與一週運動課表。', tags: ['JavaScript', '計算', '表單', '健康', '賽博龐克'], url: 'https://claude.ai/artifact/DwpMJ9k5uAEo4LjE4kPp2n' },
+        { id: 'w2', title: '聖誕交換禮物抽籤', icon: '🎁', bg: '#e5484d', desc: '輸入參加者名單，一鍵隨機配對送禮對象，不會抽到自己；翻卡揭曉，結果可複製。', tags: ['Bootstrap 5', 'JavaScript', '抽籤', '聖誕', '動畫'], url: 'https://claude.ai/artifact/Gp8DeZ1rGfuGYFBRHxFMrZ' },
+        { id: 'w3', title: '小豬分帳本', icon: '🐷', bg: '#ffd23f', desc: '建立成員和群組，記錄每筆消費與服務費，自動算出誰該給誰多少，可看最終結果或每筆明細。', tags: ['JavaScript', '計算', '分帳', 'localStorage', '金錢'], url: 'https://claude.ai/artifact/CsYaC4v826Pgx23vn1zkQK' }
+      ];
+      const hl = (t, q) => { const s = esc(t); if (!q) return s; const i = s.toLowerCase().indexOf(esc(q).toLowerCase()); return i < 0 ? s : s.slice(0, i) + '<mark class="hit">' + s.slice(i, i + esc(q).length) + '</mark>' + s.slice(i + esc(q).length) };
+
+      function renderWorks(q = '') {
+        q = q.trim(); const k = q.toLowerCase();
+        const list = WORKS.filter(w => !k || [w.title, w.desc, ...w.tags].join(' ').toLowerCase().includes(k));
+        $('clearQ').hidden = !q;
+        $('workSub').textContent = q ? `搜尋「${q}」：找到 ${list.length} 個作品` : '三個單頁小工具，點按鈕就能打開試用。';
+        $('works').innerHTML = list.length ? list.map(w => `
+    <div class="col-12 col-md-4" id="${w.id}">
+      <article class="work">
+        <div class="cover" style="background:${w.bg}" aria-hidden="true">${w.icon}</div>
+        <div class="body">
+          <h3>${hl(w.title, q)}</h3>
+          <p>${hl(w.desc, q)}</p>
+          <div class="tags">${w.tags.map(t => `<span>${hl(t, q)}</span>`).join('')}</div>
+          <a class="btn btn-ink mt-2" href="${w.url}">打開作品 →</a>
+        </div>
+      </article>
+    </div>`).join('') : `<div class="col-12"><div class="noresult">找不到「${esc(q)}」相關的作品，試試「計算」、「聖誕」或「JavaScript」。</div></div>`;
+      }
+
+      $('searchForm').addEventListener('submit', e => {
+        e.preventDefault(); renderWorks($('q').value);
+        $('c3').scrollIntoView({ behavior: 'smooth' });
+        const nav = $('mynavbar'); if (nav.classList.contains('show')) bootstrap.Collapse.getOrCreateInstance(nav).hide();
+      });
+      $('q').addEventListener('input', () => renderWorks($('q').value));
+      $('clearQ').addEventListener('click', () => { $('q').value = ''; renderWorks() });
+
+      // close mobile menu after clicking a link
+      document.querySelectorAll('#mynavbar .nav-link').forEach(a => a.addEventListener('click', () => { const nav = $('mynavbar'); if (nav.classList.contains('show')) bootstrap.Collapse.getOrCreateInstance(nav).hide() }));
+
+      // highlight current section in nav
+      const links = [...document.querySelectorAll('#mynavbar .nav-link')];
+      const spy = new IntersectionObserver(es => { for (const en of es) if (en.isIntersecting) links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id)) }, { rootMargin: '-40% 0px -55% 0px' });
+      ['c1', 'c2', 'c3', 'c4'].forEach(id => spy.observe($(id)));
+
+      $('yr').textContent = new Date().getFullYear();
+      renderWorks();
+    }
+  </script>
+</body>
+
+</html>

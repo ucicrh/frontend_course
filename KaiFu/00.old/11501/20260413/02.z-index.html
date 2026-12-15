@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    .bigbox {
+      width: 600px;
+      height: 600px;
+      border: 2px solid #000;
+      /* border、padding 都會算在 width、height 裡面 */
+      box-sizing: border-box;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .red,
+    .green,
+    .blue {
+      width: 200px;
+      height: 200px;
+      border: 2px solid #000;
+      box-sizing: border-box;
+      position: absolute;
+    }
+
+    .red {
+      background: red;
+    }
+
+    .green {
+      background: green;
+    }
+
+    .blue {
+      background: blue;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- stacking context 說明元素的層級關係 -->
+  <!--
+    1.在設定定位後，元素會有一個層級關係，稱為 z-index
+    2.一開始大家都在 z-index:0，同層級會是後面出現的元素會蓋住前面
+    3.可以設定 z-index 來改變層級，數字越大越上面
+    4.z-index 可以設定負數，會在 z-index:0 的下面
+  -->
+  <div class="bigbox">
+    <div class="red" style="z-index:100;left:100px;"></div>
+    <!-- green 沒有設定 z-index，所以會在 0 的層級 -->
+    <div class="green"></div>
+    <div class="blue" style="z-index:50;left:50px;"></div>
+  </div>
+</body>
+
+</html>

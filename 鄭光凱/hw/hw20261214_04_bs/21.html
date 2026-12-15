@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="zh-Hant" data-bs-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>殺戮尖塔 2</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- 字型：標題用襯線體（比較有奇幻感），內文用黑體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ===== 全站顏色與字型 ===== */
+      :root {
+        --blue: #34ccb3; /* 主色：藍綠色 */
+        --ember: #c8452e; /* 輔色：暗紅 */
+        --bg: #0d0b0f; /* 背景：接近黑的深紫 */
+      }
+
+      body {
+        font-family: "Noto Sans TC", sans-serif;
+        background-color: var(--bg);
+        color: #d9d4cc;
+      }
+
+      h1,
+      h2,
+      h3,
+      .wakeText {
+        font-family: "Noto Serif TC", serif;
+      }
+
+      /* 點導覽列跳到區塊時，不要被固定的導覽列擋住 */
+      section {
+        scroll-margin-top: 70px;
+      }
+
+      /* ===== 導覽列 ===== */
+      .navbar {
+        background-color: rgba(13, 11, 15, 0.6);
+        backdrop-filter: blur(8px); /* 毛玻璃效果 */
+        border-bottom: 1px solid rgba(232, 176, 75, 0.15);
+      }
+
+      .navbar-brand {
+        font-family: "Noto Serif TC", serif;
+        font-weight: 900;
+        color: var(--blue) !important;
+        letter-spacing: 2px;
+      }
+
+      .navbar .nav-link:hover {
+        color: var(--blue);
+      }
+
+      /* ===== Hero 影片 ===== */
+      #hero {
+        height: 100vh;
+      }
+
+      /* 讓 16:9 的 iframe 永遠蓋滿 #hero（像 object-fit: cover） */
+      #hero iframe {
+        width: max(100%, 177.78vh); /* 100vh × 16/9 */
+        height: max(100%, 56.25vw); /* 100vw × 9/16 */
+        pointer-events: none; /* 當背景用，不讓滑鼠點到 YouTube */
+      }
+
+      /* 影片上蓋一層漸層，讓文字看得清楚，底部也能融進背景 */
+      #hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(13, 11, 15, 0.3) 0%,
+          rgba(13, 11, 15, 0.5) 60%,
+          var(--bg) 100%
+        );
+      }
+
+      .hero-content {
+        z-index: 1; /* 疊在漸層上面 */
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+      }
+
+      .hero-content h1 {
+        font-size: clamp(2.5rem, 8vw, 5.5rem); /* 依螢幕寬度自動縮放 */
+        font-weight: 900;
+        color: #fff;
+        letter-spacing: 6px;
+      }
+
+      .hero-content .subtitle {
+        color: var(--blue);
+        letter-spacing: 4px;
+      }
+
+      .btn-gold {
+        background-color: var(--blue);
+        color: #1a1208;
+        font-weight: 700;
+        border: none;
+        padding: 0.75rem 2.25rem;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .btn-gold:hover {
+        background-color: var(--blue);
+        color: #1a1208;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(232, 176, 75, 0.4);
+      }
+
+      /* ===== 區塊標題 ===== */
+      .eyebrow {
+        color: var(--ember);
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+      }
+
+      .section-title {
+        color: #fff;
+        font-weight: 900;
+      }
+
+      /* ===== 圖片與影片的外框 ===== */
+      .media-frame {
+        border-radius: 1rem;
+        overflow: hidden;
+        border: 1px solid rgba(232, 176, 75, 0.25);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      }
+
+      .carousel-item img {
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+      }
+
+      /* ===== 文字區塊 ===== */
+      .box1 {
+        max-width: 760px; /* 一行不要太長，比較好讀 */
+        margin: 0 auto;
+        line-height: 2;
+      }
+
+      .wakeText {
+        color: var(--blue);
+        font-weight: 900;
+        font-size: 1.75rem;
+        margin-bottom: 1rem;
+      }
+
+      /* ===== 第二段影片 ===== */
+      .video2 video {
+        display: block;
+        width: 100%; /* 跟著容器寬度變大變小 */
+        max-height: 60vh; /* 最高只到螢幕高度的 60% */
+        object-fit: cover; /* 被限高時裁掉多的部分，不留黑邊 */
+      }
+
+      /* ===== 合作模式卡片 ===== */
+      .coop-card {
+        background: linear-gradient(135deg, #1b1520, #120e14);
+        border: 1px solid rgba(232, 176, 75, 0.25);
+        border-radius: 1rem;
+      }
+
+      .player-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 2px solid var(--blue);
+        color: var(--blue);
+        font-weight: 700;
+      }
+
+      footer {
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        color: #7a746c;
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- nav -->
+    <nav class="navbar navbar-expand-sm fixed-top">
+      <div class="container">
+        <a class="navbar-brand" href="#">殺戮尖塔 2</a>
+        <!-- 手機版的漢堡選單按鈕 -->
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#mynavbar"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mynavbar">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="#">首頁</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#T1">遊戲介紹</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#T2">尖塔甦醒</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#T3">合作模式</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <!-- nav end -->
+
+    <!-- hero video -->
+    <!--
+Source - https://stackoverflow.com/q/75401308
+Posted by Pouya Vaghefi, modified by community. See post 'Timeline' for change history
+Retrieved 2026-12-14, License - CC BY-SA 4.0
+-->
+    <section id="hero" class="position-relative overflow-hidden">
+      <iframe
+        class="position-absolute top-50 start-50 translate-middle"
+        src="https://www.youtube.com/embed/PW22jwFNxU8?autoplay=1&mute=1&loop=1&playlist=PW22jwFNxU8&controls=0&playsinline=1"
+        title="YouTube video"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+
+      <!-- 疊在影片上的標題 -->
+      <div
+        class="hero-content position-absolute top-50 start-50 translate-middle text-center w-100 px-3"
+      >
+        <p class="subtitle mb-2">SLAY THE SPIRE 2</p>
+        <h1 class="mb-3">殺戮尖塔 2</h1>
+        <p class="fs-5 mb-4">經典 Roguelike 牌組構築遊戲，回歸</p>
+        <a href="#T1" class="btn btn-gold rounded-pill">開始探索</a>
+      </div>
+    </section>
+    <!-- hero video end -->
+
+    <!-- 輪播照片 -->
+    <section id="T1" class="py-5">
+      <div class="container">
+        <div class="text-center mb-4">
+          <div class="eyebrow">Slay the Spire 2</div>
+          <h2 class="section-title mt-2 mb-4">打造你的牌組</h2>
+          <p>
+            經典 Roguelike 牌組構築遊戲回歸！<br />
+            在《殺戮尖塔2》中打造獨一無二的牌組、遭遇奇異生物，並發掘蘊含強大力量的遺物！
+          </p>
+        </div>
+
+        <!-- Carousel -->
+        <div
+          id="demo"
+          class="carousel slide media-frame"
+          data-bs-ride="carousel"
+        >
+          <!-- Indicators/dots -->
+          <div class="carousel-indicators">
+            <button
+              type="button"
+              data-bs-target="#demo"
+              data-bs-slide-to="0"
+              class="active"
+            ></button>
+            <button
+              type="button"
+              data-bs-target="#demo"
+              data-bs-slide-to="1"
+            ></button>
+            <button
+              type="button"
+              data-bs-target="#demo"
+              data-bs-slide-to="2"
+            ></button>
+          </div>
+
+          <!-- The slideshow/carousel -->
+          <div class="carousel-inner">
+            <div class="carousel-item active">
+              <img
+                src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/extras/d99471fefc7334953090a27bd835b9bb.avif?t=1787169309"
+                alt="遊戲畫面 1"
+                class="d-block w-100"
+              />
+            </div>
+            <div class="carousel-item">
+              <img
+                src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/c3db69efd984ef012ae85c5b426663720152f0a4/ss_c3db69efd984ef012ae85c5b426663720152f0a4.1920x1080.jpg?t=1787169309"
+                alt="遊戲畫面 2"
+                class="d-block w-100"
+              />
+            </div>
+            <div class="carousel-item">
+              <img
+                src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/1a373a95229aab0cfd97f553ecbe86092364bb9c/ss_1a373a95229aab0cfd97f553ecbe86092364bb9c.1920x1080.jpg?t=1787169309"
+                alt="遊戲畫面 3"
+                class="d-block w-100"
+              />
+            </div>
+          </div>
+
+          <!-- Left and right controls/icons -->
+          <button
+            class="carousel-control-prev"
+            type="button"
+            data-bs-target="#demo"
+            data-bs-slide="prev"
+          >
+            <span class="carousel-control-prev-icon"></span>
+          </button>
+          <button
+            class="carousel-control-next"
+            type="button"
+            data-bs-target="#demo"
+            data-bs-slide="next"
+          >
+            <span class="carousel-control-next-icon"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <!-- 輪播照片 end -->
+
+    <!-- 尖塔甦醒：文字 + 影片 -->
+    <section id="T2" class="py-5">
+      <div class="container">
+        <div class="box1 text-center mb-5">
+          <div class="eyebrow">The Spire Awakens</div>
+          <div class="wakeText mt-2 mb-4">尖塔甦醒了</div>
+          <p class="fs-5 text-white">終極的 Roguelike 牌組構築遊戲回來了！</p>
+          <p>
+            一千年以來尖塔一直沉睡著，其中的秘密被埋藏、恐怖被遺忘。現在，尖塔再次開啟，比以往更加飢渴而危險，吞噬著所有膽敢晉升之人。
+          </p>
+          <p>
+            全新的困難將會需要更加銳利的策略、不間斷的機敏以及堅定不移的決心。克服尖塔的殘暴試煉，並且在其巔峰揭曉隱藏的真相吧。
+          </p>
+          <p class="mb-0">你會獨自攀登，還是徵求同行冒險者的協助呢？</p>
+        </div>
+
+        <div class="video2 media-frame">
+          <video
+            src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/extras/27da8333d420707bdc74ec08c60639d7.webm?t=1787169309"
+            autoplay
+            muted
+            loop
+            playsinline
+          ></video>
+        </div>
+      </div>
+    </section>
+
+    <!-- 合作模式 -->
+    <section id="T3" class="py-5">
+      <div class="container">
+        <div class="coop-card box1 p-4 p-md-5 text-center">
+          <div class="wakeText">獨自攀登或者與伴同行</div>
+          <!-- 1~4 人的小圓章 -->
+          <div class="d-flex justify-content-center gap-2 mb-4">
+            <span class="player-badge">1</span>
+            <span class="player-badge">2</span>
+            <span class="player-badge">3</span>
+            <span class="player-badge">4</span>
+          </div>
+          <img
+            src="https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2868840/f3af7cb9693b9c4b6a7555227db3fef943db3992/ss_f3af7cb9693b9c4b6a7555227db3fef943db3992.1920x1080.jpg?t=1787169309"
+            alt="多人合作模式畫面"
+            class="img-fluid rounded-3 mb-4"
+          />
+
+          <p class="mb-0">
+            你可以獨自晉升，也可以在全新的合作模式中最多由四名玩家聯手挑戰尖塔。探索多人模式特定卡牌、強大的團隊協同效應並且引領你的朋友（或被朋友引領）邁向勝利！
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- <footer class="text-center py-4 mt-4">
+      本頁為網頁設計練習，遊戲圖片與影片版權歸原作者所有。
+    </footer> -->
+  </body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    /* 使用 display 設計一個 960px 三欄水平置中的版型，width、margin、padding、border 自訂 */
+    /*
+      1.誰要 960px、誰需要水平置中，用哪個屬性？
+      2.誰要橫向排列、怎麼計算盒模型的屬性可以剛好擺放在大盒子中？
+    */
+    .container {
+      width: 960px;
+      background: #aaa;
+      margin: auto;
+      font-size: 0;
+    }
+
+    /* 一個 .col 可以用的空間是 320px */
+    .col {
+      font-size: 1rem;
+      background: lightblue;
+      width: 300px;
+      margin: 5px;
+      padding: 5px;
+      display: inline-block;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- .col 由左至右，由上而下，是 CSS 的正常流向(Normal Flow) -->
+  <div class="container">
+    <div class="col">
+      <img src="https://picsum.photos/300/300/?random=10">
+      <h2>tilte</h2>
+      <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Id, tenetur, eos rerum dolor est inventore odit non exercitationem iusto omnis, ullam delectus vero explicabo deleniti quod deserunt magnam iste aliquam.</p>
+    </div>
+    <div class="col">
+      <img src="https://picsum.photos/300/300/?random=10">
+      <h2>tilte</h2>
+      <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Id, tenetur, eos rerum dolor est inventore odit non exercitationem iusto omnis, ullam delectus vero explicabo deleniti quod deserunt magnam iste aliquam.</p>
+    </div>
+    <div class="col">
+      <img src="https://picsum.photos/300/300/?random=10">
+      <h2>tilte</h2>
+      <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Id, tenetur, eos rerum dolor est inventore odit non exercitationem iusto omnis, ullam delectus vero explicabo deleniti quod deserunt magnam iste aliquam.</p>
+    </div>
+    <div class="col">
+      <img src="https://picsum.photos/300/300/?random=10">
+      <h2>tilte</h2>
+      <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Id, tenetur, eos rerum dolor est inventore odit non exercitationem iusto omnis, ullam delectus vero explicabo deleniti quod deserunt magnam iste aliquam.</p>
+    </div>
+    <div class="col">
+      <img src="https://picsum.photos/300/300/?random=10">
+      <h2>tilte</h2>
+      <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Id, tenetur, eos rerum dolor est inventore odit non exercitationem iusto omnis, ullam delectus vero explicabo deleniti quod deserunt magnam iste aliquam.</p>
+    </div>
+    <div class="col">
+      <img src="https://picsum.photos/300/300/?random=10">
+      <h2>tilte</h2>
+      <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Id, tenetur, eos rerum dolor est inventore odit non exercitationem iusto omnis, ullam delectus vero explicabo deleniti quod deserunt magnam iste aliquam.</p>
+    </div>
+    <div class="col">
+      <img src="https://picsum.photos/300/300/?random=10">
+      <h2>tilte</h2>
+      <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Id, tenetur, eos rerum dolor est inventore odit non exercitationem iusto omnis, ullam delectus vero explicabo deleniti quod deserunt magnam iste aliquam.</p>
+    </div>
+    <div class="col">
+      <img src="https://picsum.photos/300/300/?random=10">
+      <h2>tilte</h2>
+      <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Id, tenetur, eos rerum dolor est inventore odit non exercitationem iusto omnis, ullam delectus vero explicabo deleniti quod deserunt magnam iste aliquam.</p>
+    </div>
+    <div class="col">
+      <img src="https://picsum.photos/300/300/?random=10">
+      <h2>tilte</h2>
+      <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Id, tenetur, eos rerum dolor est inventore odit non exercitationem iusto omnis, ullam delectus vero explicabo deleniti quod deserunt magnam iste aliquam.</p>
+    </div>
+  </div>
+</body>
+
+</html>

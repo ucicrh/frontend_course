@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSS 基礎</title>
+  <!-- 第二種方式：引入外部樣式表 -->
+  <!-- 好處：便於維護和重用，減少修改的時間，不用在每個文件中重複定義 -->
+  <link rel="stylesheet" href="./css/style1.css">
+  <!-- 第一種方式：寫在 style 標籤，只影響該文件的樣式 -->
+  <style>
+    /* 標籤選擇器 */
+    /* 選擇該文件所有的 h1 元素進行樣式設定 */
+    h1 {
+      /* key-value pairs */
+      /* 分號表示該屬性結束 */
+      color: red;
+      background-color: yellow;
+      font-size: 40px;
+    }
+
+    p {
+      color: blue;
+    }
+
+    /* 群組選擇器，以逗點分開 */
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      color: green;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 第三種方式：行內樣式 -->
+  <!-- 行內樣式優先權最高，因為直接寫在元素上 -->
+  <h1 style="color:cyan">title</h1>
+  <p>反應專利指數主要告訴你，文字和平組合沒。</p>
+
+  <h1>title</h1>
+  <p>反應專利指數主要告訴你，文字和平組合沒。</p>
+
+  <h1>title</h1>
+  <p>反應專利指數主要告訴你，文字和平組合沒。</p>
+
+  <hr>
+
+  <h1>Hello World</h1>
+  <h2>Hello World</h2>
+  <h3>Hello World</h3>
+  <h4>Hello World</h4>
+  <h5>Hello World</h5>
+  <h6>Hello World</h6>
+
+</body>
+
+</html>

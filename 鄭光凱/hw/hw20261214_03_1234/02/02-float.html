@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      .container {
+        width: 80%;
+        margin: auto;
+      }
+
+      .box {
+        float: left;
+        background: lightblue;
+        height: 100vh;
+        text-align: center;
+        margin-top: 20px;
+      }
+
+      .b1 {
+        width: 100%;
+      }
+
+      .b2 {
+        width: 50%;
+      }
+
+      .b3 {
+        width: calc(100% / 3);
+      }
+
+      .b4 {
+        width: 25%;
+      }
+
+      .bg-pink {
+        background: lightpink;
+      }
+
+      .bg-yellow {
+        background: lightyellow;
+      }
+
+      .bg-green {
+        background: lightgreen;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="box b1">11</div>
+    </div>
+
+    <div class="container">
+      <div class="box b2">21</div>
+      <div class="box b2 bg-pink">22</div>
+    </div>
+
+    <div class="container">
+      <div class="box b3">31</div>
+      <div class="box b3 bg-pink">32</div>
+      <div class="box b3 bg-yellow">33</div>
+    </div>
+
+    <div class="container">
+      <div class="box b4">41</div>
+      <div class="box b4 bg-pink">42</div>
+      <div class="box b4 bg-yellow">43</div>
+      <div class="box b4 bg-green">44</div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抹茶探索帖 MATCHA FINDER｜找到你的那一碗</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/400.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/500.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/700.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/jost@5/400.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/jost@5/500.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/dm-serif-display@5/400.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/dm-serif-display@5/400-italic.css" rel="stylesheet">
+<style>
+  /* =========================================================
+     清新雜誌風：大留白、英文小標、插圖與色票取代長文字
+     ========================================================= */
+  :root{
+    --bg:#f6f4ee;
+    --card:#fffdf8;
+    --ink:#2b2a26;
+    --ink-2:#706b60;
+    --ink-3:#aaa597;
+    --line:#e7e2d5;
+    --matcha:#7c9c3c;
+    --matcha-d:#43602a;
+    --matcha-l:#e8efd6;
+    --persimmon:#e5794a;
+    --mustard:#e8b84b;
+    --sakura:#f3c6bf;
+    --indigo:#3e5878;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    --en:"Jost","Futura","Helvetica Neue",Arial,sans-serif;
+    --display:"DM Serif Display","Times New Roman",serif;
+  }
+  html{font-size:15px;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.75;letter-spacing:.02em;}
+  button{font-family:inherit;color:inherit;}
+  a{color:var(--matcha-d);}
+  .label{font-family:var(--en);font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--ink-2);font-weight:500;}
+  .display{font-weight:700;letter-spacing:.06em;line-height:1.25;margin:0;}
+  .num{font-family:var(--display);line-height:1;}
+  .lede{color:var(--ink-2);margin:.5rem 0 0;}
+
+  /* ---------- 版面 ---------- */
+  .app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);min-height:100vh;}
+  .brand{flex:none;}
+  .main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:0 16px 24px;}
+  .main > *{min-width:0;}
+  .card-x{background:var(--card);border-radius:28px;border:1px solid var(--line);position:relative;}
+  @media (min-width:992px) and (min-height:640px){
+    html,body{height:100%;overflow:hidden;}
+    .app{height:100vh;}
+    .main{grid-template-columns:minmax(380px,.82fr) minmax(0,1.5fr);gap:24px;padding:0 32px 28px;min-height:0;}
+    .container-input,.container-output{min-height:0;display:flex;flex-direction:column;}
+    .views{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}
+    .view,.welcome{flex:1 1 auto;min-height:0;overflow:auto;}
+  }
+  .view,.welcome{scrollbar-width:thin;scrollbar-color:var(--line) transparent;}
+
+  /* ---------- 頂部列 ---------- */
+  .topbar{display:flex;align-items:center;gap:20px;padding:16px 20px;flex-wrap:wrap;}
+  .brand{display:flex;align-items:baseline;gap:.7rem;font-weight:700;font-size:1.15rem;letter-spacing:.12em;color:var(--ink);text-decoration:none;white-space:nowrap;}
+  .brand .label{font-size:.62rem;}
+  .brand-dot{width:10px;height:10px;border-radius:50%;background:var(--matcha);display:inline-block;transform:translateY(-1px);}
+  .chap-nav{display:flex;flex-wrap:nowrap;gap:4px;margin-left:auto;overflow-x:auto;max-width:100%;min-width:0;scrollbar-width:none;}
+  .nav-item{border:0;background:transparent;padding:.35rem .7rem;border-radius:999px;display:flex;align-items:baseline;gap:.4rem;white-space:nowrap;transition:background .2s,color .2s;}
+  .nav-item .n{font-family:var(--display);font-size:1rem;color:var(--ink-3);}
+  .nav-item .t{font-family:var(--en);font-size:.72rem;letter-spacing:.2em;font-weight:500;}
+  .nav-item:hover:not(:disabled){background:var(--matcha-l);}
+  .nav-item.active{background:var(--ink);color:var(--card);}
+  .nav-item.active .n{color:var(--mustard);}
+  .nav-item:disabled{opacity:.35;cursor:default;}
+  @media (min-width:992px) and (min-height:640px){ .topbar{padding:18px 36px 16px;} }
+  @media (max-width:991.98px){ .topbar{position:sticky;top:0;z-index:10;background:var(--bg);flex-wrap:nowrap;} .container-output{scroll-margin-top:76px;} .brand .label{display:none;} }
+
+  /* ---------- container-input：一次一題 ---------- */
+  .container-input{padding:30px 32px 26px;}
+  .in-top{display:flex;align-items:flex-end;justify-content:space-between;}
+  .qcount .num{font-size:3.6rem;color:var(--ink);}
+  .qcount .of{font-family:var(--display);font-size:1.2rem;color:var(--ink-3);margin-left:.3rem;}
+  .steps{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin:16px 0 4px;}
+  .step{border:0;background:transparent;padding:6px 0;cursor:pointer;}
+  .step::before{content:"";display:block;height:5px;border-radius:3px;background:var(--line);transition:background .25s;}
+  .step.done::before{background:var(--matcha);}
+  .step.current::before{background:var(--ink);}
+  .q-area{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:10px 0;}
+  .q-step{border:0;margin:0;padding:0;min-width:0;animation:qIn .4s ease both;}
+  @keyframes qIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .q-title{float:none;width:auto;font-size:1.75rem;font-weight:700;letter-spacing:.1em;margin:0;line-height:1.3;}
+  .q-sub{color:var(--ink-2);margin:.35rem 0 0;font-size:.95rem;}
+  .tiles{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:12px;margin-top:22px;}
+  .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px 6px 14px;margin:0;
+    border:1.5px solid var(--line);border-radius:20px;background:#fff;cursor:pointer;transition:transform .15s,border-color .15s,background .15s,box-shadow .15s;min-height:112px;}
+  .tile:hover{transform:translateY(-3px);border-color:var(--ink-3);}
+  .tile .vis{height:48px;display:flex;align-items:center;justify-content:center;}
+  .tile .vis svg{width:48px;height:48px;}
+  .tile .t-lbl{font-weight:500;font-size:.92rem;line-height:1.3;text-align:center;}
+  .btn-check:checked + .tile{border-color:var(--matcha-d);background:var(--matcha-l);box-shadow:0 0 0 4px rgba(124,156,60,.16);}
+  .btn-check:focus-visible + .tile{outline:2px solid var(--persimmon);outline-offset:2px;}
+  .dots{display:flex;gap:5px;}
+  .dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--c);display:block;}
+  .dots i.on{background:var(--c);}
+  .yen{font-family:var(--display);font-size:1.35rem;letter-spacing:.05em;color:var(--matcha-d);}
+  .yen span{color:#d3ccbb;}
+  .in-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;}
+  .link-btn{border:0;background:transparent;font-family:var(--en);font-size:.78rem;letter-spacing:.18em;color:var(--ink-2);padding:.4rem .2rem;}
+  .link-btn:hover:not(:disabled){color:var(--ink);}
+  .link-btn:disabled{opacity:.3;}
+  .btn-go{width:100%;margin-top:14px;border:0;border-radius:999px;background:var(--ink);color:var(--card);padding:.85rem 1rem;
+    font-weight:700;letter-spacing:.22em;transition:background .2s,transform .15s;display:flex;align-items:center;justify-content:center;gap:.6rem;}
+  .btn-go:hover{background:var(--matcha-d);transform:translateY(-1px);}
+  .btn-go.ready{background:var(--matcha-d);}
+  .form-msg{min-height:1.4em;font-size:.82rem;color:var(--persimmon);text-align:center;margin-top:6px;}
+
+  /* ---------- container-output ---------- */
+  .container-output{overflow:hidden;}
+  .welcome{display:flex;align-items:center;justify-content:center;padding:32px;}
+  .welcome-inner{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;max-width:860px;width:100%;}
+  .welcome .display{font-size:clamp(2rem,3.4vw,2.8rem);margin-top:.4rem;}
+  .how{list-style:none;padding:0;margin:1.6rem 0 0;display:flex;gap:22px;}
+  .how li{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;font-size:.85rem;color:var(--ink-2);}
+  .how .num{font-size:1.9rem;color:var(--matcha-d);}
+  .art svg{width:100%;height:auto;display:block;}
+  @media (max-width:767.98px){ .welcome-inner{grid-template-columns:1fr;} .welcome{padding:22px;} }
+
+  .views{display:flex;flex-direction:column;}
+  .view{padding:30px 40px 18px;display:flex;flex-direction:column;}
+  .vbody{margin:auto 0;}
+  @media (max-width:991.98px){ .view{padding:24px 22px 12px;} }
+  .view.enter{animation:pageIn .5s ease both;}
+  @keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.view.enter,.q-step{animation:none}}
+  .ch-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px;}
+  .ch-no{font-family:var(--display);font-size:3.4rem;line-height:.85;color:var(--matcha);}
+  .ch-head h3{font-size:1.3rem;font-weight:700;margin:.15rem 0 0;letter-spacing:.12em;}
+  .ch-side{margin-left:auto;font-size:.8rem;color:var(--ink-2);text-align:right;}
+  @media (max-width:767.98px){ .ch-head{flex-wrap:wrap;} .ch-side{margin-left:0;text-align:left;width:100%;} }
+  .pager{flex:none;display:flex;justify-content:space-between;align-items:center;padding:12px 32px 18px;}
+  .pager button{border:0;background:transparent;font-family:var(--en);font-size:.78rem;letter-spacing:.22em;color:var(--ink-2);padding:.3rem .4rem;}
+  .pager button:hover:not(:disabled){color:var(--ink);}
+  .pager button:disabled{opacity:.25;}
+  .pager .pg{font-family:var(--display);color:var(--ink-3);}
+  .pg b{color:var(--ink);font-weight:400;}
+
+  /* 01 STYLE */
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:36px;align-items:center;}
+  @media (max-width:991.98px){ .two{grid-template-columns:1fr;gap:20px;} }
+  .persona-en{font-family:var(--display);font-style:italic;font-size:1.05rem;color:var(--persimmon);}
+  .persona{font-size:clamp(2rem,3.2vw,2.6rem);}
+  .picks{margin-top:22px;border-top:1px solid var(--line);}
+  .pick{display:flex;align-items:center;gap:16px;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:12px 4px;text-align:left;transition:padding .2s,background .2s;}
+  .pick:hover{padding-left:12px;background:linear-gradient(90deg,var(--matcha-l),transparent);}
+  .pick .pv{width:46px;height:46px;flex:none;display:flex;align-items:center;justify-content:center;}
+  .pick .pv svg{width:46px;height:46px;}
+  .pick .pn{font-weight:700;font-size:1.12rem;letter-spacing:.06em;}
+  .pick .pct{margin-left:auto;font-family:var(--display);font-size:1.7rem;color:var(--matcha-d);}
+  .pick .pct small{font-size:.9rem;}
+  .pick .ar{color:var(--ink-3);font-size:1.1rem;}
+
+  /* 02 GRADE */
+  .swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}
+  .sw{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 8px;border-radius:20px;position:relative;}
+  .sw svg{width:min(86px,100%);height:auto;transition:transform .2s;}
+  .sw:hover svg{transform:rotate(-8deg) scale(1.04);}
+  .sw .nm{font-weight:700;font-size:.92rem;}
+  .sw .pr{font-family:var(--en);font-size:.75rem;color:var(--ink-2);letter-spacing:.06em;}
+  .sw.on{background:var(--matcha-l);}
+  .sw .badge-you{position:absolute;top:6px;right:8px;font-family:var(--en);font-size:.6rem;letter-spacing:.18em;background:var(--persimmon);color:#fff;border-radius:999px;padding:.1rem .5rem;}
+  .detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:30px;margin-top:22px;align-items:start;}
+  @media (max-width:991.98px){ .detail{grid-template-columns:1fr;} }
+  .big-name{font-size:1.9rem;font-weight:700;letter-spacing:.08em;margin:0;}
+  .recipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+  .rc{background:var(--bg);border-radius:16px;padding:12px 6px 10px;text-align:center;}
+  .rc i{font-size:1.2rem;color:var(--matcha-d);}
+  .rc .num{display:block;font-size:1.5rem;margin-top:.2rem;}
+  .rc .u{font-family:var(--en);font-size:.68rem;color:var(--ink-2);letter-spacing:.12em;}
+  .mini-note{font-size:.84rem;color:var(--ink-2);display:flex;gap:.5rem;margin-top:.5rem;}
+  .mini-note::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--persimmon);flex:none;margin-top:.55em;}
+
+  /* 03 SCHOOL */
+  .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:14px;}
+  .facts dt{font-family:var(--en);font-size:.66rem;letter-spacing:.2em;color:var(--ink-3);font-weight:500;text-transform:uppercase;}
+  .facts dd{margin:0;font-weight:500;font-size:.9rem;}
+  .chip{display:inline-block;background:var(--matcha-l);color:var(--matcha-d);border-radius:999px;padding:.08rem .7rem;font-size:.78rem;margin:0 .35rem .35rem 0;font-weight:500;}
+  .checks{list-style:none;padding:0;margin:.8rem 0 0;}
+  .checks li{display:flex;gap:.5rem;font-size:.9rem;margin-bottom:.25rem;}
+  .checks li i{color:var(--matcha);}
+  details.more{margin-top:.8rem;font-size:.88rem;}
+  details.more summary{font-family:var(--en);font-size:.75rem;letter-spacing:.2em;color:var(--matcha-d);cursor:pointer;list-style:none;}
+  details.more summary::-webkit-details-marker{display:none;}
+  details.more p{color:var(--ink-2);margin:.5rem 0 0;line-height:1.85;}
+  .others{margin-top:18px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .other{border:1px solid var(--line);background:#fff;border-radius:999px;padding:.12rem .75rem;font-size:.8rem;}
+  .other:hover{border-color:var(--ink-3);}
+  .other b{font-family:var(--display);font-weight:400;color:var(--matcha-d);margin-left:.25rem;}
+
+  /* 04 TASTE */
+  .radar svg{width:100%;max-width:320px;display:block;margin:0 auto;}
+  .radar-label{font-family:var(--sans);font-size:13px;fill:var(--ink);font-weight:500;}
+  .radar-grade{fill:rgba(124,156,60,.3);stroke:var(--matcha-d);stroke-width:2;}
+  .radar-user{fill:rgba(229,121,74,.08);stroke:var(--persimmon);stroke-width:2;stroke-dasharray:5 4;}
+  .legend{font-size:.8rem;color:var(--ink-2);}
+  .legend i{display:inline-block;width:18px;border-top:2px solid;vertical-align:middle;margin-right:.35rem;}
+  .bar{display:grid;grid-template-columns:7.5rem minmax(0,1fr) 3rem;align-items:center;gap:10px;padding:5px 0;}
+  .bar .nm{font-size:.88rem;font-weight:500;white-space:nowrap;}
+  .bar .track{height:8px;border-radius:4px;background:var(--bg);overflow:hidden;}
+  .bar .track span{display:block;height:100%;border-radius:4px;}
+  .bar .v{font-family:var(--display);font-size:1.15rem;text-align:right;color:var(--ink-2);}
+  .bar.top .v{color:var(--matcha-d);}
+  .bar.top .nm{font-weight:700;}
+
+  /* 05 SHOP */
+  .seg{display:inline-flex;background:var(--bg);border-radius:999px;padding:4px;gap:2px;margin-bottom:16px;}
+  .seg button{border:0;background:transparent;border-radius:999px;padding:.25rem .95rem;font-size:.82rem;font-weight:500;color:var(--ink-2);}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+  .shops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+  @media (max-width:767.98px){ .shops{grid-template-columns:1fr;} }
+  .shop{display:flex;gap:14px;border:1px solid var(--line);border-radius:20px;padding:14px;background:#fff;align-items:flex-start;}
+  .shop .thumb{width:76px;flex:none;}
+  .shop .thumb svg{width:76px;height:auto;display:block;}
+  .shop h4{font-size:.98rem;font-weight:700;margin:0;line-height:1.4;}
+  .shop .area{font-family:var(--en);font-size:.68rem;letter-spacing:.14em;color:var(--ink-3);}
+  .shop p{font-size:.82rem;color:var(--ink-2);margin:.2rem 0 .4rem;line-height:1.55;}
+  .gdots{display:inline-flex;gap:4px;vertical-align:middle;}
+  .gdots i{width:12px;height:12px;border-radius:50%;display:block;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);}
+  .gdots i.off{opacity:.18;}
+  .map-btn{font-family:var(--en);font-size:.7rem;letter-spacing:.2em;color:var(--ink);text-decoration:none;border-bottom:1.5px solid var(--ink);padding-bottom:1px;margin-left:auto;}
+  .map-btn:hover{color:var(--matcha-d);border-color:var(--matcha-d);}
+  .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;}
+  .tip{background:var(--bg);border-radius:18px;padding:16px 14px;font-size:.86rem;}
+  .tip i{font-size:1.4rem;color:var(--matcha-d);display:block;margin-bottom:.4rem;}
+  .phrases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  @media (max-width:767.98px){ .phrases{grid-template-columns:1fr;} }
+  .phrase{border-radius:18px;background:var(--bg);padding:14px 16px;}
+  .phrase .ja{font-weight:700;font-size:1rem;}
+  .phrase .zh{font-size:.8rem;color:var(--ink-2);}
+
+  /* 06 ROOTS */
+  .tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:24px;position:relative;}
+  .tl::before{content:"";position:absolute;left:0;right:0;top:7px;border-top:1.5px dashed var(--ink-3);}
+  .tl div{position:relative;padding-top:22px;font-size:.78rem;color:var(--ink-2);}
+  .tl div::before{content:"";position:absolute;top:0;left:0;width:15px;height:15px;border-radius:50%;background:var(--card);border:2px solid var(--matcha);}
+  .tl b{display:block;font-family:var(--display);font-weight:400;font-size:1.2rem;color:var(--ink);line-height:1.1;}
+  .tree,.tree ul{list-style:none;margin:0;padding-left:1.1rem;}
+  .tree{padding-left:0;font-size:.88rem;}
+  .tree li{position:relative;padding:.18rem 0 .18rem 1rem;}
+  .tree ul li::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--line);}
+  .tree ul li::after{content:"";position:absolute;left:0;top:1.05rem;width:.75rem;border-top:1.5px solid var(--line);}
+  .tree ul li:last-child::before{bottom:auto;height:1.05rem;}
+  .tree > li{padding-left:0;}
+  .who{font-weight:500;}
+  .tree small{color:var(--ink-3);margin-left:.3rem;font-family:var(--en);font-size:.7rem;}
+  .tree .ar{color:var(--ink-3);margin:0 .2rem;}
+  .node{border:0;background:var(--matcha-l);color:var(--matcha-d);border-radius:999px;padding:.05rem .65rem;font-size:.8rem;font-weight:700;margin-left:.35rem;white-space:nowrap;transition:background .2s,color .2s;}
+  .node b{font-family:var(--display);font-weight:400;margin-left:.3rem;}
+  .node:hover{background:#d8e4bc;}
+  .node.active{background:var(--matcha-d);color:#fff;}
+  .roots{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:30px;align-items:center;}
+  @media (max-width:991.98px){ .roots{grid-template-columns:1fr;} }
+  .note-s{font-size:.76rem;color:var(--ink-3);}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="抹茶探索帖"><span class="brand-dot"></span>抹茶探索帖<span class="label">Matcha Finder</span></a>
+    <nav class="chap-nav" id="navList" aria-label="結果章節"></nav>
+  </header>
+
+  <main class="main">
+    <!-- ===================== container-input ===================== -->
+    <section id="container-input" class="container-input card-x" aria-label="回答問題">
+      <div class="in-top">
+        <div>
+          <div class="label">Question</div>
+          <div class="qcount"><span class="num" id="qNow">01</span><span class="of">/ 09</span></div>
+        </div>
+        <button type="button" class="link-btn" id="resetBtn">RESET</button>
+      </div>
+      <div class="steps" id="steps" role="tablist" aria-label="題目進度"></div>
+
+      <form id="quizForm" novalidate class="d-flex flex-column flex-grow-1" style="min-height:0">
+        <div class="q-area" id="questionList"><!-- 由 JS 產生題目 --></div>
+        <div class="in-foot">
+          <button type="button" class="link-btn" id="prevQ">← PREV</button>
+          <button type="button" class="link-btn" id="nextQ">NEXT →</button>
+        </div>
+        <button type="submit" class="btn-go" id="submitBtn">計算我的抹茶 <i class="bi bi-arrow-right"></i></button>
+        <div class="form-msg" id="formMsg" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <!-- ===================== container-output ===================== -->
+    <section id="container-output" class="container-output card-x" aria-live="polite">
+      <div class="welcome" id="outputWelcome">
+        <div class="welcome-inner">
+          <div class="art" id="heroArt"></div>
+          <div>
+            <div class="label">Matcha Finder 2026</div>
+            <h1 class="display">找到你的<br>那一碗</h1>
+            <p class="lede">九個問題，看懂抹茶等級與茶道派別。</p>
+            <ol class="how">
+              <li><span class="num">9</span>個問題</li>
+              <li><span class="num">1</span>次計算</li>
+              <li><span class="num">6</span>章結果</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="views d-none" id="views"></div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* =========================================================
+   1. 資料（文字刻意精簡；完整故事收在「READ MORE」）
+   ========================================================= */
+const RATE_TWD = 0.2;
+
+const CHAPTERS = [
+  {no:1, en:'STYLE',  zh:'你的風格'},
+  {no:2, en:'GRADE',  zh:'推薦等級'},
+  {no:3, en:'SCHOOL', zh:'推薦派別'},
+  {no:4, en:'TASTE',  zh:'風味評比'},
+  {no:5, en:'SHOP',   zh:'去哪裡買'},
+  {no:6, en:'ROOTS',  zh:'派別系譜'}
+];
+
+const QUESTIONS = [
+  { id:'sweet',   title:'甜感',  sub:'喜歡多少鮮甜回甘？', cols:3,
+    options:[ {v:'1', label:'淡淡'}, {v:'2', label:'適中'}, {v:'3', label:'越甜越好'} ] },
+  { id:'bitter',  title:'苦味',  sub:'能接受多少苦？', cols:3,
+    options:[ {v:'1', label:'怕苦'}, {v:'2', label:'微苦 OK'}, {v:'3', label:'愛苦韻'} ] },
+  { id:'texture', title:'口感',  sub:'清爽，還是濃厚？', cols:3,
+    options:[ {v:'light', label:'清爽'}, {v:'balance', label:'平衡'}, {v:'rich', label:'濃厚'} ] },
+  { id:'aroma',   title:'香氣',  sub:'喜歡哪一種香？', cols:3,
+    options:[ {v:'grass', label:'青草香'}, {v:'soft', label:'淡雅'}, {v:'nori', label:'海苔香'} ] },
+  { id:'foam',    title:'泡沫',  sub:'喜歡怎樣的茶面？', cols:3,
+    options:[ {v:'fine', label:'綿密細泡'}, {v:'light', label:'少泡'}, {v:'any', label:'都可以'} ] },
+  { id:'usage',   title:'喝法',  sub:'想怎麼享用？', cols:3,
+    options:[ {v:'usucha', label:'薄茶'}, {v:'koicha', label:'濃茶'}, {v:'latte', label:'拿鐵・甜點'} ] },
+  { id:'style',   title:'氛圍',  sub:'嚮往哪種茶道氣質？', cols:4,
+    options:[ {v:'friendly', label:'親切'}, {v:'wabi', label:'侘寂'}, {v:'kirei', label:'華麗'}, {v:'buke', label:'武家'} ] },
+  { id:'city',    title:'目的地', sub:'這趟去日本哪裡？', cols:3,
+    options:[ {v:'kyoto', label:'京都・宇治'}, {v:'tokyo', label:'東京'}, {v:'nishio', label:'西尾'}, {v:'yame', label:'八女'}, {v:'any', label:'未定'} ] },
+  { id:'budget',  title:'預算',  sub:'每 30g 的價位（¥1,000 ≈ NT$200）', cols:2,
+    options:[ {v:'1', label:'~ ¥1,000'}, {v:'2', label:'¥1,000–2,000'}, {v:'3', label:'¥2,000–3,500'}, {v:'4', label:'¥3,500 ~'} ] }
+];
+
+const GRADES = [
+  { id:'koicha', name:'濃茶級', jp:'KOICHA', tier:4, range:[3500,null], color:'#2f5a1c',
+    profile:{sweet:5, bitter:1.5, fresh:2, body:5, aroma:5},
+    taste:'濃稠甘醇・幾乎不苦', desc:'最嫩的一番茶芽，濃而不苦。',
+    recipe:{g:4, ml:30, c:80, s:15, tip:'慢慢練，不打泡'} },
+  { id:'jo', name:'上級薄茶', jp:'USUCHA+', tier:3, range:[2000,3500], color:'#4f7d2a',
+    profile:{sweet:4, bitter:2.5, fresh:3, body:4, aroma:4},
+    taste:'鮮甜與苦韻平衡', desc:'茶會與教室常用，回甘清楚。',
+    recipe:{g:2, ml:60, c:80, s:15, tip:'快速刷出細泡'} },
+  { id:'daily', name:'日常薄茶', jp:'USUCHA', tier:2, range:[1000,2000], color:'#76993a',
+    profile:{sweet:3, bitter:3, fresh:4, body:3, aroma:3},
+    taste:'清爽微苦・天天喝', desc:'入門首選，先建立基準味。',
+    recipe:{g:2, ml:60, c:80, s:15, tip:'快速刷出細泡'} },
+  { id:'culinary', name:'料理・拿鐵用', jp:'CULINARY', tier:1, range:[0,1000], color:'#9aa646',
+    profile:{sweet:1.5, bitter:4.5, fresh:3.5, body:2, aroma:2},
+    taste:'苦味鮮明・不怕牛奶', desc:'拿鐵、甜點專用。',
+    recipe:{g:2, ml:30, c:80, s:15, tip:'刷開後加牛奶 150ml'} }
+];
+
+const REGIONS = [
+  { id:'uji', name:'宇治', pref:'京都', profile:{sweet:4, bitter:3, fresh:3, body:4, aroma:5}, desc:'香氣高雅，抹茶的代名詞。' },
+  { id:'nishio', name:'西尾', pref:'愛知', profile:{sweet:3, bitter:2, fresh:4, body:3, aroma:3}, desc:'產量日本第一，溫和順口。' },
+  { id:'yame', name:'八女', pref:'福岡', profile:{sweet:5, bitter:2, fresh:2, body:5, aroma:4}, desc:'玉露之鄉，甘味濃厚。' },
+  { id:'kagoshima', name:'鹿兒島', pref:'鹿兒島', profile:{sweet:3, bitter:2.5, fresh:5, body:2.5, aroma:3}, desc:'新興大產地，鮮綠清爽。' }
+];
+
+const SCHOOLS = [
+  { id:'ura', name:'裏千家', kana:'URASENKE', line:'千家流', founder:'仙叟宗室', years:'1622–1697', teaRoom:'今日庵', chasen:'白竹', foam:'fine',
+    style:{friendly:3, wabi:1, kirei:1, buke:0}, cities:['kyoto'], keywords:['規模最大','國際化','好入門'],
+    story:'宗旦四男仙叟所傳，以茶室「今日庵」為名；規模最大、最國際化。',
+    visit:'京都・茶道資料館（可喝一碗）',
+    history:[
+      '千宗旦隱居時在本家後方另建茶室「今日庵」，由四男仙叟宗室繼承，出仕加賀前田家；因位在表千家後方（裏）而得名。',
+      '「今日庵」取自清巖和尚留下的「懈怠比丘不期明日」：宗旦請遲到的和尚改天再來，和尚以此語自嘲，宗旦深受觸動。',
+      '十一代玄玄齋為 1872 年京都博覽會設計了坐椅子點茶的「立禮式」，近代更大力推廣海外。'
+    ] },
+  { id:'omote', name:'表千家', kana:'OMOTESENKE', line:'千家流', founder:'江岑宗左', years:'1613–1672', teaRoom:'不審菴', chasen:'煤竹', foam:'light',
+    style:{friendly:1, wabi:3, kirei:0, buke:0}, cities:['kyoto'], keywords:['千家本家','守古法','樸實'],
+    story:'千家本家，由宗旦三男江岑繼承「不審菴」；泡沫少，喝得到抹茶本味。',
+    visit:'京都・表千家北山會館',
+    history:[
+      '1591 年利休切腹後千家一度沒落，繼子少庵重建家業；孫子宗旦一生不仕官、貫徹侘茶，人稱「乞食宗旦」。',
+      '宗旦把家督與茶室「不審菴」傳給三男江岑宗左，江岑出仕紀州德川家；宅邸面向大路（表），因此稱表千家。',
+      '重視忠實保存傳統作法，點茶不強調打泡。'
+    ] },
+  { id:'mushakoji', name:'武者小路千家', kana:'MUSHAKOJISENKE', line:'千家流', founder:'一翁宗守', years:'1593–1675', teaRoom:'官休庵', chasen:'紫竹', foam:'light',
+    style:{friendly:1, wabi:3, kirei:0, buke:1}, cities:['kyoto'], keywords:['合理簡潔','俐落','三千家'],
+    story:'宗旦次男一翁所創，茶室「官休庵」；動作精簡，三千家中最俐落。',
+    visit:'京都・小川通散步（三千家比鄰）',
+    history:[
+      '一翁宗守早年曾入漆器師吉岡家為養子，後回歸千家，在武者小路通建立茶室。',
+      '曾任高松松平家茶頭，晚年辭官，取「辭官休息」之意命名「官休庵」。',
+      '官休庵多次燒毀重建、去蕪存菁，流派也以省去多餘動作聞名。'
+    ] },
+  { id:'yabunouchi', name:'藪內流', kana:'YABUNOUCHI', line:'古儀茶道', founder:'藪內劍仲', years:'1536–1627', teaRoom:'燕庵', foam:null,
+    style:{friendly:0, wabi:2, kirei:0, buke:2}, cities:['kyoto'], keywords:['古儀茶道','利休同門','西本願寺'],
+    story:'與利休同門的藪內劍仲所創，茶室「燕庵」與古田織部有關；保存古風。',
+    visit:'京都・西本願寺周邊',
+    history:[
+      '藪內劍仲與千利休同樣師事武野紹鷗；劍仲的妻子是古田織部的妹妹。',
+      '茶室「燕庵」據傳依織部的設計而建。宗家在下京區西洞院，相對上京區的三千家常稱為「下」。',
+      '江戶時代起與西本願寺淵源深厚，以保存利休時代茶風的「古儀茶道」自居。'
+    ] },
+  { id:'enshu', name:'遠州流', kana:'ENSHU', line:'武家茶道', founder:'小堀遠州', years:'1579–1647', foam:null,
+    style:{friendly:1, wabi:0, kirei:3, buke:2}, cities:['tokyo'], keywords:['綺麗寂','大名茶','美學'],
+    story:'大名茶人小堀遠州開創，提倡華麗中帶一絲侘寂的「綺麗寂」。',
+    visit:'京都・南禪寺金地院「鶴龜之庭」',
+    history:[
+      '小堀遠州是江戶初期的大名，精通建築、造園、書法與和歌；師事古田織部，擔任德川將軍家的茶道指南。',
+      '「綺麗寂」在華美之中保留一絲侘寂，比千家更明亮、優雅。',
+      '由小堀家代代相傳，宗家現在位於東京；另有分支「小堀遠州流」。'
+    ] },
+  { id:'sekishu', name:'石州流', kana:'SEKISHU', line:'武家茶道', founder:'片桐石州', years:'1605–1673', foam:null,
+    style:{friendly:0, wabi:1, kirei:1, buke:3}, cities:['tokyo'], keywords:['武家正統','將軍茶道','分派多'],
+    story:'大名片桐石州開創，為將軍獻茶，是江戶武家茶道的正統。',
+    visit:'奈良・慈光院（邊賞庭邊喝茶）',
+    history:[
+      '片桐石州是大和小泉藩二代藩主，師從千道安的弟子桑山宗仙，以侘茶為基礎舉辦莊重的大名茶會。',
+      '1665 年為四代將軍德川家綱獻茶，確立武家茶道的地位；江戶城的「數寄屋坊主」多出自石州流。',
+      '以「免許皆傳」延續、分派眾多。幕末井伊直弼也是石州流茶人，「一期一會」因他的著作廣為人知。'
+    ] },
+  { id:'sohen', name:'宗徧流', kana:'SOHEN', line:'千家流', founder:'山田宗徧', years:'1627–1708', foam:null,
+    style:{friendly:1, wabi:3, kirei:0, buke:1}, cities:['tokyo'], keywords:['宗旦四天王','侘茶','江戶'],
+    story:'宗旦高徒山田宗徧把侘茶帶到江戶，還和赤穗浪士的故事有關。',
+    visit:'東京・本所松坂町公園（吉良邸跡）',
+    history:[
+      '山田宗徧名列「宗旦四天王」，曾出仕三河吉田藩，晚年移居江戶。',
+      '相傳赤穗浪士大高源五假扮商人拜入宗徧門下，打聽到吉良邸茶會的日期——元祿十五年十二月十四日，也就是夜襲那天。'
+    ] },
+  { id:'edosenke', name:'江戶千家', kana:'EDOSENKE', line:'千家流', founder:'川上不白', years:'1719–1807', foam:null,
+    style:{friendly:2, wabi:2, kirei:1, buke:0}, cities:['tokyo'], keywords:['表千家系','江戶','灑脫'],
+    story:'表千家門下川上不白把千家茶道帶進江戶，風格爽朗灑脫。',
+    visit:'東京・江戶千家教室與茶會',
+    history:[
+      '川上不白出身紀州，在京都拜表千家七代如心齋為師。',
+      '奉師命前往江戶推廣千家茶道，把它帶進江戶的武士與町人之間，這一脈延續為「江戶千家」。'
+    ] }
+];
+
+const SHOPS = [
+  { city:'kyoto', name:'一保堂茶舗 京都本店', area:'KYOTO · TERAMACHI', tiers:[2,3,4], char:'一', color:'#3e5878',
+    addr:'京都市中京區寺町通二条上ル常盤木町52', desc:'1717 年創業，附喫茶室「嘉木」。', map:'一保堂茶舗 京都本店' },
+  { city:'kyoto', name:'丸久小山園 西洞院店', area:'KYOTO · NISHINOTOIN', tiers:[1,3,4], char:'丸', color:'#43602a',
+    addr:'京都市中京區西洞院通御池下ル', desc:'宇治製茶廠直營；曾每人限購 1 點。', map:'丸久小山園 西洞院店' },
+  { city:'kyoto', name:'中村藤吉本店 宇治本店', area:'UJI', tiers:[2,3], char:'中', color:'#8a5a34',
+    addr:'京都府宇治市宇治壱番10', desc:'1854 年創業，JR 宇治站步行 2 分。', map:'中村藤吉本店 宇治本店' },
+  { city:'kyoto', name:'伊藤久右衛門 JR宇治駅前店', area:'UJI', tiers:[1,2], char:'伊', color:'#e5794a',
+    addr:'京都府宇治市宇治宇文字16-1', desc:'1832 年創業，抹茶甜點齊全。', map:'伊藤久右衛門 JR宇治駅前店' },
+  { city:'tokyo', name:'一保堂茶舗 東京丸の内店', area:'TOKYO · MARUNOUCHI', tiers:[2,3,4], char:'一', color:'#3e5878',
+    addr:'東京都千代田區丸の內3-1-1 國際ビル1F', desc:'本店以外唯一路面店，可先喝再買。', map:'一保堂茶舗 東京丸の内店' },
+  { city:'tokyo', name:'中村藤吉本店 銀座店', area:'TOKYO · GINZA', tiers:[2,3], char:'中', color:'#8a5a34',
+    addr:'東京都中央區銀座6-10-1 GINZA SIX 4F', desc:'宇治老舖的關東第一家店，附茶房。', map:'中村藤吉本店 銀座店' },
+  { city:'nishio', name:'西条園 あいや本店', area:'AICHI · NISHIO', tiers:[1,2,3,4], char:'あ', color:'#43602a',
+    addr:'愛知縣西尾市上町横町屋敷15', desc:'石臼研磨；可預約碾茶體驗。', map:'西条園 あいや本店' },
+  { city:'nishio', name:'西尾市歷史公園 あいや伝想茶屋', area:'AICHI · NISHIO', tiers:[1,2], char:'茶', color:'#d9a634',
+    addr:'愛知縣西尾市（西尾城跡一帶）', desc:'城跡庭園茶屋，可體驗茶臼碾茶。', map:'西尾市歴史公園' },
+  { city:'yame', name:'茶の文化館', area:'FUKUOKA · YAME', tiers:[2,3], char:'星', color:'#43602a',
+    addr:'福岡縣八女市星野村10816-5', desc:'石臼磨抹茶體驗；週二休。', map:'茶の文化館 星野村' },
+  { city:'yame', name:'高木茶園', area:'FUKUOKA · YAME', tiers:[2,3], char:'高', color:'#8a5a34',
+    addr:'福岡縣八女市星野村長尾5218', desc:'茶農直售玉露與抹茶，先電話確認。', map:'高木茶園 星野村' }
+];
+
+const TIPS = [
+  ['bi-hourglass-split', '熱門抹茶常限購，早上去較安心'],
+  ['bi-graph-up-arrow', '一保堂預估 2026 價格與 2025 持平'],
+  ['bi-box-seam', '先買 20–30g 小罐，多比幾種'],
+  ['bi-snow2', '開封後冷藏，一個月內喝完'],
+  ['bi-building', '百貨地下樓也有老舖專櫃']
+];
+
+const TIMELINE = [['1191','榮西帶回茶種'], ['15C','珠光・草庵茶'], ['16C','利休・侘茶大成'], ['17C','三千家・武家茶道'], ['18C','千家茶道入江戶']];
+
+/* =========================================================
+   2. 插圖（全部為原創 SVG）
+   ========================================================= */
+function rng(seed){ let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+function foamDots(cx, cy, rad, n, seed, color = '#fff'){
+  const r = rng(seed); let d = '';
+  for (let i = 0; i < n; i++){
+    const a = r() * Math.PI * 2, dist = Math.sqrt(r()) * rad;
+    d += `<circle cx="${(cx + Math.cos(a) * dist).toFixed(1)}" cy="${(cy + Math.sin(a) * dist).toFixed(1)}" r="${(0.8 + r() * 2.2).toFixed(1)}" fill="${color}" opacity="${(0.25 + r() * 0.45).toFixed(2)}"/>`;
+  }
+  return d;
+}
+
+/* 俯視茶碗（色票） */
+function bowlTop(tea, foam = 40, seed = 7){
+  return `<svg viewBox="0 0 200 200" aria-hidden="true">
+    <ellipse cx="106" cy="108" rx="94" ry="94" fill="#000" opacity=".06"/>
+    <circle cx="100" cy="100" r="94" fill="#efe6d4"/>
+    <circle cx="100" cy="100" r="84" fill="#e3d6bc"/>
+    <circle cx="100" cy="100" r="70" fill="${tea}"/>
+    ${foamDots(100, 100, 64, foam, seed)}
+    <path d="M58 70 A52 52 0 0 1 104 40" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".35"/>
+  </svg>`;
+}
+
+/* 主視覺：抹茶、茶筅、茶杓、和菓子（平鋪構圖） */
+function heroSVG(){
+  return `<svg viewBox="0 0 420 340" role="img" aria-label="抹茶、茶筅、茶杓與和菓子的插圖">
+    <path d="M70 70 C120 10 300 0 360 70 C420 140 400 260 320 300 C240 340 110 330 60 270 C10 210 20 130 70 70Z" fill="#e8efd6"/>
+    <circle cx="70" cy="58" r="7" fill="#e5794a"/>
+    <circle cx="372" cy="96" r="5" fill="#e8b84b"/>
+    <circle cx="352" cy="282" r="12" fill="#f3c6bf"/>
+    <circle cx="44" cy="232" r="4" fill="#3e5878"/>
+    <!-- 和菓子 -->
+    <g transform="translate(104 98)">
+      <circle r="40" fill="#fff"/><circle r="40" fill="none" stroke="#e7e2d5" stroke-width="2"/>
+      ${[0,72,144,216,288].map(a => `<ellipse cx="0" cy="-13" rx="9" ry="13" fill="#f3b3aa" transform="rotate(${a})"/>`).join('')}
+      <circle r="6" fill="#e8b84b"/>
+    </g>
+    <!-- 茶碗 -->
+    <g transform="translate(118 112) scale(.95)">
+      <ellipse cx="108" cy="110" rx="96" ry="96" fill="#000" opacity=".07"/>
+      <circle cx="100" cy="100" r="96" fill="#efe6d4"/>
+      <circle cx="100" cy="100" r="86" fill="#e3d6bc"/>
+      <circle cx="100" cy="100" r="72" fill="#86a842"/>
+      ${foamDots(100, 100, 66, 90, 11)}
+      <path d="M56 70 A54 54 0 0 1 104 38" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".35"/>
+    </g>
+    <!-- 茶筅 -->
+    <g transform="translate(312 60) rotate(18)">
+      <rect x="-9" y="0" width="18" height="62" rx="5" fill="#e3c992"/>
+      <rect x="-9" y="10" width="18" height="4" fill="#c9a66b"/>
+      <path d="M-9 60 C-34 78 -34 118 -14 132 L14 132 C34 118 34 78 9 60Z" fill="#f3e4c3"/>
+      ${[-12,-6,0,6,12].map(x => `<path d="M${x * .6} 62 C${x * 1.8} 90 ${x * 1.6} 116 ${x} 130" stroke="#c9a66b" stroke-width="1.5" fill="none"/>`).join('')}
+    </g>
+    <!-- 茶杓 -->
+    <path d="M96 300 C170 292 250 290 330 296" stroke="#c9a66b" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M322 292 c10 -4 22 -2 24 8" stroke="#c9a66b" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <path d="M206 287 v10" stroke="#a9874e" stroke-width="2"/>
+  </svg>`;
+}
+
+/* 茶室 */
+function teaHouseSVG(){
+  return `<svg viewBox="0 0 240 180" role="img" aria-label="茶室插圖">
+    <circle cx="120" cy="92" r="82" fill="#e8efd6"/>
+    <circle cx="200" cy="34" r="8" fill="#e5794a"/>
+    <path d="M44 140 C44 112 50 96 56 86" stroke="#8a5a34" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="46" cy="80" rx="22" ry="11" fill="#5d7f37"/><ellipse cx="66" cy="66" rx="18" ry="9" fill="#6f9142"/><ellipse cx="40" cy="58" rx="14" ry="8" fill="#5d7f37"/>
+    <rect x="86" y="84" width="100" height="58" fill="#fffdf8" stroke="#2b2a26" stroke-width="2"/>
+    <path d="M74 88 L130 50 L198 88Z" fill="#c9a66b" stroke="#2b2a26" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M100 74 L160 74" stroke="#a9874e" stroke-width="2"/>
+    <circle cx="114" cy="110" r="13" fill="#fff" stroke="#2b2a26" stroke-width="2"/>
+    <path d="M106 110 h16 M114 102 v16" stroke="#c9a66b" stroke-width="1.5"/>
+    <rect x="146" y="114" width="22" height="28" fill="#43602a" stroke="#2b2a26" stroke-width="2"/>
+    <path d="M30 142 H214" stroke="#2b2a26" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="160" cy="152" rx="12" ry="4" fill="#d9d2c1"/><ellipse cx="182" cy="160" rx="10" ry="3.5" fill="#d9d2c1"/><ellipse cx="204" cy="152" rx="9" ry="3" fill="#d9d2c1"/>
+  </svg>`;
+}
+
+/* 茶樹枝與茶花 */
+function teaBranchSVG(){
+  const leaf = (x, y, rot, c) => `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 0 C10 -12 34 -12 46 0 C34 12 10 12 0 0Z" fill="${c}"/><path d="M3 0 H42" stroke="#43602a" stroke-width="1.2" opacity=".6"/></g>`;
+  const flower = (x, y, r) => `<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a => `<circle cx="0" cy="${-r * .55}" r="${r * .5}" fill="#fff" stroke="#e7e2d5" transform="rotate(${a})"/>`).join('')}<circle r="${r * .38}" fill="#e8b84b"/></g>`;
+  return `<svg viewBox="0 0 240 200" role="img" aria-label="茶樹枝與茶花插圖">
+    <circle cx="124" cy="100" r="86" fill="#e8efd6"/>
+    <circle cx="206" cy="38" r="7" fill="#e5794a"/><circle cx="40" cy="52" r="4" fill="#3e5878"/>
+    <path d="M38 178 C80 150 120 120 196 48" stroke="#8a5a34" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M120 120 C130 140 150 150 168 152" stroke="#8a5a34" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${leaf(70, 156, -150, '#6f9142')}${leaf(84, 150, 20, '#86a842')}${leaf(118, 122, -130, '#86a842')}${leaf(140, 102, 10, '#6f9142')}
+    ${leaf(160, 84, -120, '#6f9142')}${leaf(178, 66, 30, '#86a842')}${leaf(150, 146, 40, '#6f9142')}
+    ${flower(104, 136, 22)}${flower(168, 152, 16)}
+    <circle cx="196" cy="48" r="7" fill="#f6efe1" stroke="#cfc6b2"/>
+  </svg>`;
+}
+
+/* 店面＋暖簾（每家店不同色、不同字） */
+function shopSVG(color, ch){
+  return `<svg viewBox="0 0 120 100" aria-hidden="true">
+    <rect x="0" y="0" width="120" height="100" rx="18" fill="#f6f4ee"/>
+    <rect x="14" y="26" width="92" height="62" fill="#fffdf8" stroke="#2b2a26" stroke-width="1.8"/>
+    <rect x="8" y="18" width="104" height="10" rx="2" fill="#2b2a26"/>
+    <rect x="44" y="58" width="32" height="30" fill="#e7dcc6" stroke="#2b2a26" stroke-width="1.5"/>
+    <path d="M60 58 v30" stroke="#2b2a26" stroke-width="1.2"/>
+    <g>
+      <rect x="26" y="30" width="22" height="30" fill="${color}"/><rect x="49" y="30" width="22" height="30" fill="${color}"/><rect x="72" y="30" width="22" height="30" fill="${color}"/>
+      <text x="60" y="51" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Noto Sans TC, sans-serif">${ch}</text>
+    </g>
+    <ellipse cx="100" cy="46" rx="5" ry="7" fill="#e5794a"/><path d="M100 39 v-5" stroke="#2b2a26" stroke-width="1.2"/>
+  </svg>`;
+}
+
+function pinSVG(color){
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="43" rx="8" ry="2.5" fill="#000" opacity=".08"/>
+    <path d="M24 42 C24 42 11 28 11 19 a13 13 0 0 1 26 0 C37 28 24 42 24 42Z" fill="${color}"/><circle cx="24" cy="19" r="5" fill="#fff"/></svg>`;
+}
+
+/* 題目選項的小圖示 */
+const ICON = {
+  cup(color, level){
+    const yt = 12 + (1 - level) * 26, k = 3 / 26;
+    const xl = 10 + (yt - 12) * k, xr = 38 - (yt - 12) * k;
+    return `<svg viewBox="0 0 48 48" aria-hidden="true">
+      <polygon points="${xl.toFixed(1)},${yt.toFixed(1)} ${xr.toFixed(1)},${yt.toFixed(1)} 35,38 32,41 16,41 13,38" fill="${color}"/>
+      <path d="M10 12 H38 L35 38 Q34 42 30 42 H18 Q14 42 13 38 Z" fill="none" stroke="#2b2a26" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+  },
+  leaf: () => `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M11 37 C9 20 22 9 39 9 C39 27 28 39 11 37Z" fill="#9dbd55"/><path d="M14 34 C22 26 28 20 34 14" stroke="#43602a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`,
+  breeze: () => `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#7c9c3c" stroke-width="2.4" stroke-linecap="round"><path d="M7 19 H30 a5 5 0 1 0 -5 -5"/><path d="M7 27 H36 a5 5 0 1 1 -5 5"/><path d="M7 35 H22"/></svg>`,
+  nori: () => `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="11" width="32" height="26" rx="4" fill="#2f4a2a"/><g stroke="#6b8c4c" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M12 19 q4 -3 8 0 t8 0 t8 0"/><path d="M12 25 q4 -3 8 0 t8 0 t8 0"/><path d="M12 31 q4 -3 8 0 t8 0 t8 0"/></g></svg>`,
+  any: () => `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="none" stroke="#aaa597" stroke-width="2" stroke-dasharray="4 4"/><text x="24" y="30" text-anchor="middle" font-size="17" fill="#706b60" font-family="Jost, sans-serif">?</text></svg>`,
+  sideBowl(color, thick){
+    return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 19 Q7 40 24 40 Q41 40 42 19 Z" fill="#efe6d4" stroke="#2b2a26" stroke-width="1.8" stroke-linejoin="round"/>
+      <ellipse cx="24" cy="19" rx="18" ry="4.5" fill="${color}" stroke="#2b2a26" stroke-width="1.8"/>
+      ${thick ? '' : '<circle cx="18" cy="18.5" r="1.2" fill="#fff"/><circle cx="25" cy="20" r="1" fill="#fff"/><circle cx="30" cy="18" r="1.3" fill="#fff"/>'}
+      <rect x="17" y="40" width="14" height="3.5" rx="1" fill="#2b2a26"/></svg>`;
+  },
+  latte: () => `<svg viewBox="0 0 48 48" aria-hidden="true"><polygon points="15.2,22 32.8,22 31,42 17,42" fill="#9dbd55"/><polygon points="14.4,13 33.6,13 32.8,22 15.2,22" fill="#f6efe1"/>
+    <path d="M14 8 H34 L31 42 H17 Z" fill="none" stroke="#2b2a26" stroke-width="1.8" stroke-linejoin="round"/><path d="M28 4 L26 16" stroke="#e5794a" stroke-width="2" stroke-linecap="round"/></svg>`,
+  smile: () => `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="#f3c6bf"/><circle cx="18.5" cy="21" r="1.8" fill="#2b2a26"/><circle cx="29.5" cy="21" r="1.8" fill="#2b2a26"/><path d="M17 28 q7 6 14 0" stroke="#2b2a26" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>`,
+  enso: () => `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M31 9 A16 16 0 1 0 40 22" stroke="#2b2a26" stroke-width="4.2" fill="none" stroke-linecap="round"/></svg>`,
+  flower: () => `<svg viewBox="0 0 48 48" aria-hidden="true">${[0,72,144,216,288].map(a => `<ellipse cx="24" cy="14" rx="6.5" ry="9" fill="#f3b3aa" transform="rotate(${a} 24 24)"/>`).join('')}<circle cx="24" cy="24" r="4.5" fill="#e8b84b"/></svg>`,
+  fan: () => `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 40 L5 21 A26 26 0 0 1 43 21 Z" fill="#3e5878"/>${[-36,-18,0,18,36].map(a => `<path d="M24 40 L24 13" stroke="#fff" stroke-width="1.2" opacity=".6" transform="rotate(${a} 24 40)"/>`).join('')}<circle cx="24" cy="25" r="5" fill="#e5794a"/></svg>`
+};
+const dots = (n, color) => `<span class="dots" style="--c:${color}">${[1,2,3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+const yenMarks = n => `<span class="yen">${'¥'.repeat(n)}<span>${'¥'.repeat(4 - n)}</span></span>`;
+const CITY_COLOR = {kyoto:'#e5794a', tokyo:'#3e5878', nishio:'#7c9c3c', yame:'#e8b84b', any:'#aaa597'};
+
+function optVisual(qid, v){
+  switch (qid){
+    case 'sweet':   return dots(+v, '#e8b84b');
+    case 'bitter':  return dots(+v, '#43602a');
+    case 'texture': return ICON.cup({light:'#d6e5ab', balance:'#9dbd55', rich:'#4d7127'}[v], {light:.42, balance:.62, rich:.85}[v]);
+    case 'aroma':   return {grass:ICON.leaf(), soft:ICON.breeze(), nori:ICON.nori()}[v];
+    case 'foam':    return v === 'any' ? ICON.any() : bowlTop('#86a842', v === 'fine' ? 70 : 8, 3);
+    case 'usage':   return {usucha:ICON.sideBowl('#9dbd55', false), koicha:ICON.sideBowl('#3f5f22', true), latte:ICON.latte()}[v];
+    case 'style':   return {friendly:ICON.smile(), wabi:ICON.enso(), kirei:ICON.flower(), buke:ICON.fan()}[v];
+    case 'city':    return pinSVG(CITY_COLOR[v]);
+    case 'budget':  return yenMarks(+v);
+  }
+}
+
+/* =========================================================
+   3. 工具
+   ========================================================= */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const pad = n => String(n).padStart(2, '0');
+const yen = n => '¥' + n.toLocaleString('ja-JP');
+const labelOf = (qid, v) => QUESTIONS.find(q => q.id === qid).options.find(o => o.v === v).label;
+const mapUrl = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+const isFixedLayout = () => matchMedia('(min-width:992px) and (min-height:640px)').matches;
+function priceShort(g){
+  const [lo, hi] = g.range;
+  if (!lo) return `~ ${yen(hi)}`;
+  if (!hi) return `${yen(lo)} ~`;
+  return `${yen(lo)}–${yen(hi)}`;
+}
+function priceTwd(g){
+  const [lo, hi] = g.range, t = n => 'NT$' + Math.round(n * RATE_TWD / 10) * 10;
+  if (!lo) return `≈ ${t(hi)} 以內`;
+  if (!hi) return `≈ ${t(lo)} 以上`;
+  return `≈ ${t(lo)}–${t(hi)}`;
+}
+
+/* =========================================================
+   4. 問卷（container-input）：一次一題，選完自動下一題
+   ========================================================= */
+let qIndex = 0;
+
+function renderNav(){
+  $('#navList').innerHTML = CHAPTERS.map(c =>
+    `<button type="button" class="nav-item" data-nav="${c.no}" disabled aria-label="${c.zh}"><span class="n">${pad(c.no)}</span><span class="t">${c.en}</span></button>`).join('');
+}
+
+function renderQuestions(){
+  $('#steps').innerHTML = QUESTIONS.map((q, i) =>
+    `<button type="button" class="step" data-step="${i}" role="tab" aria-label="第 ${i + 1} 題 ${q.title}" title="${q.title}"></button>`).join('');
+  $('#questionList').innerHTML = QUESTIONS.map((q, i) => `
+    <fieldset class="q-step" data-q="${i}" id="q-${q.id}" ${i ? 'hidden' : ''}>
+      <legend class="q-title">${q.title}</legend>
+      <p class="q-sub">${q.sub}</p>
+      <div class="tiles" style="--cols:${q.cols}">
+        ${q.options.map(o => `
+          <input type="radio" class="btn-check" name="${q.id}" id="${q.id}-${o.v}" value="${o.v}" autocomplete="off">
+          <label class="tile" for="${q.id}-${o.v}"><span class="vis">${optVisual(q.id, o.v)}</span><span class="t-lbl">${o.label}</span></label>`).join('')}
+      </div>
+    </fieldset>`).join('');
+}
+
+function readAnswers(){
+  const form = $('#quizForm'), a = {};
+  QUESTIONS.forEach(q => { a[q.id] = form.elements[q.id].value; });
+  return a;
+}
+
+function goStep(i){
+  qIndex = clamp(i, 0, QUESTIONS.length - 1);
+  $$('.q-step').forEach(f => f.hidden = Number(f.dataset.q) !== qIndex);
+  $('#qNow').textContent = pad(qIndex + 1);
+  $('#prevQ').disabled = qIndex === 0;
+  $('#nextQ').disabled = qIndex === QUESTIONS.length - 1;
+  updateProgress();
+}
+
+function updateProgress(){
+  const a = readAnswers();
+  let n = 0;
+  QUESTIONS.forEach((q, i) => {
+    const done = !!a[q.id]; if (done) n++;
+    const st = $(`.step[data-step="${i}"]`);
+    st.classList.toggle('done', done);
+    st.classList.toggle('current', i === qIndex);
+    st.title = done ? `${q.title}：${labelOf(q.id, a[q.id])}` : q.title;
+  });
+  $('#submitBtn').classList.toggle('ready', n === QUESTIONS.length);
+  if (n === QUESTIONS.length) $('#formMsg').textContent = '';
+}
+
+/* =========================================================
+   5. 計分（與前版相同）
+   ========================================================= */
+const WEIGHT = {sweet:1.2, bitter:1.2, fresh:1, body:1, aroma:0.8};
+const MAX_DIST = Math.sqrt(Object.values(WEIGHT).reduce((s, w) => s + w * 16, 0));
+
+function buildProfile(a){
+  const p = {
+    sweet:  {'1':1.5, '2':3, '3':5}[a.sweet],
+    bitter: {'1':1,   '2':3, '3':5}[a.bitter],
+    fresh:  {light:5, balance:3, rich:1.5}[a.texture],
+    body:   {light:1.5, balance:3, rich:5}[a.texture],
+    aroma:  {grass:3, soft:2, nori:5}[a.aroma]
+  };
+  if (a.aroma === 'grass') p.fresh = Math.min(5, p.fresh + 1);
+  if (a.aroma === 'nori')  p.body  = Math.min(5, p.body + 0.5);
+  return p;
+}
+function similarity(u, g){
+  let d = 0;
+  for (const k in WEIGHT) d += WEIGHT[k] * (u[k] - g[k]) ** 2;
+  return 1 - Math.sqrt(d) / MAX_DIST;
+}
+const USAGE_BONUS = {
+  koicha: {koicha:12, jo:4,  daily:0, culinary:-15},
+  usucha: {koicha:0,  jo:5,  daily:5, culinary:-6},
+  latte:  {koicha:-12,jo:-4, daily:6, culinary:15}
+};
+function scoreGrades(p, a){
+  const budget = Number(a.budget);
+  return GRADES.map(g => {
+    let s = 40 + similarity(p, g.profile) * 60 + USAGE_BONUS[a.usage][g.id];
+    const diff = g.tier - budget;
+    s += diff > 0 ? -10 * diff : 3 * diff;
+    return {...g, pct: Math.round(clamp(s, 30, 99))};
+  }).sort((x, y) => y.pct - x.pct);
+}
+const CITY_REGION_BONUS = {kyoto:{uji:8}, tokyo:{uji:3}, nishio:{nishio:10}, yame:{yame:10}, any:{}};
+function scoreRegions(p, a){
+  return REGIONS.map(r => {
+    const s = 40 + similarity(p, r.profile) * 60 + (CITY_REGION_BONUS[a.city][r.id] || 0);
+    return {...r, pct: Math.round(clamp(s, 30, 99))};
+  }).sort((x, y) => y.pct - x.pct);
+}
+function scoreSchools(a){
+  return SCHOOLS.map(s => {
+    let score = 35;
+    const reasons = [];
+    const aes = s.style[a.style] || 0;
+    score += aes * 10;
+    if (aes >= 2) reasons.push(`喜歡「${labelOf('style', a.style)}」的氛圍`);
+    if (a.foam !== 'any' && s.foam){
+      if (s.foam === a.foam){ score += a.foam === 'fine' ? 15 : 12; reasons.push(`偏好「${labelOf('foam', a.foam)}」的點法`); }
+      else score -= 5;
+    }
+    if (s.cities.includes(a.city)){ score += 10; reasons.push(`旅程會經過${labelOf('city', a.city)}`); }
+    if (s.id === 'ura' && a.bitter === '1'){ score += 6; reasons.push('怕苦：綿密泡沫更圓潤'); }
+    if ((s.id === 'omote' || s.id === 'mushakoji') && (a.bitter === '3' || a.texture === 'rich')){
+      score += s.id === 'omote' ? 5 : 3; reasons.push('愛苦韻：不打泡更有本味');
+    }
+    return {...s, pct: Math.round(clamp(score, 30, 98)), reasons};
+  }).sort((x, y) => y.pct - x.pct);
+}
+function personaOf(p, a){
+  if (a.usage === 'latte') return {en:'Sweets & Latte', name:'甜點拿鐵派', desc:'把抹茶變成日常的拿鐵與甜點。'};
+  if (p.sweet >= 5 && p.body >= 3) return {en:'Umami Rich', name:'旨味濃醇派', desc:'愛鮮甜厚實，值得多花一點預算。'};
+  if (p.bitter >= 5) return {en:'Bitter Lover', name:'苦韻知味派', desc:'享受苦後回甘的層次。'};
+  if (p.fresh >= 4.5) return {en:'Fresh & Light', name:'清爽輕盈派', desc:'清新不黏膩，每天一碗剛好。'};
+  return {en:'Well Balanced', name:'平衡入門派', desc:'什麼都想試，從入門薄茶出發。'};
+}
+function gradeNotes(best, a){
+  const notes = [], budget = Number(a.budget);
+  if (best.tier > budget) notes.push('超出預算？先買 20g 小罐，或到茶房喝一碗。');
+  if (a.usage === 'koicha' && best.id !== 'koicha') notes.push('想喝濃茶？先到茶房點一碗體驗。');
+  if (a.usage === 'latte' && budget >= 3) notes.push('做拿鐵不必買高等級，香氣會被牛奶蓋過。');
+  if (budget === 4 && best.tier <= 2) notes.push('預算夠的話，加買一罐上級薄茶對照。');
+  if (a.usage === 'usucha' && best.id === 'culinary') notes.push('料理用直接喝偏苦，純飲建議日常薄茶以上。');
+  return notes;
+}
+function pickShops(a, grade, region){
+  let city = a.city, intro = '';
+  if (city === 'any'){
+    city = {uji:'kyoto', nishio:'nishio', yame:'yame', kagoshima:'kyoto'}[region.id];
+    intro = `依最契合的產地「${region.name}」推薦。`;
+    if (region.id === 'kagoshima') intro = '鹿兒島抹茶多在各地茶舖販售，可直接詢問店員。';
+  }
+  const local = {kyoto:'宇治', tokyo:'宇治', nishio:'西尾', yame:'八女'}[a.city];
+  if (local && local !== region.name) intro = `最契合的是${region.name}；這一帶以${local}抹茶為主，跟店員說口味即可。`;
+  let list = SHOPS.filter(s => s.city === city);
+  if (a.city === 'any' && region.id === 'kagoshima') list = SHOPS.filter(s => s.city === 'kyoto' || s.city === 'tokyo');
+  list = list.map((s, i) => ({...s, fit: s.tiers.includes(grade.tier), i}))
+             .sort((x, y) => (y.fit - x.fit) || (x.i - y.i)).slice(0, 4);
+  return {intro, list};
+}
+function phrasesFor(grade, region){
+  const map = {
+    koicha:   ['濃茶用の抹茶はどれですか？', '哪一款是濃茶用的？'],
+    jo:       ['お茶会用の薄茶はありますか？', '有茶會等級的薄茶嗎？'],
+    daily:    ['苦味が少ない薄茶はどれですか？', '哪款薄茶比較不苦？'],
+    culinary: ['ラテ用の抹茶はありますか？', '有拿鐵用的抹茶嗎？']
+  };
+  const list = [map[grade.id], ['試飲できますか？', '可以試喝嗎？'], ['お一人様いくつまでですか？', '每人限購幾個？']];
+  if (region.id === 'kagoshima') list.push(['鹿児島産はありますか？', '有鹿兒島產的嗎？']);
+  return list;
+}
+
+/* =========================================================
+   6. 結果（container-output）：六章，一次一頁
+   ========================================================= */
+let state = null, currentView = 0;
+
+function radarSVG(user, grade){
+  const axes = [['sweet','甘味'], ['aroma','香氣'], ['body','濃郁'], ['bitter','苦味'], ['fresh','清爽']];
+  const cx = 170, cy = 150, R = 102;
+  const pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5, r = R * v / 5; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+  const pts = vals => axes.map((ax, i) => pt(i, vals[ax[0]]).map(n => n.toFixed(1)).join(',')).join(' ');
+  let g = '';
+  for (let lv = 1; lv <= 5; lv++){ const ring = {}; axes.forEach(ax => ring[ax[0]] = lv);
+    g += `<polygon points="${pts(ring)}" fill="${lv === 5 ? '#f6f4ee' : 'none'}" stroke="#e7e2d5" stroke-width="1"/>`; }
+  axes.forEach((ax, i) => { const [x, y] = pt(i, 5), [lx, ly] = pt(i, 6.2);
+    g += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e7e2d5"/>`;
+    g += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" class="radar-label">${ax[1]}</text>`; });
+  g += `<polygon class="radar-grade" points="${pts(grade.profile)}"/><polygon class="radar-user" points="${pts(user)}"/>`;
+  axes.forEach((ax, i) => { const [x, y] = pt(i, user[ax[0]]); g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#e5794a"/>`; });
+  return `<svg viewBox="0 0 340 300" role="img" aria-label="你的口味與推薦等級的風味雷達圖">${g}</svg>`;
+}
+
+const head = (no, side = '') => {
+  const c = CHAPTERS[no - 1];
+  return `<div class="ch-head"><span class="ch-no">${pad(no)}</span><div><div class="label">${c.en}</div><h3>${c.zh}</h3></div>${side ? `<div class="ch-side">${side}</div>` : ''}</div><!--/head-->`;
+};
+
+function view1(r){
+  const g = r.grades[0], s = r.schools[0], reg = r.regions[0], p = r.persona;
+  const pick = (goto, vis, lbl, name, pct) => `
+    <button type="button" class="pick" data-goto="${goto}">
+      <span class="pv">${vis}</span>
+      <span><span class="label d-block">${lbl}</span><span class="pn">${name}</span></span>
+      <span class="pct">${pct}<small>%</small></span><span class="ar">→</span>
+    </button>`;
+  return `${head(1)}
+    <div class="two">
+      <div class="art">${heroSVG()}</div>
+      <div>
+        <div class="persona-en">${p.en}</div>
+        <h2 class="display persona">${p.name}</h2>
+        <p class="lede">${p.desc}</p>
+        <div class="picks">
+          ${pick(2, bowlTop(g.color, 30, 5), 'Grade', g.name, g.pct)}
+          ${pick(3, teaHouseSVG(), 'School', s.name, s.pct)}
+          ${pick(4, pinSVG('#7c9c3c'), 'Origin', `${reg.name}<small class="ms-1" style="color:var(--ink-3);font-weight:400">${reg.pref}</small>`, reg.pct)}
+        </div>
+      </div>
+    </div>`;
+}
+
+function view2(r){
+  const best = r.grades[0], reg = r.regions[0], rc = best.recipe;
+  const notes = gradeNotes(best, r.answers);
+  return `${head(2, `<span class="num" style="font-size:1.6rem;color:var(--matcha-d)">${best.pct}%</span><br>MATCH`)}
+    <div class="swatches">
+      ${GRADES.map((g, i) => `
+        <div class="sw ${g.id === best.id ? 'on' : ''}">
+          ${g.id === best.id ? '<span class="badge-you">FOR YOU</span>' : ''}
+          ${bowlTop(g.color, 45, i + 3)}
+          <span class="nm">${g.name}</span><span class="pr">${priceShort(g)}</span>
+        </div>`).join('')}
+    </div>
+    <div class="detail">
+      <div>
+        <div class="label">${best.jp}</div>
+        <h3 class="big-name">${best.name}</h3>
+        <p class="lede mb-1">${best.desc}</p>
+        <div><span class="chip">${best.taste}</span><span class="chip">${reg.name}產</span><span class="chip">${priceTwd(best)}</span></div>
+      </div>
+      <div>
+        <div class="label mb-2">How to whisk</div>
+        <div class="recipe">
+          <div class="rc"><i class="bi bi-cup"></i><span class="num">${rc.g}</span><span class="u">GRAM</span></div>
+          <div class="rc"><i class="bi bi-droplet"></i><span class="num">${rc.ml}</span><span class="u">ML</span></div>
+          <div class="rc"><i class="bi bi-thermometer-half"></i><span class="num">${rc.c}°</span><span class="u">CELSIUS</span></div>
+          <div class="rc"><i class="bi bi-stopwatch"></i><span class="num">${rc.s}</span><span class="u">SEC</span></div>
+        </div>
+        <div class="mini-note">${rc.tip}</div>
+        ${notes.map(n => `<div class="mini-note">${n}</div>`).join('')}
+      </div>
+    </div>
+    <p class="note-s mt-3 mb-0">日本沒有官方的「Ceremonial grade」，請看「濃茶用／薄茶用／製菓用」標示。</p>`;
+}
+
+function view3Body(s){
+  const r = state;
+  const facts = [['Founder', s.founder], ['Years', s.years], ['Tea room', s.teaRoom], ['Chasen', s.chasen], ['Line', s.line]].filter(f => f[1]).slice(0, 4);
+  return `${head(3, `<span class="num" style="font-size:1.6rem;color:var(--matcha-d)">${s.pct}%</span><br>${s.id === r.schools[0].id ? 'BEST MATCH' : 'EXPLORE'}`)}
+    <div class="two" style="align-items:start">
+      <div>
+        <div class="art" style="max-width:300px">${teaHouseSVG()}</div>
+        <dl class="facts">${facts.map(f => `<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('')}</dl>
+      </div>
+      <div>
+        <div class="label">${s.kana}</div>
+        <h2 class="display" style="font-size:2.2rem">${s.name}</h2>
+        <div class="mt-2">${s.keywords.map(k => `<span class="chip">${k}</span>`).join('')}</div>
+        <p class="lede">${s.story}</p>
+        ${s.reasons.length ? `<ul class="checks">${s.reasons.map(x => `<li><i class="bi bi-check2-circle"></i>${x}</li>`).join('')}</ul>` : ''}
+        <ul class="checks"><li><i class="bi bi-geo-alt"></i>${s.visit}</li></ul>
+        <details class="more"><summary>READ MORE ＋ 歷史淵源</summary>${s.history.map(h => `<p>${h}</p>`).join('')}</details>
+      </div>
+    </div>
+    <div class="others"><span class="label me-2">Others</span>${r.schools.filter(x => x.id !== s.id).map(x => `<button type="button" class="other" data-school="${x.id}">${x.name}<b>${x.pct}</b></button>`).join('')}</div>`;
+}
+
+function view4(r){
+  const g = r.grades[0], reg = r.regions[0];
+  const bar = (it, top, color) => `<div class="bar ${top ? 'top' : ''}"><span class="nm">${it.name}</span><span class="track"><span style="width:${it.pct}%;background:${color}"></span></span><span class="v">${it.pct}</span></div>`;
+  return `${head(4)}
+    <div class="two">
+      <div class="radar">${radarSVG(r.profile, g)}
+        <div class="legend text-center"><span class="me-3"><i style="border-color:var(--persimmon);border-top-style:dashed"></i>你的口味</span><span><i style="border-color:var(--matcha-d)"></i>${g.name}</span></div>
+      </div>
+      <div>
+        <div class="label mb-1">Grade</div>
+        ${r.grades.map(x => bar(x, x.id === g.id, x.color)).join('')}
+        <div class="label mt-3 mb-1">Origin</div>
+        ${r.regions.map(x => bar(x, x.id === reg.id, x.id === reg.id ? 'var(--persimmon)' : '#e2c9a6')).join('')}
+        <p class="note-s mt-2 mb-0">產地風味為一般印象，實際依茶園與拼配而異。</p>
+      </div>
+    </div>`;
+}
+
+function view5(r){
+  const g = r.grades[0], reg = r.regions[0];
+  const shops = pickShops(r.answers, g, reg);
+  return `${head(5, shops.intro)}
+    <div class="seg" role="tablist">
+      <button type="button" class="on" data-seg="shops" role="tab" aria-selected="true">店家</button>
+      <button type="button" data-seg="tips" role="tab" aria-selected="false">小提醒</button>
+      <button type="button" data-seg="phrases" role="tab" aria-selected="false">日語小抄</button>
+    </div>
+    <div data-pane="shops">
+      <div class="shops">
+        ${shops.list.map(sh => `
+          <div class="shop">
+            <div class="thumb">${shopSVG(sh.color, sh.char)}</div>
+            <div class="flex-grow-1" style="min-width:0">
+              <div class="area">${sh.area}</div>
+              <h4>${sh.name}</h4>
+              <p>${sh.desc}</p>
+              <div class="d-flex align-items-center gap-2">
+                <span class="gdots" title="販售等級">${[...GRADES].reverse().map(x => `<i class="${sh.tiers.includes(x.tier) ? '' : 'off'}" style="background:${x.color}" title="${x.name}"></i>`).join('')}</span>
+                <a class="map-btn" href="${mapUrl(sh.map)}" target="_blank" rel="noopener" title="${sh.addr}">MAP →</a>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>
+      <p class="note-s mt-2 mb-0">色點＝販售等級（料理→濃茶）。營業與限購資訊可能變動，出發前請查官網。</p>
+    </div>
+    <div data-pane="tips" hidden><div class="tips">${TIPS.map(t => `<div class="tip"><i class="bi ${t[0]}"></i>${t[1]}</div>`).join('')}</div></div>
+    <div data-pane="phrases" hidden><div class="phrases">${phrasesFor(g, reg).map(ph => `<div class="phrase"><div class="ja" lang="ja">${ph[0]}</div><div class="zh">${ph[1]}</div></div>`).join('')}</div></div>`;
+}
+
+function view6(r){
+  const pct = id => r.schools.find(x => x.id === id).pct;
+  const node = (id, label) => `<button type="button" class="node" data-school="${id}">${label}<b>${pct(id)}</b></button>`;
+  const ar = '<span class="ar">→</span>';
+  return `${head(6, '點派別查看介紹')}
+    <div class="tl">${TIMELINE.map(t => `<div><b>${t[0]}</b>${t[1]}</div>`).join('')}</div>
+    <div class="roots">
+      <ul class="tree">
+        <li><span class="who">千利休</span><small>1522–1591</small>
+          <ul>
+            <li><span class="who">千少庵</span>${ar}<span class="who">千宗旦</span>
+              <ul>
+                <li><span class="who">次男 一翁</span>${node('mushakoji','武者小路千家')}</li>
+                <li><span class="who">三男 江岑</span>${node('omote','表千家')}
+                  <ul><li><span class="who">門下 川上不白</span>${node('edosenke','江戶千家')}</li></ul></li>
+                <li><span class="who">四男 仙叟</span>${node('ura','裏千家')}</li>
+                <li><span class="who">弟子 山田宗徧</span>${node('sohen','宗徧流')}</li>
+              </ul></li>
+            <li><span class="who">千道安</span>${ar}<span class="who">片桐石州</span>${node('sekishu','石州流')}</li>
+            <li><span class="who">古田織部</span>${ar}<span class="who">小堀遠州</span>${node('enshu','遠州流')}</li>
+          </ul></li>
+        <li class="mt-2"><span class="who">藪內劍仲</span><small>利休同門</small>${node('yabunouchi','藪內流')}</li>
+      </ul>
+      <div class="art d-none d-lg-block" style="max-width:300px;margin-left:auto">${teaBranchSVG()}</div>
+    </div>`;
+}
+
+const wrapView = html => { const [h, b] = html.split('<!--/head-->'); return `${h}<div class="vbody">${b}</div>`; };
+
+function renderOutput(r){
+  $('#views').innerHTML = [view1(r), view2(r), view3Body(r.schools[0]), view4(r), view5(r), view6(r)]
+    .map((body, i) => `<section class="view" data-view="${i + 1}" hidden>${wrapView(body)}</section>`).join('') + `
+    <footer class="pager">
+      <button type="button" id="prevBtn">← PREV</button>
+      <span class="pg" id="pageNo"></span>
+      <button type="button" id="nextBtn">NEXT →</button>
+    </footer>`;
+  $('#outputWelcome').classList.add('d-none');
+  $('#views').classList.remove('d-none');
+  $$('.nav-item').forEach(b => b.disabled = false);
+  $('#prevBtn').addEventListener('click', () => showView(currentView - 1));
+  $('#nextBtn').addEventListener('click', () => showView(currentView + 1));
+  markSchool(r.schools[0].id);
+}
+
+function showView(n){
+  if (!state || n < 1 || n > CHAPTERS.length) return;
+  currentView = n;
+  $$('.view').forEach(v => {
+    const on = Number(v.dataset.view) === n;
+    v.hidden = !on;
+    if (on){ v.scrollTop = 0; v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); }
+  });
+  $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.nav === String(n)));
+  $('#pageNo').innerHTML = `<b>${pad(n)}</b> / ${pad(CHAPTERS.length)}`;
+  $('#prevBtn').disabled = n === 1;
+  $('#nextBtn').disabled = n === CHAPTERS.length;
+  if (!isFixedLayout()) $('#container-output').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function markSchool(id){ $$('.node').forEach(n => n.classList.toggle('active', n.dataset.school === id)); }
+
+function showSchool(id){
+  const s = state.schools.find(x => x.id === id);
+  if (!s) return;
+  $('.view[data-view="3"]').innerHTML = wrapView(view3Body(s));
+  markSchool(id);
+  showView(3);
+}
+
+/* =========================================================
+   7. 事件
+   ========================================================= */
+function handleSubmit(e){
+  e.preventDefault();
+  const a = readAnswers();
+  const missing = QUESTIONS.map((q, i) => i).filter(i => !a[QUESTIONS[i].id]);
+  if (missing.length){
+    $('#formMsg').textContent = `還有 ${missing.length} 題沒選喔`;
+    goStep(missing[0]);
+    return;
+  }
+  const profile = buildProfile(a);
+  state = { answers:a, profile, grades:scoreGrades(profile, a), regions:scoreRegions(profile, a), schools:scoreSchools(a), persona:personaOf(profile, a) };
+  renderOutput(state);
+  $('#formMsg').textContent = '';
+  showView(1);   // 導向結果：翻到第 01 章（窄螢幕會自動捲到結果區）
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  $('#heroArt').innerHTML = heroSVG();
+  renderNav();
+  renderQuestions();
+  goStep(0);
+
+  const form = $('#quizForm');
+  form.addEventListener('submit', handleSubmit);
+  form.addEventListener('change', e => {
+    updateProgress();
+    const i = Number(e.target.closest('.q-step').dataset.q);
+    if (i < QUESTIONS.length - 1) setTimeout(() => { if (qIndex === i) goStep(i + 1); }, 320);
+    else $('#submitBtn').focus({preventScroll:true});
+  });
+  $('#prevQ').addEventListener('click', () => goStep(qIndex - 1));
+  $('#nextQ').addEventListener('click', () => goStep(qIndex + 1));
+  $('#steps').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) goStep(Number(b.dataset.step)); });
+  $('#resetBtn').addEventListener('click', () => { form.reset(); $('#formMsg').textContent = ''; goStep(0); });
+
+  document.addEventListener('click', e => {
+    const nav = e.target.closest('[data-nav]');
+    if (nav){ showView(Number(nav.dataset.nav)); return; }
+    const go = e.target.closest('[data-goto]');
+    if (go){ showView(Number(go.dataset.goto)); return; }
+    const sch = e.target.closest('[data-school]');
+    if (sch && state){ showSchool(sch.dataset.school); return; }
+    const seg = e.target.closest('[data-seg]');
+    if (seg){
+      const view = seg.closest('.view');
+      $$('[data-seg]', view).forEach(b => { const on = b === seg; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+      $$('[data-pane]', view).forEach(p => p.hidden = p.dataset.pane !== seg.dataset.seg);
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (!state || e.target.matches('input, textarea, select')) return;
+    if (/^[1-6]$/.test(e.key)) showView(Number(e.key));
+    else if (e.key === 'ArrowRight') showView(currentView + 1);
+    else if (e.key === 'ArrowLeft') showView(currentView - 1);
+  });
+});
+</script>
+</body>
+</html>

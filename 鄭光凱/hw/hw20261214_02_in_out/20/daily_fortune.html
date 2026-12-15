@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今日運勢</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  :root {
+    --sage: #7fb99a;
+    --sage-deep: #4f8a6c;
+    --mint: #d8efe2;
+    --cream: #fdf8f0;
+    --peach: #f7c9b0;
+    --ink: #36544a;
+    --muted: #7a918a;
+  }
+
+  body {
+    min-height: 100vh;
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(160deg, #eaf6ef 0%, #f6fbf8 55%, #fdf7ee 100%);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* 背景漂浮光斑 */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(40px);
+    opacity: .55;
+    z-index: -1;
+    animation: floatBlob 14s ease-in-out infinite;
+  }
+  .blob-1 { width: 320px; height: 320px; background: #bfe6cf; top: -80px; left: -80px; }
+  .blob-2 { width: 260px; height: 260px; background: #fbd9c6; top: 35%; right: -90px; animation-delay: -5s; }
+  .blob-3 { width: 220px; height: 220px; background: #cfeee0; bottom: -60px; left: 30%; animation-delay: -9s; }
+
+  @keyframes floatBlob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -20px) scale(1.05); }
+    66% { transform: translate(-20px, 25px) scale(.97); }
+  }
+
+  /* 標題 */
+  .fresh-title {
+    font-weight: 700;
+    letter-spacing: .15em;
+    color: var(--sage-deep);
+    animation: fadeDown .9s ease both;
+  }
+  .fresh-subtitle {
+    color: var(--muted);
+    animation: fadeDown 1.1s ease both;
+  }
+  .sprout {
+    display: inline-block;
+    animation: sway 3.5s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes sway {
+    0%, 100% { transform: rotate(-6deg); }
+    50% { transform: rotate(6deg); }
+  }
+
+  /* 卡片 */
+  .card-fresh {
+    background: rgba(255, 255, 255, .78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(127, 185, 154, .28);
+    border-radius: 1.5rem;
+    box-shadow: 0 10px 30px rgba(79, 138, 108, .12);
+    padding: 1.75rem;
+    animation: fadeUp .8s cubic-bezier(.2, .7, .2, 1) both;
+  }
+  .card-fresh-delay { animation-delay: .15s; }
+  .no-anim { animation: none !important; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 表單 */
+  .form-label { color: var(--sage-deep); font-weight: 600; }
+  .form-control {
+    border-radius: 999px;
+    padding: .65rem 1.1rem;
+    border: 1.5px solid #cfe7da;
+    transition: border-color .25s, box-shadow .25s;
+  }
+  .form-control:focus {
+    border-color: var(--sage);
+    box-shadow: 0 0 0 .25rem rgba(127, 185, 154, .25);
+  }
+  .form-text { color: var(--muted); }
+
+  .btn-fresh {
+    border: none;
+    border-radius: 999px;
+    padding: .75rem 1rem;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(135deg, #8fc7a6 0%, #5fa383 100%);
+    box-shadow: 0 6px 16px rgba(95, 163, 131, .35);
+    transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
+  }
+  .btn-fresh:hover,
+  .btn-fresh:focus {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(95, 163, 131, .45);
+    filter: brightness(1.04);
+  }
+  .btn-fresh:active { transform: translateY(0) scale(.98); }
+
+  /* 輸出區 */
+  .placeholder-text { color: var(--muted); }
+  .placeholder-leaf {
+    font-size: 2.5rem;
+    display: inline-block;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .sign-badge {
+    display: inline-block;
+    padding: .4rem 1rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #bfe6cf, #8fc7a6);
+    color: #2f5a48;
+    font-weight: 600;
+    animation: breathe 3.5s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+
+  .overall-score {
+    font-size: 2.6rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--sage-deep);
+  }
+  .overall-label { color: var(--muted); font-size: .85rem; }
+
+  .score-item {
+    opacity: 0;
+    animation: fadeUp .6s ease forwards;
+    margin-bottom: 1.1rem;
+  }
+  .score-label { font-weight: 600; color: var(--ink); }
+  .score-value { color: var(--muted); font-size: .9rem; }
+  .advice { color: #4b655c; font-size: .95rem; line-height: 1.6; margin-top: .25rem; }
+
+  .progress-fresh {
+    height: .55rem;
+    border-radius: 999px;
+    background: #e3f2ea;
+    overflow: hidden;
+    margin: .4rem 0;
+  }
+  .bar-fresh {
+    height: 100%;
+    border-radius: 999px;
+    transform-origin: left center;
+    transform: scaleX(0);
+    animation: growBar 1.1s cubic-bezier(.3, .7, .3, 1) forwards;
+  }
+  .bar-high { background: linear-gradient(90deg, #8fc7a6, #5fa383); }
+  .bar-mid { background: linear-gradient(90deg, #bfe6cf, #8fc7a6); }
+  .bar-low { background: linear-gradient(90deg, #fbd9c6, #f2a98a); }
+
+  @keyframes growBar {
+    to { transform: scaleX(1); }
+  }
+
+  .lucky-card {
+    background: linear-gradient(160deg, #f2faf5, #fdf5ee);
+    border-radius: 1rem;
+    padding: .9rem .6rem;
+    text-align: center;
+    height: 100%;
+    border: 1px solid rgba(127, 185, 154, .2);
+    transition: transform .3s ease, box-shadow .3s ease;
+    opacity: 0;
+    animation: fadeUp .6s ease forwards;
+  }
+  .lucky-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 18px rgba(79, 138, 108, .15);
+  }
+  .lucky-label { font-size: .8rem; color: var(--muted); }
+  .lucky-value { font-size: 1.2rem; font-weight: 700; color: var(--sage-deep); margin-top: .2rem; }
+  .lucky-value-sm { font-size: .95rem; line-height: 1.5; }
+
+  .tag {
+    display: inline-block;
+    padding: .2rem .7rem;
+    margin: .15rem .15rem;
+    border-radius: 999px;
+    font-size: .85rem;
+  }
+  .tag-do { background: #e0f3e8; color: #3f7558; }
+  .tag-dont { background: #fde9df; color: #9a5a40; }
+
+  .note { font-size: .82rem; color: var(--muted); }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #bfe6cf, transparent);
+    margin: 1.25rem 0;
+  }
+
+  /* 星座區（靜態，無動畫） */
+  .zodiac-wrap { margin-top: 1.5rem; }
+  .section-kicker {
+    font-size: .8rem;
+    letter-spacing: .2em;
+    color: var(--muted);
+  }
+  .zodiac-title { color: var(--sage-deep); font-weight: 700; }
+  .info-tag {
+    display: inline-block;
+    padding: .2rem .65rem;
+    border-radius: 999px;
+    background: #eef7f2;
+    color: var(--sage-deep);
+    font-size: .8rem;
+  }
+  .section-title {
+    color: var(--sage-deep);
+    font-weight: 700;
+    margin-top: 1.1rem;
+    margin-bottom: .35rem;
+  }
+  .zodiac-inner p { line-height: 1.75; color: #4b655c; margin-bottom: 0; }
+  .list-title { font-weight: 600; color: var(--ink); margin-bottom: .3rem; }
+  .list-check, .list-cross { padding-left: 0; list-style: none; margin: 0; }
+  .list-check li, .list-cross li {
+    position: relative;
+    padding-left: 1.2rem;
+    margin-bottom: .3rem;
+    color: #4b655c;
+    font-size: .93rem;
+  }
+  .list-check li::before { content: "✓"; position: absolute; left: 0; color: var(--sage-deep); font-weight: 700; }
+  .list-cross li::before { content: "•"; position: absolute; left: .25rem; color: #d9876a; font-weight: 700; }
+  .match-tag {
+    display: inline-block;
+    padding: .25rem .8rem;
+    margin: .15rem;
+    border-radius: 999px;
+    background: #fdf1e8;
+    color: #9a5a40;
+    font-size: .88rem;
+  }
+  .tip-box {
+    border-radius: 1rem;
+    padding: .9rem 1rem;
+    color: var(--ink);
+    font-size: .93rem;
+    line-height: 1.6;
+  }
+
+  /* 放大的星座圖片 */
+  .zodiac-photo {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    margin: 1rem auto;
+    border-radius: 1rem;
+  }
+
+  .note-zodiac { font-size: .82rem; color: var(--muted); }
+  .sources-list { font-size: .8rem; color: var(--muted); padding-left: 1.1rem; margin-bottom: 0; }
+  .sources-list a { color: var(--sage-deep); }
+
+  /* 偏好減少動態的使用者 */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<div class="container py-5">
+  <div class="text-center mb-4">
+    <h1 class="h3 fresh-title"><span class="sprout">🌿</span> 今日運勢</h1>
+    <p class="fresh-subtitle mb-0">給自己一點好心情，看看今天的小提醒</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- 輸入區 + 星座區 -->
+    <div class="col-lg-5">
+      <div class="card-fresh">
+        <form id="fortuneForm" novalidate>
+          <div class="mb-4">
+            <label for="birthday" class="form-label">你的生日</label>
+            <input type="date" class="form-control" id="birthday" required>
+            <div class="invalid-feedback">請選擇生日</div>
+            <div class="form-text">系統會依生日自動判斷星座，並搭配今天的日期產生運勢。</div>
+          </div>
+
+          <button type="submit" class="btn btn-fresh w-100">Submit（查看今日運勢）</button>
+        </form>
+      </div>
+
+      <div id="zodiacBox" class="zodiac-wrap d-none"></div>
+    </div>
+
+    <!-- 輸出區 -->
+    <div class="col-lg-7">
+      <div class="card-fresh card-fresh-delay" id="output">
+        <div class="text-center py-4">
+          <div class="placeholder-leaf">🍃</div>
+          <p class="placeholder-text mt-3 mb-0">選擇生日後按下 Submit，今日運勢會慢慢展開在這裡。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById('fortuneForm');
+  const output = document.getElementById('output');
+  const zodiacBox = document.getElementById('zodiacBox');
+  const birthdayEl = document.getElementById('birthday');
+
+  // 星座起始日（每個星座從該月該日開始）
+  const SIGN_STARTS = [
+    [1, 20, '水瓶座'], [2, 19, '雙魚座'], [3, 21, '牡羊座'], [4, 20, '金牛座'],
+    [5, 21, '雙子座'], [6, 21, '巨蟹座'], [7, 23, '獅子座'], [8, 23, '處女座'],
+    [9, 23, '天秤座'], [10, 23, '天蠍座'], [11, 22, '射手座'], [12, 22, '摩羯座'],
+  ];
+
+  // 十二星座資料（順序從白羊座開始）
+  const ZODIAC = [
+    {
+      name: '白羊座', glyph: '♈', element: '火', planet: '火星', modality: '開創宮', range: '3/21 – 4/19',
+      traits: '熱情、勇敢、行動力強，遇到事情常常先衝再想。個性直率坦白，喜歡站在第一線，也很容易被新鮮事物吸引。',
+      analysis: '白羊是黃道的起點，象徵開創與新的開始。你的果斷與積極是最大的推進力，但耐性不足，有時會因為急躁而半途放棄。學會在行動前多想一步，會讓熱情發揮得更穩定。',
+      strengths: ['行動快、敢於開創', '熱情有感染力', '面對挑戰不退縮'],
+      challenges: ['耐心不足，容易急躁', '三分鐘熱度，常有頭無尾', '不擅長等待'],
+      match: ['獅子座', '射手座'],
+    },
+    {
+      name: '金牛座', glyph: '♉', element: '土', planet: '金星', modality: '固定宮', range: '4/20 – 5/20',
+      traits: '踏實、穩重、重視享受，對安全感與美感有執著。慢熱但一旦認定就很專一，是讓人安心的夥伴。',
+      analysis: '金牛重視實際與感官的滿足，是值得信賴的長期夥伴。你的耐心與穩健讓你在理財與生活規劃上表現出色；需要留意的是固執與不願改變，偶爾跳出舒適圈會有意外收穫。',
+      strengths: ['穩定可靠、有耐心', '懂得享受生活', '理財觀念穩健'],
+      challenges: ['固執，不願意改變', '有時過於保守', '行動較慢'],
+      match: ['處女座', '摩羯座'],
+    },
+    {
+      name: '雙子座', glyph: '♊', element: '風', planet: '水星', modality: '變動宮', range: '5/21 – 6/20',
+      traits: '機智、好奇、善於溝通，思緒跳躍，興趣廣泛。說話風趣、反應快，認識新朋友的能力很強。',
+      analysis: '雙子以資訊與交流見長，適應力與學習能力都很突出。你的口才與靈活度是很大的優勢；要注意的是注意力容易分散，承諾太多時可能兌現不了，因此把重要的事排進行程會更有幫助。',
+      strengths: ['口才好、反應快', '適應力強', '學習能力突出'],
+      challenges: ['注意力容易分散', '三分鐘熱度', '承諾有時難以兌現'],
+      match: ['天秤座', '水瓶座'],
+    },
+    {
+      name: '巨蟹座', glyph: '♋', element: '水', planet: '月亮', modality: '開創宮', range: '6/21 – 7/22',
+      traits: '溫柔、細膩、重感情，看重家庭與安全感，內心柔軟。你會默默照顧身邊的人，記得每個人的小習慣。',
+      analysis: '巨蟹像是情感的守護者，對身邊人的感受特別敏銳。你的體貼與同理心是珍貴的特質；需要注意的是容易多想、情緒起伏較大，當防衛心升起時，試著信任身邊可靠的人，會讓自己更輕鬆。',
+      strengths: ['體貼、有同理心', '重視家庭與情感', '很會照顧人'],
+      challenges: ['情緒敏感、容易多想', '防衛心較重', '過度依賴安全區'],
+      match: ['天蠍座', '雙魚座'],
+    },
+    {
+      name: '獅子座', glyph: '♌', element: '火', planet: '太陽', modality: '固定宮', range: '7/23 – 8/22',
+      traits: '自信、大方、有領導魅力，喜歡被看見與被肯定，待人熱情真誠。在人群中常是讓氣氛熱起來的那一位。',
+      analysis: '獅子擅長帶動團隊，也很有格局與魄力。你重承諾、講義氣，是很好的領導者；但好面子與堅持己見有時會讓人難以靠近。聽聽不同的聲音，會讓你的領導更有說服力。',
+      strengths: ['自信、慷慨', '有領導力與魄力', '重承諾、講義氣'],
+      challenges: ['好面子', '固執己見', '渴望被肯定，批評時容易受傷'],
+      match: ['白羊座', '射手座'],
+    },
+    {
+      name: '處女座', glyph: '♍', element: '土', planet: '水星', modality: '變動宮', range: '8/23 – 9/22',
+      traits: '細心、務實、有條理，追求完美，做事講究細節。你習慣把事情拆解清楚，也是朋友眼中可靠的幫手。',
+      analysis: '處女善於分析與整理，是很好的執行者與規劃者。你的細緻與負責讓團隊放心；需要留意的是對自己與他人的標準可能過高，容易焦慮挑剔，適度放過自己，反而更能長久地保持高效率。',
+      strengths: ['細心、有條理', '負責可靠', '善於分析與規劃'],
+      challenges: ['標準過高，容易挑剔', '容易焦慮', '不善於放鬆'],
+      match: ['金牛座', '摩羯座'],
+    },
+    {
+      name: '天秤座', glyph: '♎', element: '風', planet: '金星', modality: '開創宮', range: '9/23 – 10/22',
+      traits: '優雅、友善、重視平衡與和諧，討厭衝突，有很好的審美眼光。你總能讓身邊的人感到舒服自在。',
+      analysis: '天秤擅長協調人際關係，也很會在做決定前權衡利弊。你的圓融與品味是很大的魅力；需要注意的是猶豫不決，以及為了和諧而委屈自己的傾向。學會清楚表達立場，關係會更健康。',
+      strengths: ['圓融、善於協調', '有品味與審美', '重視公平'],
+      challenges: ['猶豫不決', '怕衝突而逃避問題', '為了和諧委屈自己'],
+      match: ['雙子座', '水瓶座'],
+    },
+    {
+      name: '天蠍座', glyph: '♏', element: '水', planet: '冥王星', modality: '固定宮', range: '10/23 – 11/21',
+      traits: '深沉、專注、意志力強，情感濃烈，不輕易表露內心。一旦信任誰，就會用全部的心去對待。',
+      analysis: '天蠍對事物有強烈的洞察力，投入一件事時韌性十足。你的忠誠與執行力令人敬佩；需要留意的是佔有慾與猜疑心可能較重，學會放下過去的傷口，才能讓心境更自由。',
+      strengths: ['專注、有韌性', '洞察力強', '忠誠、執行力高'],
+      challenges: ['多疑、佔有慾較強', '情緒藏得很深', '難以放下過去'],
+      match: ['巨蟹座', '雙魚座'],
+    },
+    {
+      name: '射手座', glyph: '♐', element: '火', planet: '木星', modality: '變動宮', range: '11/22 – 12/21',
+      traits: '樂觀、開朗、熱愛自由與冒險，視野寬廣，重視哲理與旅行。總能在困境中找到幽默與希望。',
+      analysis: '射手重視探索與人生的意義，常以樂觀的角度看世界。你的幽默與開闊胸襟是很大的優勢；需要注意的是說話直接，可能不經意傷人，另外也不太喜歡受約束，承諾前先想清楚會更好。',
+      strengths: ['樂觀、胸襟開闊', '幽默風趣', '熱愛學習與旅行'],
+      challenges: ['說話直接，可能傷人', '缺乏耐性', '承諾容易落空'],
+      match: ['白羊座', '獅子座'],
+    },
+    {
+      name: '摩羯座', glyph: '♑', element: '土', planet: '土星', modality: '開創宮', range: '12/22 – 1/19',
+      traits: '務實、自律、有責任感，目標明確，耐心經營事業與生活。你是讓人信賴的長期夥伴，一步一腳印向前走。',
+      analysis: '摩羯是黃道的收尾，象徵累積與成就。你的毅力與穩重讓你在長期目標上特別有優勢；需要留意的是過於嚴肅、工作與生活失衡，偶爾讓自己放鬆、表達情緒，人際關係會更溫暖。',
+      strengths: ['有毅力、目標明確', '負責任、穩重', '長期規劃能力強'],
+      challenges: ['過於嚴肅', '不善表達情緒', '容易過度工作'],
+      match: ['金牛座', '處女座'],
+    },
+    {
+      name: '水瓶座', glyph: '♒', element: '風', planet: '天王星', modality: '固定宮', range: '1/20 – 2/18',
+      traits: '獨立、創新、思想前衛，重視自由與公平，喜歡與眾不同。你常有新穎的點子，也能接納各種不同的人。',
+      analysis: '水瓶重視理想與群體的價值，對新事物充滿好奇。你的創意與包容是很寶貴的特質；需要注意的是情緒有時顯得抽離，堅持己見時容易讓身邊的人覺得疏遠，多一點情感上的回應會很有幫助。',
+      strengths: ['創新、點子多', '包容、重視公平', '思考客觀'],
+      challenges: ['情感表達較抽離', '固執己見', '行事難以預測'],
+      match: ['雙子座', '天秤座'],
+    },
+    {
+      name: '雙魚座', glyph: '♓', element: '水', planet: '海王星', modality: '變動宮', range: '2/19 – 3/20',
+      traits: '浪漫、感性、富有想像力，同理心強，善於感受他人的情緒。你的心像一片能包容萬物的海。',
+      analysis: '雙魚的直覺與藝術感都很強，是很會傾聽的人。你的溫柔與善解人意讓人感到被理解；需要留意的是容易逃避現實、界線模糊，甚至過度犧牲自己，記得為自己保留一點空間。',
+      strengths: ['溫柔、善解人意', '直覺與想像力強', '藝術天分'],
+      challenges: ['容易逃避現實', '容易受他人情緒影響', '界線不清楚'],
+      match: ['巨蟹座', '天蠍座'],
+    },
+  ];
+
+  // 十二星座圖片（來源：高雄市某校「十二星座圖」頁面，檔名 s01～s12）
+  const ZODIAC_IMG_BASE = 'https://www2.yocjh.kh.edu.tw/yuan/%E5%8D%81%E4%BA%8C%E6%98%9F%E5%BA%A7/';
+  const zodiacImgThumb = (i) => `${ZODIAC_IMG_BASE}s${String(i + 1).padStart(2, '0')}_tm.jpg`;
+  const zodiacImgFull = (i) => `${ZODIAC_IMG_BASE}s${String(i + 1).padStart(2, '0')}.jpg`;
+
+  // 元素底色（標題小圖的底色）
+  const FLAT_COLORS = {
+    '火': '#ff8f7a',
+    '土': '#6cc08f',
+    '風': '#6fb3e8',
+    '水': '#9a8ff0',
+  };
+
+  const ELEMENT_COLORS = {
+    '火': '#f7c9b0',
+    '土': '#cfe8a8',
+    '風': '#cfe6f5',
+    '水': '#bfe0e8',
+  };
+
+  const ELEMENT_TIPS = {
+    '火': '今天適合主動開口、把想法付諸行動，勇敢踏出第一步。',
+    '土': '今天適合整理與規劃，一步一腳印，會比急著求快更有收穫。',
+    '風': '今天適合交流、學習與嘗試新的資訊，多聽聽不同的觀點。',
+    '水': '今天適合傾聽與照顧情緒，給自己一點安靜的空間。',
+  };
+
+  const CATEGORIES = [
+    { key: '整體運勢', pool: [
+      '今天節奏順暢，適合把拖延的小事一次處理掉。',
+      '心態比事情本身更重要，保持平常心會有好結果。',
+      '會有意外的小驚喜，留意身邊人傳來的訊息。',
+      '步調稍慢一點反而能看清方向，不必急著表態。',
+    ]},
+    { key: '事業工作', pool: [
+      '適合提出想法或提案，主管或同事會比較願意聽你說。',
+      '專注做一件重要的事，效率會比平常高很多。',
+      '遇到棘手問題先拆成小步驟，逐一解決就好。',
+      '今天不宜衝動決策，先把資料看完再回覆。',
+    ]},
+    { key: '感情人際', pool: [
+      '主動說一句關心的話，會拉近和身邊人的距離。',
+      '和朋友聊聊近況，可能會有意想不到的共鳴。',
+      '避免在情緒上頭時討論敏感話題，語氣放柔和一點。',
+      '適合安靜陪伴，不需要刻意表現什麼。',
+    ]},
+    { key: '財運', pool: [
+      '適合檢視帳單與開支，找出可以調整的小地方。',
+      '保守理財為佳，不宜追逐短期的高報酬機會。',
+      '可能有額外的小收入，但記得留一部分作為儲備。',
+      '購物前先等一天再決定，能避開不必要的花費。',
+    ]},
+    { key: '健康', pool: [
+      '身體狀態不錯，可以安排一次輕度運動。',
+      '注意作息，晚上早點放下手機會睡得更好。',
+      '多喝水、少吃重口味食物，讓身體更輕盈。',
+      '工作之餘記得起身活動，避免長時間久坐。',
+    ]},
+  ];
+
+  const LUCKY_COLORS = ['紅色', '橘色', '黃色', '綠色', '藍色', '紫色', '白色', '粉紅色', '咖啡色', '黑色'];
+  const DO_LIST = ['整理房間', '運動流汗', '閱讀學習', '與朋友聚餐', '早點休息', '規劃下週行程', '整理財務', '寫下感恩日記', '散步曬太陽', '嘗試新食物'];
+  const DONT_LIST = ['熬夜追劇', '衝動消費', '與人爭辯', '過度承諾', '一直滑手機', '暴飲暴食', '拖延重要的事', '借錢給他人', '逞強硬撐', '胡亂猜測他人心意'];
+
+  // 字串 → 32 位元雜湊（FNV-1a）
+  function hashString(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  // 可重現的亂數產生器（mulberry32）
+  function seededRandom(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function getZodiac(month, day) {
+    let name = '摩羯座'; // 1/1～1/19 屬於摩羯座（12/22 起的延續）
+    for (const [m, d, sign] of SIGN_STARTS) {
+      if (month > m || (month === m && day >= d)) name = sign;
+    }
+    return name;
+  }
+
+  function todayKey() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function pickMany(rand, arr, count) {
+    const copy = arr.slice();
+    const result = [];
+    for (let i = 0; i < count && copy.length; i++) {
+      const idx = Math.floor(rand() * copy.length);
+      result.push(copy.splice(idx, 1)[0]);
+    }
+    return result;
+  }
+
+  function buildFortune(birthdayStr, sign) {
+    const today = todayKey();
+
+    // 同一天、同一生日，結果固定；換一天或換生日才會變
+    const rand = seededRandom(hashString(`${today}|${birthdayStr}`));
+
+    const scores = CATEGORIES.map((cat) => {
+      const score = 40 + Math.floor(rand() * 61); // 40～100
+      const advice = cat.pool[Math.floor(rand() * cat.pool.length)];
+      return { key: cat.key, score, advice };
+    });
+
+    const luckyColor = LUCKY_COLORS[Math.floor(rand() * LUCKY_COLORS.length)];
+    const luckyNumber = 1 + Math.floor(rand() * 9);
+    const doList = pickMany(rand, DO_LIST, 2);
+    const dontList = pickMany(rand, DONT_LIST, 2);
+
+    return { today, sign, scores, luckyColor, luckyNumber, doList, dontList };
+  }
+
+  function barClass(score) {
+    if (score >= 80) return 'bar-high';
+    if (score >= 60) return 'bar-mid';
+    return 'bar-low';
+  }
+
+  // 數字由 0 漸增到目標值
+  function countUp(el, target, duration = 1200) {
+    const start = performance.now();
+    function frame(now) {
+      const t = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = Math.round(target * eased);
+      if (t < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // 星座資訊區（出生日期、星座圖片、星座個性、星座分析）
+  function renderZodiac(birthdayStr, signName) {
+    const idx = ZODIAC.findIndex((z) => z.name === signName);
+    const z = ZODIAC[idx];
+    const [y, m, d] = birthdayStr.split('-').map(Number);
+    return `
+      <div class="card-fresh no-anim zodiac-inner">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+          <div>
+            <div class="section-kicker">你的星座</div>
+            <h2 class="h4 zodiac-title mb-1 d-flex align-items-center gap-2"><svg viewBox="-20 -20 40 40" width="38" height="38" aria-hidden="true"><defs><clipPath id="zwHeadClip"><circle r="19"/></clipPath></defs><circle r="20" fill="${FLAT_COLORS[z.element]}"/><image href="${zodiacImgThumb(idx)}" x="-20" y="-20" width="40" height="40" preserveAspectRatio="xMidYMid slice" clip-path="url(#zwHeadClip)"/></svg>${z.name}</h2>
+            <div class="small text-muted">出生日期：${y} 年 ${m} 月 ${d} 日</div>
+            <div class="small text-muted">星座期間：${z.range}</div>
+          </div>
+          <div class="d-flex flex-wrap gap-1">
+            <span class="info-tag">元素・${z.element}</span>
+            <span class="info-tag">守護星・${z.planet}</span>
+            <span class="info-tag">${z.modality}</span>
+          </div>
+        </div>
+
+        <img class="zodiac-photo" src="${zodiacImgFull(idx)}" alt="${z.name}星座圖">
+
+        <h6 class="section-title">星座個性</h6>
+        <p>${z.traits}</p>
+
+        <h6 class="section-title">星座分析</h6>
+        <p>${z.analysis}</p>
+
+        <div class="row g-3 mt-1">
+          <div class="col-sm-6">
+            <div class="list-title">優勢</div>
+            <ul class="list-check">${z.strengths.map((s) => `<li>${s}</li>`).join('')}</ul>
+          </div>
+          <div class="col-sm-6">
+            <div class="list-title">需要留意</div>
+            <ul class="list-cross">${z.challenges.map((s) => `<li>${s}</li>`).join('')}</ul>
+          </div>
+        </div>
+
+        <h6 class="section-title">適合搭配</h6>
+        <div>${z.match.map((s) => `<span class="match-tag">${s}</span>`).join('')}</div>
+
+        <div class="tip-box mt-3" style="background: ${ELEMENT_COLORS[z.element]}">
+          今日${z.element}象星座小提醒：${ELEMENT_TIPS[z.element]}
+        </div>
+
+      </div>`;
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    form.classList.add('was-validated');
+    if (!form.checkValidity()) return;
+
+    const birthdayStr = birthdayEl.value;
+    const [, bm, bd] = birthdayStr.split('-').map(Number);
+    const sign = getZodiac(bm, bd);
+    const f = buildFortune(birthdayStr, sign);
+    const overall = f.scores[0];
+
+    const scoreRows = f.scores.map((s, i) => `
+      <div class="score-item" style="animation-delay: ${0.25 + i * 0.12}s">
+        <div class="d-flex justify-content-between align-items-baseline">
+          <span class="score-label">${s.key}</span>
+          <span class="score-value">${s.score} 分</span>
+        </div>
+        <div class="progress-fresh" role="progressbar" aria-valuenow="${s.score}" aria-valuemin="0" aria-valuemax="100">
+          <div class="bar-fresh ${barClass(s.score)}" style="width: ${s.score}%; animation-delay: ${0.4 + i * 0.12}s"></div>
+        </div>
+        <div class="advice">${s.advice}</div>
+      </div>
+    `).join('');
+
+    output.innerHTML = `
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <div class="text-muted small mb-2">${f.today}</div>
+          <span class="sign-badge">${f.sign}</span>
+        </div>
+        <div class="text-end">
+          <div class="overall-label">整體運勢</div>
+          <div class="overall-score" id="overallScore">0</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      ${scoreRows}
+
+      <div class="row g-3 mb-3">
+        <div class="col-4">
+          <div class="lucky-card" style="animation-delay: .9s">
+            <div class="lucky-label">幸運色</div>
+            <div class="lucky-value">${f.luckyColor}</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="lucky-card" style="animation-delay: 1s">
+            <div class="lucky-label">幸運數字</div>
+            <div class="lucky-value">${f.luckyNumber}</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="lucky-card" style="animation-delay: 1.1s">
+            <div class="lucky-label">今日宜</div>
+            <div class="lucky-value lucky-value-sm">${f.doList.join('、')}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="small mb-2">
+        <span class="text-muted me-1">今日忌</span>
+        ${f.dontList.map((x) => `<span class="tag tag-dont">${x}</span>`).join('')}
+      </div>
+
+      <div class="divider"></div>
+      <p class="note mb-0">🌱 運勢內容僅供娛樂參考，請以理性判斷為主。</p>
+    `;
+
+    countUp(document.getElementById('overallScore'), overall.score);
+
+    // 左側：出生年月日與星座資訊
+    zodiacBox.innerHTML = renderZodiac(birthdayStr, sign);
+    zodiacBox.classList.remove('d-none');
+  });
+</script>
+</body>
+</html>

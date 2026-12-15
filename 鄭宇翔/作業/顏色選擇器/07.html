@@ -12,25 +12,39 @@
             margin: 10px 10px;
             border: 1px solid black;
         }
+
+        .span {
+            display: inline-block;
+            width: 3ch;
+            text-align: right;
+
+        }
     </style>
 </head>
 
 <body>
     <div class="box"></div>
     <input type="range" class="range" min="0" max="255" step="1" value="0">
+    <span class="span">0</span>
     <input type="button" class="random" value="隨機"><br>
     <input type="range" class="range" min="0" max="255" step="1" value="0">
+    <span class="span">0</span>
     <input type="button" class="random" value="隨機"><br>
     <input type="range" class="range" min="0" max="255" step="1" value="0">
+    <span class="span">0</span>
     <input type="button" class="random" value="隨機">
     <script>
         const range = document.getElementsByClassName('range')
         const box = document.getElementsByClassName('box')
         const random = document.getElementsByClassName('random')
+        const span = document.getElementsByClassName('span')
 
         const update = () => {
             const [r, g, b] = Array.from(range, (el) => el.value)
             box[0].style.backgroundColor = `rgb(${r}, ${g}, ${b})`
+            span[0].textContent = r
+            span[1].textContent = g
+            span[2].textContent = b
         }
 
         Array.from(range).forEach((el, i) => {

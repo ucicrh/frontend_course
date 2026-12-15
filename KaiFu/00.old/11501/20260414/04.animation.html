@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    .container {
+      width: 75%;
+      margin: auto;
+      padding: 1rem;
+      border: 1px solid #333;
+    }
+
+    .wrap {
+      border: 5px dashed #333;
+      margin: 50px;
+      padding: 50px 0;
+      position: relative;
+    }
+
+    .box {
+      width: 100px;
+      height: 100px;
+      background-color: #000;
+      color: white;
+      line-height: 100px;
+      text-align: center;
+      font-size: 2rem;
+    }
+
+    /* 1.建立動畫 @keyframes 動畫名稱(自取) */
+    /*
+      from => 0% => 起始狀態
+      to => 100% => 結束狀態
+      也可以設定多個關鍵影格，例如: 25%、50%、75% 等等，來控制動畫進度，產生更複雜的動畫。
+    */
+    @keyframes kaifu {
+
+      /* 0% */
+      from {
+        background: red;
+        transform: translate(0, 0) rotate(0deg) scale(1);
+      }
+
+      50% {
+        background: green;
+      }
+
+      /* 100% */
+      to {
+        background: blue;
+        transform: translate(1100px, 0) rotate(720deg) scale(2);
+        border-radius: 50%;
+      }
+    }
+
+    .my-animation {
+      /* 動畫名稱 */
+      animation-name: kaifu;
+      /* 動畫持續時間，ms、s */
+      animation-duration: 3s;
+      /* 播放次數，設定數字或 infinite(無限次) */
+      animation-iteration-count: 1;
+      /* 動畫速率（與 transition 設定一致） */
+      /* ease、linear、ease-in、ease-out、ease-in-out */
+      animation-timing-function: linear;
+      /* https://easings.net/ */
+      /* easeInOutBack */
+      /* animation-timing-function: cubic-bezier(0.68, -0.6, 0.32, 1.6); */
+      /* 動畫方向 */
+      /* normal（預設）:正向播放 0% => 100%
+         reverse：反向播放 100% => 0%
+         alternate：交替播放 => 奇數正向播放、偶數反向播放，0% => 100% => 100% => 0%
+         alternate-reverse：交替播放 => 奇數反向播放、偶數正向播放，100% => 0% => 0% => 100%
+      */
+      animation-direction: normal;
+      /* 動畫填充模式
+         none（預設）:動畫結束後，元素會回到沒有進入動畫的初始狀態（black）
+         forwards：動畫結束後，保持在結束狀態
+         backwards：動畫開始前，保持在沒有進入動畫的初始狀態（black）
+            - none、backwards 如果沒有 delay 兩者播放是一樣效果，
+              當有 delay 的時候，none 會從動畫開始前的狀態（black）開始播放，
+              backwards 會從 0% 的狀態（red）開始播放
+         both：動畫開始在起始狀態，結束在結束狀態（animation-direction 設定方向是 normal 或 reverse）
+      */
+      animation-fill-mode: both;
+      animation-delay: 1s;
+
+      /* 動畫縮寫 */
+      animation: kaifu 3s linear 1s 1 normal both;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>動畫</h1>
+    <p>動畫與轉場差異：</p>
+    <h2>animation</h2>
+    <ul>
+      <li>可以設定關鍵影格(keyframes) 控制動畫進度，產生更複雜的動畫。</li>
+      <li>觸發條件：用程式新增、刪除 class 的時候，可以循環重複來回播放等等。</li>
+    </ul>
+    <h2>transition</h2>
+    <ul>
+      <li>只能在兩個狀態之間進行漸進轉換。</li>
+      <li>觸發條件：通常是由於使用者互動（如 hover、focus）或媒體查詢尺寸的改變。</li>
+      <li>沒有循環重複播放的效果，必須重新再觸發一次。</li>
+    </ul>
+
+    <div class="wrap">
+      <div class="box my-animation"></div>
+    </div>
+
+  </div>
+</body>
+
+</html>

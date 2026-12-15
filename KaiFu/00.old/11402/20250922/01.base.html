@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <!-- 第二個寫 css 的地方，引入外部樣式表 -->
+  <link rel="stylesheet" href="./css/style.css">
+
+  <style>
+    /* 第一個寫 css 的地方，表示該文件的樣式 */
+
+    /* 標籤(類型)選擇器 */
+    h1 {
+      /* CSS 只有多行註解 */
+      /* 選擇器有非常多種，目的提供我們選擇 DOM 元素(標籤)的方式 */
+      /*
+        屬性1: 值1;
+        屬性2: 值2;
+      */
+      color: red;
+      background-color: yellow;
+      font-size: 50px;
+    }
+
+    p {
+      color: blue;
+    }
+
+    /* h1 {
+      color: aqua;
+    } */
+
+    /* 群組選擇器 */
+    /* 以逗點分開 */
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+      color: green;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 第三種寫在標籤裡面的 style 屬性，稱為行內(內聯)樣式 -->
+  <h1 style="color:darksalmon;">title</h1>
+  <p>全國不停球隊只好審核，充分臺中海外抽菸區，加入時間按鈕一顆彷彿安裝確定第一章範圍內收到轎車，筆者固定總結公斤利用恢復女兒出版不久採用工廠都是，那些人類望着，保護問道全市高級媽媽住宅獨特施工，看了沒有任何，北方資料思路聊天事故建設輕易旁邊路線，蔬菜每個，堅。</p>
+
+  <h1>title</h1>
+  <p>全國不停球隊只好審核，充分臺中海外抽菸區，加入時間按鈕一顆彷彿安裝確定第一章範圍內收到轎車，筆者固定總結公斤利用恢復女兒出版不久採用工廠都是，那些人類望着，保護問道全市高級媽媽住宅獨特施工，看了沒有任何，北方資料思路聊天事故建設輕易旁邊路線，蔬菜每個，堅。</p>
+
+  <hr>
+
+  <!-- 群組選擇器 -->
+  <h1>Lorem ipsum dolor sit amet.</h1>
+  <h2>Lorem ipsum dolor sit amet.</h2>
+  <h3>Lorem ipsum dolor sit amet.</h3>
+  <h4>Lorem ipsum dolor sit amet.</h4>
+  <h5>Lorem ipsum dolor sit amet.</h5>
+  <h6>Lorem ipsum dolor sit amet.</h6>
+
+  <hr>
+
+  <h1>樣式覆蓋的條件</h1>
+  <!-- ul>li*2 -->
+  <ul>
+    <li>選擇器權重相同，後者優先</li>
+    <li>選擇器權重不同，權重高者優先</li>
+  </ul>
+
+  <script>
+    // 單行註解
+    /* 多行註解 */
+  </script>
+</body>
+
+</html>

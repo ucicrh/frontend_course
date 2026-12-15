@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    /* 陰影只能圍繞在盒子的周圍 */
+    .box-shadow {
+      width: 489px;
+      /* box-shadow 多屬性值中間用逗號分隔 */
+      box-shadow:
+        0 0 10px rgba(0, 0, 0, 0.5),
+        /* box-shadow 有第四個數值 */
+        0 0 20px 30px rgba(255, 0, 0, 0.5);
+    }
+
+    /* 陰影會影響文字、圖片(png) */
+    .drop-shadow {
+      width: 489px;
+      /* drop-shadow 多屬性值中間不用逗號 */
+      /* drop-shadow 只有三個數值 */
+      filter:
+        drop-shadow(0 0 10px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 20px rgba(255, 0, 0, 0.5));
+    }
+  </style>
+</head>
+
+<body>
+  <div class="box-shadow">
+    <h1>盒子陰影(box-shadow)</h1>
+    <img src="./images/logo.png">
+  </div>
+  <div class="drop-shadow">
+    <h1>filter 陰影(drop-shadow)</h1>
+    <img src="./images/logo.png">
+  </div>
+</body>
+
+</html>

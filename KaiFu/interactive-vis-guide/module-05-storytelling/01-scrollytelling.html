@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5.1 Scrollytelling 滾動式敘事 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --accent: #f97316;
+      --danger: #ef4444;
+      --success: #10b981;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-base: 16px;
+      --font-md: 18px;
+      --font-xl: 30px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.7;
+    }
+
+    .hero {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+
+    /* Scrollytelling 雙欄經典佈局 */
+    .scrolly-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px 120px;
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .scrolly-wrapper { grid-template-columns: 1fr; }
+    }
+
+    .story-column {
+      display: flex;
+      flex-direction: column;
+      gap: 48vh;
+      padding-top: 8vh;
+      padding-bottom: 32vh;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      opacity: 0.45;
+      transition: opacity 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .step-card.is-active {
+      opacity: 1;
+      border-color: var(--primary);
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.1);
+    }
+
+    .step-tag {
+      display: inline-block;
+      font-size: var(--font-xs);
+      font-weight: 700;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .step-title { font-size: var(--font-md); font-weight: 700; margin-bottom: 8px; }
+    .step-body { font-size: var(--font-base); color: var(--text-secondary); }
+
+    /* 右側固定圖表容器 */
+    .graphic-column {
+      position: sticky;
+      top: 32px;
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .scene-pill {
+      font-size: var(--font-xs);
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--text-primary);
+    }
+
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; fill: #475569; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <span class="badge">模組五 · 5.1 Scrollytelling 滾動式敘事</span>
+      <h1>少子化下的高教現場：生師比與註冊率結構專題</h1>
+      <p class="subtitle">請緩慢向下捲動左側故事段落（也可往回捲動），右側固定圖表會透過 IntersectionObserver 自動切換焦點與標註。</p>
+    </div>
+    <a href="../index.html" class="btn">← 返回教材總覽</a>
+  </header>
+
+  <main class="scrolly-wrapper">
+    <!-- 左側捲動敘事段落 -->
+    <div class="story-column">
+      <article class="step-card is-active" data-step="0">
+        <span class="step-tag">第一幕 · 全貌概覽</span>
+        <h2 class="step-title">24 所模擬大專院校的招生版圖</h2>
+        <p class="step-body">
+          右側呈現 24 所大專院校的「生師比（橫軸）」與「新生註冊率（縱軸）」。在沒有任何輔助線與分組著色的情況下，我們先建立對整體樣本分布範圍的基礎認知。
+        </p>
+      </article>
+
+      <article class="step-card" data-step="1">
+        <span class="step-tag">第二幕 · 警戒紅線</span>
+        <h2 class="step-title">跌破 60% 警戒線的高風險校群</h2>
+        <p class="step-body">
+          根據高教退場預警標準，當新生註冊率跌破 <strong>60%</strong>（紅色虛線）時，學校便面臨嚴峻的財務與辦學壓力。圖表自動淡化安全學校，聚焦這 6 所紅點警戒校。
+        </p>
+      </article>
+
+      <article class="step-card" data-step="2">
+        <span class="step-tag">第三幕 · 結構落差</span>
+        <h2 class="step-title">公立（藍）與私立（橘）的明顯分水嶺</h2>
+        <p class="step-body">
+          當我們依體制著色後，結構落差一目了然：公立大學（藍色）幾乎全面穩守 88% 以上，而私立院校（橘色）的註冊率則呈現顯著的 M 型分化。
+        </p>
+      </article>
+
+      <article class="step-card" data-step="3">
+        <span class="step-tag">第四幕 · 典範聚焦</span>
+        <h2 class="step-title">小班精緻辦學的突圍典範</h2>
+        <p class="step-body">
+          值得注意的是左上角綠色高亮區域：這幾所私立特色院校透過將生師比壓低至 <strong>18 以下</strong>，依然維持超過 85% 的亮眼註冊率，展現差異化辦學的韌性。
+        </p>
+      </article>
+    </div>
+
+    <!-- 右側 Sticky 固定視覺化畫布 -->
+    <div class="graphic-column">
+      <div class="chart-card">
+        <div class="chart-head">
+          <strong style="font-size:18px;">大專院校生師比 vs. 新生註冊率</strong>
+          <span class="scene-pill" id="sceneBadge">目前場景：1 / 4 全貌概覽</span>
+        </div>
+        <div id="scrollyChart"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================
+    // 1. 模擬 24 所大專院校資料（公立 / 私立 / 特色典範 / 警戒）
+    // =========================================================
+    const schools = [
+      { id: 1, name: '國立北區大學', type: '公立', ratio: 16.5, rate: 96.2 },
+      { id: 2, name: '國立中區大學', type: '公立', ratio: 18.2, rate: 94.5 },
+      { id: 3, name: '國立南區大學', type: '公立', ratio: 17.8, rate: 93.8 },
+      { id: 4, name: '國立東區大學', type: '公立', ratio: 15.4, rate: 91.0 },
+      { id: 5, name: '國立科技大學', type: '公立', ratio: 19.6, rate: 95.4 },
+      { id: 6, name: '國立師範大學', type: '公立', ratio: 14.8, rate: 92.6 },
+      { id: 7, name: '國立海洋大學', type: '公立', ratio: 20.1, rate: 89.5 },
+      { id: 8, name: '國立聯合學院', type: '公立', ratio: 21.0, rate: 88.2 },
+      // 私立特色典範（低生師比 + 高註冊率）
+      { id: 9, name: '私立設計學院', type: '私立', ratio: 13.8, rate: 91.4, exemplary: true },
+      { id: 10, name: '私立醫護大學', type: '私立', ratio: 15.2, rate: 93.1, exemplary: true },
+      { id: 11, name: '私立人文大學', type: '私立', ratio: 16.9, rate: 87.6, exemplary: true },
+      // 私立穩健區
+      { id: 12, name: '私立綜合大學 A', type: '私立', ratio: 22.4, rate: 84.0 },
+      { id: 13, name: '私立綜合大學 B', type: '私立', ratio: 23.8, rate: 79.5 },
+      { id: 14, name: '私立商管學院', type: '私立', ratio: 25.1, rate: 74.2 },
+      { id: 15, name: '私立科技學院 A', type: '私立', ratio: 24.5, rate: 71.8 },
+      { id: 16, name: '私立科技學院 B', type: '私立', ratio: 26.2, rate: 67.4 },
+      { id: 17, name: '私立外語學院', type: '私立', ratio: 21.8, rate: 76.0 },
+      { id: 18, name: '私立工商業學院', type: '私立', ratio: 27.0, rate: 63.5 },
+      // 跌破 60% 警戒線
+      { id: 19, name: '私立管理學院 C', type: '私立', ratio: 28.4, rate: 56.2 },
+      { id: 20, name: '私立技術學院 D', type: '私立', ratio: 29.8, rate: 52.0 },
+      { id: 21, name: '私立餐旅學院 E', type: '私立', ratio: 27.6, rate: 48.5 },
+      { id: 22, name: '私立資訊學院 F', type: '私立', ratio: 31.2, rate: 44.1 },
+      { id: 23, name: '私立商專學院 G', type: '私立', ratio: 30.5, rate: 39.8 },
+      { id: 24, name: '私立工程學院 H', type: '私立', ratio: 32.1, rate: 36.4 }
+    ];
+
+    // =========================================================
+    // 2. 初始化右側固定散佈圖
+    // =========================================================
+    const W = 700, H = 460, M = { top: 28, right: 28, bottom: 56, left: 68 };
+    const innerW = W - M.left - M.right;
+    const innerH = H - M.top - M.bottom;
+
+    const svg = d3.select('#scrollyChart').append('svg')
+      .attr('viewBox', `0 0 ${W} ${H}`)
+      .style('width', '100%');
+    const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
+
+    const x = d3.scaleLinear().domain([12, 34]).range([0, innerW]);
+    const y = d3.scaleLinear().domain([30, 102]).range([innerH, 0]);
+
+    g.append('g').attr('transform', `translate(0,${innerH})`).call(d3.axisBottom(x).ticks(6));
+    g.append('g').call(d3.axisLeft(y).ticks(6).tickFormat(d => `${d}%`));
+
+    g.append('text').attr('x', innerW / 2).attr('y', innerH + 44).attr('text-anchor', 'middle').text('生師比（每名教師對應學生數）');
+    g.append('text').attr('transform', 'rotate(-90)').attr('x', -innerH / 2).attr('y', -52).attr('text-anchor', 'middle').text('新生註冊率（%）');
+
+    // 場景輔助元素：60% 警戒紅線與文字標註
+    const alertGroup = g.append('g').style('opacity', 0);
+    alertGroup.append('line')
+      .attr('x1', 0).attr('x2', innerW)
+      .attr('y1', y(60)).attr('y2', y(60))
+      .attr('stroke', '#ef4444').attr('stroke-width', 2).attr('stroke-dasharray', '6 5');
+    alertGroup.append('text')
+      .attr('x', innerW - 6).attr('y', y(60) - 8)
+      .attr('text-anchor', 'end')
+      .style('fill', '#ef4444').style('font-weight', '700')
+      .text('60% 退場預警線');
+
+    // 場景輔助元素：典範突圍高亮框
+    const focusBox = g.append('rect')
+      .attr('x', x(12.8)).attr('y', y(96))
+      .attr('width', x(18) - x(12.8)).attr('height', y(84) - y(96))
+      .attr('rx', 10)
+      .attr('fill', 'rgba(16, 185, 129, 0.1)')
+      .attr('stroke', '#10b981')
+      .attr('stroke-width', 2)
+      .attr('stroke-dasharray', '5 4')
+      .style('opacity', 0);
+
+    const focusText = g.append('text')
+      .attr('x', x(18.4)).attr('y', y(90))
+      .style('fill', '#047857').style('font-weight', '700')
+      .style('opacity', 0)
+      .text('← 低生師比高註冊率典範');
+
+    // 繪製學校圓點
+    const dots = g.selectAll('.school-dot')
+      .data(schools, d => d.id)
+      .join('circle')
+      .attr('class', 'school-dot')
+      .attr('cx', d => x(d.ratio))
+      .attr('cy', d => y(d.rate))
+      .attr('r', 8)
+      .attr('stroke', '#ffffff')
+      .attr('stroke-width', 2);
+
+    // =========================================================
+    // 3. 場景狀態機（支援向下與向上捲動平滑切換）
+    // =========================================================
+    const sceneTitles = [
+      '目前場景：1 / 4 全貌概覽',
+      '目前場景：2 / 4 警戒紅線',
+      '目前場景：3 / 4 公私立結構對比',
+      '目前場景：4 / 4 典範聚焦'
+    ];
+
+    function updateScene(step) {
+      d3.select('#sceneBadge').text(sceneTitles[step]);
+      const t = svg.transition().duration(550);
+
+      if (step === 0) {
+        alertGroup.transition(t).style('opacity', 0);
+        focusBox.transition(t).style('opacity', 0);
+        focusText.transition(t).style('opacity', 0);
+        dots.transition(t)
+          .attr('fill', '#64748b')
+          .attr('r', 8)
+          .attr('opacity', 0.85);
+      } else if (step === 1) {
+        alertGroup.transition(t).style('opacity', 1);
+        focusBox.transition(t).style('opacity', 0);
+        focusText.transition(t).style('opacity', 0);
+        dots.transition(t)
+          .attr('fill', d => d.rate < 60 ? '#ef4444' : '#cbd5e1')
+          .attr('r', d => d.rate < 60 ? 10 : 6)
+          .attr('opacity', d => d.rate < 60 ? 1 : 0.35);
+      } else if (step === 2) {
+        alertGroup.transition(t).style('opacity', 0.6);
+        focusBox.transition(t).style('opacity', 0);
+        focusText.transition(t).style('opacity', 0);
+        dots.transition(t)
+          .attr('fill', d => d.type === '公立' ? '#2563eb' : '#f97316')
+          .attr('r', 8.5)
+          .attr('opacity', 0.9);
+      } else if (step === 3) {
+        alertGroup.transition(t).style('opacity', 0.35);
+        focusBox.transition(t).style('opacity', 1);
+        focusText.transition(t).style('opacity', 1);
+        dots.transition(t)
+          .attr('fill', d => d.exemplary ? '#10b981' : '#cbd5e1')
+          .attr('r', d => d.exemplary ? 11 : 6)
+          .attr('opacity', d => d.exemplary ? 1 : 0.3);
+      }
+    }
+
+    // =========================================================
+    // 4. IntersectionObserver 監聽左側段落進出視窗
+    // =========================================================
+    const stepCards = document.querySelectorAll('.step-card');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          stepCards.forEach(c => c.classList.remove('is-active'));
+          entry.target.classList.add('is-active');
+          updateScene(+entry.target.dataset.step);
+        }
+      });
+    }, { rootMargin: '-35% 0px -45% 0px', threshold: 0.1 });
+
+    stepCards.forEach(card => observer.observe(card));
+    updateScene(0);
+  </script>
+</body>
+</html>

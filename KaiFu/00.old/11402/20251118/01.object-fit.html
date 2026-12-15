@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Object-fit</title>
+  <style>
+    .box {
+      width: 500px;
+      height: 500px;
+      border: 10px solid #ffee99;
+    }
+
+    .bg {
+      background-image: url("./images/01.jpg");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: cover;
+    }
+
+    .object-fit {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 75% 50%;
+      /* 另一側會自動設定 center 或 50% */
+      object-position: 75%;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>背景圖 background-size</h1>
+  <p>調整背景的尺寸或與容器一樣大小時可以設定 background-size: cover</p>
+  <div class="box bg"></div>
+
+  <h1>圖片 object-fit</h1>
+  <p>將 img 圖片放入一個容器時，圖片不符合容器尺寸大小時可以使用 object-fit 調整比例。</p>
+  <p>1.設定圖片 width、height 100% 佔滿容器，可能會造成圖片變形。</p>
+  <p>2.對圖片使用 object-fit:cover，再使用 object-position 調整位置。</p>
+  <div class="box">
+    <img src="./images/02.jpg" class="object-fit">
+  </div>
+</body>
+
+</html>

@@ -1,0 +1,123 @@
+/* 霓耀夜市 — 資料檔 */
+const NM = {
+  name: '霓耀夜市',
+  nameEn: 'NEON NIGHT MARKET',
+  tagline: '今晚，就來逛夜市！',
+  address: '台北市中山區霓耀路 88 號',
+  hours: '週一〜五 17:00–24:00　週六日 16:00–01:00',
+  phone: '(02) 2345-6789',
+
+  foods: [
+    { id:1,  emoji:'🍗', name:'招牌大雞排',     vendor:'金脆炸雞攤',   price:70,  orig:null, cat:'炸物',  tags:['人氣第一','必吃'],  rating:4.9, votes:1253 },
+    { id:2,  emoji:'🦑', name:'海鮮炒米粉',     vendor:'阿媽海鮮攤',   price:60,  orig:null, cat:'主食',  tags:['傳統美食'],         rating:4.7, votes:876  },
+    { id:3,  emoji:'🧋', name:'珍珠黑糖奶茶',   vendor:'嗨嗨飲料站',   price:55,  orig:70,  cat:'飲料',  tags:['限時特惠','人氣'],  rating:4.8, votes:1104 },
+    { id:4,  emoji:'🌭', name:'台式熱狗堡',     vendor:'豪華熱狗堡',   price:50,  orig:null, cat:'小吃',  tags:['快速'],             rating:4.5, votes:653  },
+    { id:5,  emoji:'🍢', name:'關東煮拼盤',     vendor:'暖胃關東煮',   price:80,  orig:null, cat:'小吃',  tags:['暖心','豐盛'],      rating:4.6, votes:741  },
+    { id:6,  emoji:'🍡', name:'麻糬糯米球',     vendor:'甜心糯米攤',   price:45,  orig:null, cat:'甜點',  tags:['傳統甜點'],         rating:4.4, votes:512  },
+    { id:7,  emoji:'🥚', name:'鐵板炒蛋餅',     vendor:'鐵板早午餐',   price:40,  orig:null, cat:'主食',  tags:['快速','平價'],      rating:4.3, votes:487  },
+    { id:8,  emoji:'🍦', name:'濃情芋頭冰',     vendor:'古早味冰品',   price:50,  orig:null, cat:'甜點',  tags:['消暑','台灣特色'],  rating:4.7, votes:893  },
+    { id:9,  emoji:'🦐', name:'蒜香奶油蝦',     vendor:'海鮮燒烤攤',   price:150, orig:null, cat:'燒烤',  tags:['海鮮','豪華'],      rating:4.8, votes:674  },
+    { id:10, emoji:'🍜', name:'排骨麵線',       vendor:'古早味麵線',   price:55,  orig:null, cat:'主食',  tags:['傳統','暖胃'],      rating:4.6, votes:599  },
+    { id:11, emoji:'🧇', name:'比利時鬆餅',     vendor:'歐式甜點舖',   price:80,  orig:null, cat:'甜點',  tags:['網紅','打卡'],      rating:4.9, votes:1087 },
+    { id:12, emoji:'🥟', name:'煎鍋貼水餃',     vendor:'餃子皇后',     price:60,  orig:null, cat:'小吃',  tags:['現做','美味'],      rating:4.7, votes:823  },
+    { id:13, emoji:'🌮', name:'創意刈包漢堡',   vendor:'台式刈包坊',   price:85,  orig:null, cat:'小吃',  tags:['創意','必吃'],      rating:4.8, votes:765  },
+    { id:14, emoji:'🍹', name:'現榨果汁拼盤',   vendor:'鮮果飲料攤',   price:65,  orig:null, cat:'飲料',  tags:['健康','清爽'],      rating:4.5, votes:432  },
+    { id:15, emoji:'🍰', name:'古早味蛋糕',     vendor:'老師傅糕點',   price:40,  orig:null, cat:'甜點',  tags:['傳統','懷舊'],      rating:4.6, votes:689  },
+    { id:16, emoji:'🔥', name:'炭烤牛肉串',     vendor:'炭火燒烤攤',   price:60,  orig:null, cat:'燒烤',  tags:['炭烤','香嫩'],      rating:4.7, votes:712  },
+  ],
+
+  deals: [
+    { id:1, emoji:'🍗', name:'人氣炸雞特惠',   vendor:'金脆炸雞攤',  price:55,  orig:70,  disc:'79折', hours:24,  type:'限時' },
+    { id:2, emoji:'🧋', name:'飲料買一送一',   vendor:'嗨嗨飲料站',  price:55,  orig:110, disc:'5折',  hours:48,  type:'週限定' },
+    { id:3, emoji:'🍡', name:'甜點三件組',     vendor:'甜心糯米攤',  price:100, orig:135, disc:'74折', hours:72,  type:'組合' },
+    { id:4, emoji:'🦐', name:'海鮮拼盤特惠',   vendor:'海鮮燒烤攤',  price:299, orig:450, disc:'66折', hours:36,  type:'限時' },
+    { id:5, emoji:'🌮', name:'刈包漢堡套餐',   vendor:'台式刈包坊',  price:130, orig:170, disc:'76折', hours:120, type:'週末' },
+    { id:6, emoji:'🍰', name:'糕點禮盒優惠',   vendor:'老師傅糕點',  price:199, orig:280, disc:'71折', hours:96,  type:'節日' },
+  ],
+
+  events: [
+    { id:1, emoji:'🍜', type:'美食特惠展', title:'主題美食特惠展',
+      desc:'集結 20 家人氣攤位，推出期間限定優惠，讓你用最划算的價格品嚐最美味的夜市小吃！',
+      date:'2026-12-20 ~ 2026-12-26', time:'17:00 – 23:00', location:'夜市中央廣場', target:'2026-12-20' },
+    { id:2, emoji:'🎵', type:'音樂季', title:'Night Music Festival',
+      desc:'週末限定！邀請在地樂團、街頭藝人輪番演出，讓夜市更加歡樂熱鬧！',
+      date:'每週六、日', time:'19:00 – 22:00', location:'夜市主舞台', target:null },
+    { id:3, emoji:'🎄', type:'節慶活動', title:'聖誕美食嘉年華',
+      desc:'聖誕節限定攤位、裝置藝術與打卡牆，與好友一起沉浸在節慶氛圍中！',
+      date:'2026-12-24 ~ 2026-12-25', time:'全天開放', location:'夜市入口廣場', target:'2026-12-24' },
+    { id:4, emoji:'🛍️', type:'週末市集', title:'文創好物週末市集',
+      desc:'精選在地文創品牌、手作攤位，讓你在夜市找到獨一無二的伴手禮！',
+      date:'每週六', time:'14:00 – 22:00', location:'夜市西側廣場', target:null },
+    { id:5, emoji:'🎆', type:'跨年活動', title:'2027 霓耀跨年派對',
+      desc:'倒數煙火、DJ 派對、限定美食，與你最愛的人一起在夜市迎接新年！',
+      date:'2026-12-31', time:'20:00 – 00:30', location:'全夜市', target:'2026-12-31' },
+  ],
+
+  entertainment: [
+    { emoji:'🎯', name:'射氣球',     desc:'10顆氣球 50 元，射中全部送夜市禮券 200 元！', price:50,  prize:'夜市禮券 200 元' },
+    { emoji:'🎪', name:'套圈圈',     desc:'套中指定商品帶回家，大人小孩都喜歡！',         price:40,  prize:'指定商品' },
+    { emoji:'🎮', name:'電玩遊戲攤', desc:'台灣傳統電子遊戲機，懷舊又好玩！',             price:20,  prize:'遊戲點數' },
+    { emoji:'🎭', name:'捏麵人體驗', desc:'傳統工藝，現場捏製你的專屬角色！',             price:150, prize:'帶回家收藏' },
+    { emoji:'🎲', name:'骰子大挑戰', desc:'一次 10 元，幸運骰子大獎現金紅包等著你！',     price:10,  prize:'現金紅包' },
+    { emoji:'🎠', name:'旋轉木馬',   desc:'親子同樂的小型旋轉木馬，拍照超好看！',         price:50,  prize:'快樂回憶' },
+    { emoji:'🎳', name:'迷你保齡球', desc:'6 球 60 元，全倒送小禮品！',                   price:60,  prize:'小禮品' },
+    { emoji:'🃏', name:'扑克牌魔術', desc:'和魔術師互動，見識神奇魔術！',                 price:30,  prize:'神奇體驗' },
+  ],
+
+  tech: [
+    { emoji:'🎧', name:'無線藍牙耳機',   vendor:'潮流 3C 攤',   price:'$299',  tag:'熱賣' },
+    { emoji:'📱', name:'手機保護殼大全', vendor:'手機配件站',   price:'$99起', tag:'多款' },
+    { emoji:'⌨️', name:'迷你無線鍵盤',   vendor:'科技小物舖',   price:'$599',  tag:'新品' },
+    { emoji:'💡', name:'LED 氛圍燈條',   vendor:'潮流生活館',   price:'$199',  tag:'熱賣' },
+    { emoji:'🔋', name:'快充行動電源',   vendor:'科技小物舖',   price:'$399',  tag:'實用' },
+    { emoji:'📷', name:'迷你攝影鏡頭',   vendor:'潮流 3C 攤',   price:'$499',  tag:'新品' },
+    { emoji:'🖱️', name:'無線滑鼠',       vendor:'科技小物舖',   price:'$349',  tag:'熱賣' },
+    { emoji:'🎙️', name:'直播麥克風',     vendor:'潮流 3C 攤',   price:'$799',  tag:'網紅' },
+  ],
+
+  lifestyle: [
+    { emoji:'👗', name:'韓系流行服飾', vendor:'潮流衣飾攤', price:'$199起', tag:'新款' },
+    { emoji:'👟', name:'限定款球鞋',   vendor:'潮流運動坊', price:'$599起', tag:'限量' },
+    { emoji:'🧴', name:'保養品組合',   vendor:'美麗肌膚館', price:'$299起', tag:'優惠' },
+    { emoji:'🏮', name:'手工藝燈籠',   vendor:'台灣文創攤', price:'$150',   tag:'手作' },
+    { emoji:'🎒', name:'帆布托特包',   vendor:'文青小物舖', price:'$299',   tag:'實用' },
+    { emoji:'🧸', name:'手作公仔玩偶', vendor:'玩偶創作坊', price:'$199',   tag:'手作' },
+    { emoji:'💍', name:'手工飾品',     vendor:'銀河飾品攤', price:'$120起', tag:'手作' },
+    { emoji:'🧣', name:'圍巾披肩',     vendor:'暖心針織坊', price:'$259',   tag:'冬季' },
+  ],
+
+  artists: [
+    { emoji:'🎸', name:'搖滾夜行者',       time:'週六 19:00', genre:'搖滾' },
+    { emoji:'🎤', name:'Neo Street Band',  time:'週六 20:30', genre:'街頭表演' },
+    { emoji:'🎺', name:'爵士霓光團',       time:'週日 19:30', genre:'爵士' },
+    { emoji:'🎻', name:'台灣民謠好聲音',   time:'週日 21:00', genre:'民謠' },
+  ],
+
+  rankings: [
+    { rank:1, emoji:'🍗', name:'招牌大雞排',   vendor:'金脆炸雞攤',  votes:1253 },
+    { rank:2, emoji:'🧇', name:'比利時鬆餅',   vendor:'歐式甜點舖',  votes:1087 },
+    { rank:3, emoji:'🧋', name:'珍珠黑糖奶茶', vendor:'嗨嗨飲料站',  votes:1104 },
+    { rank:4, emoji:'🦐', name:'蒜香奶油蝦',   vendor:'海鮮燒烤攤',  votes:674  },
+    { rank:5, emoji:'🍦', name:'濃情芋頭冰',   vendor:'古早味冰品',  votes:893  },
+  ],
+
+  lottery: [
+    { emoji:'🍗', name:'招牌大雞排',     vendor:'金脆炸雞攤',  addr:'A區 01 號' },
+    { emoji:'🧋', name:'珍珠黑糖奶茶',   vendor:'嗨嗨飲料站',  addr:'B區 05 號' },
+    { emoji:'🍦', name:'濃情芋頭冰',     vendor:'古早味冰品',  addr:'C區 12 號' },
+    { emoji:'🧇', name:'比利時鬆餅',     vendor:'歐式甜點舖',  addr:'D區 03 號' },
+    { emoji:'🦐', name:'蒜香奶油蝦',     vendor:'海鮮燒烤攤',  addr:'A區 15 號' },
+    { emoji:'🥟', name:'煎鍋貼水餃',     vendor:'餃子皇后',    addr:'B區 08 號' },
+    { emoji:'🍢', name:'關東煮拼盤',     vendor:'暖胃關東煮',  addr:'C區 02 號' },
+    { emoji:'🌮', name:'創意刈包漢堡',   vendor:'台式刈包坊',  addr:'D區 11 號' },
+  ],
+
+  news: [
+    { date:'2026-12-14', title:'聖誕美食嘉年華即將開幕！',       desc:'12 月 24 日起，霓耀夜市將舉辦聖誕節限定活動，包含裝置藝術、限定攤位與打卡牆，歡迎所有朋友前來共度聖誕！', tag:'活動公告' },
+    { date:'2026-12-10', title:'新攤位登場：歐式甜點舖',         desc:'人氣比利時鬆餅正式進駐霓耀夜市，每週二至日營業，限量每日 100 份，請早來搶購！',                         tag:'新攤位' },
+    { date:'2026-12-05', title:'週末音樂季表演陣容公布',         desc:'本月底音樂季特邀搖滾夜行者、Neo Street Band 等多組樂團演出，週末來夜市，音樂不打烊！',                 tag:'音樂' },
+    { date:'2026-11-28', title:'嗨嗨飲料站推出冬日特飲',         desc:'限定冬季口味「薑汁紅棗奶茶」與「芝士可可飲」即日起供應，溫暖你的夜市時光！',                           tag:'新品' },
+    { date:'2026-11-20', title:'2027 霓耀跨年派對正式宣布',      desc:'12 月 31 日晚間 8 點起，全夜市盛大跨年！煙火秀、DJ 派對、限定美食，不見不散！',                     tag:'活動公告' },
+    { date:'2026-11-15', title:'文創好物週末市集首場圓滿落幕',   desc:'首場文創市集吸引超過 3,000 名訪客，30 家手作攤位大受好評，下周六繼續登場！',                         tag:'活動回顧' },
+  ],
+};

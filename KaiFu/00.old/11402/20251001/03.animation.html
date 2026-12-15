@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    .container {
+      width: 75%;
+      margin: auto;
+      padding: 1rem;
+      border: 1px solid #000;
+    }
+
+    .wrap {
+      border: 5px dashed #333;
+      margin: 50px;
+      padding: 50px 0;
+
+      /* position: relative; */
+    }
+
+    .box {
+      width: 100px;
+      height: 100px;
+      background-color: #000;
+      color: white;
+      line-height: 100px;
+      text-align: center;
+      font-size: 2rem;
+    }
+
+    /* 步驟一，建立關鍵影格 keyframes */
+    /* 動畫名稱自取、設定 from(0%) 狀態、to(100%) 狀態 */
+    @keyframes myanimation {
+
+      /* 0% = from */
+      0% {
+        transform: translate(0, 0);
+        background-color: red;
+      }
+
+      50% {
+        background-color: green;
+      }
+
+      /* 100% = to */
+      100% {
+        background-color: blue;
+        transform: translate(50vw, 0);
+      }
+    }
+
+    /* 步驟二，建立一個動畫專用的 class，用來設定動畫各種屬性 */
+    .animation {
+      /* 指定動畫名稱，也就是 @keyframes 的名稱 */
+      animation-name: myanimation;
+      /* 動畫持續時間 */
+      animation-duration: 2s;
+      /* 播放次數，預設 1，設定無限次 infinite */
+      animation-iteration-count: 1;
+      /* 動畫速率，值的設定與 transition 相同 */
+      animation-timing-function: ease;
+      /* 動畫播放方向 */
+      /*
+          normal(預設): 0% -> 100%
+          revese: 100% -> 0%
+          alternate: 0% -> 100% -> 0%，交替播放
+          alternate-reverse: 100% -> 0% -> 100%，交替播放
+      */
+      animation-direction: normal;
+      /*
+        none => 動畫結束時回到沒進入動畫前的狀態(預設)，例如: background-color 會回到原本的黑色
+        forwards => 動畫結束時停在最後一個影格的狀態(100%)，例如: background-color 會停在藍色
+        backwards => 當有設定 delay 時(一定要才看得出來)，動畫在 delay 時間內會先套用 0% 狀態的樣式
+        both => 同時套用 forwards 與 backwards 的效果，動畫一開始會在 0% 狀態(紅色)，
+        結束時會停在 100% 狀態(藍色)，一般設定動畫都會設定 both
+      */
+      animation-fill-mode: both;
+      animation-delay: 2s;
+      /* 縮寫 */
+      /* 第一個秒數是 duration，第二個秒數是 delay */
+      animation: myanimation 2s 1s ease infinite alternate both;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>動畫(animation)</h1>
+    <p>動畫與轉場的差異:</p>
+    <h2>animation</h2>
+    <ul>
+      <li>可以設定關鍵影格(keyframes)控制動畫整體的進度，產生更複雜的動畫。</li>
+      <li>網頁載入時可以自動播放動畫，或是增加、刪除 class 名稱來控制動畫的播放。</li>
+    </ul>
+    <h2>transition</h2>
+    <ul>
+      <li>只能設定開始與結束的狀態，無法像 animation 一樣設定關鍵影格。</li>
+      <li>通常用於簡單的動畫效果，例如滑動、淡入淡出等。</li>
+    </ul>
+
+    <div class="wrap">
+      <div class="box animation"></div>
+    </div>
+  </div>
+
+
+</body>
+
+</html>

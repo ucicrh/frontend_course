@@ -1,0 +1,10 @@
+/* 函式 ----------------------------------------------*/
+// 計算盒子尺寸
+@function calc-size($base, $multiplier) {
+  @return $base * $multiplier;
+}
+
+// 計算字體大小
+@function font-size($level) {
+  @return $base-font-size + ($level * 2px);
+}

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    /*
+      命名規則
+      1. 不能以數字開頭
+      2. 必須字元開頭 (a-z, A-Z, _ , -)
+      3. 區分大小寫
+      4. 可以用中文命名，但不建議
+    */
+    /*
+       1.宣告 class 類別名稱
+       .自訂類別名稱 {
+          屬性: 值;
+        }
+    */
+    .mycolor {
+      color: blue;
+    }
+
+    .mybgcolor {
+      background-color: yellow;
+    }
+
+    .box {
+      width: 100px;
+      height: 100px;
+      border: 1px solid #000;
+    }
+
+    .myfont {
+      font-size: 20px;
+      text-align: center;
+      line-height: 100px;
+    }
+
+    /*
+      1.宣告 id 名稱
+      #自訂 id 名稱 {
+        屬性: 值;
+      }
+    */
+    #kaifu {
+      color: rgb(0, 255, 0);
+    }
+
+    /* 後代選擇器，半形空白表示 */
+    /* 後面出現的 p 都要被選擇(後代子孫) */
+    nav p {
+      color: blue;
+    }
+
+    /* 子代選擇器，> 表示 */
+    /* 選擇到下一層的 p(兒子) */
+    nav>p {
+      color: red;
+    }
+
+    .card {
+      width: 300px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    /* 選擇到 card 裡面的所有圖片 */
+    .card img {
+      box-shadow: 0px 0px 20px red;
+    }
+
+    /* 選擇到 card 的 .card-header 裡面的圖片 */
+    .card .card-header img {
+      border: 5px solid blue;
+      max-width: 100%;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>class 類別選擇器</h1>
+  <!-- 2.使用 class 類別名稱 -->
+  <p class="mycolor mybgcolor">類別選擇器具有重複使用的特性，是 CSS 所有選擇器使用率最高的選擇器。</p>
+  <p>例如:畫一個盒子，並設定文字樣式。</p>
+  <p>根據需求去分類別名稱定義樣式(拆解問題)，再將類別套用在元素上</p>
+  <p class="box myfont">box</p>
+  <p class="box myfont">box</p>
+  <p class="box myfont">box</p>
+
+  <hr>
+
+  <h1>id 選擇器</h1>
+  <p>一份文件只允許一個獨一無二的 id 名稱，例如: kaifu</p>
+  <p>常被用在程式的選擇器去抓取元素，因為最快速, getElementById('kaifu')</p>
+  <p>常被用作布局區塊的名稱，例如 #navbar、#sidebar、#footer，想成家裡布局:廚房、浴室、臥室...</p>
+
+  <!-- 2.使用 id 名稱 -->
+  <div id="kaifu">該區塊的內容</div>
+  <!-- <div id="kaifu">這個不可以重複使用</div> -->
+
+  <!-- 區塊布局 -->
+  <div id="navbar">導航欄內容</div>
+  <div id="sidebar">側邊欄內容</div>
+  <div id="footer">頁尾內容</div>
+
+  <hr>
+
+  <h1>後代選擇器與子代選擇器</h1>
+  <!-- html5 => 標籤具有語義化功能 -->
+  <nav>
+    <p>Lorem ipsum dolor sit amet.</p>
+    <div>
+      <p>Lorem ipsum dolor sit amet.</p>
+    </div>
+  </nav>
+
+  <hr>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-img">
+        <!-- picsum -->
+        <img src="https://picsum.photos/300/200/?random=10">
+      </div>
+    </div>
+    <div class="card-body">
+      <h3 class="card-title">iPhone 17 pro</h3>
+      <p>
+        <img src="https://picsum.photos/10/10/?random=10">
+        Lorem ipsum dolor sit, amet consectetur adipisicing elit. Laboriosam, quaerat magni doloribus doloremque consectetur eum commodi aliquid quae nemo odio, quibusdam veritatis fuga illo minus asperiores omnis expedita, vero voluptatibus.
+      </p>
+    </div>
+    <div class="card-footer">
+      <button>購買</button>
+    </div>
+  </div>
+
+</body>
+
+</html>

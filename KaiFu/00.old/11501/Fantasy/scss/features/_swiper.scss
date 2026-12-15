@@ -1,0 +1,34 @@
+.swiper {
+  --swiper-theme-color: white;
+  height: 470px;
+  .swiper-pagination-bullet {
+    background: white;
+    opacity: 0.5;
+    &.swiper-pagination-bullet-active {
+      opacity: 1;
+    }
+  }
+
+  .swiper-button-prev,
+  .swiper-button-next {
+    margin-top: -40px;
+  }
+
+  @include sm {
+    height: 300px;
+  }
+  @include lg {
+    height: 360px;
+  }
+  @include xl {
+    height: 400px;
+  }
+}
+
+.swiper-3d .swiper-slide-shadow-right {
+  background: none;
+}
+
+.swiper-3d .swiper-slide-shadow-left {
+  background: none;
+}

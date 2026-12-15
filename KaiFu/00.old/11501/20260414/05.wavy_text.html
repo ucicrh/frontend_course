@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      font-family: "Orbitron", sans-serif;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(transparent 50%, rgba(0, 0, 0, 0.5) 100%);
+    }
+
+    div {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      -webkit-box-reflect:
+        below -25px linear-gradient(transparent, rgba(0, 0, 0, 0.5));
+    }
+
+    div span {
+      display: inline-block;
+      font-size: 3rem;
+      margin: 0 1rem;
+      text-shadow:
+        1px 1px 1px rgba(0, 0, 0, 0.5),
+        1px 1px 2px rgba(0, 0, 0, 0.3),
+        1px 1px 3px rgba(0, 0, 0, 0.1);
+
+    }
+
+    /* 2.建立動畫 class */
+    .wave {
+      /* 3.套用動畫 */
+      animation: wave 1s ease-in-out infinite;
+    }
+
+    div span:nth-child(1) {
+      animation-delay: 0.1s;
+    }
+
+    div span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    div span:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    div span:nth-child(4) {
+      animation-delay: 0.4s;
+    }
+
+    div span:nth-child(5) {
+      animation-delay: 0.5s;
+    }
+
+    div span:nth-child(6) {
+      animation-delay: 0.6s;
+    }
+
+    div span:nth-child(7) {
+      animation-delay: 0.7s;
+    }
+
+    div span:nth-child(8) {
+      animation-delay: 0.8s;
+    }
+
+    /* 1.定義動畫 */
+    @keyframes wave {
+      from {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-50px);
+      }
+
+      to {
+        transform: translateY(0px);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div>
+    <span class="wave">F</span>
+    <span class="wave">R</span>
+    <span class="wave">O</span>
+    <span class="wave">N</span>
+    <span class="wave">T</span>
+    <span class="wave">E</span>
+    <span class="wave">N</span>
+    <span class="wave">D</span>
+  </div>
+</body>
+
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2.3 Semantic Zooming 語意縮放 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --success: #10b981;
+      --accent: #f97316;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-md: 18px;
+      --font-xl: 28px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+    .badge {
+      display: inline-block; font-size: var(--font-xs); font-weight: 600;
+      color: var(--primary); background: #eff6ff; border: 1px solid #bfdbfe;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: var(--font-xl); font-weight: 700; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .btn {
+      font-family: inherit; font-size: var(--font-sm); font-weight: 600;
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-primary); cursor: pointer; text-decoration: none;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn.active { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .level-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .level-pill {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: var(--font-sm);
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    svg text { font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif; font-size: 14px; fill: #475569; }
+    .tooltip {
+      position: fixed; pointer-events: none;
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px);
+      color: #ffffff; padding: 10px 14px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12); font-size: 14px;
+      opacity: 0; transition: opacity 0.15s ease; z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組二 · 2.3 Semantic Zooming</span>
+        <h1>語意縮放：隨倍率自動切換「折線 → 箱型圖 → 原始散佈點」</h1>
+        <p class="subtitle">在圖表區域內滾動滑鼠滾輪放大／縮小並左右拖曳，或點擊下方三段層級快捷鍵，感受視覺編碼隨尺度自動切換的魅力。</p>
+      </div>
+      <a href="../index.html" class="btn">← 返回教材總覽</a>
+    </header>
+
+    <section class="card level-bar">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn zoom-btn active" data-k="1">層級 1：月平均折線 (1x)</button>
+        <button class="btn zoom-btn" data-k="2.4">層級 2：月分布箱型圖 (2.4x)</button>
+        <button class="btn zoom-btn" data-k="5.5">層級 3：每日原始散佈點 (5.5x)</button>
+      </div>
+      <div class="level-pill" id="levelIndicator">目前縮放：1.0x · 語意層級 1（月平均趨勢）</div>
+    </section>
+
+    <section class="card">
+      <div id="semanticChart"></div>
+    </section>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    // =========================================================
+    // 1. 生成全年 365 天氣溫資料，並預先計算各月聚合統計（折線與箱型圖）
+    // =========================================================
+    let seed = 999;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+    const startDate = new Date(2026, 0, 1);
+    const dailyData = Array.from({ length: 365 }, (_, i) => {
+      const date = new Date(startDate.getTime() + i * 86400000);
+      const month = date.getMonth(); // 0 ~ 11
+      const baseTemp = 22 - 8 * Math.cos(((i + 15) / 365) * Math.PI * 2);
+      const temp = +(baseTemp + (rand() - 0.5) * 9).toFixed(1);
+      return { date, month, temp };
+    });
+
+    // 按月份聚合（計算 mean, min, q1, median, q3, max）
+    const monthlyStats = d3.groups(dailyData, d => d.month).map(([month, values]) => {
+      const sorted = values.map(v => v.temp).sort(d3.ascending);
+      return {
+        month,
+        midDate: new Date(2026, month, 15),
+        mean: d3.mean(sorted),
+        min: d3.min(sorted),
+        q1: d3.quantile(sorted, 0.25),
+        median: d3.quantile(sorted, 0.5),
+        q3: d3.quantile(sorted, 0.75),
+        max: d3.max(sorted)
+      };
+    });
+
+    // =========================================================
+    // 2. 建立畫布與三個獨立語意圖層（Layer 1 / 2 / 3）
+    // =========================================================
+    const W = 1120, H = 420, M = { top: 24, right: 24, bottom: 48, left: 64 };
+    const innerW = W - M.left - M.right;
+    const innerH = H - M.top - M.bottom;
+
+    const svg = d3.select('#semanticChart').append('svg')
+      .attr('viewBox', `0 0 ${W} ${H}`)
+      .style('width', '100%')
+      .style('cursor', 'grab');
+
+    svg.append('defs').append('clipPath')
+      .attr('id', 'sem-clip')
+      .append('rect').attr('width', innerW).attr('height', innerH);
+
+    const g = svg.append('g').attr('transform', `translate(${M.left},${M.top})`);
+
+    const baseX = d3.scaleTime().domain([new Date(2026, 0, 1), new Date(2026, 11, 31)]).range([0, innerW]);
+    const y = d3.scaleLinear().domain([6, 38]).range([innerH, 0]);
+
+    const xAxisG = g.append('g').attr('transform', `translate(0,${innerH})`);
+    g.append('g').call(d3.axisLeft(y).ticks(6).tickFormat(d => `${d}°C`));
+
+    const plotArea = g.append('g').attr('clip-path', 'url(#sem-clip)');
+    const layerLine = plotArea.append('g');
+    const layerBox = plotArea.append('g');
+    const layerDots = plotArea.append('g');
+
+    // Tooltip
+    const tooltip = d3.select('#tooltip');
+    const fmtDate = d3.timeFormat('%m/%d');
+
+    // =========================================================
+    // 3. 核心語意縮放渲染函式：依 k 值決定啟用的視覺編碼
+    // =========================================================
+    function renderSemantic(transform) {
+      const k = transform.k;
+      const newX = transform.rescaleX(baseX);
+      xAxisG.call(d3.axisBottom(newX).ticks(8).tickFormat(k >= 3.5 ? d3.timeFormat('%m/%d') : d3.timeFormat('%m月')));
+
+      let level = 1;
+      if (k >= 4.0) level = 3;
+      else if (k >= 1.8) level = 2;
+
+      const labels = {
+        1: `目前縮放：${k.toFixed(1)}x · 語意層級 1（月平均趨勢折線）`,
+        2: `目前縮放：${k.toFixed(1)}x · 語意層級 2（月度四分位箱型圖）`,
+        3: `目前縮放：${k.toFixed(1)}x · 語意層級 3（每日原始氣溫散佈點）`
+      };
+      d3.select('#levelIndicator').text(labels[level]);
+
+      // 圖層 1：月平均折線
+      layerLine.style('opacity', level === 1 ? 1 : 0.12);
+      const lineGen = d3.line().x(d => newX(d.midDate)).y(d => y(d.mean)).curve(d3.curveMonotoneX);
+      layerLine.selectAll('.mean-line')
+        .data([monthlyStats])
+        .join('path')
+        .attr('class', 'mean-line')
+        .attr('fill', 'none')
+        .attr('stroke', '#2563eb')
+        .attr('stroke-width', 3)
+        .attr('d', lineGen);
+
+      layerLine.selectAll('.mean-dot')
+        .data(monthlyStats)
+        .join('circle')
+        .attr('class', 'mean-dot')
+        .attr('cx', d => newX(d.midDate))
+        .attr('cy', d => y(d.mean))
+        .attr('r', 5)
+        .attr('fill', '#2563eb')
+        .attr('stroke', '#ffffff')
+        .attr('stroke-width', 1.5);
+
+      // 圖層 2：月度箱型圖（Box Plot）
+      layerBox.style('display', level === 2 ? null : 'none');
+      if (level === 2) {
+        const boxW = Math.min(44, Math.max(16, 18 * k));
+        const boxes = layerBox.selectAll('.box-group')
+          .data(monthlyStats, d => d.month)
+          .join(enter => {
+            const grp = enter.append('g').attr('class', 'box-group');
+            grp.append('line').attr('class', 'whisker').attr('stroke', '#0f172a').attr('stroke-width', 1.5);
+            grp.append('rect').attr('class', 'iqr-box').attr('fill', '#10b981').attr('fill-opacity', 0.25).attr('stroke', '#10b981').attr('stroke-width', 2).attr('rx', 4);
+            grp.append('line').attr('class', 'median-line').attr('stroke', '#047857').attr('stroke-width', 3);
+            return grp;
+          });
+
+        boxes.select('.whisker')
+          .attr('x1', d => newX(d.midDate)).attr('x2', d => newX(d.midDate))
+          .attr('y1', d => y(d.min)).attr('y2', d => y(d.max));
+
+        boxes.select('.iqr-box')
+          .attr('x', d => newX(d.midDate) - boxW / 2)
+          .attr('y', d => y(d.q3))
+          .attr('width', boxW)
+          .attr('height', d => Math.max(2, y(d.q1) - y(d.q3)));
+
+        boxes.select('.median-line')
+          .attr('x1', d => newX(d.midDate) - boxW / 2).attr('x2', d => newX(d.midDate) + boxW / 2)
+          .attr('y1', d => y(d.median)).attr('y2', d => y(d.median));
+      }
+
+      // 圖層 3：每日原始散佈點（僅渲染當前視野內的資料以提升效能）
+      layerDots.style('display', level === 3 ? null : 'none');
+      if (level === 3) {
+        const [d0, d1] = newX.domain();
+        const visibleDays = dailyData.filter(d => d.date >= d0 && d.date <= d1);
+
+        layerDots.selectAll('.day-dot')
+          .data(visibleDays, d => d.date.getTime())
+          .join('circle')
+          .attr('class', 'day-dot')
+          .attr('cx', d => newX(d.date))
+          .attr('cy', d => y(d.temp))
+          .attr('r', 6)
+          .attr('fill', '#f97316')
+          .attr('stroke', '#ffffff')
+          .attr('stroke-width', 1.5)
+          .style('cursor', 'pointer')
+          .on('mouseenter', (event, d) => {
+            tooltip.html(`<strong>2026/${fmtDate(d.date)}</strong><br/>日均溫：${d.temp} °C`)
+              .style('opacity', 1)
+              .style('left', `${Math.min(event.clientX + 14, window.innerWidth - 180)}px`)
+              .style('top', `${Math.min(event.clientY + 14, window.innerHeight - 80)}px`);
+          })
+          .on('mouseleave', () => tooltip.style('opacity', 0));
+      }
+    }
+
+    // 綁定 d3.zoom()
+    const zoom = d3.zoom()
+      .scaleExtent([1, 10])
+      .translateExtent([[0, 0], [innerW, innerH]])
+      .extent([[0, 0], [innerW, innerH]])
+      .on('zoom', (event) => renderSemantic(event.transform));
+
+    svg.call(zoom);
+
+    // 快捷縮放按鈕
+    d3.selectAll('.zoom-btn').on('click', function() {
+      d3.selectAll('.zoom-btn').classed('active', false);
+      d3.select(this).classed('active', true);
+      const targetK = +this.dataset.k;
+      svg.transition().duration(550).call(
+        zoom.transform,
+        d3.zoomIdentity.translate(innerW / 2, 0).scale(targetK).translate(-innerW / 2, 0)
+      );
+    });
+
+    renderSemantic(d3.zoomIdentity);
+  </script>
+</body>
+</html>

@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>浣熊烘焙師的份量魔法書</title>
+<meta name="claude:search" content="食譜份量換算器：輸入各材料的名稱、份量與單位，以及原食譜幾人份，再點選想做的人份，就會算出每樣材料的新份量，附小提醒與小撇步。卡通手繪風格，按下按鈕會有浣熊烘焙師在烘焙坊把材料放進碗裡的魔術動畫。也可說是烘焙配方放大縮小計算機、食譜倍數換算。">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#5b3f3a;--cream:#fff3dc;--peach:#ffb899;--butter:#ffe08a;--mint:#bfe8d0;--pink:#ffc9d6;--sky:#bfe6f5;--orange:#e0663a;color-scheme:light}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html{scroll-behavior:smooth}
+body{font-family:'Chiron GoRound TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;color:var(--ink);background-color:var(--cream);
+  background-image:radial-gradient(#f3d9a8 2px,transparent 2.5px),radial-gradient(#ffd6c4 2px,transparent 2.5px);background-size:34px 34px;background-position:0 0,17px 17px;min-height:100vh}
+h1,h2,h3,.h5{font-weight:800}
+.hand-box{background:#fff;border:3px solid var(--ink);border-radius:20px 26px 18px 28px/26px 18px 28px 20px;box-shadow:4px 5px 0 var(--ink)}
+.hero{text-align:center;padding:1.2rem 0 .4rem}
+.hero h1{font-size:clamp(1.7rem,5vw,2.6rem);display:inline-block;background:var(--butter);padding:.2rem 1.2rem;transform:rotate(-1.5deg)}
+.hero .raccoon-emoji{display:inline-block;animation:bobE 2s ease-in-out infinite}
+.hero p{margin:.9rem auto 0;max-width:560px}
+.section-title{display:inline-block;background:var(--mint);border:3px solid var(--ink);border-radius:14px 20px 12px 18px;padding:.15rem .9rem;transform:rotate(-1deg);box-shadow:3px 3px 0 var(--ink);font-size:1.25rem;margin-bottom:1rem}
+.container-input,.container-output{padding:1.2rem 1.2rem 1rem;margin-bottom:1.6rem}
+.container-output .section-title{background:var(--pink)}
+.form-control,.form-select{border:2.5px solid var(--ink);border-radius:14px 18px 12px 16px/16px 12px 18px 14px;background-color:#fffdf7;color:var(--ink);font-weight:600}
+.form-control:focus,.form-select:focus{border-color:var(--ink);background-color:#fff;box-shadow:0 0 0 .25rem rgba(255,184,153,.55)}
+.form-control.is-invalid{border-color:#d9534f;background-image:none}
+.form-label{font-weight:700;margin-bottom:.2rem}
+.btn-cute{background:var(--butter);color:var(--ink);border:3px solid var(--ink);border-radius:16px 20px 14px 22px/20px 14px 22px 16px;font-weight:800;box-shadow:3px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn-cute:hover{background:#ffd75e;color:var(--ink);transform:translate(-1px,-1px);box-shadow:4px 5px 0 var(--ink)}
+.btn-cute:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn-cute.pink{background:var(--pink)}.btn-cute.mint{background:var(--mint)}.btn-cute.peach{background:var(--peach)}
+.btn-cute.big{font-size:1.2rem;padding:.6rem 1.6rem}
+.ing-row{background:#fff9ea;border:2.5px dashed #c9a58a;border-radius:16px;padding:.5rem .4rem .35rem;margin:0 0 .6rem}
+.ing-row .del{background:#ffd9d9;border:2.5px solid var(--ink);border-radius:12px;width:2.6rem;height:2.6rem;line-height:1;padding:0}
+.ing-row .del:hover{background:#ffb3b3}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{border:3px solid var(--ink);background:#fff;color:var(--ink);font-weight:800;padding:.25rem .9rem;border-radius:999px 900px 999px 800px;box-shadow:2px 3px 0 var(--ink);transition:transform .12s,background .12s}
+.chip:hover{background:var(--sky);transform:translateY(-2px) rotate(-2deg)}
+.chip.active{background:var(--peach);transform:rotate(2deg) scale(1.08)}
+.formula-banner{background:var(--sky);border:3px solid var(--ink);border-radius:16px 22px 14px 20px;padding:.6rem 1rem;font-weight:700;box-shadow:3px 4px 0 var(--ink)}
+.formula-banner b{color:var(--orange);font-size:1.15em}
+.recipe-card{position:relative;padding:1rem 1.1rem;animation:popIn .55s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d,0ms)}
+.recipe-card .ico{font-size:2rem;line-height:1}
+.recipe-card .amount{font-size:2.1rem;font-weight:800;color:var(--orange);line-height:1.2;margin:.3rem 0 0}
+.recipe-card .amount small{font-size:1rem;color:var(--ink)}
+.recipe-card .calc{font-size:.8rem;opacity:.8;margin:.2rem 0 .1rem}
+.recipe-card .sub{font-size:.8rem;color:#a0603a;font-weight:600}
+.tip{background:#fff6c9;border:2px dashed var(--ink);border-radius:12px 16px 10px 14px;padding:.4rem .6rem;font-size:.85rem;margin-top:.6rem}
+.sticky{background:#fff1a8;border:3px solid var(--ink);border-radius:6px 22px 8px 24px;padding:1rem 1.2rem;box-shadow:4px 5px 0 var(--ink);transform:rotate(.6deg)}
+.sticky li{margin-bottom:.35rem}
+.result-reveal{animation:fadeUp .5s ease both}
+.stage{position:relative;aspect-ratio:3/2;border:3px solid var(--ink);border-radius:20px 26px 18px 24px;overflow:hidden;background:#fff1d6}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.stage svg text{font-family:'Chiron GoRound TC',sans-serif;font-weight:800;stroke:none}
+#fx{position:absolute;inset:0;pointer-events:none}
+.fly{position:absolute;left:0;top:0;width:0;height:0;opacity:0}
+.fly .em{position:absolute;left:-.55em;top:-.55em;font-size:clamp(2.2rem,9vw,3.8rem);line-height:1;filter:drop-shadow(2px 3px 0 rgba(91,63,58,.35))}
+.fly .lb{position:absolute;left:0;top:2.2rem;transform:translateX(-50%);white-space:nowrap;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:0 .4rem;font-size:clamp(.62rem,2.2vw,.8rem);font-weight:800}
+.spark{position:absolute;left:0;top:0;font-size:1.2rem;pointer-events:none}
+.caption{margin:.8rem auto 0;max-width:420px;text-align:center;font-weight:800;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:.35rem .8rem;position:relative;box-shadow:3px 3px 0 var(--ink)}
+.caption::before{content:"";position:absolute;top:-12px;left:50%;margin-left:-9px;border:9px solid transparent;border-bottom-color:var(--ink);border-top:0}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes bobE{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-50px) rotate(-8deg)}}
+@keyframes wag{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes armL{from{transform:rotate(14deg)}to{transform:rotate(-14deg)}}
+@keyframes armR{from{transform:rotate(-26deg)}to{transform:rotate(12deg)}}
+@keyframes pulse{from{transform:scale(.85) rotate(-8deg)}to{transform:scale(1.25) rotate(8deg)}}
+@keyframes wig{0%{transform:scale(1,1)}20%{transform:scale(1.2,.74)}45%{transform:scale(.9,1.18) rotate(-3deg)}70%{transform:scale(1.06,.95) rotate(3deg)}100%{transform:scale(1,1)}}
+@keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-36px) rotate(-6deg)}}
+.drop{position:absolute;left:0;top:0;width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);opacity:0}
+.ring{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;border:5px solid #fff;opacity:0}
+.glow{position:absolute;left:0;top:0;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,#fffbc2 0,rgba(255,214,102,.7) 40%,transparent 70%);opacity:0}
+.pop-text{position:absolute;left:0;top:0;white-space:nowrap;font-weight:800;color:#fff;opacity:0;text-shadow:-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink),2px 2px 0 var(--ink),0 4px 0 var(--ink)}
+@keyframes popIn{from{opacity:0;transform:scale(.6) rotate(-6deg)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.stage svg.scene{display:none}
+.stage[data-style=a] svg[data-s=a],.stage[data-style=b] svg[data-s=b],.stage[data-style=c] svg[data-s=c]{display:block}
+.rac{animation:bob 2.4s ease-in-out infinite}
+.rac.jump{animation:jump .3s ease-out}
+.rac.hop{animation:hop .35s ease-in-out 3}
+.eyes{transform-origin:0 -3px;animation:blink 4.5s infinite}
+.pup{transition:transform .15s}
+.m-smile,.m-o{transition:opacity .1s}
+.oh .m-smile{opacity:0}.oh .m-o{opacity:1!important}
+.bowl.wiggle{animation:wig .45s ease}
+.mix{transition:transform .3s cubic-bezier(.3,1.6,.5,1),fill .25s}
+.pawL.up,.pawR.up{animation:pawup .3s ease-out}
+.pawL.cheer,.pawR.cheer{animation:pawup .4s ease-in-out 3}
+.armW.wave{animation:armwave .22s ease-in-out infinite alternate}
+.hgrp.nod{animation:nod .5s ease-in-out 2}
+.hat.pop{animation:hatpop .35s ease-out}
+svg[data-s=c] .rac{animation:pbob .8s steps(2) infinite}
+svg[data-s=c] .rac.jump{animation:pjump .36s steps(4)}
+svg[data-s=c] .rac.hop{animation:pjump .36s steps(4) 3}
+svg[data-s=c] .mix{transition:transform .25s steps(3),fill .1s steps(1)}
+svg[data-s=c] .bowl.wiggle{animation:pbump .24s steps(3)}
+.blk.bump{animation:pbumpb .24s steps(3)}
+.twk{animation:twk 1.2s steps(1) infinite}
+.flame{animation:flame .4s steps(1) infinite}
+.hud{display:none;position:absolute;left:8px;top:8px;z-index:3;background:rgba(20,16,30,.78);color:#fff;border:3px solid #fff;padding:.2rem .5rem;font-weight:800;font-size:clamp(.55rem,2vw,.8rem);letter-spacing:.04em;font-family:'Press Start 2P','Chiron GoRound TC',monospace}
+.stage[data-style=c] .hud{display:block}
+.stage[data-style=c]{background:#241a45}
+.stage[data-style=b]{background:#2f2257}
+.fly .pxb{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border:3px solid #14101e;box-shadow:inset -5px -5px 0 rgba(0,0,0,.22),inset 5px 5px 0 rgba(255,255,255,.55)}
+.drop.sq{border-radius:0;width:9px;height:9px;border:2px solid #14101e}
+.pop-text.px{font-family:'Press Start 2P','Chiron GoRound TC',monospace;text-shadow:3px 3px 0 #14101e}
+.flash{position:absolute;inset:0;background:#fff;opacity:0}
+.banner-c{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);font-family:'Press Start 2P',monospace;font-size:clamp(.95rem,5vw,1.8rem);color:#ffe66d;text-shadow:4px 4px 0 #14101e;white-space:nowrap;animation:blinkc .3s steps(1) infinite}
+@keyframes blinkc{50%{color:#fff}}
+@keyframes pawup{0%,100%{transform:translateY(0)}40%{transform:translateY(-22px)}}
+@keyframes armwave{from{transform:rotate(-14deg)}to{transform:rotate(12deg)}}
+@keyframes nod{50%{transform:rotate(14deg)}}
+@keyframes hatpop{0%{transform:scale(1,1)}30%{transform:scale(1.18,.78)}60%{transform:scale(.88,1.25)}100%{transform:scale(1,1)}}
+@keyframes pbob{0%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pjump{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
+@keyframes pbump{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@keyframes pbumpb{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes twk{50%{opacity:.25}}
+@keyframes flame{50%{transform:translateY(-3px)}}
+</style>
+</head>
+<body>
+<main class="container py-3" style="max-width:980px">
+
+<header class="hero">
+  <h1 class="hand-box"><span class="raccoon-emoji">🦝</span> 浣熊烘焙師的份量魔法書</h1>
+  <p>把食譜的材料與份量寫下來，再選想做幾人份，浣熊師傅會幫你變出每樣材料的新份量，還附上小撇步！</p>
+</header>
+
+<!-- ============ INPUT ============ -->
+<section class="container-input hand-box" id="inputBox">
+  <h2 class="section-title">📝 步驟一：原本的食譜</h2>
+
+  <div class="row g-3 mb-3">
+    <div class="col-12 col-md-5">
+      <label class="form-label" for="recipeName">食譜名稱（可不填）</label>
+      <input id="recipeName" class="form-control" placeholder="例：奶油小餐包" maxlength="30">
+    </div>
+    <div class="col-7 col-md-4">
+      <label class="form-label" for="baseAmt">原食譜產出量</label>
+      <input id="baseAmt" class="form-control" inputmode="decimal" placeholder="例：4 或 2-3" value="2-3">
+    </div>
+    <div class="col-5 col-md-3">
+      <label class="form-label" for="baseUnit">單位</label>
+      <input id="baseUnit" class="form-control" list="unitList" value="人份" maxlength="6">
+      <datalist id="unitList"><option value="人份"><option value="個"><option value="塊"><option value="片"><option value="條"><option value="顆"><option value="杯"><option value="盒"></datalist>
+    </div>
+  </div>
+
+  <div class="fw-bold mb-2">🥄 材料清單 <span class="small fw-normal">（份量可寫 30、1.5、1/2、1 1/2，也可寫範圍如 2-3）</span></div>
+  <div id="ingList"></div>
+
+  <div class="d-flex flex-wrap gap-2 mt-2">
+    <button type="button" id="addRow" class="btn btn-cute mint">＋ 新增材料</button>
+    <button type="button" id="exampleBtn" class="btn btn-cute">🍞 帶入範例</button>
+    <button type="button" id="clearBtn" class="btn btn-cute pink">🧹 全部清空</button>
+  </div>
+  <div class="small mt-3">📏 小提醒：<b>T</b>（大寫）＝大匙 15ml，<b>t</b>（小寫）＝小匙 5ml，三小匙 ＝ 一大匙。</div>
+</section>
+
+<!-- ============ OUTPUT ============ -->
+<section class="container-output hand-box" id="outputBox">
+  <h2 class="section-title">🎯 步驟二：想做幾<span id="unitText">人份</span>？</h2>
+
+  <div class="chips mb-3" id="chips" role="group" aria-label="快速選擇份數"></div>
+
+  <div class="row g-2 align-items-end mb-3">
+    <div class="col-7 col-sm-5 col-md-4">
+      <label class="form-label" for="targetCustom">自己輸入份數</label>
+      <input id="targetCustom" class="form-control" inputmode="decimal" placeholder="例：16">
+    </div>
+    <div class="col-5 col-sm-3 col-md-2"><button type="button" id="applyCustom" class="btn btn-cute peach w-100">套用</button></div>
+  </div>
+
+  <div id="msg" class="alert alert-warning d-none hand-box py-2" role="alert" style="box-shadow:3px 3px 0 var(--ink)"></div>
+
+  <div class="text-center my-3">
+    <button type="button" id="magicBtn" class="btn btn-cute big pink">✨ 請浣熊師傅變魔術！</button>
+  </div>
+
+  <div id="results" class="d-none">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+      <h3 class="h4 m-0" id="resTitle"></h3>
+      <div class="d-flex gap-2">
+        <button type="button" id="replayBtn" class="btn btn-cute btn-sm">🔁 重播魔術</button>
+        <button type="button" id="copyBtn" class="btn btn-cute btn-sm mint">📋 複製清單</button>
+      </div>
+    </div>
+    <div class="formula-banner mb-2" id="banner"></div>
+    <div class="small fw-bold mb-3" id="sumLine"></div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3" id="cards"></div>
+    <div class="sticky mt-4"><div class="h5 mb-2">📌 浣熊師傅的小撇步</div><ul class="mb-0 ps-3" id="genTips"></ul></div>
+  </div>
+</section>
+
+<footer class="text-center small pb-4">🦝 烘焙小提醒：份量換算只是起點，第一次放大請先小批試做喔！</footer>
+</main>
+
+<!-- ============ MAGIC MODAL ============ -->
+<div class="modal fade" id="magicModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width:660px">
+    <div class="modal-content hand-box" style="background:#fffaf0">
+      <div class="modal-body p-3">
+        <div class="text-center fw-bold mb-2 fs-5" id="modalTitle">🦝 浣熊師傅正在施展份量魔法…</div>
+<div class="stage" id="stage" data-style="c">
+<div class="hud" id="hud"><span>材料</span> <span id="hudBar"></span> <span id="hudN"></span></div>
+
+<!-- ===== C 像素復古 ===== -->
+<svg class="scene" data-s="c" viewBox="0 0 480 320" shape-rendering="crispEdges" role="img" aria-label="像素風：8-bit 小浣熊主廚從問號磚拿出材料放進碗裡">
+  <rect width="480" height="320" fill="#241a45"/>
+  <g fill="#fff" class="twk"><rect x="40" y="30" width="4" height="4"/><rect x="150" y="60" width="4" height="4"/><rect x="230" y="24" width="4" height="4"/><rect x="380" y="90" width="4" height="4"/><rect x="440" y="40" width="4" height="4"/><rect x="190" y="130" width="4" height="4"/><rect x="300" y="110" width="4" height="4"/></g>
+  <circle cx="340" cy="56" r="18" fill="#fff2b3"/><circle cx="349" cy="51" r="16" fill="#241a45"/>
+  <g stroke="#14101e" stroke-width="3" stroke-linejoin="miter">
+    <g transform="translate(30 124)"><g class="rac" data-sprite></g></g>
+    <rect x="412" y="150" width="58" height="94" fill="#6b6678"/><rect x="422" y="166" width="38" height="34" fill="#1b1424"/>
+    <g class="flame" stroke="none"><rect x="430" y="184" width="8" height="12" fill="#ff5a5f"/><rect x="440" y="178" width="8" height="18" fill="#ffb347"/><rect x="450" y="186" width="6" height="10" fill="#ff5a5f"/></g>
+    <rect x="424" y="210" width="8" height="8" fill="#ffd23f" stroke-width="2"/><rect x="440" y="210" width="8" height="8" fill="#ffd23f" stroke-width="2"/>
+    <rect x="0" y="244" width="480" height="76" fill="#8a5a2b"/><rect x="0" y="244" width="480" height="12" fill="#c58b4c"/>
+    <path d="M120 256V320M240 256V320M360 256V320M0 288H480" fill="none" stroke-width="2" opacity=".5"/>
+    <g class="mix" fill="#f7cf7a" style="transform-origin:298px 206px;transform:scaleY(.02)"><rect x="212" y="196" width="172" height="10"/><rect x="236" y="186" width="124" height="10"/></g>
+    <g class="bowl" style="transform-origin:298px 244px" data-pbowl></g>
+    <g class="blk"><rect x="71" y="40" width="38" height="38" fill="#f6b93b"/><g fill="#c98a1b" stroke="none"><rect x="75" y="44" width="5" height="5"/><rect x="100" y="44" width="5" height="5"/><rect x="75" y="69" width="5" height="5"/><rect x="100" y="69" width="5" height="5"/></g><text x="90" y="69" text-anchor="middle" font-size="22" fill="#fff" style="font-family:'Press Start 2P',monospace">?</text></g>
+  </g>
+</svg>
+
+<div id="fx"></div>
+</div>
+        <div class="caption" id="caption" aria-live="polite">準備材料中…</div>
+        <div class="text-center mt-3"><button type="button" id="skipBtn" class="btn btn-cute btn-sm">⏭ 跳過動畫</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- 單位 ---------- */
+const UNITS=[['g','克 (g)'],['kg','公斤 (kg)'],['ml','毫升 (ml)'],['L','公升 (L)'],['T','大匙 (T)'],['t','小匙 (t)'],['cup','杯 (cup)'],
+  ['顆','顆'],['個','個'],['片','片'],['條','條'],['包','包'],['瓶','瓶'],['根','根'],['塊','塊'],['少許','少許'],['適量','適量'],['custom','自訂單位…']];
+const COUNT=['顆','個','片','條','包','瓶','根','塊'];
+const VAGUE=['少許','適量'];
+const UL={g:'克',kg:'公斤',ml:'毫升',L:'公升',T:'大匙',t:'小匙',cup:'杯'};
+const unitLabel=(u,c)=>u==='custom'?(c||''):(UL[u]||u);
+
+/* ---------- 數字解析 / 格式 ---------- */
+const FR={'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3,'⅛':.125};
+function parseOne(s){
+  s=s.replace(/又/g,' ').replace(/([0-9])([½¼¾⅓⅔⅛])/g,'$1 $2').trim();
+  if(!s) return NaN;
+  let t=0;
+  for(const k of s.split(/\s+/)){
+    if(FR[k]!==undefined) t+=FR[k];
+    else if(/^\d+\/\d+$/.test(k)){const [a,b]=k.split('/').map(Number); if(!b) return NaN; t+=a/b;}
+    else if(/^\d*\.?\d+$/.test(k)) t+=parseFloat(k);
+    else return NaN;
+  }
+  return t;
+}
+function parseVal(str){
+  let s=String(str||'').replace(/[~～—–－]/g,'-').replace(/[^\d.\/½¼¾⅓⅔⅛\-\s又]/g,'').replace(/\s*-\s*/g,'-').trim();
+  if(!s) return null;
+  const p=s.split('-').filter(x=>x.trim()!=='');
+  if(p.length<1||p.length>2) return null;
+  const a=parseOne(p[0]), b=p.length===2?parseOne(p[1]):a;
+  if(!isFinite(a)||!isFinite(b)) return null;
+  const lo=Math.min(a,b), hi=Math.max(a,b);
+  return {lo,hi,mid:(lo+hi)/2};
+}
+function plain(x,d=1){const m=Math.pow(10,d);return String(Math.round(x*m)/m);}
+function frac(x){
+  const w=Math.floor(x+1e-9), r=x-w;
+  const O=[[0,''],[.125,'⅛'],[.25,'¼'],[1/3,'⅓'],[.5,'½'],[2/3,'⅔'],[.75,'¾'],[.875,'⅞'],[1,'']];
+  let best=O[0],bd=9;
+  for(const o of O){const d=Math.abs(r-o[0]); if(d<bd){bd=d;best=o;}}
+  if(bd>0.045) return null;
+  const ww=w+(best[0]===1?1:0);
+  return String(ww||'')+best[1]||'0';
+}
+const fd=x=>frac(x)??plain(x,1);
+const big=v=>v>=20?plain(v,0):plain(v,1);
+function fmtQty(v,unit,custom){
+  const o=(n,u)=>({n,u});
+  if(unit==='g') return v>=1000?o(plain(v/1000,2),'公斤'):o(big(v),'克');
+  if(unit==='kg') return v<1?o(big(v*1000),'克'):o(plain(v,2),'公斤');
+  if(unit==='ml') return v>=1000?o(plain(v/1000,2),'公升'):o(big(v),'毫升');
+  if(unit==='L') return v<1?o(big(v*1000),'毫升'):o(plain(v,2),'公升');
+  if(unit==='T'){
+    if(v*3<0.12) return o('1','小撮');
+    if(v<0.7) return o(fd(v*3),'小匙');
+    if(v>=16) return o(fd(v/16),'杯');
+    return o(fd(v),'大匙');
+  }
+  if(unit==='t') return v>=3?fmtQty(v/3,'T'):(v<0.12?o('1','小撮'):o(fd(v),'小匙'));
+  if(unit==='cup') return v<0.25?fmtQty(v*16,'T'):o(fd(v),'杯');
+  if(COUNT.includes(unit)) return o(fd(Math.max(0.5,Math.round(v*2)/2)),unit);
+  return o(plain(v,1),custom||unit);
+}
+
+/* ---------- 圖示 & 小撇步 ---------- */
+const ICONS=[[/酵母|發酵/,'🫧'],[/奶油|牛油|butter/i,'🧈'],[/蛋/,'🥚'],[/鮮奶|牛奶|奶粉|豆漿/,'🥛'],[/麵粉|高筋|低筋|中筋|全麥/,'🌾'],[/糖|蜂蜜|糖漿/,/蜂蜜/.test('')?'':'🍬'],
+  [/鹽/,'🧂'],[/巧克力|可可/,'🍫'],[/香草|vanilla/i,'🌼'],[/泡打|蘇打/,'✨'],[/檸檬/,'🍋'],[/莓/,'🍓'],[/蘋果/,'🍎'],[/香蕉/,'🍌'],
+  [/起司|乳酪|cheese/i,'🧀'],[/堅果|核桃|杏仁|花生/,'🥜'],[/抹茶/,'🍵'],[/肉桂|香料/,'🌿'],[/油/,'🫒'],[/水/,'💧']];
+function iconFor(n){
+  if(/蜂蜜/.test(n)) return '🍯';
+  for(const [re,ic] of ICONS) if(re.test(n)) return ic||'🍬';
+  return '🥄';
+}
+const SPOON='大寫 T＝大匙 (15ml)、小寫 t＝小匙 (5ml)，量匙請「刮平」不要冒尖，份量才會準。';
+const TIPS=[
+ [/酵母|發酵/,c=>c.f>=4?'放大超過 4 倍時，酵母可先抓計算量的 80% 左右，再用拉長發酵時間補回來，看麵團脹到 2 倍大才準。':c.f<=0.5?'酵母量很少時用量匙不好刮準，建議用 0.1g 電子秤，或先做大份再分裝。':'酵母先用約 30–35°C 的溫水活化，別直接碰到鹽，更別用超過 40°C 的水，會燙暈酵母喔！'],
+ [/泡打|蘇打|膨鬆/,c=>c.f>=3?'膨脹劑放大太多會有苦澀味、還可能先脹後塌，超過 3 倍可先 ×0.8～0.9，小批試做再調整。':'泡打粉要和粉類一起過篩拌勻，拌好麵糊後盡快進烤箱，膨脹力才不會跑掉。'],
+ [/蛋/,c=>{const x=c.v;if(x!==undefined&&Math.abs(x-Math.round(x*2)/2)>0.04) return `精準值是 ${plain(x,2)} 顆，約 ${plain(x*50,0)} 克蛋液（1 顆約 50g）：把蛋打散再秤出需要的重量最準！`;return '蛋要先回到室溫，比較好打發也不易油水分離；不確定大小時，1 顆以 50g（去殼）估算。';}],
+ [/糖/,c=>'糖不只管甜，還影響濕潤、上色與鬆軟度；想減糖可先減 10% 就好，大幅減糖成品口感會改變。'],
+ [/鹽/,c=>'放大時最容易過鹹！鹽先加計算量的 80%，攪拌後試試味道再補。'],
+ [/奶油|牛油/,c=>'奶油先軟化到手指能壓出凹痕（約 20–22°C）；份量大時分 2～3 次加入，比較不會油水分離。'],
+ [/麵粉|高筋|低筋|中筋|全麥/,c=>'麵粉建議用電子秤，杯量誤差可達 20%；先過篩再拌入，口感更輕盈。'],
+ [/^水$|^溫水|^冷水|^冰水|牛奶|鮮奶|豆漿|優格/,c=>c.f>=2?'放大做麵團時，液體先留 10%，看麵團吸水狀況再慢慢補，不同牌子的麵粉吸水量不同。':'液體類用秤重比量杯準；冬天水溫低、夏天溫度高，發酵時間記得跟著調整。'],
+ [/香草|vanilla|肉桂|香料|抹茶|可可/i,c=>'香氣類材料不用完全等比，先加計算量的 70%，聞聞看、試試味道再補。'],
+ [/巧克力/,c=>'巧克力隔水加熱別超過 50°C，也別讓水氣跑進去，不然會變粗糙結塊。'],
+ [/蜂蜜|糖漿|麥芽/,c=>'黏稠的蜂蜜可以在量匙上先抹一層薄薄的油，就能完整倒乾淨。'],
+ [/油/,c=>'液態油用秤的比量匙準，量杯會殘留一些，成品可能偏乾。']
+];
+const FALLBACK=['所有材料先全部秤好、擺整齊再開始動手（備料 mise en place），烘焙會順很多！','材料如果有冷藏，先放到室溫再用，成品更穩定。','邊做邊記錄，下次就能微調成自己最喜歡的版本。'];
+function tipFor(it,ctx,i){
+  for(const [re,fn] of TIPS) if(re.test(it.name)) return fn(ctx);
+  if(it.unit==='T'||it.unit==='t') return SPOON;
+  if(it.unit==='cup') return '1 杯約 240ml，但粉類每杯重量差很多（麵粉約 120g），建議改用電子秤更準。';
+  if(VAGUE.includes(it.unit)) return '「'+it.unit+'」不用等比放大，邊加邊試味道最保險。';
+  return FALLBACK[i%FALLBACK.length];
+}
+function generalTips(f,data){
+  const t=['先把所有材料秤好、擺好，再開始操作，不容易漏放。'];
+  if(f>=2) t.push('份量變多時，烘烤時間「不是」乘倍數：一樣用原溫度，改成分批、分盤烘烤，並提早 5 分鐘開烤箱檢查。');
+  if(f>=3) t.push('攪拌盆或攪拌機要留三分之一的空間，不然麵糊、麵團容易溢出來或拌不均勻。');
+  if(f>=6) t.push('第一次大量製作，建議先做一小盤試吃，確認味道與烤色，再全部開工。');
+  if(f<1) t.push('縮小份量時，烤盤也換小一點，烘烤時間會變短，約提早 3～5 分鐘開始檢查。');
+  if(f<=0.5) t.push('份量很少時，量匙的誤差會被放大；有 0.1g 電子秤就用秤的，結果更穩定。');
+  if(data.items.some(i=>(i.unit==='T'||i.unit==='t'))) t.push(SPOON);
+  if(data.base.hi!==data.base.lo) t.push(`原食譜寫「${plain(data.base.lo,2)}–${plain(data.base.hi,2)}」，這裡先取中間值 ${plain(data.base.mid,2)} 計算；卡片上也列出了範圍，可依食量選擇。`);
+  t.push('份量換算後的數字是「理論值」，麵團太乾或太濕時，就依手感微調吧！');
+  return t;
+}
+
+/* ---------- 狀態 / 表單 ---------- */
+const CHIP_VALUES=[1,2,3,4,6,8,10,12,16,20,24,30,50];
+const state={target:16,shown:false,last:null,style:'c'};
+let rowSeq=0;
+
+function addRow(d={}){
+  const el=document.createElement('div');
+  el.className='ing-row row g-2 align-items-start';
+  el.dataset.id=++rowSeq;
+  el.innerHTML=`
+    <div class="col-12 col-md-4"><input class="form-control ing-name" placeholder="材料名稱，如：麵粉" maxlength="24" aria-label="材料名稱" value="${esc(d.name||'')}"></div>
+    <div class="col-5 col-md-3"><input class="form-control ing-amt" inputmode="decimal" placeholder="份量，如 30 或 1/2" aria-label="份量" value="${esc(d.amt||'')}"></div>
+    <div class="col-5 col-md-3">
+      <select class="form-select ing-unit" aria-label="單位">${UNITS.map(u=>`<option value="${esc(u[0])}"${u[0]===(d.unit||'g')?' selected':''}>${esc(u[1])}</option>`).join('')}</select>
+      <input class="form-control mt-1 ing-custom d-none" placeholder="自訂單位" maxlength="6" aria-label="自訂單位" value="${esc(d.custom||'')}">
+    </div>
+    <div class="col-2 col-md-2 text-end"><button type="button" class="btn del" aria-label="刪除這個材料" title="刪除">🗑️</button></div>`;
+  $('#ingList').appendChild(el);
+  syncCustom(el);
+  return el;
+}
+function syncCustom(row){
+  row.querySelector('.ing-custom').classList.toggle('d-none',row.querySelector('.ing-unit').value!=='custom');
+  const v=row.querySelector('.ing-unit').value, a=row.querySelector('.ing-amt');
+  a.disabled=VAGUE.includes(v); if(a.disabled) a.value='';
+  a.placeholder=a.disabled?'不需填':'份量，如 30 或 1/2';
+}
+function fillExample(){
+  $('#ingList').innerHTML='';
+  $('#recipeName').value='浣熊的小麵包';
+  $('#baseAmt').value='2-3'; $('#baseUnit').value='人份';
+  [['麵粉','30','g'],['蛋','2','顆'],['糖','10','g'],['酵母粉','1','T']].forEach(([name,amt,unit])=>addRow({name,amt,unit}));
+  state.target=16; buildChips();
+}
+function showMsg(t){const m=$('#msg');m.textContent=t;m.classList.remove('d-none');}
+function hideMsg(){$('#msg').classList.add('d-none');}
+
+function collect(quiet){
+  hideMsg();
+  let ok=true; const items=[];
+  document.querySelectorAll('.ing-row').forEach(row=>{
+    const nameEl=row.querySelector('.ing-name'), amtEl=row.querySelector('.ing-amt'), unitEl=row.querySelector('.ing-unit'), cuEl=row.querySelector('.ing-custom');
+    [nameEl,amtEl,cuEl].forEach(x=>x.classList.remove('is-invalid'));
+    const name=nameEl.value.trim(), unit=unitEl.value, vague=VAGUE.includes(unit);
+    if(!name&&!amtEl.value.trim()) return;
+    let val=null;
+    if(!name){ok=false;nameEl.classList.add('is-invalid');}
+    if(!vague){val=parseVal(amtEl.value); if(!val||!(val.mid>0)){ok=false;amtEl.classList.add('is-invalid');}}
+    if(unit==='custom'&&!cuEl.value.trim()){ok=false;cuEl.classList.add('is-invalid');}
+    items.push({name,val,unit,custom:cuEl.value.trim()});
+  });
+  const base=parseVal($('#baseAmt').value);
+  $('#baseAmt').classList.toggle('is-invalid',!(base&&base.mid>0));
+  if(!(base&&base.mid>0)) ok=false;
+  if(!items.length){ok=false; if(!quiet) showMsg('先在上面寫下至少一樣材料喔～🥚');}
+  else if(!ok&&!quiet) showMsg('有幾個欄位需要修改（紅色框框），請確認名稱、份量是不是正確的數字～');
+  if(!ok) return null;
+  if(!(state.target>0)){ if(!quiet) showMsg('請選一個想做的份數喔！'); return null; }
+  return {items,base,baseUnit:$('#baseUnit').value.trim()||'份',name:$('#recipeName').value.trim()};
+}
+
+/* ---------- 份數選擇 ---------- */
+function buildChips(){
+  const u=$('#baseUnit').value.trim()||'份';
+  $('#unitText').textContent=u;
+  const list=CHIP_VALUES.slice(); if(!list.includes(state.target)&&state.target>0) list.push(state.target), list.sort((a,b)=>a-b);
+  $('#chips').innerHTML=list.map(n=>`<button type="button" class="chip${n===state.target?' active':''}" data-n="${n}" aria-pressed="${n===state.target}">${n} ${esc(u)}</button>`).join('');
+}
+function setTarget(n){
+  state.target=n; buildChips(); $('#targetCustom').value='';
+  if(state.shown) refresh(true);
+}
+function refresh(animate){
+  const d=collect(true); if(!d) return;
+  renderResults(d,animate);
+}
+
+/* ---------- 計算 & 結果 ---------- */
+function compute(data,target){
+  const bm=data.base.mid, f=target/bm;
+  return data.items.map(it=>{
+    if(!it.val) return Object.assign({},it,{vague:true,formula:'不用等比放大，邊加邊試味道'});
+    const v=it.val.mid*f, q=fmtQty(v,it.unit,it.custom), ul=unitLabel(it.unit,it.custom);
+    let range=null;
+    if(data.base.hi!==data.base.lo){
+      const a=fmtQty(it.val.mid*target/data.base.hi,it.unit,it.custom), b=fmtQty(it.val.mid*target/data.base.lo,it.unit,it.custom);
+      range=`${a.n}${a.u} ～ ${b.n}${b.u}`;
+    }
+    return Object.assign({},it,{v,q,range,f,formula:`${plain(it.val.mid,2)} × ${plain(target,2)} ÷ ${plain(bm,2)} = ${plain(v,2)} ${ul}`});
+  });
+}
+function opText(f){
+  if(Math.abs(f-1)<1e-9) return '份量不變，照原食譜做就好';
+  if(f>1) return `全部材料 <b>× ${plain(f,3)}</b>（放大）`;
+  const inv=1/f; if(Math.abs(inv-Math.round(inv))<0.01) return `全部材料 <b>÷ ${Math.round(inv)}</b>（縮小）`;
+  return `全部材料 <b>× ${plain(f,3)}</b>（縮小）`;
+}
+function renderResults(data,animate){
+  const target=state.target, f=target/data.base.mid, rows=compute(data,target);
+  state.last={data,rows};
+  const u=data.baseUnit;
+  $('#resTitle').textContent=`${data.name?data.name+'：':''}${plain(target,2)} ${u} 的材料`;
+  $('#banner').innerHTML=`🧮 目標 ${plain(target,2)} ${esc(u)} ÷ 原食譜 ${plain(data.base.mid,2)} ${esc(u)} ＝ <b>${plain(f,3)}</b> 倍　➜　${opText(f)}`;
+  let g=0,ml=0;
+  rows.forEach(r=>{ if(!r.val) return; if(r.unit==='g')g+=r.v; if(r.unit==='kg')g+=r.v*1000; if(r.unit==='ml')ml+=r.v; if(r.unit==='L')ml+=r.v*1000; });
+  const parts=[]; if(g){const q=fmtQty(g,'g');parts.push(`秤重類 ${q.n} ${q.u}`);} if(ml){const q=fmtQty(ml,'ml');parts.push(`液體 ${q.n} ${q.u}`);}
+  $('#sumLine').textContent=parts.length?'➕ 加總一下：'+parts.join(' ＋ '):'';
+  $('#cards').innerHTML=rows.map((r,i)=>{
+    const ctx={f,v:r.v};
+    const tip=tipFor(r,ctx,i);
+    let main,unit,sub='';
+    if(r.vague){main=r.unit;unit='';}
+    else{
+      main=r.q.n;unit=r.q.u;
+      if(COUNT.includes(r.unit)&&Math.abs(r.v-Math.round(r.v*2)/2)>0.04) sub+=`精確值約 ${plain(r.v,2)} ${esc(r.unit)}，已四捨五入到半${esc(r.unit)}。`;
+      if(r.range) sub+=(sub?'<br>':'')+`依原食譜範圍：${esc(r.range)}`;
+    }
+    return `<div class="col"><div class="recipe-card hand-box h-100" style="--d:${animate===false?0:i*80}ms">
+      <div class="d-flex align-items-center gap-2"><span class="ico">${iconFor(r.name)}</span><h3 class="h5 m-0">${esc(r.name)}</h3></div>
+      <div class="amount">${esc(main)} <small>${esc(unit)}</small></div>
+      ${sub?`<div class="sub">${sub}</div>`:''}
+      <div class="calc">${esc(r.formula)}</div>
+      <div class="tip">💡 ${esc(tip)}</div></div></div>`;
+  }).join('');
+  $('#genTips').innerHTML=generalTips(f,data).map(t=>`<li>${esc(t)}</li>`).join('');
+  const res=$('#results'); res.classList.remove('d-none');
+  if(animate!==false){res.classList.remove('result-reveal');void res.offsetWidth;res.classList.add('result-reveal');}
+  state.shown=true;
+}
+
+/* ---------- 魔術動畫（三種風格） ---------- */
+let skip=false;
+const sleepS=async ms=>{const t=Date.now();while(Date.now()-t<ms&&!skip) await sleep(30);};
+const say=t=>{$('#caption').textContent=t;};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const COLORS=[[/蛋/,'#ffd23f'],[/糖/,'#ffffff'],[/酵母/,'#e8c98f'],[/奶油|牛油/,'#ffe27a'],[/奶|豆漿|優格/,'#ffffff'],[/巧克力|可可/,'#7a4a36'],[/抹茶/,'#9ccc65'],[/莓/,'#ff6b8b'],[/蜂蜜/,'#ffb300'],[/鹽/,'#f2f2f2'],[/麵粉|粉/,'#fffdf5'],[/水|油/,'#8fd3ff']];
+const colorFor=n=>{for(const [re,c] of COLORS) if(re.test(n)) return c; return '#ffb899';};
+function mk(cls,html){const e=document.createElement('div');e.className=cls;if(html!==undefined)e.innerHTML=html;$('#fx').appendChild(e);return e;}
+function run(el,frames,opt){const a=el.animate(frames,Object.assign({fill:'forwards'},opt));a.onfinish=()=>el.remove();return a;}
+function frames(n,fn){const a=[];for(let k=0;k<=n;k++){const t=k/n,f=fn(t);const kf={transform:`translate(${f.x}px,${f.y}px) scale(${f.sx},${f.sy}) rotate(${f.r||0}deg)`,opacity:f.o===undefined?1:f.o,offset:t};if(f.step)kf.easing='step-end';a.push(kf);}return a;}
+function spark(x,y,n,spread=70,list=['✨','⭐','🌟','💫']){
+  for(let i=0;i<n;i++){
+    const s=mk('spark',pickOne(list)), a=rnd(0,Math.PI*2), d=spread*rnd(.4,1.2);
+    run(s,[{transform:`translate(${x}px,${y}px) scale(.3)`,opacity:1},{transform:`translate(${x+Math.cos(a)*d}px,${y+Math.sin(a)*d-20}px) scale(1.4) rotate(${rnd(0,200)}deg)`,opacity:0}],{duration:rnd(500,900),easing:'ease-out'});
+  }
+}
+function splash(x,y,color,n,sq){
+  for(let i=0;i<n;i++){
+    const p=mk('drop'+(sq?' sq':'')); p.style.background=color;
+    const dx=rnd(-90,90), up=rnd(50,120), s=rnd(.7,1.6);
+    run(p,[{transform:`translate(${x}px,${y}px) scale(.3)`,opacity:1},{transform:`translate(${x+dx*.6}px,${y-up}px) scale(${s})`,opacity:1,offset:.45},{transform:`translate(${x+dx}px,${y+rnd(10,50)}px) scale(${s*.8})`,opacity:0}],{duration:rnd(550,850),easing:sq?'steps(7)':'cubic-bezier(.3,.6,.5,1)'});
+  }
+}
+function popText(txt,x,y,size,color,cls){
+  const t=mk('pop-text '+(cls||''),txt); t.style.fontSize=size; if(color) t.style.color=color;
+  const r=rnd(-14,14);
+  run(t,[{transform:`translate(${x}px,${y}px) translate(-50%,-50%) scale(.2) rotate(${r-30}deg)`,opacity:0},{transform:`translate(${x}px,${y-20}px) translate(-50%,-50%) scale(1.5) rotate(${r}deg)`,opacity:1,offset:.3},{transform:`translate(${x}px,${y-40}px) translate(-50%,-50%) scale(1.1) rotate(${r}deg)`,opacity:1,offset:.7},{transform:`translate(${x}px,${y-80}px) translate(-50%,-50%) scale(1) rotate(${r}deg)`,opacity:0}],{duration:800,easing:'ease-out'});
+}
+function ring(x,y,color,big=8){
+  const r=mk('ring'); r.style.borderColor=color;
+  run(r,[{transform:`translate(${x}px,${y}px) translate(-50%,-50%) scale(.2)`,opacity:1},{transform:`translate(${x}px,${y}px) translate(-50%,-50%) scale(${big})`,opacity:0}],{duration:600,easing:'ease-out'});
+}
+function glow(x,y){
+  const g=mk('glow');
+  run(g,[{transform:`translate(${x}px,${y}px) translate(-50%,-50%) scale(.2)`,opacity:1},{transform:`translate(${x}px,${y}px) translate(-50%,-50%) scale(7)`,opacity:0}],{duration:800,easing:'ease-out'});
+}
+function flash(){run(mk('flash'),[{opacity:.5},{opacity:0}],{duration:260});}
+function shake(){$('#stage').animate([{transform:'translate(0,0)'},{transform:'translate(-4px,3px)'},{transform:'translate(4px,-3px)'},{transform:'translate(-2px,-2px)'},{transform:'translate(0,0)'}],{duration:220});}
+const spin=(el,deg,dur)=>{const e=el.querySelector('.em');if(e)e.animate([{transform:'rotate(0deg)'},{transform:`rotate(${deg}deg)`}],{duration:dur,easing:'linear',fill:'forwards'});};
+const bump=(el,cls)=>{if(!el)return;el.classList.remove(cls);void el.getBoundingClientRect();el.classList.add(cls);};
+const emo=c=>{const r=c.r,amt=r.vague?r.unit:`${r.q.n}${r.q.u}`;return `<span class="em">${iconFor(r.name)}</span><span class="lb">${esc(r.name)} ${esc(amt)}</span>`;};
+const look=(c,dx,dy)=>{const p=c.q('.pup'); if(p) p.style.transform=`translate(${Math.max(-7,Math.min(7,dx))}px,${dy}px)`;};
+const fillMix=(c,col)=>{c.mix.style.transform=`scaleY(${Math.min(1,.25+.75*(c.i+1)/c.n)})`;c.mix.style.fill=col;};
+const quad=(p0,p1,apex,t)=>{const yc=2*apex-(p0.y+p1.y)/2;return {x:p0.x+(p1.x-p0.x)*t,y:(1-t)*(1-t)*p0.y+2*t*(1-t)*yc+t*t*p1.y};};
+const hudSet=(c,k)=>{$('#hudBar').textContent='▮'.repeat(k)+'▯'.repeat(c.n-k);$('#hudN').textContent=`${k}/${c.n}`;};
+const MIXCOL='#f7cf7a';
+
+const SC={
+ /* ===== C 像素復古：8-bit，問號磚吐出材料，吃到就加分 ===== */
+ c:{
+  intro:'8-BIT 烘焙關卡開始！', dur:700, gap:340,
+  pts:(W,H)=>({ex:W*.62,ey:H*.63,lx:W*89/480,ly:H*40/320}),
+  begin(c){hudSet(c,0);},
+  launch(c){
+    const p0={x:c.lx,y:c.ly}, p1={x:c.ex+rnd(-16,16),y:c.ey+2}, apex=c.H*.04, col=c.col;
+    bump(c.q('.blk'),'bump'); say(`獲得 ${c.r.name}！`);
+    const amt=c.r.vague?c.r.unit:`${c.r.q.n}${c.r.q.u}`;
+    const el=mk('fly',`<span class="pxb" style="background:${col}"></span><span class="lb">${esc(c.r.name)} ${esc(amt)}</span>`);
+    run(el,frames(10,t=>{const q=quad(p0,p1,apex,t);return {x:Math.round(q.x/6)*6,y:Math.round(q.y/6)*6,sx:1,sy:1,r:0,o:t>.97?0:1,step:true};}),{duration:c.dur,easing:'linear'});
+    for(let k=1;k<=9;k++){const t=k/10;setTimeout(()=>{if(!skip){const q=quad(p0,p1,apex,t);splash(q.x,q.y,col,2,true);}},t*c.dur);}
+  },
+  land(c){
+    bump(c.bowl,'wiggle'); fillMix(c,c.col); splash(c.ex,c.ey,c.col,12,true); splash(c.ex,c.ey,'#ffe66d',6,true);
+    popText(`+ ${c.r.name}`,c.ex,c.ey-c.H*.14,'clamp(.7rem,2.6vw,1rem)','#ffe66d','px');
+    hudSet(c,c.i+1); bump(c.rac,'jump');
+  },
+  finale(c){
+    say('STAGE CLEAR！過關囉！'); c.rac.classList.add('hop'); hudSet(c,c.n);
+    const b=mk('banner-c','STAGE CLEAR!'); setTimeout(()=>b.remove(),1500);
+    const COL=['#ff5a5f','#ffd23f','#7fd1c4','#fff','#ff9fb3','#8fd3ff'];
+    for(let k=0;k<5;k++)setTimeout(()=>{if(skip)return;const x=rnd(.15,.85)*c.W,y=rnd(.1,.4)*c.H;for(let i=0;i<14;i++){const p=mk('drop sq');p.style.background=pickOne(COL);const a=i/14*Math.PI*2,d=rnd(30,70);
+      run(p,[{transform:`translate(${x}px,${y}px)`,opacity:1},{transform:`translate(${x+Math.cos(a)*d}px,${y+Math.sin(a)*d+10}px)`,opacity:1,offset:.7},{transform:`translate(${x+Math.cos(a)*d}px,${y+Math.sin(a)*d+30}px)`,opacity:0}],{duration:700,easing:'steps(7)'});}},k*140);
+    return 1300;
+  }
+ }
+};
+
+const STYLE_NAME={a:'繪本貼紙風',b:'魔術秀',c:'像素復古'};
+let lastStyle='';
+function pickStyle(){
+  if(state.style!=='r') return state.style;
+  const l=['a','b','c'].filter(x=>x!==lastStyle); return pickOne(l);
+}
+async function playMagic(data){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  skip=false;
+  const st=pickStyle(); lastStyle=st; const S=SC[st];
+  const stage=$('#stage'); stage.dataset.style=st;
+  const svg=stage.querySelector(`svg[data-s=${st}]`), q=s=>svg.querySelector(s);
+  const bowl=q('.bowl'), mix=q('.mix'), rac=q('.rac');
+  const fx=$('#fx'); fx.innerHTML='';
+  mix.style.transform='scaleY(.02)'; mix.style.fill=MIXCOL;
+  [rac].forEach(e=>e.classList.remove('hop','jump'));
+  svg.classList.remove('oh'); q('.pup')&&(q('.pup').style.transform='');
+  ['.pawL','.pawR'].forEach(s=>q(s)&&q(s).classList.remove('cheer','up'));
+  q('.hgrp')&&q('.hgrp').classList.remove('nod'); q('.armW')&&q('.armW').classList.remove('wave');
+  const modalEl=$('#magicModal'), modal=bootstrap.Modal.getOrCreateInstance(modalEl);
+  
+  say('準備材料中…');
+  await new Promise(res=>{modalEl.addEventListener('shown.bs.modal',res,{once:true}); modal.show();});
+  const R=stage.getBoundingClientRect(), W=R.width, H=R.height;
+  const rows=compute(data,state.target), n=rows.length;
+  const c=Object.assign({W,H,svg,q,bowl,mix,rac,rows,n,i:0,r:null,col:'#fff',dur:S.dur},S.pts(W,H));
+  say(S.intro); S.begin&&S.begin(c);
+  await sleepS(450);
+  const gap=Math.min(S.gap*1.3,Math.max(S.gap*.7,3000/n));
+  for(let i=0;i<n&&!skip;i++){
+    c.i=i; c.r=rows[i]; c.col=colorFor(c.r.name);
+    const ci=Object.assign({},c);
+    S.launch(ci);
+    setTimeout(()=>{if(!skip) S.land(ci);},S.dur*.92);
+    await sleepS(gap);
+  }
+  await sleepS(skip?0:S.dur*.75);
+  mix.style.transform='scaleY(1)'; mix.style.fill=MIXCOL;
+  const hold=S.finale(c);
+  await sleepS(hold);
+  if(st==='b') c.q('.armW').classList.remove('wave');
+  await new Promise(res=>{modalEl.addEventListener('hidden.bs.modal',res,{once:true}); modal.hide();});
+}
+
+/* 像素與臉部圖案 */
+const PAL={k:'#1b1424',g:'#9a9ab2',d:'#4a4258',w:'#ffffff',p:'#ff9fb3',r:'#ff5a5f'};
+const RC=[
+ "......kkkkkkkk......",".....kwwwwwwwwk.....","....kwwwwwwwwwwk....","....kwwwwwwwwwwk....","....kkkkkkkkkkkk....",
+ "..kgk..........kgk..",('.k'+'g'.repeat(16)+'k.'),"kggggggggggggggggggk","kggggggggggggggggggk",
+ "kggddddddwwddddddggk","kggddwwddwwddwwddggk","kggddwkddwwddkwddggk","kggdddddwwwwdddddggk","kgpgggwwwkkwwwgggpgk",
+ ".kgggwwwwkkwwwwgggk.","..kggwwkwwwwkwwggk..","...kkgwwkkkkwwgkk...",".....kkkkkkkkkk.....",
+ "..kwwwwwwwwwwwwwwk..","..kwwwwwwrrwwwwwwk..","..kwwwwwwwwwwwwwwk..","..kkkkkkkkkkkkkkkk.."
+];
+function sprite(rows,u){
+  let o='';
+  rows.forEach((row,y)=>{let x=0;while(x<row.length){const ch=row[x];if(ch==='.'){x++;continue;}let e=x;while(e<row.length&&row[e]===ch)e++;o+=`<rect x="${x*u}" y="${y*u}" width="${(e-x)*u}" height="${u+.6}" fill="${PAL[ch]}" stroke="none"/>`;x=e;}});
+  return o;
+}
+function pbowl(){
+  const cx=298,y0=204,h=[96,88,80,64,48];
+  let d=`M${cx-96} ${y0}H${cx+96}`;
+  for(let i=0;i<h.length;i++){d+=`V${y0+8*(i+1)}`;if(i<h.length-1)d+=`H${cx+h[i+1]}`;}
+  d+=`H${cx-h[h.length-1]}`;
+  for(let i=h.length-1;i>=0;i--){d+=`V${y0+8*i}`;if(i>0)d+=`H${cx-h[i-1]}`;}
+  d+='Z';
+  return `<path d="${d}" fill="#7fd1c4"/><g stroke="none"><rect x="${cx-88}" y="${y0+4}" width="176" height="6" fill="#a8e4da"/><rect x="${cx-48}" y="${y0+18}" width="8" height="8" fill="#fff"/><rect x="${cx+24}" y="${y0+20}" width="8" height="8" fill="#fff"/><rect x="${cx-8}" y="${y0+30}" width="8" height="6" fill="#fff"/></g>`;
+}
+let busy=false;
+async function runMagic(){
+  if(busy) return;
+  const d=collect(false); if(!d){ const bad=document.querySelector('.is-invalid'); if(bad) bad.scrollIntoView({block:'center',behavior:'smooth'}); return; }
+  busy=true; $('#magicBtn').disabled=true; $('#replayBtn').disabled=true;
+  try{ await playMagic(d); }catch(e){ console.error(e); }
+  renderResults(d,true);
+  busy=false; $('#magicBtn').disabled=false; $('#replayBtn').disabled=false;
+  $('#results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- 事件 ---------- */
+$('#addRow').onclick=()=>{const r=addRow(); r.querySelector('.ing-name').focus();};
+$('#exampleBtn').onclick=()=>{fillExample(); if(state.shown) refresh(false);};
+$('#clearBtn').onclick=()=>{$('#ingList').innerHTML='';addRow();addRow();addRow();$('#recipeName').value='';$('#baseAmt').value='';hideMsg();$('#results').classList.add('d-none');state.shown=false;};
+$('#ingList').addEventListener('click',e=>{
+  const b=e.target.closest('.del'); if(!b) return;
+  const rows=document.querySelectorAll('.ing-row');
+  if(rows.length<=1){ const r=b.closest('.ing-row'); r.querySelectorAll('input').forEach(i=>i.value=''); return; }
+  b.closest('.ing-row').remove(); if(state.shown) refresh(false);
+});
+$('#ingList').addEventListener('change',e=>{ if(e.target.classList.contains('ing-unit')) syncCustom(e.target.closest('.ing-row')); });
+$('#inputBox').addEventListener('input',e=>{
+  if(e.target.id==='baseUnit') buildChips();
+  e.target.classList.remove('is-invalid');
+  if(state.shown) refresh(false);
+});
+$('#inputBox').addEventListener('change',e=>{ if(state.shown) refresh(false); });
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip'); if(b) setTarget(Number(b.dataset.n));});
+function applyCustom(){
+  const v=parseVal($('#targetCustom').value);
+  if(!v||!(v.mid>0)){ showMsg('請輸入大於 0 的份數，例如 16 或 1.5'); $('#targetCustom').classList.add('is-invalid'); return; }
+  $('#targetCustom').classList.remove('is-invalid'); hideMsg(); setTarget(v.mid);
+}
+$('#applyCustom').onclick=applyCustom;
+$('#targetCustom').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyCustom();}});
+$('#magicBtn').onclick=runMagic;
+$('#replayBtn').onclick=runMagic;
+$('#skipBtn').onclick=()=>{skip=true;$('#fx').innerHTML='';};
+$('#copyBtn').onclick=async()=>{
+  if(!state.last) return;
+  const {data,rows}=state.last;
+  const txt=`${data.name||'食譜'}（${plain(state.target,2)} ${data.baseUnit}）\n`+rows.map(r=>`• ${r.name} ${r.vague?r.unit:r.q.n+r.q.u}`).join('\n');
+  const btn=$('#copyBtn'); let ok=false;
+  try{ await navigator.clipboard.writeText(txt); ok=true; }catch(e){}
+  btn.textContent=ok?'✅ 已複製！':'請手動選取複製'; setTimeout(()=>btn.textContent='📋 複製清單',1800);
+};
+
+/* ---------- 初始化 ---------- */
+document.querySelectorAll('[data-sprite]').forEach(g=>g.innerHTML=sprite(RC,6));
+document.querySelectorAll('[data-pbowl]').forEach(g=>g.innerHTML=pbowl());
+fillExample();
+})();
+</script>
+</body>
+</html>

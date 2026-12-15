@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>田水族館</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        body {
+            background: #eef9fc;
+            color: #153b50;
+        }
+
+        .navbar {
+            background: linear-gradient(90deg, #063a56, #087da5) !important;
+        }
+
+        .carousel-item img {
+            height: 520px;
+            object-fit: cover;
+        }
+
+        .carousel-caption {
+            background: rgba(4, 45, 68, 0.72);
+            border-radius: 12px;
+            padding: 16px 24px;
+        }
+
+        .section-anchor {
+            scroll-margin-top: 70px;
+        }
+
+        .section-title {
+            font-weight: 700;
+            color: #075985;
+            margin: 40px 0 4px;
+        }
+
+        .section-title::after {
+            content: "";
+            display: block;
+            width: 60px;
+            height: 4px;
+            margin-top: 8px;
+            border-radius: 2px;
+            background: #0ea5e9;
+        }
+
+        .box img {
+            width: 100%;
+            object-fit: cover;
+        }
+
+        /* ===== c1：左右分割橫幅 ===== */
+        .box11 {
+            border-radius: 24px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #063a56, #0891b2);
+            color: white;
+            box-shadow: 0 12px 30px rgba(6, 58, 86, 0.3);
+        }
+
+        .box11 img {
+            height: 100%;
+            min-height: 360px;
+        }
+
+        .box11 .box-content {
+            padding: 40px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .box11 h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        .box11 .badge,
+        .box11 .btn {
+            width: fit-content;
+        }
+
+        /* ===== c2：文字疊在圖片上 ===== */
+        .overlay-card {
+            position: relative;
+            height: 320px;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(20, 91, 120, 0.2);
+        }
+
+        .overlay-card img {
+            height: 100%;
+            transition: transform 0.5s;
+        }
+
+        .overlay-card:hover img {
+            transform: scale(1.08);
+        }
+
+        .overlay-card .box-content {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 60px 24px 20px;
+            color: white;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+        }
+
+        .overlay-card h3 {
+            font-weight: 700;
+        }
+
+        /* ===== c3：圓形照片卡片 ===== */
+        .round-card {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(20, 91, 120, 0.12);
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: 100%;
+        }
+
+        .round-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 32px rgba(20, 91, 120, 0.22);
+        }
+
+        .round-card .banner {
+            height: 90px;
+        }
+
+        .round-card img {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            border: 6px solid white;
+            margin-top: -70px;
+        }
+
+        .round-card .box-content {
+            padding: 16px 24px 24px;
+        }
+
+        .box31 .banner {
+            background: #10b981;
+        }
+
+        .box31 h3 {
+            color: #047857;
+        }
+
+        .box32 .banner {
+            background: #a855f7;
+        }
+
+        .box32 h3 {
+            color: #7e22ce;
+        }
+
+        .box33 .banner {
+            background: #3b82f6;
+        }
+
+        .box33 h3 {
+            color: #1d4ed8;
+        }
+
+        /* ===== c4：彩色資訊方塊 ===== */
+        .info-tile {
+            position: relative;
+            height: 240px;
+            border-radius: 14px;
+            overflow: hidden;
+            color: white;
+        }
+
+        .info-tile img {
+            position: absolute;
+            inset: 0;
+            height: 100%;
+        }
+
+        .info-tile .box-content {
+            position: relative;
+            height: 100%;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .info-tile .icon {
+            font-size: 2.4rem;
+            margin-bottom: auto;
+        }
+
+        .info-tile h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .info-tile p {
+            margin: 0;
+        }
+
+        .box41 .box-content {
+            background: rgba(234, 88, 12, 0.82);
+        }
+
+        .box42 .box-content {
+            background: rgba(13, 148, 136, 0.82);
+        }
+
+        .box43 .box-content {
+            background: rgba(219, 39, 119, 0.82);
+        }
+
+        .box44 .box-content {
+            background: rgba(30, 64, 175, 0.82);
+        }
+
+        footer {
+            background: #063a56;
+            color: #cfeaf5;
+        }
+
+        @media (max-width: 767.98px) {
+            .carousel-item img {
+                height: 360px;
+            }
+
+            .box11 img {
+                min-height: 240px;
+            }
+
+            .box11 .box-content {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- nav -->
+    <nav class="navbar navbar-expand-sm navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="javascript:void(0)">🐟 水族館</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mynavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mynavbar">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#c1">館內介紹</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#c2">熱門展區</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#c3">館藏生物</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#c4">參觀資訊</a>
+                    </li>
+
+                </ul>
+                <form class="d-flex">
+                    <input class="form-control me-2" type="text" placeholder="搜尋展區或生物">
+                    <button class="btn btn-info text-white" type="button">搜尋</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+    <!-- nav end -->
+
+    <!-- carousel -->
+    <div id="demo" class="carousel slide" data-bs-ride="carousel">
+
+        <!-- Indicators/dots -->
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#demo" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#demo" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#demo" data-bs-slide-to="2"></button>
+        </div>
+
+        <!-- The slideshow/carousel -->
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="https://images.unsplash.com/photo-1559825481-12a05cc00344?auto=format&fit=crop&w=1920&q=85"
+                    alt="海底珊瑚展區" class="d-block" style="width:100%">
+                <div class="carousel-caption d-none d-md-block">
+                    <h2>探索神秘海洋世界</h2>
+                    <p>從熱帶珊瑚礁到深海奇觀，一次認識海洋的多彩生命。</p>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1546026423-cc4642628d2b?auto=format&fit=crop&w=1920&q=85"
+                    alt="珊瑚與熱帶魚" class="d-block" style="width:100%">
+                <div class="carousel-caption d-none d-md-block">
+                    <h2>珊瑚礁樂園</h2>
+                    <p>觀察繽紛熱帶魚群，了解珊瑚生態的重要性。</p>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="https://images.unsplash.com/photo-1535591273668-578e31182c4f?auto=format&fit=crop&w=1920&q=85"
+                    alt="水族館海洋生物" class="d-block" style="width:100%">
+                <div class="carousel-caption d-none d-md-block">
+                    <h2>親近可愛海洋朋友</h2>
+                    <p>每天都有餵食秀與導覽活動，帶您認識海洋生物。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Left and right controls/icons -->
+        <button class="carousel-control-prev" type="button" data-bs-target="#demo" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#demo" data-bs-slide="next">
+            <span class="carousel-control-next-icon"></span>
+        </button>
+    </div>
+    <!-- carousel end -->
+
+    <!-- c1：左右分割橫幅 -->
+    <div id="c1" class="section-anchor"></div>
+    <div class="container mt-5">
+        <div class="box box11">
+            <div class="row g-0">
+                <div class="col-12 col-md-7">
+                    <img src="https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=1200&q=85"
+                        alt="田水族館館內導覽">
+                </div>
+                <div class="col-12 col-md-5">
+                    <div class="box-content">
+                        <span class="badge bg-info text-dark mb-3">ABOUT US</span>
+                        <h2>歡迎來到水族館</h2>
+                        <p class="mt-2">水族館是一座結合教育、保育與娛樂的海洋主題館。我們透過各式水域生態展示，讓大小朋友親身體會海洋生命的美麗與脆弱。</p>
+                        <a href="#c2" class="btn btn-light rounded-pill mt-3">開始探索 →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- c2：文字疊在圖片上 -->
+    <div id="c2" class="section-anchor"></div>
+    <div class="container">
+        <h2 class="section-title">熱門展區</h2>
+        <div class="row">
+            <div class="col-12 col-sm-6 mt-3">
+                <div class="box overlay-card box21">
+                    <img src="https://images.unsplash.com/photo-1498623116890-37e912163d5d?auto=format&fit=crop&w=900&q=85"
+                        alt="熱帶雨林生態區">
+                    <div class="box-content">
+                        <h3>亞馬遜雨林區</h3>
+                        <p class="mb-0">探索淡水河流、食人魚與色彩鮮豔的熱帶魚群。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 mt-3">
+                <div class="box overlay-card box22">
+                    <img src="https://images.unsplash.com/photo-1518877593221-1f28583780b4?auto=format&fit=crop&w=900&q=85"
+                        alt="海豚展區">
+                    <div class="box-content">
+                        <h3>海洋哺乳動物區</h3>
+                        <p class="mb-0">近距離認識海豚、海獅等聰明的海洋哺乳動物。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- c3：圓形照片卡片 -->
+    <div id="c3" class="section-anchor"></div>
+    <div class="container">
+        <h2 class="section-title">館藏生物</h2>
+        <div class="row">
+            <div class="col-12 col-sm-4 mt-4">
+                <div class="box round-card box31">
+                    <div class="banner"></div>
+                    <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=400&q=85"
+                        alt="海龜">
+                    <div class="box-content">
+                        <h3>海龜之家</h3>
+                        <p>認識海龜的生活習性與海洋污染對牠們的影響。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-4 mt-4">
+                <div class="box round-card box32">
+                    <div class="banner"></div>
+                    <img src="https://images.unsplash.com/photo-1560275619-4662e36fa65c?auto=format&fit=crop&w=400&q=85"
+                        alt="水母">
+                    <div class="box-content">
+                        <h3>夢幻水母區</h3>
+                        <p>在柔和燈光下觀看水母優雅漂游的奇幻身姿。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-4 mt-4">
+                <div class="box round-card box33">
+                    <div class="banner"></div>
+                    <img src="https://images.unsplash.com/photo-1551244072-5d12893278ab?auto=format&fit=crop&w=400&q=85"
+                        alt="企鵝">
+                    <div class="box-content">
+                        <h3>南極企鵝群</h3>
+                        <p>觀看企鵝在陸地與水中展現截然不同的活潑模樣。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- c4：彩色資訊方塊 -->
+    <div id="c4" class="section-anchor"></div>
+    <div class="container mb-5">
+        <h2 class="section-title">參觀資訊</h2>
+        <div class="row">
+            <div class="col-12 col-sm-6 col-lg-3 mt-3">
+                <div class="box info-tile box41">
+                    <img src="https://images.unsplash.com/photo-1545671913-b89ac1b4ac10?auto=format&fit=crop&w=600&q=85"
+                        alt="營業時間">
+                    <div class="box-content">
+                        <div class="icon">🕘</div>
+                        <h3>營業時間</h3>
+                        <p>每日 09:00–18:00<br>最後入場 17:00</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3 mt-3">
+                <div class="box info-tile box42">
+                    <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=600&q=85"
+                        alt="交通資訊">
+                    <div class="box-content">
+                        <div class="icon">🚌</div>
+                        <h3>交通方式</h3>
+                        <p>搭乘大眾運輸至水族館站，步行約 10 分鐘即可抵達。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3 mt-3">
+                <div class="box info-tile box43">
+                    <img src="https://images.unsplash.com/photo-1523580846011-d3a5bc25702b?auto=format&fit=crop&w=600&q=85"
+                        alt="活動導覽">
+                    <div class="box-content">
+                        <div class="icon">🎉</div>
+                        <h3>精彩活動</h3>
+                        <p>每日有餵食秀、專業導覽與親子海洋體驗課程。</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3 mt-3">
+                <div class="box info-tile box44">
+                    <img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=600&q=85"
+                        alt="聯絡水族館">
+                    <div class="box-content">
+                        <div class="icon">📞</div>
+                        <h3>聯絡我們</h3>
+                        <p>電話：(02) 1234-5678<br>信箱：info@aquarium.tw</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="text-center py-4">
+        © 2026 水族館 · 守護海洋，從認識開始
+    </footer>
+</body>
+
+</html>

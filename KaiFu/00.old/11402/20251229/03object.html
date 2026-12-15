@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.8/css/bootstrap.css' />
+
+  <title>Document</title>
+
+  <style>
+    section {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    section:nth-child(odd) {
+      background: lightcyan;
+    }
+
+    section:nth-child(even) {
+      background: lightgray;
+      justify-content: center;
+    }
+
+    #date {
+      height: 5rem;
+      font-size: 5rem;
+      display: none;
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <section></section>
+
+  <section id="section01">
+    <div id="date">1234</div>
+  </section>
+
+  <section></section>
+
+  <script src='https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.js'></script>
+  <!-- 1.主程式 -->
+  <script src="./gsap/gsap.js"></script>
+  <!-- 2.引入 plugin -->
+  <script src="./gsap/ScrollTrigger.js"></script>
+
+  <script>
+    // 3.註冊套件
+    gsap.registerPlugin(ScrollTrigger)
+
+    // 物件的屬性可以當作資料被動畫化
+    const date = {
+      year: new Date().getFullYear(),
+      month: new Date().getMonth() + 1,
+      day: new Date().getDate()
+    }
+
+    console.log(date)
+
+    gsap.from(date, {
+      scrollTrigger: {
+        trigger: '#section01',
+        start: '300px center',
+        end: 'bottom center',
+        toggleActions: 'play none none reset',
+        onEnter() {
+          $('#date').css('display', 'block')
+        },
+        onLeaveBack() {
+          $('#date').css('display', 'none')
+        },
+        markers: true,
+      },
+      year: 0,
+      month: 0,
+      day: 0,
+      onUpdate() {
+        $('#date').text(
+          `
+             ${date.year.toFixed(0)} /
+             ${date.month.toFixed(0)} /
+             ${date.day.toFixed(0)}
+          `
+        )
+      },
+      ease: 'elastic',
+      duration: 5,
+    })
+  </script>
+</body>
+
+</html>

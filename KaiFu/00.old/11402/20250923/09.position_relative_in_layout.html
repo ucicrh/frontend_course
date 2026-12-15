@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    body,
+    h1 {
+      margin: 0;
+    }
+
+    #layout1,
+    #layout2,
+    #layout3 {
+      /* vh => viewport height */
+      height: 100vh;
+      position: relative;
+    }
+
+    #layout1 {
+      background: deepskyblue;
+    }
+
+    #layout2 {
+      background: deeppink;
+    }
+
+    #layout3 {
+      background: darkgreen;
+    }
+
+    h1 {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+  </style>
+</head>
+
+<body>
+  <section id="layout1">
+    <h1>layout1</h1>
+  </section>
+  <section id="layout2">
+    <h1>layout2</h1>
+  </section>
+  <section id="layout3">
+    <h1>layout3</h1>
+  </section>
+</body>
+
+</html>

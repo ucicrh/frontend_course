@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1.1 CMV 協調多視圖 — 互動設計學習範例</title>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --primary: #2563eb;
+      --accent: #f97316;
+      --success: #10b981;
+      --purple: #8b5cf6;
+      --font-xs: 14px;
+      --font-sm: 15px;
+      --font-base: 16px;
+      --font-md: 18px;
+      --font-xl: 28px;
+      --font-stat: 32px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.6;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: var(--font-xs);
+      font-weight: 600;
+      color: var(--primary);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 { font-size: var(--font-xl); font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { font-size: var(--font-sm); color: var(--text-secondary); margin-top: 4px; }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: var(--font-sm);
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+    .btn.primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    .btn.primary:hover { background: #1d4ed8; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .kpi-label { font-size: var(--font-xs); color: var(--text-secondary); font-weight: 500; }
+    .kpi-value { font-size: var(--font-stat); font-weight: 700; margin-top: 8px; color: var(--text-primary); }
+    .kpi-sub { font-size: var(--font-xs); color: var(--text-secondary); margin-top: 4px; }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .card-title { font-size: var(--font-md); font-weight: 700; }
+    .card-hint { font-size: var(--font-xs); color: var(--text-secondary); }
+
+    svg text {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+      font-size: 14px;
+      fill: #475569;
+    }
+
+    .bar-rect { cursor: pointer; transition: opacity 0.2s ease; }
+    .dot { cursor: pointer; transition: r 0.15s ease, opacity 0.2s ease; }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: var(--font-xs); }
+    .legend-item { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: var(--font-xs);
+      line-height: 1.5;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1), transform 0.15s ease;
+      z-index: 100;
+      max-width: 260px;
+    }
+
+    .state-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      font-size: var(--font-sm);
+    }
+
+    .state-banner strong { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">模組一 · 1.1 CMV 協調多視圖</span>
+        <h1>零售營運多視圖協調儀表板</h1>
+        <p class="subtitle">點擊任一地區長條、圖例或產品圓點，觀察共享狀態如何同步驅動三張視圖與 KPI 指標。</p>
+      </div>
+      <div class="controls">
+        <a href="../index.html" class="btn">← 返回教材總覽</a>
+        <button id="resetBtn" class="btn primary">重置所有連動狀態</button>
+      </div>
+    </header>
+
+    <!-- 共享狀態即時觀察列 -->
+    <div class="state-banner">
+      <div>目前共享狀態（Shared State）：<strong id="stateText">全體地區 · 全體產品（無篩選）</strong></div>
+      <div class="legend" id="regionLegend"></div>
+    </div>
+
+    <!-- KPI 摘要區 -->
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">符合條件總營收</div>
+        <div class="kpi-value" id="kpiRevenue">--</div>
+        <div class="kpi-sub">單位：新台幣（萬元）</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">平均毛利率</div>
+        <div class="kpi-value" id="kpiMargin">--</div>
+        <div class="kpi-sub">依目前連動子集即時計算</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">涵蓋產品數</div>
+        <div class="kpi-value" id="kpiCount">--</div>
+        <div class="kpi-sub">共 40 筆模擬銷售紀錄</div>
+      </div>
+    </section>
+
+    <!-- 上排兩張協調視圖 -->
+    <section class="charts-grid">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">視圖 A：各地區營收總額</h2>
+          <span class="card-hint">點擊長條切換鎖定地區</span>
+        </div>
+        <div id="barChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">視圖 B：各月營收趨勢</h2>
+          <span class="card-hint">依選取地區即時重繪曲線</span>
+        </div>
+        <div id="lineChart"></div>
+      </div>
+    </section>
+
+    <!-- 下排第三張協調視圖 -->
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">視圖 C：產品行銷投入 vs. 營收表現（散佈圖）</h2>
+        <span class="card-hint">懸停查看明細，點擊可反選該筆所屬地區</span>
+      </div>
+      <div id="scatterChart"></div>
+    </section>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    // =========================================================
+    // 1. 內建模擬資料（Mock Data）與色盲安全色票
+    // =========================================================
+    const regions = ['北區', '中區', '南區', '東區'];
+    const regionColors = {
+      '北區': '#2563eb',
+      '中區': '#f97316',
+      '南區': '#10b981',
+      '東區': '#8b5cf6'
+    };
+
+    // 使用固定偽隨機數，確保每次開啟教材數據一致
+    let seed = 42;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    const categories = ['雲端軟體', '智慧硬體', '顧問服務', '周邊配件'];
+    const salesData = Array.from({ length: 40 }, (_, i) => {
+      const region = regions[i % regions.length];
+      const baseScale = region === '北區' ? 1.35 : region === '中區' ? 1.05 : region === '南區' ? 0.95 : 0.7;
+      const adSpend = Math.round((15 + rand() * 80) * baseScale);
+      const revenue = Math.round(adSpend * (2.6 + rand() * 1.8) + 40);
+      const margin = +(22 + rand() * 32).toFixed(1);
+      const month = (i % 6) + 1; // 1 ~ 6 月
+      return {
+        id: `P-${String(i + 1).padStart(2, '0')}`,
+        name: `${categories[i % categories.length]} #${i + 1}`,
+        region,
+        month,
+        adSpend,
+        revenue,
+        margin
+      };
+    });
+
+    // =========================================================
+    // 2. 單一真理來源：共享狀態管理（Shared State Store）
+    // =========================================================
+    const state = {
+      selectedRegion: null,  // null 表示全選
+      hoveredRegion: null
+    };
+
+    function updateState(patch) {
+      Object.assign(state, patch);
+      renderAllViews();
+    }
+
+    // =========================================================
+    // 3. 共用 Tooltip 工具（含視窗邊界防溢出）
+    // =========================================================
+    const tooltip = d3.select('#tooltip');
+    function showTooltip(event, html) {
+      tooltip.html(html).style('opacity', 1).style('transform', 'translateY(0)');
+      const rect = tooltip.node().getBoundingClientRect();
+      const left = Math.min(event.clientX + 16, window.innerWidth - rect.width - 16);
+      const top = Math.min(event.clientY + 16, window.innerHeight - rect.height - 16);
+      tooltip.style('left', `${left}px`).style('top', `${top}px`);
+    }
+    function hideTooltip() {
+      tooltip.style('opacity', 0).style('transform', 'translateY(4px)');
+    }
+
+    // =========================================================
+    // 4. 初始化三張視圖的 SVG 畫布
+    // =========================================================
+    // 視圖 A：地區長條圖
+    const barW = 420, barH = 260, barM = { top: 16, right: 20, bottom: 40, left: 64 };
+    const barSvg = d3.select('#barChart').append('svg')
+      .attr('viewBox', `0 0 ${barW} ${barH}`)
+      .style('width', '100%');
+    const barG = barSvg.append('g').attr('transform', `translate(${barM.left},${barM.top})`);
+    const barInnerW = barW - barM.left - barM.right;
+    const barInnerH = barH - barM.top - barM.bottom;
+
+    // 視圖 B：月度折線圖
+    const lineW = 580, lineH = 260, lineM = { top: 16, right: 24, bottom: 40, left: 64 };
+    const lineSvg = d3.select('#lineChart').append('svg')
+      .attr('viewBox', `0 0 ${lineW} ${lineH}`)
+      .style('width', '100%');
+    const lineG = lineSvg.append('g').attr('transform', `translate(${lineM.left},${lineM.top})`);
+    const lineInnerW = lineW - lineM.left - lineM.right;
+    const lineInnerH = lineH - lineM.top - lineM.bottom;
+
+    // 視圖 C：產品散佈圖
+    const scW = 1100, scH = 300, scM = { top: 16, right: 32, bottom: 48, left: 64 };
+    const scSvg = d3.select('#scatterChart').append('svg')
+      .attr('viewBox', `0 0 ${scW} ${scH}`)
+      .style('width', '100%');
+    const scG = scSvg.append('g').attr('transform', `translate(${scM.left},${scM.top})`);
+    const scInnerW = scW - scM.left - scM.right;
+    const scInnerH = scH - scM.top - scM.bottom;
+
+    // 繪製頂部地區圖例
+    const legendContainer = d3.select('#regionLegend');
+    regions.forEach(r => {
+      const item = legendContainer.append('div')
+        .attr('class', 'legend-item')
+        .on('click', () => {
+          updateState({ selectedRegion: state.selectedRegion === r ? null : r });
+        });
+      item.append('span').attr('class', 'legend-dot').style('background', regionColors[r]);
+      item.append('span').text(r);
+    });
+
+    // =========================================================
+    // 5. 協調渲染函式：所有視圖依據 state 同步更新
+    // =========================================================
+    function renderAllViews() {
+      const activeRegion = state.selectedRegion || state.hoveredRegion;
+      const filteredData = state.selectedRegion
+        ? salesData.filter(d => d.region === state.selectedRegion)
+        : salesData;
+
+      // 更新狀態列與 KPI 摘要卡
+      d3.select('#stateText').text(
+        state.selectedRegion
+          ? `已鎖定【${state.selectedRegion}】（點擊同區域或重置可解除）`
+          : state.hoveredRegion
+            ? `預覽高亮【${state.hoveredRegion}】`
+            : '全體地區 · 全體產品（無篩選）'
+      );
+
+      const totalRev = d3.sum(filteredData, d => d.revenue);
+      const avgMargin = d3.mean(filteredData, d => d.margin) || 0;
+      d3.select('#kpiRevenue').text(totalRev.toLocaleString());
+      d3.select('#kpiMargin').text(`${avgMargin.toFixed(1)}%`);
+      d3.select('#kpiCount').text(`${filteredData.length} 件`);
+
+      renderBarChart(activeRegion);
+      renderLineChart(filteredData, activeRegion);
+      renderScatterChart(activeRegion);
+    }
+
+    function renderBarChart(activeRegion) {
+      const regionTotals = regions.map(r => ({
+        region: r,
+        revenue: d3.sum(salesData.filter(d => d.region === r), d => d.revenue)
+      }));
+
+      const x = d3.scaleBand().domain(regions).range([0, barInnerW]).padding(0.32);
+      const y = d3.scaleLinear().domain([0, d3.max(regionTotals, d => d.revenue) * 1.15]).range([barInnerH, 0]);
+
+      barG.selectAll('.axis').remove();
+      barG.append('g').attr('class', 'axis').attr('transform', `translate(0,${barInnerH})`).call(d3.axisBottom(x));
+      barG.append('g').attr('class', 'axis').call(d3.axisLeft(y).ticks(5));
+
+      const bars = barG.selectAll('.bar-rect').data(regionTotals, d => d.region);
+      bars.join('rect')
+        .attr('class', 'bar-rect')
+        .attr('x', d => x(d.region))
+        .attr('width', x.bandwidth())
+        .attr('rx', 6)
+        .attr('fill', d => regionColors[d.region])
+        .on('mouseenter', (event, d) => {
+          updateState({ hoveredRegion: d.region });
+          showTooltip(event, `<strong>${d.region}</strong><br/>總營收：${d.revenue.toLocaleString()} 萬元`);
+        })
+        .on('mousemove', (event, d) => {
+          showTooltip(event, `<strong>${d.region}</strong><br/>總營收：${d.revenue.toLocaleString()} 萬元`);
+        })
+        .on('mouseleave', () => {
+          updateState({ hoveredRegion: null });
+          hideTooltip();
+        })
+        .on('click', (_, d) => {
+          updateState({ selectedRegion: state.selectedRegion === d.region ? null : d.region });
+        })
+        .transition().duration(300)
+        .attr('y', d => y(d.revenue))
+        .attr('height', d => barInnerH - y(d.revenue))
+        .attr('opacity', d => !activeRegion || activeRegion === d.region ? 1 : 0.25);
+    }
+
+    function renderLineChart(filteredData, activeRegion) {
+      const months = [1, 2, 3, 4, 5, 6];
+      const monthlyTotals = months.map(m => ({
+        month: m,
+        revenue: d3.sum(filteredData.filter(d => d.month === m), d => d.revenue)
+      }));
+
+      const x = d3.scalePoint().domain(months).range([0, lineInnerW]).padding(0.4);
+      const maxRev = d3.max(monthlyTotals, d => d.revenue) || 100;
+      const y = d3.scaleLinear().domain([0, maxRev * 1.2]).range([lineInnerH, 0]);
+
+      lineG.selectAll('.axis').remove();
+      lineG.append('g').attr('class', 'axis').attr('transform', `translate(0,${lineInnerH})`)
+        .call(d3.axisBottom(x).tickFormat(m => `${m} 月`));
+      lineG.append('g').attr('class', 'axis').call(d3.axisLeft(y).ticks(5));
+
+      const strokeColor = state.selectedRegion ? regionColors[state.selectedRegion] : '#2563eb';
+      const lineGen = d3.line().x(d => x(d.month)).y(d => y(d.revenue)).curve(d3.curveMonotoneX);
+
+      lineG.selectAll('.trend-path')
+        .data([monthlyTotals])
+        .join('path')
+        .attr('class', 'trend-path')
+        .attr('fill', 'none')
+        .attr('stroke-width', 3)
+        .transition().duration(350)
+        .attr('stroke', strokeColor)
+        .attr('d', lineGen);
+
+      lineG.selectAll('.trend-dot')
+        .data(monthlyTotals, d => d.month)
+        .join('circle')
+        .attr('class', 'trend-dot dot')
+        .attr('r', 6)
+        .attr('stroke', '#ffffff')
+        .attr('stroke-width', 2)
+        .on('mouseenter', (event, d) => {
+          showTooltip(event, `<strong>${d.month} 月營收</strong><br/>範圍：${state.selectedRegion || '全體地區'}<br/>金額：${d.revenue.toLocaleString()} 萬元`);
+        })
+        .on('mouseleave', hideTooltip)
+        .transition().duration(350)
+        .attr('cx', d => x(d.month))
+        .attr('cy', d => y(d.revenue))
+        .attr('fill', strokeColor);
+    }
+
+    function renderScatterChart(activeRegion) {
+      const x = d3.scaleLinear().domain([0, d3.max(salesData, d => d.adSpend) * 1.1]).range([0, scInnerW]);
+      const y = d3.scaleLinear().domain([0, d3.max(salesData, d => d.revenue) * 1.1]).range([scInnerH, 0]);
+
+      scG.selectAll('.axis, .axis-label').remove();
+      scG.append('g').attr('class', 'axis').attr('transform', `translate(0,${scInnerH})`).call(d3.axisBottom(x));
+      scG.append('g').attr('class', 'axis').call(d3.axisLeft(y).ticks(5));
+
+      scG.append('text').attr('class', 'axis-label')
+        .attr('x', scInnerW / 2).attr('y', scInnerH + 40).attr('text-anchor', 'middle')
+        .text('行銷投入金額（萬元）');
+      scG.append('text').attr('class', 'axis-label')
+        .attr('transform', 'rotate(-90)').attr('x', -scInnerH / 2).attr('y', -48).attr('text-anchor', 'middle')
+        .text('產品營收（萬元）');
+
+      scG.selectAll('.scatter-dot')
+        .data(salesData, d => d.id)
+        .join('circle')
+        .attr('class', 'scatter-dot dot')
+        .attr('cx', d => x(d.adSpend))
+        .attr('cy', d => y(d.revenue))
+        .attr('fill', d => regionColors[d.region])
+        .attr('stroke', '#ffffff')
+        .attr('stroke-width', 1.5)
+        .on('mouseenter', function(event, d) {
+          d3.select(this).attr('r', 10).raise();
+          showTooltip(event, `<strong>${d.name}</strong> (${d.region})<br/>行銷投入：${d.adSpend} 萬<br/>營收：${d.revenue} 萬<br/>毛利率：${d.margin}%`);
+        })
+        .on('mouseleave', function(_, d) {
+          const isMatch = !activeRegion || activeRegion === d.region;
+          d3.select(this).attr('r', isMatch ? 7 : 5);
+          hideTooltip();
+        })
+        .on('click', (_, d) => {
+          updateState({ selectedRegion: state.selectedRegion === d.region ? null : d.region });
+        })
+        .transition().duration(250)
+        .attr('r', d => (!activeRegion || activeRegion === d.region) ? 7 : 5)
+        .attr('opacity', d => (!activeRegion || activeRegion === d.region) ? 0.9 : 0.16);
+    }
+
+    // 綁定重置按鈕
+    d3.select('#resetBtn').on('click', () => {
+      updateState({ selectedRegion: null, hoveredRegion: null });
+    });
+
+    // 初次繪製
+    renderAllViews();
+  </script>
+</body>
+</html>

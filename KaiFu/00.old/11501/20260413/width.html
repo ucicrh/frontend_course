@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    .container {
+      width: 75%;
+      margin: auto;
+    }
+
+    .row {
+      width: 100%;
+      font-size: 0;
+    }
+
+    .col {
+      font-size: 1rem;
+      display: inline-block;
+      width: 33.333333%;
+      border: 1px solid #000;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- width 百分比的設定，去找父元素的寬度 -->
+  <div style="background:lightblue;width:50%;">Lorem ipsum dolor sit amet.</div>
+  <div style="width:800px;background:lightcoral;">
+    <div style="width:50%;background:deeppink;">Lorem ipsum dolor sit amet.</div>
+  </div>
+
+  <hr>
+
+  <!-- 外層容器 -->
+  <div class="container">
+    <!-- row 列 -->
+    <div class="row">
+      <!-- column 欄位 -->
+      <div class="col">
+        <h1>title</h1>
+        <p>Lorem, ipsum dolor sit amet consectetur adipisicing elit. Qui ullam ducimus reiciendis nam possimus aut sequi commodi minus esse? Ipsa vitae repudiandae maxime consequatur itaque iure laudantium fuga officia ipsam!</p>
+      </div>
+      <div class="col">
+        <h1>title</h1>
+        <p>Lorem, ipsum dolor sit amet consectetur adipisicing elit. Qui ullam ducimus reiciendis nam possimus aut sequi commodi minus esse? Ipsa vitae repudiandae maxime consequatur itaque iure laudantium fuga officia ipsam!</p>
+      </div>
+      <div class="col">
+        <h1>title</h1>
+        <p>Lorem, ipsum dolor sit amet consectetur adipisicing elit. Qui ullam ducimus reiciendis nam possimus aut sequi commodi minus esse? Ipsa vitae repudiandae maxime consequatur itaque iure laudantium fuga officia ipsam!</p>
+      </div>
+      <div class="col">
+        <h1>title</h1>
+        <p>Lorem, ipsum dolor sit amet consectetur adipisicing elit. Qui ullam ducimus reiciendis nam possimus aut sequi commodi minus esse? Ipsa vitae repudiandae maxime consequatur itaque iure laudantium fuga officia ipsam!</p>
+      </div>
+      <div class="col">
+        <h1>title</h1>
+        <p>Lorem, ipsum dolor sit amet consectetur adipisicing elit. Qui ullam ducimus reiciendis nam possimus aut sequi commodi minus esse? Ipsa vitae repudiandae maxime consequatur itaque iure laudantium fuga officia ipsam!</p>
+      </div>
+      <div class="col">
+        <h1>title</h1>
+        <p>Lorem, ipsum dolor sit amet consectetur adipisicing elit. Qui ullam ducimus reiciendis nam possimus aut sequi commodi minus esse? Ipsa vitae repudiandae maxime consequatur itaque iure laudantium fuga officia ipsam!</p>
+      </div>
+      <div class="col">
+        <h1>title</h1>
+        <p>Lorem, ipsum dolor sit amet consectetur adipisicing elit. Qui ullam ducimus reiciendis nam possimus aut sequi commodi minus esse? Ipsa vitae repudiandae maxime consequatur itaque iure laudantium fuga officia ipsam!</p>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    body {
+      padding: 20px;
+    }
+
+    .row {
+      width: 1200px;
+      height: 300px;
+      border: 1px solid #000;
+      margin: 0 0 3rem 0;
+    }
+
+    .col {
+      background: #ffa;
+      margin: 10px;
+    }
+
+    .d-flex {
+      /* 宣告彈性項目 */
+      display: flex;
+      /* 預設：設定主軸的方向，彈性項目會水平流向排列 */
+      flex-direction: row;
+      /* 預設：不允許換行 */
+      flex-wrap: nowrap;
+      /* 預設：主軸上的對齊方式，對齊 main axis 的 main start */
+      justify-content: flex-start;
+      /* 預設：交叉軸上的對齊方式，stretch 表示填滿交叉軸（延伸拉長） */
+      align-items: stretch;
+    }
+
+    /* 決定主軸方向 */
+    /* row（由左至右）、column（由上至下）、row-reverse（由右至左）、column-reverse（由下至上） */
+    .flex-direction {
+      flex-direction: column;
+    }
+
+    /* 主軸對齊的位置與分配空間 */
+    /*
+      flex-start（起點對齊）、
+      flex-end（終點對齊）、
+      center（置中對齊）、
+      space-between（平均分配空間，首尾不留空間）、
+      space-around（平均分配空間，首尾留一半空間）
+      space-evenly（平均分配空間，首尾留一樣空間）
+    */
+    .justify-content {
+      justify-content: flex-start;
+    }
+
+    /* 交叉軸對齊的位置 */
+    /*
+      stretch（延伸拉長）、
+      flex-start（起點對齊）、
+      flex-end（終點對齊）、
+      center（置中對齊）、
+      baseline（基線對齊）
+    */
+    .align-items {
+      align-items: stretch;
+    }
+
+    .w1 {
+      width: 380px;
+    }
+
+    .h1 {
+      height: 130px;
+    }
+
+    /* 決定是否允許換行 */
+    /*
+      wrap: 允許換行、
+      nowrap: 不允許換行
+      wrap-reverse: 允許換行，換行方向相反
+    */
+    .flex-wrap {
+      flex-wrap: wrap;
+    }
+
+    .align-self-start {
+      align-self: flex-start;
+    }
+
+    .align-self-center {
+      align-self: center;
+    }
+
+    .align-self-end {
+      align-self: flex-end;
+    }
+
+    .align-self-stretch {
+      align-self: stretch;
+    }
+
+    /*
+      彈性項目預設屬性
+      flex-grow: 0 伸展係數
+      flex-shrink: 1 收縮係數
+      flex-basis: auto 尺寸係數
+    */
+
+    .w2 {
+      width: 100px;
+    }
+
+    .flex-grow {
+      flex-grow: 1;
+    }
+
+    .w3 {
+      width: 500px;
+    }
+
+    .flex-shrink {
+      flex-shrink: 1;
+    }
+
+    .flex-basis {
+      /* 當軸向是 row -> flex-basis 如果是 0 或其他數字(包含百分比)，width 不會有作用，會依據 basis 做設定 */
+      /* 當軸向是  column -> flex-basis 如果是 0 或其他數字(包含百分比)，height 不會有作用，會依據 basis 做設定 */
+      /* 例子，因為是 row 軸向，flex-basis 會影響 width，width 不會有作用，會以 500px 為基準 */
+      width: 300px;
+      flex-basis: 500px;
+    }
+
+    .flex-1 {
+      flex: 1;
+    }
+
+    .flex-auto {
+      flex: auto;
+    }
+
+
+    .order-1 {
+      order: 1;
+    }
+
+    .order-2 {
+      order: 2;
+    }
+
+    .order-3 {
+      order: 3;
+    }
+
+
+    .row2 {
+      width: 1200px;
+      height: 600px;
+      background: #000;
+      display: flex;
+      flex-wrap: wrap;
+      flex-direction: row;
+      align-content: center;
+      /* align-items: center; */
+      justify-content: center;
+    }
+
+    .col2 {
+      margin: 10px;
+      background: red;
+      color: white;
+    }
+
+    .col2 img {
+      width: 100%;
+      height: 100%;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Flexbox</h1>
+  <p>flexbox 分為兩部分:彈性容器(flex container)與彈性項目(flex items)</p>
+
+  <h1>彈性盒設定</h1>
+  <p>設定父元素 display:flex 為彈性容器，直接子元素變成彈性項目。</p>
+  <p>彈性容器（父）、彈性項目（子）各自擁有屬性設定。</p>
+  <h2>1.display:flex</h2>
+  <div class="row d-flex">
+    <div class="col">flex item 01</div>
+    <div class="col">flex item 02</div>
+    <div class="col">flex item 03</div>
+  </div>
+
+  <h2>2.flex-direction</h2>
+  <p>可以決定主軸水平或垂直，決定主軸方向後（次軸是另一個方向）</p>
+  <p>主軸方向是可變的，才會有起點、終點的名稱</p>
+  <div class="row d-flex flex-direction">
+    <div class="col">flex item 01</div>
+    <div class="col">flex item 02</div>
+    <div class="col">flex item 03</div>
+  </div>
+
+  <h2>3.決定主軸後，可以設定對齊的位置</h2>
+  <p>主軸對齊用 justify-content，交叉軸對齊用 align-items。</p>
+  <div class="row d-flex flex-direction justify-content align-items">
+    <div class="col" style="font-size:20px;">flex item 01</div>
+    <div class="col" style="font-size:100px;">flex item 02</div>
+    <div class="col" style="font-size:50px;">flex item 03</div>
+  </div>
+
+  <h2>4.flex-wrap，允許換行或不換行</h2>
+  <div class="row d-flex flex-direction justify-content align-items flex-wrap">
+    <div class="col w1 h1">flex item 01</div>
+    <div class="col w1 h1">flex item 02</div>
+    <div class="col w1 h1">flex item 03</div>
+    <div class="col w1 h1">flex item 04</div>
+    <div class="col w1 h1">flex item 05</div>
+    <div class="col w1 h1">flex item 06</div>
+  </div>
+
+  <h2>5.水平垂直置中</h2>
+  <div class="row" style="display:flex; justify-content: center; align-items: center;">
+    <div style="width:100px; height:100px; background:#333;"></div>
+  </div>
+
+  <hr>
+
+  <h1>彈性項目設定</h1>
+  <h2>1.align-self 個別設定彈性項目的交叉軸對齊方式</h2>
+  <div class="row d-flex">
+    <div class="col align-self-start">flex item 01</div>
+    <div class="col align-self-center">flex item 02</div>
+    <div class="col align-self-end">flex item 03</div>
+    <div class="col align-self-stretch">flex item 04</div>
+  </div>
+
+  <h2>2.flex-grow 彈性伸展係數</h2>
+  <p>伸展係數決定彈性項目是否伸展，預設 0 為不伸展，彈性項目的尺寸由該元素 width(row 水平軸方向) 或高度(column 垂直軸方向) 決定。</p>
+  <p>設定成 1 或其他數字，會將剩餘空間進行比例分配給彈性項目，例如三欄 flex-grow 設定 1、2、3，剩餘空間比例分配是 1/6、2/6、3/6。</p>
+  <p>flex-grow:0; 等於 flex:0 1 auto;，也等於 flex: initial;</p>
+  <p>flex-grow:1; 等於 flex:1 1 auto;，也等於 flex: auto;</p>
+  <div class="row d-flex">
+    <div class="col w2 flex-grow">flex item 01</div>
+    <div class="col w2 flex-grow">flex item 02</div>
+    <div class="col w2 flex-grow">flex item 03</div>
+  </div>
+
+  <h2>3.flex-shrink 彈性收縮係數</h2>
+  <p>彈性項目的收縮係數，預設 1，防止所有彈性項目加起來的總寬度超過彈性容器寬度而產生的爆版現象。</p>
+  <p>flex-shrink:1，不會爆版，也是預設值。</p>
+  <p>flex-shrink:0，若彈性項目總寬度超過彈性容器時，會爆版。</p>
+  <div class="row d-flex">
+    <div class="col w3 flex-shrink">flex item 01</div>
+    <div class="col w3 flex-shrink">flex item 02</div>
+    <div class="col w3 flex-shrink">flex item 03</div>
+  </div>
+
+
+  <h2>4.flex-basis 彈性尺寸係數</h2>
+  <p>flex-basis 是指在 row 或 column 排列時，彈性項目的基準尺寸。</p>
+  <div class="row d-flex">
+    <div class="col flex-basis">flex item 01</div>
+    <div class="col flex-basis">flex item 02</div>
+    <div class="col flex-basis">flex item 03</div>
+  </div>
+
+
+  <h2>5.flex 三合一屬性，一次設定 grow、shrink、basis</h2>
+
+  <h3>當 flex 屬性值是數字時...</h3>
+  <p>該數值是指 flex-grow 伸展係數，flex-basis 為 0。</p>
+  <p>flex:0; 等於 flex:0 1 0%;</p>
+  <p>flex:1; 等於 flex:1 1 0%;</p>
+
+  <h3>當 flex 屬性值為關鍵文字時...</h3>
+  <p>flex:initial; 等於 flex: 0 1 auto;</p>
+  <p>flex:auto; 等於 flex: 1 1 auto;</p>
+  <p>flex:none; 等於 flex: 0 0 auto;</p>
+
+  <div class="row d-flex">
+    <div class="col flex-1">flex item 01</div>
+    <div class="col flex-1">flex item 02</div>
+    <div class="col flex-1">flex item 03</div>
+  </div>
+
+  <h3>flex:1（1 1 0%） 與 flex:auto（1 1 auto） 差異</h3>
+  <p>同樣都是分配剩餘空間，但 flex:1 是以 0% 為基準，而 flex:auto 是以內容為基準。</p>
+  <h4>flex:1; => 尺寸等寬</h4>
+  <div class="row d-flex">
+    <div class="col flex-1">flex item 01 Lorem ipsum dolor sit amet consectetur adipisicing elit. Hic, doloremque. Minus voluptas, corporis accusantium debitis commodi distinctio nisi iste sit asperiores cupiditate ducimus eum similique aut nihil fugit maiores facere!</div>
+    <div class="col flex-1">flex item 02</div>
+    <div class="col flex-1">flex item 03</div>
+  </div>
+
+  <h4>flex:auto; => 會被內容撐開</h4>
+  <div class="row d-flex">
+    <div class="col flex-auto">flex item 01 Lorem ipsum dolor sit amet consectetur adipisicing elit. Hic, doloremque. Minus voluptas, corporis accusantium debitis commodi distinctio nisi iste sit asperiores cupiditate ducimus eum similique aut nihil fugit maiores facere!</div>
+    <div class="col flex-auto">flex item 02</div>
+    <div class="col flex-auto">flex item 03</div>
+  </div>
+
+  <h2>6.order 彈性項目順序</h2>
+  <p>order 屬性可以調整項目之間的排列順序</p>
+  <div class="row d-flex">
+    <!-- 排列變成 03、01、02 -->
+    <div class="col order-2">flex item 01</div>
+    <div class="col order-3">flex item 02</div>
+    <div class="col order-1">flex item 03</div>
+  </div>
+
+  <div class="row d-flex">
+    <div class="col">flex item 01</div>
+    <div class="col order-1">flex item 02</div>
+    <div class="col">flex item 03</div>
+  </div>
+
+  <h2>7.彈性項目與 margin 的關係</h2>
+  <p>margin 在彈性項目上可以推擠其他項目到另一邊</p>
+  <div class="row d-flex">
+    <div class="col">flex item 01</div>
+    <div class="col">flex item 02</div>
+    <div class="col" style="margin-left:auto;">flex item 03</div>
+  </div>
+  <div class="row d-flex">
+    <div class="col" style="margin-right:auto;">flex item 01</div>
+    <div class="col">flex item 02</div>
+    <div class="col">flex item 03</div>
+  </div>
+  <div class="row d-flex">
+    <div class="col">flex item 01</div>
+    <div class="col" style="margin:10px auto;">flex item 02</div>
+    <div class="col">flex item 03</div>
+  </div>
+
+  <div class="row d-flex" style="justify-content: space-between;">
+    <div class="col">flex item 01</div>
+    <div class="col">flex item 02</div>
+    <div class="col">flex item 03</div>
+  </div>
+
+  <hr>
+
+  <h1>align-content 設定</h1>
+  <p>1.宣告在彈性容器的屬性</p>
+  <p>2.flex-wrap 一定要 wrap（換行）</p>
+  <div class="row2">
+    <div class="col2">
+      <img src="https://picsum.photos/300/200/?random=1">
+    </div>
+    <div class="col2">
+      <img src="https://picsum.photos/300/200/?random=2">
+    </div>
+    <div class="col2">
+      <img src="https://picsum.photos/300/200/?random=3">
+    </div>
+    <div class="col2">
+      <img src="https://picsum.photos/300/200/?random=4">
+    </div>
+    <div class="col2">
+      <img src="https://picsum.photos/300/200/?random=5">
+    </div>
+    <div class="col2">
+      <img src="https://picsum.photos/300/200/?random=6">
+    </div>
+  </div>
+</body>
+
+</html>

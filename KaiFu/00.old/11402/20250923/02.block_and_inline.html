@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    body {
+      /* 拿掉預設的 margin 8px */
+      margin: 0;
+      padding-bottom: 300px;
+    }
+
+    /* 沒有空白指的是選擇到 ul 身上有 class 是 menu 的元素 */
+    /* 如果空白就是後代選擇器 */
+    ul.menu {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      background: yellow;
+      /* 1.消除幽靈空白 */
+      font-size: 0;
+      text-align: center;
+    }
+
+    ul.menu li {
+      /* 讓 li 變成 inline-block，因為 inline 特性會產生幽靈空白 */
+      display: inline-block;
+      background: dodgerblue;
+      /* 2.消除幽靈空白後設定回文字 */
+      font-size: 1rem;
+      /* 因為 block 優點，可以設定寬度 */
+      width: 100px;
+      border: 1px solid #333;
+      text-align: center;
+    }
+
+    ul.menu a {
+      background: deeppink;
+      text-decoration: none;
+      /* 可以佔據整個父元素空間，更好點擊 */
+      display: block;
+    }
+
+    ul.menu a:hover {
+      background: black;
+      color: yellow;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>區塊級與行內級</h1>
+  <p>CSS 是盒子的世界，盒子分為區塊級、行內級兩種基本型。</p>
+
+  <h3>說出下面兩行的差異</h3>
+  <div>Lorem ipsum dolor sit amet.</div>
+  <span>Lorem ipsum dolor sit amet.</span>
+
+  <h3>試著加上背景顏色...</h3>
+  <!-- div 是區塊級元素家族的一種，span 是行內級元素家族的一種 -->
+  <div style="background: gold;">Lorem ipsum dolor sit amet.</div>
+  <span style="background:deepskyblue;">Lorem ipsum dolor sit amet.</span>
+
+  <h3>區塊級元素</h3>
+  <p>例子:div、h1~h6、p、ul、li、table、td、tr...</p>
+  <p>特性1：獨佔一整行，佔滿整個父元素的寬度，即便設定寬度，下方的元素也不能使用它剩餘的空間（前、後換行）
+    。</p>
+  <p>特性2：可以"<b>正常設定</b>" width、height、padding、margin、border 等屬性。</p>
+  <p>特性3：不可被 vertical-align 屬性影響。</p>
+
+  <div style="background: gold;">Lorem ipsum dolor sit amet.</div>
+  <div style="background: gold;width:500px;">Lorem ipsum dolor sit amet.</div>
+  <div style="background: gold;width:500px;">Lorem ipsum dolor sit amet.</div>
+  <div style="background: gold;">Lorem ipsum dolor sit amet.</div>
+
+  <hr>
+
+  <h3>行內級元素</h3>
+  <p>例子:span、a、strong、em、b、i...</p>
+  <p>特性1：本身內容寬度多少，行內元素寬度就多少</p>
+  <p>特性2：inline 元素之間會有空隙(幽靈空白)產生，這是因為行內元素的特性所致。</p>
+  <p>特性3：會在文件流向由左至右、由上而下排列(當父元素容納不下時)。</p>
+  <p>特性4：無法設定 width、height。</p>
+  <p>特性5：可以被 vertical-align 屬性影響</p>
+
+  <!-- 圖片屬於 replacement elemnt，是 inline 但可以設定寬、高 -->
+  <img src="https://picsum.photos/300/200/?random=10" style="width:500px;">
+
+  <!-- width:10000px 不會有作用 -->
+  <span style="background:deepskyblue;width:10000px;">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deepskyblue;">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deeppink;vertical-align: 10px;">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deepskyblue;">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deepskyblue;">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deepskyblue;">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deepskyblue;">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deepskyblue;">Lorem ipsum dolor sit amet.</span>
+  <span style="background:deepskyblue;">Lorem ipsum dolor sit amet.</span>
+
+  <hr>
+
+  <h3>使用 display 替盒子轉型，例如: display: inline-block</h3>
+  <p>使用 display: inline-block 製作橫向選單。</p>
+  <p>li 是 block 塊級元素，要被轉成 inline-block。</p>
+  <p>inline-block 可以看在外在排列的行為像 inline，使用 width、height、margin、padding、border 屬性像 block</p>
+  <p>inline-block 取 block 與 inline 各自的優點來橫向排列。</p>
+  <!-- ul.menu>li*5>a{link$} -->
+  <ul class="menu">
+    <li><a href="#">link1</a></li>
+    <li><a href="#">link2</a></li>
+    <li><a href="#">link3</a></li>
+    <li><a href="#">link4</a></li>
+    <li><a href="#">link5</a></li>
+  </ul>
+</body>
+
+</html>

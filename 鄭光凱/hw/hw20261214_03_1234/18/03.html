@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    *{
+      box-sizing: border-box;
+      padding: 0;
+      margin: 0;
+    }
+    .container{
+      width: 80%;
+      margin: 0 auto;
+      margin-bottom: 30px;
+      display: flex;
+    }
+    .item{
+      text-align: center;
+      height: 220px;
+      flex-grow: 1;
+    }
+    .item:nth-child(1){
+      background-color:LightBlue;
+    }
+    .item:nth-child(2){
+      background-color: pink;
+    }
+    .item:nth-child(3){
+      background-color: cornsilk;
+    }
+    .item:nth-child(4){
+      background-color: darkseagreen;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="item">11</div>
+  </div>
+  <div class="container">
+    <div class="item">21</div>
+    <div class="item">22</div>
+  </div>
+  <div class="container">
+    <div class="item">31</div>
+    <div class="item">32</div>
+    <div class="item">33</div>
+  </div>
+  <div class="container">
+    <div class="item">41</div>
+    <div class="item">42</div>
+    <div class="item">43</div>
+    <div class="item">44</div>
+  </div>
+</body>
+</html>

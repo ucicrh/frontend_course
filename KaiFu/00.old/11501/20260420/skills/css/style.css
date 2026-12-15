@@ -1,0 +1,384 @@
+@import url('https://fonts.googleapis.com/css2?family=Teko:wght@400;600;700&display=swap');
+
+/* Color Palette Variables */
+:root {
+	--bg-dark: #121212;
+	--bg-surface: #1f1f1f;
+	--accent-red: #e63946;
+	--accent-blue: #00d4ff;
+	--text-main: #ffffff;
+	--text-muted: #a0a0a0;
+	--font-display: 'Teko', sans-serif;
+	--font-body: 'Noto Sans', sans-serif;
+}
+
+/* Base Settings */
+html,
+body {
+	height: 100%;
+	background-color: var(--bg-dark);
+	color: var(--text-main);
+	font-family: var(--font-body);
+	scroll-behavior: smooth;
+	margin: 0;
+	padding: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+	font-family: var(--font-display);
+	letter-spacing: 1px;
+	text-transform: uppercase;
+}
+
+.container {
+	width: 80%;
+	margin: auto;
+}
+
+.h-100 {
+	height: 100%;
+}
+
+#section01,
+#section02,
+#section03 {
+	position: relative;
+	overflow: hidden;
+}
+
+/* ----------------------------------------------------
+   Header 選單 (The Challenger Cut)
+---------------------------------------------------- */
+#header {
+	width: 100%;
+	height: 70px;
+	background: rgba(18, 18, 18, 0.95);
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: 9999;
+	border-bottom: 2px solid var(--accent-red);
+	box-shadow: 0 4px 15px rgba(230, 57, 70, 0.3);
+}
+
+#header .logo {
+	width: 120px;
+	position: absolute;
+	left: 5%;
+	top: 50%;
+	transform: translateY(-50%);
+	z-index: 1;
+}
+
+#header .logo img {
+	width: 100%;
+	filter: drop-shadow(0 0 5px rgba(230, 57, 70, 0.8));
+}
+
+#header .menu {
+	display: flex;
+	justify-content: flex-end;
+	align-items: center;
+	height: 100%;
+	padding-right: 5%;
+	margin: 0;
+}
+
+#header .menu li {
+	list-style: none;
+	margin-left: 20px;
+}
+
+#header .menu a {
+	display: inline-block;
+	padding: 10px 25px;
+	text-decoration: none;
+	color: var(--text-main);
+	font-family: var(--font-display);
+	font-size: 1.5rem;
+	font-weight: 600;
+	position: relative;
+	transition: all 0.3s ease;
+	clip-path: polygon(10% 0, 100% 0, 90% 100%, 0% 100%);
+	background: rgba(31, 31, 31, 0.5);
+}
+
+#header .menu a:hover {
+	background: var(--accent-red);
+	color: var(--text-main);
+	transform: scale(1.1);
+	box-shadow: 0 0 15px var(--accent-red);
+}
+
+/* ----------------------------------------------------
+   Section 01: Hero 
+---------------------------------------------------- */
+#section01 {
+	background: linear-gradient(rgba(18, 18, 18, 0.7), rgba(18, 18, 18, 0.8)), url('../images/section01-bg.jpg') no-repeat center/cover;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-bottom: 5px solid var(--accent-red);
+}
+
+#section01 .main-news {
+	text-align: center;
+	transform: skew(-5deg);
+	padding: 2.5rem 4rem;
+	background: rgba(31, 31, 31, 0.85);
+	clip-path: polygon(5% 0, 100% 0, 95% 100%, 0% 100%);
+	border-left: 8px solid var(--accent-red);
+	box-shadow: 10px 10px 0px rgba(230, 57, 70, 0.2);
+}
+
+#section01 .main-news h1 {
+	font-size: 3.5rem;
+	color: var(--text-main);
+	text-shadow: 3px 3px 0 var(--accent-red), 6px 6px 0 rgba(0,0,0,0.8);
+	margin: 0;
+}
+
+/* ----------------------------------------------------
+   Section 02: Game Intro
+---------------------------------------------------- */
+#section02 {
+	background: linear-gradient(rgba(18, 18, 18, 0.9), rgba(18, 18, 18, 0.98)), url('../images/section02-bg.jpg') no-repeat center/cover;
+	padding: 8rem 0;
+}
+
+#section02 .row {
+	display: flex;
+	align-items: center;
+	gap: 40px;
+}
+
+#section02 .col {
+	flex: 1;
+}
+
+#section02 h1 {
+	font-size: 3.5rem;
+	color: var(--accent-blue);
+	margin-bottom: 1.5rem;
+	text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+	position: relative;
+	display: inline-block;
+}
+
+#section02 h1::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	bottom: -5px;
+	width: 100%;
+	height: 4px;
+	background: var(--accent-red);
+	transform: skew(-20deg);
+}
+
+#section02 p {
+	font-size: 1.1rem;
+	line-height: 1.8;
+	color: var(--text-muted);
+	margin-bottom: 1.5rem;
+}
+
+#section02 iframe {
+	width: 100%;
+	aspect-ratio: 16/9;
+	height: auto;
+	clip-path: polygon(3% 0, 100% 0, 97% 100%, 0% 100%);
+	border: 3px solid var(--accent-red);
+	transition: all 0.3s;
+}
+
+#section02 iframe:hover {
+	box-shadow: 0 0 30px rgba(0, 212, 255, 0.4);
+	border-color: var(--accent-blue);
+}
+
+/* ----------------------------------------------------
+   Section 03: Roster
+---------------------------------------------------- */
+#section03 {
+	background: var(--bg-dark);
+	padding: 5rem 0;
+	border-top: 5px solid var(--accent-blue);
+}
+
+#section03 .row {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+.role_info {
+	flex: 1;
+	position: relative;
+	min-height: 50vh;
+}
+
+#section03 .role_info > div {
+	display: none;
+	height: 100%;
+	opacity: 0;
+	animation: fadeInRoster 0.5s forwards;
+}
+
+@keyframes fadeInRoster {
+	from { opacity: 0; transform: translateX(50px) skew(-5deg); }
+	to { opacity: 1; transform: translateX(0) skew(0); }
+}
+
+#section03 .role_info input:checked + div {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+}
+
+#section03 .role_info input {
+	display: none;
+}
+
+#section03 .role {
+	flex: 1;
+	text-align: right;
+	padding-right: 2rem;
+}
+
+#section03 .role img {
+	max-height: 400px;
+	max-width: 100%;
+	filter: drop-shadow(0 0 20px rgba(230, 57, 70, 0.6));
+}
+
+#section03 .info {
+	flex: 1;
+	background: var(--bg-surface);
+	padding: 3rem;
+	clip-path: polygon(0 0, 100% 5%, 95% 100%, 5% 95%);
+	border-right: 5px solid var(--accent-red);
+}
+
+#section03 .info h1 {
+	font-size: 4rem;
+	color: var(--accent-red);
+	margin-bottom: 1rem;
+	text-shadow: 2px 2px 0 #000;
+}
+
+#section03 .info p {
+	font-size: 1.1rem;
+	color: var(--text-muted);
+	line-height: 1.6;
+	margin-bottom: 1rem;
+}
+
+/* 下方角色選單區 */
+#section03 .role_list {
+	margin-top: 2rem;
+	text-align: center;
+	display: flex;
+	justify-content: center;
+	gap: 15px;
+	flex-wrap: wrap;
+}
+
+#section03 .role_list label {
+	width: 80px;
+	cursor: pointer;
+	transition: all 0.2s;
+	clip-path: polygon(15% 0, 100% 0, 85% 100%, 0% 100%);
+	background: var(--bg-surface);
+	border-bottom: 3px solid transparent;
+	display: block;
+}
+
+#section03 .role_list img {
+	width: 100%;
+	display: block;
+	opacity: 0.6;
+	transition: 0.3s;
+}
+
+#section03 .role_list label:hover {
+	transform: scale(1.1) translateY(-5px);
+	border-bottom: 3px solid var(--accent-red);
+}
+
+#section03 .role_list label:hover img {
+	opacity: 1;
+}
+
+/* 從第3個以後 (未解鎖或禁用的角色) */
+#section03 .role_list label:nth-child(3) ~ label {
+	filter: grayscale(100%) brightness(0.3);
+	pointer-events: none;
+}
+
+/* ----------------------------------------------------
+   Footer 
+---------------------------------------------------- */
+#footer {
+	background: #050505;
+	border-top: 2px solid var(--bg-surface);
+	padding: 4rem 0 2rem;
+}
+
+#footer .row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 20px;
+	width: 80%;
+	margin: 0 auto;
+}
+
+#footer .col {
+	flex: 1;
+	min-width: 200px;
+}
+
+#footer h1 {
+	font-size: 1.8rem;
+	color: var(--accent-blue);
+	margin-bottom: 1.5rem;
+}
+
+#footer ul {
+	list-style: none;
+	padding: 0;
+}
+
+#footer li {
+	margin-bottom: 0.8rem;
+	color: var(--text-muted);
+	transition: color 0.3s;
+	cursor: pointer;
+}
+
+#footer li:hover {
+	color: var(--accent-red);
+}
+
+#footer .copyright {
+	text-align: center;
+	margin-top: 3rem;
+	padding-top: 1.5rem;
+	border-top: 1px solid #222;
+	color: #666;
+	font-family: var(--font-display);
+	letter-spacing: 2px;
+}
+
+#footer i {
+	font-size: 1.5rem;
+	color: var(--text-muted);
+	margin-right: 15px;
+	transition: color 0.3s;
+	cursor: pointer;
+}
+
+#footer i:hover {
+	color: var(--accent-blue);
+}

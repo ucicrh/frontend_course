@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>秘語音</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    /* ===== 自訂 CSS ===== */
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #fdf2f8 0%, #eef2ff 50%, #ecfeff 100%);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* 漂浮的音符裝飾 */
+    .note {
+      position: fixed;
+      bottom: -40px;
+      color: rgba(99, 102, 241, 0.25);
+      font-size: 1.6rem;
+      pointer-events: none;
+      animation: rise linear infinite;
+      z-index: 0;
+    }
+    @keyframes rise {
+      0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      100% { transform: translateY(-110vh) rotate(25deg); opacity: 0; }
+    }
+
+    .page-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .container-input,
+    .container-output {
+      background-color: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(6px);
+      border-radius: 1rem;
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.12);
+      padding: 1.5rem;
+      height: 100%;
+    }
+
+    .mood-group .btn {
+      border-radius: 999px;
+      margin: 0.2rem;
+    }
+
+    /* 歌曲卡片 */
+    .song-card {
+      border-radius: 1rem;
+      padding: 1.25rem;
+      background: linear-gradient(135deg, #a5b4fc, #f9a8d4);
+      color: #fff;
+      text-align: center;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+    .song-card.spin {
+      animation: pulse 0.3s ease-in-out infinite alternate;
+    }
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to   { transform: scale(1.03); }
+    }
+    .song-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .song-artist {
+      opacity: 0.9;
+    }
+
+    /* 心情小語：卷軸樣式 */
+    /* 卷軸：左右兩根軸，中間紙面左右展開 */
+    .scroll-box {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      min-height: 150px;
+    }
+    .scroll-roll {
+      flex: 0 0 22px;
+      width: 22px;
+      border-radius: 11px;
+      background: linear-gradient(90deg, #e0b35c, #8a5a1c 50%, #e0b35c);
+      box-shadow: 2px 0 6px rgba(80, 40, 0, 0.35);
+      position: relative;
+      z-index: 1;
+    }
+    .scroll-paper {
+      flex: 1 1 auto;
+      position: relative;
+      background: linear-gradient(180deg, #e9d3a0, #fbf3dc 18%, #fbf3dc 82%, #e9d3a0);
+      border-top: 2px solid #b8893a;
+      border-bottom: 2px solid #b8893a;
+      padding: 1.25rem 1.5rem;
+      margin: 0 -2px;
+      min-height: 120px;
+      clip-path: inset(0 0 0 0);
+      color: #5b3a12;
+      font-family: "Noto Serif TC", "Noto Sans TC", serif;
+      font-size: 1.05rem;
+      line-height: 1.9;
+    }
+    /* 攤開動畫：由中間向左右慢慢展開 */
+    .scroll-paper.unroll {
+      animation: unroll 2.2s ease-out both;
+    }
+    @keyframes unroll {
+      from { clip-path: inset(0 50% 0 50%); }
+      to   { clip-path: inset(0 0 0 0); }
+    }
+    .scroll-text {
+      opacity: 0;
+      animation: fadeIn 0.8s ease-in 1.6s both;
+    }
+    /* 右下角草寫日期 */
+    .scroll-paper {
+      padding-bottom: 2.6rem;
+    }
+    .scroll-date {
+      position: absolute;
+      right: 1.5rem;
+      bottom: 0.5rem;
+      font-family: "Brush Script MT", "Segoe Script", "Comic Sans MS", cursive;
+      font-size: 1.1rem;
+      color: #8a3b12;
+      transform: rotate(-4deg);
+      opacity: 0;
+      animation: fadeIn 0.8s ease-in 2.4s both;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .section-title {
+      font-size: 1rem;
+      color: #4f46e5;
+      margin-bottom: 0.75rem;
+    }
+
+    /* ===== 中世紀歐式主題（保留前面所有功能與版面調整） ===== */
+    body {
+      background: radial-gradient(ellipse at center, #f6ecd2 0%, #e5cf9d 70%, #c9a86a 100%);
+      font-family: "Noto Serif TC", Georgia, "Times New Roman", serif;
+      color: #3b2412;
+    }
+    .note {
+      color: rgba(107, 68, 35, 0.35);
+    }
+    h1.fw-bold {
+      color: #6b1e1e !important;
+      letter-spacing: 0.12em;
+    }
+    h1.fw-bold::before,
+    h1.fw-bold::after {
+      content: "🪶";
+      color: #b8893a;
+      margin: 0 0.6rem;
+    }
+    p.text-secondary {
+      color: #7a5a36 !important;
+    }
+    .container-input,
+    .container-output {
+      background: #fbf3dc;
+      border: 3px double #6b4423;
+      border-radius: 6px;
+      box-shadow: 0 4px 14px rgba(60, 30, 10, 0.25), inset 0 0 30px rgba(139, 94, 30, 0.15);
+      backdrop-filter: none;
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #8b2a2a, #5e1616);
+      border: 2px solid #c9a24a;
+      color: #f8edd0;
+      box-shadow: 0 2px 6px rgba(60, 20, 10, 0.4);
+    }
+    .btn-primary:hover,
+    .btn-primary:focus {
+      background: linear-gradient(180deg, #a23535, #6e1d1d);
+      border-color: #c9a24a;
+      color: #fff8e4;
+    }
+    .btn-outline-primary {
+      color: #6b1e1e;
+      border: 2px solid #8b5a2b;
+      background: transparent;
+    }
+    .btn-outline-primary:hover {
+      background: #8b5a2b;
+      border-color: #8b5a2b;
+      color: #fbf3dc;
+    }
+    .song-card {
+      background: linear-gradient(135deg, #6b1e1e, #8a5a1c);
+      color: #f8edd0;
+      border: 2px solid #c9a24a;
+      border-radius: 8px;
+    }
+    .song-artist {
+      color: #f0dfb0;
+    }
+    #songLink {
+      color: #6b1e1e !important;
+    }
+    .scroll-paper {
+      color: #3b2412;
+      border-top-color: #8b5a2b;
+      border-bottom-color: #8b5a2b;
+      font-family: "Noto Serif TC", Georgia, serif;
+    }
+    .scroll-date {
+      color: #6b1e1e;
+    }
+    .modal-content {
+      background: #fbf3dc;
+      border: 3px double #6b4423 !important;
+      border-radius: 6px !important;
+    }
+    #moodModalLabel {
+      color: #6b1e1e !important;
+    }
+    .btn-close {
+      filter: sepia(0.6);
+    }
+    .ratio {
+      border: 2px solid #6b4423;
+    }
+    /* 漂浮的樂譜碎片 */
+    .note.score {
+      font-size: 1rem;
+      color: rgba(107, 68, 35, 0.3);
+      line-height: 0;
+    }
+    .note.score svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 漂浮音符 -->
+  <div id="notes"></div>
+
+  <div class="container page-content py-5">
+    <h1 class="text-center fw-bold mb-2" style="color:#4f46e5;">秘語音</h1>
+    <p class="text-center text-secondary mb-4">沒有要損你，不過意見接受態度照舊</p>
+
+    <div class="row g-4">
+      <!-- 輸入區 -->
+      <div class="col-12 col-lg-6">
+        <div class="container-input">
+          <div class="d-grid gap-2 mt-2">
+            <button id="songBtn" class="btn btn-primary rounded-pill">音樂抽籤</button>
+            <button id="messageBtn" class="btn btn-outline-primary rounded-pill">抽一句心情小語</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 輸出區 -->
+      <div class="col-12 col-lg-6">
+        <div class="container-output">
+          <!-- 心情小語（上方） -->
+          <div class="mb-4">
+            <p class="small text-secondary mb-2">心情小語</p>
+            <div id="messageBox" class="scroll-box"></div>
+          </div>
+
+          <!-- 音樂與影片（下方） -->
+          <div>
+            <p class="small text-secondary mb-2">今日音樂</p>
+            <div id="songCard" class="song-card">
+              <div class="song-title">等待抽籤</div>
+              <div class="song-artist">選好心情後按「音樂抽籤」</div>
+            </div>
+            <div id="playerWrap" class="ratio ratio-16x9 mt-3 d-none rounded overflow-hidden">
+              <iframe id="ytPlayer" src="about:blank" title="YouTube 播放器"
+                allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="mt-2 text-center">
+              <a id="songLink" class="btn btn-sm btn-link text-decoration-none d-none" target="_blank" rel="noopener">在 YouTube 另開視窗搜尋 ▶</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 心情小語彈出視窗 -->
+  <div class="modal fade" id="moodModal" tabindex="-1" aria-labelledby="moodModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0" style="border-radius:1rem;">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold" id="moodModalLabel" style="color:#4f46e5;">今日心情小語</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="關閉"></button>
+        </div>
+        <div class="modal-body">
+          <div id="modalMessage" class="scroll-box"></div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">收下了</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // ===== 自訂 JavaScript =====
+    (function () {
+      const songBtn = document.getElementById('songBtn');
+      const messageBtn = document.getElementById('messageBtn');
+      const songCard = document.getElementById('songCard');
+      const songLink = document.getElementById('songLink');
+      const messageBox = document.getElementById('messageBox');
+      const notesWrap = document.getElementById('notes');
+      const modalMessage = document.getElementById('modalMessage');
+      const playerWrap = document.getElementById('playerWrap');
+      const ytPlayer = document.getElementById('ytPlayer');
+      const moodModal = new bootstrap.Modal(document.getElementById('moodModal'));
+
+      // 歌曲資料：近兩年（2025–2026）的 K-POP 與 J-POP 熱門歌曲（可自行增加）
+      // 由於無法確認每首歌的曲風，所有心情共用同一份清單，抽到的歌與心情不一定相符
+      const recentSongs = [
+        // K-POP
+        { title: '404 (New Era)', artist: 'KiiiKiii' },
+        { title: 'RUDE!', artist: 'Hearts2Hearts' },
+        { title: 'BANG BANG', artist: 'IVE' },
+        { title: 'Strategy', artist: 'TWICE' },
+        { title: 'ICONIC BY MISTAKE', artist: 'KATSEYE, ILLIT, LE SSERAFIM' },
+        { title: 'Heavy Serenade', artist: 'NMIXX' },
+        { title: 'LEMONADE', artist: 'aespa' },
+        { title: 'Catch Catch', artist: 'Choi Yena' },
+        { title: 'SUN KISS', artist: 'TUIDE' },
+        { title: 'MOTTO', artist: 'ITZY' },
+        { title: 'Ditto', artist: 'NewJeans' },
+        { title: 'Crescendo', artist: 'NMIXX' },
+        // J-POP
+        { title: 'IRIS OUT', artist: '米津玄師' },
+        { title: 'AIZO', artist: 'King Gnu' },
+        { title: 'HYPNOTIZE', artist: 'XG' },
+        { title: 'ブレインロット', artist: '東京真中 feat. 重音テト' },
+        { title: '晩餐歌', artist: 'tuki.' },
+        { title: '革命道中', artist: 'アイナ・ジ・エンド' },
+        { title: 'ビビデバ', artist: '星街すいせい' },
+        { title: 'TEST ME', artist: 'ちゃんみな' },
+        { title: 'イチジク煙', artist: 'ずっと真夜中でいいのに。' }
+      ];
+
+      // 每種心情都指向同一份近期歌單
+      const songs = {
+        happy: recentSongs,
+        calm: recentSongs,
+        sad: recentSongs,
+        tired: recentSongs,
+        anxious: recentSongs,
+        energy: recentSongs,
+        miss: recentSongs
+      };
+
+      // 心情小語（廢話風格，可自行增加）
+      const messages = {
+        happy: [
+          '你今天開心到連路邊的野狗都覺得你有病，但你不在乎，因為你贏了。',
+          '恭喜你今天沒有被任何人討厭，這在台灣已經算是中樂透了。',
+          '開心是好事，但記得把嘴角收一收，不然路人會以為你剛被加薪還被告白。'
+        ],
+        calm: [
+          '你現在平靜到像一顆放在冰箱裡的洋蔥，沒人知道你在想什麼，包括你自己。',
+          '建議你保持這個狀態，直到有人問你要不要吃飯，然後你突然活過來。',
+          '內心平靜是好事，只是你的眼神看起來像在等待下班，但這不影響你是個好人。'
+        ],
+        sad: [
+          '難過的時候就吃點東西吧，反正熱量不會因為你哭而消失，它只會默默跟著你。',
+          '別擔心，這世界上每個人都在假裝自己很好，你只是剛好不太會裝而已。',
+          '你今天很難過，但你的貓不在乎，它只關心你的手什麼時候會再伸過來。'
+        ],
+        tired: [
+          '你累到連呼吸都想請假，建議你先躺下，今天的任務已經完成百分之三了，夠了。',
+          '身體說它要休息，你說你要睡到明年，這個目標我支持，但手機請先放下。',
+          '沙發是你今天唯一的朋友，請好好珍惜它，它不會要求你做任何事。'
+        ],
+        anxious: [
+          '焦慮的時候，請想像你的腦袋是一台很吵的洗衣機，但它只是在洗衣服，不是在爆炸。',
+          '先深呼吸三次，如果還是慌，就再深呼吸一次，直到你的肺跟你的腦袋達成共識。',
+          '你擔心的事情百分之九十九不會發生，剩下那百分之一，就交給明天的你處理吧。'
+        ],
+        energy: [
+          '你現在的能量強到可以把微波爐的加熱時間都縮短，請善用這份力量去做一件正事。',
+          '恭喜你終於不想躺平了，雖然只維持十分鐘，但十分鐘也是一種偉大。',
+          '衝吧！不過請先確認你要衝去的方向，不然你可能會以很有熱情的方式走回家。'
+        ],
+        miss: [
+          '想念一個人的時候，請記得他現在可能正在打遊戲，完全沒有想你，這很正常。',
+          '你想念的不是他，是當時那碗便宜又好吃的牛肉麵，請誠實面對自己的胃。',
+          '想念歸想念，記得傳訊息之前先把已讀不回的人名單看一遍，免得太尷尬。'
+        ],
+        any: [
+          '今天也辛苦了，雖然你什麼都沒做，但光是呼吸就很辛苦，你真的很棒。',
+          '你不需要跑得比別人快，反正大家最後都會在便利商店的冰櫃前相遇。',
+          '如果今天的你是一杯飲料，那你應該是無糖去冰，平淡但沒有人能挑剔。'
+        ]
+      };
+
+      // 取得目前選擇的心情；選「隨機」時從所有心情中挑一個
+      function getMood() {
+        const checked = document.querySelector('input[name="mood"]:checked');
+        const value = checked ? checked.value : 'any';
+        if (value !== 'any') return value;
+        const keys = Object.keys(songs);
+        return keys[Math.floor(Math.random() * keys.length)];
+      }
+
+      function pick(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function searchUrl(song) {
+        return 'https://www.youtube.com/results?search_query=' +
+          encodeURIComponent(song.title + ' ' + song.artist);
+      }
+
+      // 抽籤動畫：快速輪播歌名，最後停在抽中的歌；結束後自動跳出心情小語
+      function drawSong() {
+        const mood = getMood();
+        const list = songs[mood];
+        const final = pick(list);
+        let count = 0;
+        const total = 14;
+
+        songLink.classList.add('d-none');
+        playerWrap.classList.add('d-none');
+        ytPlayer.src = 'about:blank';
+        songCard.classList.add('spin');
+
+        const timer = setInterval(function () {
+          const temp = pick(list);
+          songCard.innerHTML =
+            '<div class="song-title">' + escapeHtml(temp.title) + '</div>' +
+            '<div class="song-artist">抽籤中...</div>';
+          count++;
+          if (count >= total) {
+            clearInterval(timer);
+            songCard.classList.remove('spin');
+            songCard.innerHTML =
+              '<div class="song-title">' + escapeHtml(final.title) + '</div>' +
+              '<div class="song-artist">' + escapeHtml(final.artist) + '</div>';
+            const query = final.title + ' ' + final.artist;
+            songLink.href = searchUrl(final);
+            songLink.classList.remove('d-none');
+            // 直接在頁面嵌入 YouTube 搜尋結果並自動播放第一支
+            ytPlayer.src = 'https://www.youtube.com/embed?listType=search&list=' +
+              encodeURIComponent(query) + '&autoplay=1';
+            playerWrap.classList.remove('d-none');
+            showMessageModal(mood);
+          }
+        }, 90);
+      }
+
+      // 依心情抽出一句小語，並彈出視窗
+      function showMessageModal(mood) {
+        const list = messages[mood] || messages.any;
+        const text = pick(list);
+        showScroll(messageBox, text);
+        showScroll(modalMessage, text);
+        moodModal.show();
+      }
+
+      // 手動抽心情小語（只更新右側文字，不跳出視窗）
+      function drawMessage() {
+        const mood = getMood();
+        const list = messages[mood] || messages.any;
+        showScroll(messageBox, pick(list));
+      }
+
+      // 以卷軸呈現文字；每次呼叫都會重新組出元素，因此動畫會重播
+      function showScroll(container, text) {
+        container.innerHTML =
+          '<div class="scroll-roll"></div>' +
+          '<div class="scroll-paper unroll"><div class="scroll-text">' +
+          escapeHtml(text) +
+          '</div><div class="scroll-date">' + todayLabel() + '</div></div>' +
+          '<div class="scroll-roll"></div>';
+      }
+
+      // 今天的日期，格式為 2026.12.14
+      function todayLabel() {
+        const d = new Date();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return d.getFullYear() + '.' + mm + '.' + dd;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // 背景漂浮的樂譜碎片：五線譜加上幾個音符，只取一小段，不是整頁
+      function staffSVG(noteCount) {
+        let lines = '';
+        for (let i = 0; i < 5; i++) {
+          lines += '<line x1="0" y1="' + (10 + i * 8) + '" x2="120" y2="' + (10 + i * 8) + '"/>';
+        }
+        let notes = '';
+        for (let i = 0; i < noteCount; i++) {
+          const x = 24 + i * 22;
+          const y = 14 + Math.floor(Math.random() * 5) * 4;
+          notes +=
+            '<ellipse cx="' + x + '" cy="' + y + '" rx="4" ry="3" fill="currentColor" ' +
+            'transform="rotate(-20 ' + x + ' ' + y + ')"/>' +
+            '<line x1="' + (x + 3.6) + '" y1="' + y + '" x2="' + (x + 3.6) + '" y2="' + (y - 16) +
+            '" stroke="currentColor" stroke-width="1.2"/>';
+        }
+        const clef = Math.random() < 0.5
+          ? '<text x="0" y="38" font-size="30" fill="currentColor">𝄞</text>'
+          : '';
+        return '<svg viewBox="0 0 120 50" xmlns="http://www.w3.org/2000/svg">' +
+          '<g stroke="currentColor" stroke-width="0.8">' + lines + '</g>' +
+          clef + notes + '</svg>';
+      }
+
+      for (let i = 0; i < 8; i++) {
+        const n = document.createElement('span');
+        n.className = 'note score';
+        n.innerHTML = staffSVG(2 + Math.floor(Math.random() * 3));
+        n.style.left = Math.random() * 100 + 'vw';
+        n.style.width = (90 + Math.random() * 50) + 'px';
+        n.style.animationDuration = (16 + Math.random() * 10) + 's';
+        n.style.animationDelay = (-Math.random() * 20) + 's';
+        notesWrap.appendChild(n);
+      }
+
+      songBtn.addEventListener('click', drawSong);
+      messageBtn.addEventListener('click', drawMessage);
+
+      // 初始畫面：先顯示一卷提示卷軸
+      showScroll(messageBox, '按下「抽一句心情小語」，聽聽看今天的一句話。');
+    })();
+  </script>
+</body>
+</html>
