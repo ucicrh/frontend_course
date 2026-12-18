@@ -1,0 +1,34 @@
+/* 引入一个更现代的字体（可选：如果想更美观，可以在 index.html 的 <head> 中添加 Google Fonts 链接） */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: radial-gradient(circle at center, #1a1a2e 0%, #0f0c1a 100%); /* 更有深邃感的背景渐变 */
+    margin: 0;
+    font-family: 'Orbitron', sans-serif; /* 使用更具科技感的字体 */
+    color: #ffffff;
+}
+
+.clock-container {
+    background-color: rgba(30, 30, 46, 0.8); /* 半透明深色背景 */
+    padding: 50px 70px;
+    border-radius: 20px; /* 更圆润的边角 */
+    box-shadow: 0 0 40px rgba(107, 218, 251, 0.5), /* 蓝色的光晕阴影 */
+                0 0 15px rgba(0, 0, 0, 0.7);
+    border: 1px solid rgba(107, 218, 251, 0.3); /* 边框增加科技感 */
+    text-align: center;
+}
+
+#clock {
+    font-size: 6em; /* 字体更大 */
+    color: #61dafb; /* 保持亮蓝色 */
+    font-weight: 700;
+    letter-spacing: 5px;
+    /* 增加光芒效果 */
+    text-shadow: 
+        0 0 7px rgba(97, 218, 251, 0.8), /* 内层光芒 */
+        0 0 20px rgba(97, 218, 251, 0.4); /* 外层柔和光芒 */
+}
